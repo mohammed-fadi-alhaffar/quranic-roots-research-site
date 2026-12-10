@@ -313,6 +313,33 @@
       "source_id": 2,
       "status": "verified",
       "word": "الزانية"
+    },
+    {
+      "form": "الميزان",
+      "id": 7,
+      "meaning_method": "من الأمر زن: الوزن والميزان والموازين كلها من زن.",
+      "root_id": 3,
+      "source_id": 2,
+      "status": "verified",
+      "word": "الميزان"
+    },
+    {
+      "form": "الوزن",
+      "id": 8,
+      "meaning_method": "من الأمر زن: الوزن والميزان والموازين كلها من زن.",
+      "root_id": 3,
+      "source_id": 2,
+      "status": "verified",
+      "word": "الوزن"
+    },
+    {
+      "form": "الموازين",
+      "id": 9,
+      "meaning_method": "من الأمر زن: الوزن والميزان والموازين كلها من زن.",
+      "root_id": 3,
+      "source_id": 2,
+      "status": "verified",
+      "word": "الموازين"
     }
   ],
   "verses_zani_verified": [
