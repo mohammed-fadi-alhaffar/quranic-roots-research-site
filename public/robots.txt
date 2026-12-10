@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Sitemap: https://quranic-roots-research-site.pages.dev/sitemap.xml
