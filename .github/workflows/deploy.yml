@@ -1,0 +1,89 @@
+# النشر التلقائي (CI/CD) إلى Cloudflare عبر GitHub
+# الموقع العلمي — الإحصاء القرآني والجذور الثنائية — للباحث محمد فادي الحفار
+#
+# كيف يعمل:
+#   1. عند كل دفع إلى الفرع الرئيسي (main) تُشغَّل أولاً مهمة الاختبار.
+#   2. إذا نجحت الاختبارات فقط، يُنشر الموقع الثابت إلى Cloudflare Pages
+#      وواجهة البحث إلى Cloudflare Workers — تلقائياً، دون أي خطوة يدوية.
+#   3. أي دفع يفشل اختباره لا يُنشر أبداً.
+#
+# الأسرار المطلوبة (توضع في GitHub فقط، ولا تُكتب في الكود أبداً):
+#   CLOUDFLARE_API_TOKEN   — رمز API من Cloudflare (انظر DEPLOY.md، الخطوة 4)
+#   CLOUDFLARE_ACCOUNT_ID  — معرّف حساب Cloudflare (انظر DEPLOY.md، الخطوة 4)
+# الدومين في هذه المرحلة مجاني تابع لـ Cloudflare فقط (pages.dev / workers.dev).
+# لا دومين مدفوع هنا، ولا ربط بنكي.
+
+name: Deploy to Cloudflare Pages + Workers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-deploy
+  cancel-in-progress: false
+
+env:
+  CLOUDFLARE_PROJECT_NAME: quranic-roots-research-site
+  # الدومين المجاني المؤقت — وهو نفسه سطر PUBLIC_SITE_URL في wrangler.toml.
+  # عند شراء دومين خاص لاحقاً يُغيَّر هذا السطر وسطر wrangler.toml فقط.
+  PUBLIC_SITE_URL: https://quranic-roots-research-site.pages.dev
+
+jobs:
+  test:
+    name: بناء واختبار قبل النشر
+    runs-on: ubuntu-latest
+    steps:
+      - name: جلب الكود
+        uses: actions/checkout@v4
+
+      - name: إعداد Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: فحص الجافاسكربت والبيانات وقاعدة البيانات
+        run: npm test
+
+      - name: فحص صلاحية ملف النشر نفسه
+        run: python3 -c "import yaml; yaml.safe_load(open('.github/workflows/deploy.yml')); print('deploy.yml OK')"
+
+      - name: فحص صلاحية wrangler.toml
+        run: python3 -c "import tomllib; tomllib.load(open('wrangler.toml', 'rb')); print('wrangler.toml OK')"
+
+  deploy:
+    name: نشر إلى Cloudflare
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: جلب الكود
+        uses: actions/checkout@v4
+
+      - name: إعداد Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: توليد sitemap وrobots من الدومين المهيأ
+        run: npm run build
+
+      - name: نشر الموقع الثابت إلى Cloudflare Pages
+        uses: cloudflare/pages-action@v1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          projectName: ${{ env.CLOUDFLARE_PROJECT_NAME }}
+          directory: public
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: نشر واجهة البحث إلى Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
