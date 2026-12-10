@@ -18,8 +18,11 @@
 # أسرار مستودع GitHub (Settings → Secrets and variables → Actions)،
 # ولا تُكتب في الكود ولا في هذا الملف.
 #
-# الدومين في هذه المرحلة مجاني تابع لـ Cloudflare فقط (pages.dev / workers.dev).
-# لا يوجد أي إعداد لدومين مدفوع، ولا أي ربط بنكي.
+# الدومين الحي الآن هو GitHub Pages المجاني (github.io)، لأن مشروع
+# Cloudflare Pages لم يُنشأ بعد (التحقق بالبريد عالق). خريطة الموقع
+# وrobots يجب أن تشيرا إلى الدومين الحي فعلاً، وإلا لن يفهرس جوجل الموقع.
+# عند إنشاء Cloudflare Pages أو شراء دومين خاص لاحقاً يُغيَّر هذا السطر
+# فقط، وتتولد خريطة الموقع تلقائياً من جديد. لا دومين مدفوع، ولا ربط بنكي.
 
 name = "quranic-roots-research-site"
 compatibility_date = "2026-12-10"
@@ -38,7 +41,7 @@ CLOUDFLARE_PROJECT_NAME = "quranic-roots-research-site"
 # ثم ادفع التغيير إلى GitHub، فيتولّد sitemap.xml وrobots.txt تلقائياً
 # من هذا السطر (انظر scripts/generate-seo.mjs)، ويُنشر الموقع تلقائياً.
 # لا حاجة لتغيير أي ملف آخر، ولا لإعادة بناء المشروع من الصفر.
-PUBLIC_SITE_URL = "https://quranic-roots-research-site.pages.dev"
+PUBLIC_SITE_URL = "https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site"
 
 # قاعدة البيانات المنظمة — Cloudflare D1 (SQLite)
 # database_id عنصر نائب: يُستبدل بمعرّف قاعدة D1 الحقيقي بعد إنشائها
