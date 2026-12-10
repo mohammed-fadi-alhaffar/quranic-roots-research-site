@@ -191,7 +191,7 @@ for (let c = 0x064B; c < 0x0660; c++) DIACRITICS.add(String.fromCodePoint(c));
 for (let c = 0x08D3; c < 0x0900; c++) DIACRITICS.add(String.fromCodePoint(c));
 function normLetter(ch) {
   if ("اأإآٱ".includes(ch)) return "ا";
-  if ("ىيئ".includes(ch)) return "ي";
+  if ("ىيئیے".includes(ch)) return "ي";
   return ch;
 }
 const COLOR_PATTERNS = [
@@ -200,13 +200,16 @@ const COLOR_PATTERNS = [
   { pat: "اعراب", cols: ["", "move", "imp", "", "imp"] },
   { pat: "اعجمي", cols: ["", "move", "imp", "imp", ""] },
   { pat: "عرب", cols: ["move", "imp", "imp"] },
-  { pat: "الزاني", cols: ["", "", "imp", "imp", "", ""] },
-  { pat: "الزانية", cols: ["", "", "imp", "imp", "", "", ""] },
-  { pat: "زانية", cols: ["imp", "imp", "", "", ""] },
-  { pat: "زاني", cols: ["imp", "imp", "", ""] },
-  { pat: "يزنون", cols: ["", "imp", "imp", "", ""] },
-  { pat: "الزنى", cols: ["", "", "imp", "imp", ""] },
-  { pat: "زان", cols: ["imp", "imp", ""] }
+  { pat: "الزانية", cols: ["", "", "imp", "imp", "imp", "imp", ""] },
+  { pat: "الزاني", cols: ["", "", "imp", "imp", "imp", "imp"] },
+  { pat: "زانية", cols: ["imp", "imp", "imp", "imp", ""] },
+  { pat: "زاني", cols: ["imp", "imp", "imp", "imp"] },
+  { pat: "يزنون", cols: ["", "imp", "imp", "imp", ""] },
+  { pat: "الزنى", cols: ["", "", "imp", "imp", "imp"] },
+  { pat: "زينة", cols: ["imp", "imp", "imp", ""] },
+  { pat: "زون", cols: ["imp", "imp", "imp"] },
+  { pat: "زين", cols: ["imp", "imp", "imp"] },
+  { pat: "زان", cols: ["imp", "imp", "imp"] }
 ];
 function colorVerse(text) {
   const toks = [];
@@ -239,7 +242,7 @@ function versesHtml(verses, word) {
   if (!verses || !verses.length) return "";
   let h;
   if (word === "زاني") {
-    h = "<h3>آيات الزاني والزانية — 4 آيات موثّقة</h3><p class=\"muted\">التلوين: <span class=\"imp-red\">زاي ونون بالأحمر</span> — حروف الأمر الكوني زن، وباقي الحروف أسود.</p><ol class=\"verse-list\">";
+    h = "<h3>آيات الزاني والزانية — 4 آيات موثّقة</h3><p class=\"muted\">التلوين: <span class=\"imp-red\">زاي ونون وحروف الميزان (ألف وواو وياء) بالأحمر</span> — حروف الأمر الكوني زن وحروف ميزانه، وباقي الحروف أسود.</p><ol class=\"verse-list\">";
   } else {
     h = "<h3>آيات أسرة عربي — 22 آية</h3><p class=\"muted\">التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-green\">عين بالأخضر</span> — حرف حركة.</p><ol class=\"verse-list\">";
   }
