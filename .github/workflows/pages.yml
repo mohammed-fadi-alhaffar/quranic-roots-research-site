@@ -40,7 +40,7 @@ jobs:
       - name: إعداد Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - name: فحص الجافاسكربت والبيانات وقاعدة البيانات
         run: npm test
 
@@ -58,7 +58,7 @@ jobs:
       - name: إعداد Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - name: توليد sitemap وrobots من الدومين المهيأ
         run: npm run build
       - name: تهيئة Pages
