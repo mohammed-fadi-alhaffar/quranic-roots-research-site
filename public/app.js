@@ -195,9 +195,9 @@ function normLetter(ch) {
   return ch;
 }
 const COLOR_PATTERNS = [
-  { pat: "الاعراب", cols: ["", "", "", "move", "imp", "", "imp"] },
+  { pat: "الاعراب", cols: ["", "", "", "move", "imp", "imp", "imp"] },
   { pat: "عربي", cols: ["move", "imp", "imp", ""] },
-  { pat: "اعراب", cols: ["", "move", "imp", "", "imp"] },
+  { pat: "اعراب", cols: ["", "move", "imp", "imp", "imp"] },
   { pat: "اعجمي", cols: ["", "move", "imp", "imp", ""] },
   { pat: "عرب", cols: ["move", "imp", "imp"] },
   { pat: "الزانية", cols: ["", "", "imp", "imp", "imp", "", ""] },
