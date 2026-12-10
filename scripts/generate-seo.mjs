@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const DEFAULT_URL = "https://quranic-roots-research-site.pages.dev";
+const DEFAULT_URL = "https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site";
 
 function readSiteUrl() {
   if (process.env.PUBLIC_SITE_URL) return process.env.PUBLIC_SITE_URL.trim();
@@ -22,7 +22,7 @@ function readSiteUrl() {
 }
 
 const siteUrl = readSiteUrl().replace(/\/+$/, "");
-if (!/^https:\/\/[A-Za-z0-9.-]+$/.test(siteUrl)) {
+if (!/^https:\/\/[A-Za-z0-9.-]+(\/[A-Za-z0-9._~-]+)*$/.test(siteUrl)) {
   console.error(`PUBLIC_SITE_URL غير صالح: ${siteUrl}`);
   process.exit(1);
 }
