@@ -208,3 +208,8 @@ a { color: var(--green-dark); }
   .features { grid-template-columns: repeat(2, 1fr); }
   body { line-height: 1.9; }
 }
+
+/* تلوين حروف الأمر الكوني وحرف الحركة في الآيات */
+.imp-red { color: #c0392b; font-weight: 700; }
+.move-gold { color: #9a6b00; font-weight: 700; border-bottom: 2px dotted #9a6b00; }
+.verse-list li p { font-size: 1.15rem; line-height: 2; }

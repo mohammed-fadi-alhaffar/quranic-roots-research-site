@@ -152,11 +152,58 @@ function searchWord(q) {
   if (VERIFIED[key]) return { word: key, ...VERIFIED[key] };
   return { word: q, status: "pending", note: "هذه الكلمة قيد التحقق بعد، ولم تُوثَّق أعدادها أو آياتها في هذه المرحلة." };
 }
+
+// تلوين كلمة عربي في الآيات: راء وباء بالأحمر (حروف الأمر الكوني ربي)،
+// وعين بالذهبي (حرف حركة)، وباقي الحروف أسود. التلوين حسب دور الحرف في الكلمة،
+// ولا يلوَّن حرف عين في كلمات أخرى مثل تعقلون أو علم.
+const DIACRITICS = new Set();
+for (let c = 0x064B; c < 0x0660; c++) DIACRITICS.add(String.fromCodePoint(c));
+[0x0670,0x06D6,0x06D7,0x06D8,0x06D9,0x06DA,0x06DB,0x06DC,0x06DF,0x06E0,0x06E1,0x06E2,0x06E3,0x06E4,0x06E7,0x06E8,0x06EA,0x06EB,0x06EC,0x06ED,0x0653,0x0654,0x0655].forEach(c => DIACRITICS.add(String.fromCodePoint(c)));
+for (let c = 0x08D3; c < 0x0900; c++) DIACRITICS.add(String.fromCodePoint(c));
+function normLetter(ch) {
+  if ("اأإآٱ".includes(ch)) return "ا";
+  if ("ىيئ".includes(ch)) return "ي";
+  return ch;
+}
+const COLOR_PATTERNS = [
+  { pat: "الاعراب", cols: ["", "", "", "move", "imp", "", "imp"] },
+  { pat: "عربي", cols: ["move", "imp", "imp", ""] },
+  { pat: "اعراب", cols: ["", "move", "imp", "", "imp"] },
+  { pat: "اعجمي", cols: ["", "move", "imp", "imp", ""] },
+  { pat: "عرب", cols: ["move", "imp", "imp"] }
+];
+function colorVerse(text) {
+  const toks = [];
+  for (const ch of text) {
+    if (DIACRITICS.has(ch) || ch === "ـ") { if (toks.length) toks[toks.length-1][1] += ch; else toks.push([ch, ""]); }
+    else toks.push([ch, ""]);
+  }
+  const base = toks.map(t => normLetter(t[0])).join("");
+  const colors = new Array(toks.length).fill("");
+  let i = 0;
+  while (i < toks.length) {
+    let matched = false;
+    for (const p of COLOR_PATTERNS) {
+      if (base.startsWith(p.pat, i)) {
+        p.cols.forEach((c, j) => { colors[i+j] = c; });
+        i += p.pat.length; matched = true; break;
+      }
+    }
+    if (!matched) i++;
+  }
+  return toks.map((t, idx) => {
+    const s = t[0] + t[1];
+    if (colors[idx] === "imp") return '<span class="imp-red">' + s + "</span>";
+    if (colors[idx] === "move") return '<span class="move-gold">' + s + "</span>";
+    return s;
+  }).join("");
+}
+
 function versesHtml(verses) {
   if (!verses || !verses.length) return "";
-  let h = "<h3>آيات أسرة عربي — 22 آية</h3><ol>";
+  let h = "<h3>آيات أسرة عربي — 22 آية</h3><p class=\"muted\">التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-gold\">عين بالذهبي</span> — حرف حركة.</p><ol class=\"verse-list\">";
   for (const v of verses) {
-    h += "<li><strong>" + v.surah + " " + v.ayah + "</strong><p>" + v.text + "</p></li>";
+    h += "<li><strong>" + v.surah + " " + v.ayah + "</strong><p>" + colorVerse(v.text) + "</p></li>";
   }
   return h + "</ol><p class='muted'>نصوص الآيات من مصدر قرآني موثّق (api.alquran.cloud — النص العثماني).</p>";
 }
