@@ -56,6 +56,7 @@ nav {
 nav a { color: var(--green-dark); text-decoration: none; font-weight: 700; padding: .25rem .7rem; border-radius: 8px; }
 nav a:hover { color: var(--green); text-decoration: underline; }
 nav a.active { background: var(--green); color: #fff; }
+nav a.donate-link { background: var(--green); color: #fff; }
 main { max-width: 720px; margin: 0 auto; padding: 1.2rem 1rem 3rem; display: flex; flex-direction: column; gap: 1.2rem; }
 /* شعار المصحف: كتاب مفتوح على كرسي، أخضر، في إطار مزدوج، في أعلى كل صفحة. */
 .hero { text-align: center; padding: 1.2rem 1rem .6rem; }
