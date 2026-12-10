@@ -1,0 +1,49 @@
+# إعداد Cloudflare للموقع العلمي — الإحصاء القرآني والجذور الثنائية
+# للباحث محمد فادي الحفار
+#
+# هذا الملف هو إعداد واجهة البحث API على Cloudflare Workers (الملف src/worker.js)،
+# ويحمل أيضاً المتغيرات المشتركة للمشروع كله، وفي مقدمتها الدومين.
+# إعداد الموقع الثابت على Cloudflare Pages موثّق هنا وفي .github/workflows/deploy.yml:
+#   - اسم مشروع Pages: quranic-roots-research-site
+#   - مجلد الملفات المنشورة: public
+#   - Framework preset: None، ولا أمر بناء
+#   - النشر: تلقائياً من GitHub Actions عند الدفع إلى الفرع الرئيسي،
+#     أو يدوياً بأمر: wrangler pages deploy public --project-name quranic-roots-research-site
+# ملاحظة تقنية مهمة: لا يوضع pages_build_output_dir في هذا الملف،
+# لأن Wrangler يعتبر الملف عندها مشروع Pages ويحذّر عند نشر الـ Worker.
+# لذلك بقي هذا الملف خاصاً بالـ Worker، وإعداد Pages في ملف النشر التلقائي.
+#
+# لا يوجد في هذا الملف أي مفتاح أو كلمة سر أو رمز API أبداً.
+# الأسرار (CLOUDFLARE_API_TOKEN و CLOUDFLARE_ACCOUNT_ID) توضع فقط في
+# أسرار مستودع GitHub (Settings → Secrets and variables → Actions)،
+# ولا تُكتب في الكود ولا في هذا الملف.
+#
+# الدومين في هذه المرحلة مجاني تابع لـ Cloudflare فقط (pages.dev / workers.dev).
+# لا يوجد أي إعداد لدومين مدفوع، ولا أي ربط بنكي.
+
+name = "quranic-roots-research-site"
+compatibility_date = "2026-12-10"
+
+# واجهة البحث API (Workers) — الملف الرئيسي
+main = "src/worker.js"
+workers_dev = true
+
+[vars]
+SITE_NAME = "quranic-roots-research-site"
+CLOUDFLARE_PROJECT_NAME = "quranic-roots-research-site"
+
+# ── السطر الوحيد الذي يتغيّر عند شراء دومين خاص لاحقاً ──
+# غيّر هذا السطر فقط إلى الدومين الجديد، مثلاً:
+# PUBLIC_SITE_URL = "https://www.example.com"
+# ثم ادفع التغيير إلى GitHub، فيتولّد sitemap.xml وrobots.txt تلقائياً
+# من هذا السطر (انظر scripts/generate-seo.mjs)، ويُنشر الموقع تلقائياً.
+# لا حاجة لتغيير أي ملف آخر، ولا لإعادة بناء المشروع من الصفر.
+PUBLIC_SITE_URL = "https://quranic-roots-research-site.pages.dev"
+
+# قاعدة البيانات المنظمة — Cloudflare D1 (SQLite)
+# database_id عنصر نائب: يُستبدل بمعرّف قاعدة D1 الحقيقي بعد إنشائها
+# في لوحة Cloudflare، وبموافقة محمد. لا يُنشأ أي مورد فعلي من هذا الملف وحده.
+[[d1_databases]]
+binding = "DB"
+database_name = "quranic-roots-db"
+database_id = "REPLACE_WITH_D1_ID_AFTER_APPROVAL"
