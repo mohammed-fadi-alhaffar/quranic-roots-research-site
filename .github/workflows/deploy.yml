@@ -10,7 +10,9 @@
 # الأسرار المطلوبة (توضع في GitHub فقط، ولا تُكتب في الكود أبداً):
 #   CLOUDFLARE_API_TOKEN   — رمز API من Cloudflare (انظر DEPLOY.md، الخطوة 4)
 #   CLOUDFLARE_ACCOUNT_ID  — معرّف حساب Cloudflare (انظر DEPLOY.md، الخطوة 4)
-# الدومين في هذه المرحلة مجاني تابع لـ Cloudflare فقط (pages.dev / workers.dev).
+# الدومين الحي الآن هو GitHub Pages المجاني (github.io)، لأن مشروع
+# Cloudflare Pages لم يُنشأ بعد (التحقق بالبريد عالق). عند إنشائه أو شراء
+# دومين خاص لاحقاً يُغيَّر هذا السطر وسطر wrangler.toml فقط.
 # لا دومين مدفوع هنا، ولا ربط بنكي.
 
 name: Deploy to Cloudflare Pages + Workers
@@ -31,7 +33,7 @@ env:
   CLOUDFLARE_PROJECT_NAME: quranic-roots-research-site
   # الدومين المجاني المؤقت — وهو نفسه سطر PUBLIC_SITE_URL في wrangler.toml.
   # عند شراء دومين خاص لاحقاً يُغيَّر هذا السطر وسطر wrangler.toml فقط.
-  PUBLIC_SITE_URL: https://quranic-roots-research-site.pages.dev
+  PUBLIC_SITE_URL: https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site
 
 jobs:
   test:
