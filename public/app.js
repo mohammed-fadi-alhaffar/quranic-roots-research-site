@@ -136,14 +136,42 @@ const VERSES_ARABI = [
     "text": "عُرُبًا أَتۡرَابࣰا"
   }
 ];
+const VERSES_ZANI = [
+  {
+    "surah": "النور",
+    "surah_number": 24,
+    "ayah": 2,
+    "text": "ٱلزَّانِیَةُ وَٱلزَّانِی فَٱجۡلِدُوا۟ كُلَّ وَ ٰ⁠حِدࣲ مِّنۡهُمَا مِا۟ئَةَ جَلۡدَةࣲۖ وَلَا تَأۡخُذۡكُم بِهِمَا رَأۡفَةࣱ فِی دِینِ ٱللَّهِ إِن كُنتُمۡ تُؤۡمِنُونَ بِٱللَّهِ وَٱلۡیَوۡمِ ٱلۡـَٔاخِرِۖ وَلۡیَشۡهَدۡ عَذَابَهُمَا طَاۤىِٕفَةࣱ مِّنَ ٱلۡمُؤۡمِنِینَ"
+  },
+  {
+    "surah": "النور",
+    "surah_number": 24,
+    "ayah": 3,
+    "text": "ٱلزَّانِی لَا یَنكِحُ إِلَّا زَانِیَةً أَوۡ مُشۡرِكَةࣰ وَٱلزَّانِیَةُ لَا یَنكِحُهَاۤ إِلَّا زَانٍ أَوۡ مُشۡرِكࣱۚ وَحُرِّمَ ذَ ٰ⁠لِكَ عَلَى ٱلۡمُؤۡمِنِینَ"
+  },
+  {
+    "surah": "الإسراء",
+    "surah_number": 17,
+    "ayah": 32,
+    "text": "وَلَا تَقۡرَبُوا۟ ٱلزِّنَىٰۤۖ إِنَّهُۥ كَانَ فَـٰحِشَةࣰ وَسَاۤءَ سَبِیلࣰا"
+  },
+  {
+    "surah": "الفرقان",
+    "surah_number": 25,
+    "ayah": 68,
+    "text": "وَٱلَّذِینَ لَا یَدۡعُونَ مَعَ ٱللَّهِ إِلَـٰهًا ءَاخَرَ وَلَا یَقۡتُلُونَ ٱلنَّفۡسَ ٱلَّتِی حَرَّمَ ٱللَّهُ إِلَّا بِٱلۡحَقِّ وَلَا یَزۡنُونَۚ وَمَن یَفۡعَلۡ ذَ ٰ⁠لِكَ یَلۡقَ أَثَامࣰا"
+  }
+];
 const VERIFIED = {
   "عربي": { command: "ربي", balance: "راب، روب، ريب", count: "أسرة رب: 980 مرة في 871 آية — أسرة عربي: 22 مرة في 22 آية", source: "Quranic Arabic Corpus", verses: VERSES_ARABI },
-  "عضد": { command: "ضد", balance: "ضاد، دود، ضيد", count: "آيتان موثّقتان: القصص 35، الكهف 51 — العدد الكامل قيد التحقق", source: "النص القرآني الموثّق", verses: null }
+  "عضد": { command: "ضد", balance: "ضاد، دود، ضيد", count: "آيتان موثّقتان: القصص 35، الكهف 51 — العدد الكامل قيد التحقق", source: "النص القرآني الموثّق", verses: null },
+  "زاني": { command: "زن", balance: "زان، زون، زين", count: "4 آيات موثّقة: النور 2، النور 3، الإسراء 32، الفرقان 68 — العدد الكامل قيد التحقق", source: "النص القرآني الموثّق", verses: VERSES_ZANI, meaning: "الزاني هو من يزن لنفسه ما لا يزنه لغيره: يزن لنفسه بميزان، ولغيره بميزان آخر. مثال: من يقول يحق لي أن أذهب إلى المدرسة، وأختي لا يحق لها أن تذهب إلى المدرسة، فهذا زاني — كلها من الميزان، من الأمر الكوني زن." }
 };
 const ALIASES = {
   "عربيّ": "عربي", "العربي": "عربي", "الأعراب": "عربي", "أعراب": "عربي", "عرب": "عربي",
   "رب": "عربي", "ربي": "عربي", "ربّ": "عربي", "ربيناهم": "عربي",
-  "عضد": "عضد", "العضد": "عضد", "ضد": "عضد", "الضد": "عضد"
+  "عضد": "عضد", "العضد": "عضد", "ضد": "عضد", "الضد": "عضد",
+  "زاني": "زاني", "الزاني": "زاني", "زانية": "زاني", "الزانية": "زاني", "زان": "زاني", "الزنى": "زاني", "الزنا": "زاني", "يزنون": "زاني", "يزني": "زاني"
 };
 function searchWord(q) {
   q = (q || "").trim();
@@ -154,7 +182,7 @@ function searchWord(q) {
 }
 
 // تلوين كلمة عربي في الآيات: راء وباء بالأحمر (حروف الأمر الكوني ربي)،
-// وعين بالذهبي (حرف حركة)، وباقي الحروف أسود. التلوين حسب دور الحرف في الكلمة،
+// وعين بالأخضر (حرف حركة)، وباقي الحروف أسود. التلوين حسب دور الحرف في الكلمة،
 // ولا يلوَّن حرف عين في كلمات أخرى مثل تعقلون أو علم.
 const DIACRITICS = new Set();
 for (let c = 0x064B; c < 0x0660; c++) DIACRITICS.add(String.fromCodePoint(c));
@@ -170,7 +198,14 @@ const COLOR_PATTERNS = [
   { pat: "عربي", cols: ["move", "imp", "imp", ""] },
   { pat: "اعراب", cols: ["", "move", "imp", "", "imp"] },
   { pat: "اعجمي", cols: ["", "move", "imp", "imp", ""] },
-  { pat: "عرب", cols: ["move", "imp", "imp"] }
+  { pat: "عرب", cols: ["move", "imp", "imp"] },
+  { pat: "الزاني", cols: ["", "", "imp", "imp", "", ""] },
+  { pat: "الزانية", cols: ["", "", "imp", "imp", "", "", ""] },
+  { pat: "زانية", cols: ["imp", "imp", "", "", ""] },
+  { pat: "زاني", cols: ["imp", "imp", "", ""] },
+  { pat: "يزنون", cols: ["", "imp", "imp", "", ""] },
+  { pat: "الزنى", cols: ["", "", "imp", "imp", ""] },
+  { pat: "زان", cols: ["imp", "imp", ""] }
 ];
 function colorVerse(text) {
   const toks = [];
@@ -194,14 +229,19 @@ function colorVerse(text) {
   return toks.map((t, idx) => {
     const s = t[0] + t[1];
     if (colors[idx] === "imp") return '<span class="imp-red">' + s + "</span>";
-    if (colors[idx] === "move") return '<span class="move-gold">' + s + "</span>";
+    if (colors[idx] === "move") return '<span class="move-green">' + s + "</span>";
     return s;
   }).join("");
 }
 
-function versesHtml(verses) {
+function versesHtml(verses, word) {
   if (!verses || !verses.length) return "";
-  let h = "<h3>آيات أسرة عربي — 22 آية</h3><p class=\"muted\">التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-gold\">عين بالذهبي</span> — حرف حركة.</p><ol class=\"verse-list\">";
+  let h;
+  if (word === "زاني") {
+    h = "<h3>آيات الزاني والزانية — 4 آيات موثّقة</h3><p class=\"muted\">التلوين: <span class=\"imp-red\">زاي ونون بالأحمر</span> — حروف الأمر الكوني زن، وباقي الحروف أسود.</p><ol class=\"verse-list\">";
+  } else {
+    h = "<h3>آيات أسرة عربي — 22 آية</h3><p class=\"muted\">التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-green\">عين بالأخضر</span> — حرف حركة.</p><ol class=\"verse-list\">";
+  }
   for (const v of verses) {
     h += "<li><strong>" + v.surah + " " + v.ayah + "</strong><p>" + colorVerse(v.text) + "</p></li>";
   }
@@ -219,7 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (r.status === "pending") {
       out.innerHTML = "<div class='card'><strong>" + r.word + "</strong><p>" + r.note + "</p></div>";
     } else {
-      out.innerHTML = "<div class='card'><h2>" + r.word + "</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span></p><p>الميزان: " + r.balance + "</p><p>" + r.count + "</p><p class='muted'>المصدر: " + r.source + "</p>" + versesHtml(r.verses) + "</div>";
+      out.innerHTML = "<div class='card'><h2>" + r.word + "</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span></p><p>الميزان: " + r.balance + "</p><p>" + r.count + "</p><p class='muted'>المصدر: " + r.source + "</p>" + versesHtml(r.verses, r.word) + "</div>";
     }
   });
 });
