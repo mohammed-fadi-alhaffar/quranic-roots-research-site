@@ -27,7 +27,7 @@ if (!/^https:\/\/[A-Za-z0-9.-]+$/.test(siteUrl)) {
   process.exit(1);
 }
 
-const pages = ["", "search.html", "root.html?root=ربي", "root.html?root=ضد", "researcher.html", "about.html"];
+const pages = ["", "search.html", "root.html?root=ربي", "root.html?root=ضد", "researcher.html", "about.html", "donate.html"];
 const sitemap =
   `<?xml version="1.0" encoding="UTF-8"?>\n` +
   `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
