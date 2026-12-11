@@ -53,6 +53,11 @@
 <p class="qa-meta">سأل: إيهاب عمر</p>
 <p class="qa-pending">بانتظار إجابة الباحث…</p>
 </div>
+<div class="qa-item">
+<p class="qa-q"><strong>السؤال:</strong> مرحبا شو معنى غير في تالية الفاتحه غير المعصوب عليهم؟</p>
+<p class="qa-meta">سأل: إيهاب عمر</p>
+<p class="qa-pending">بانتظار إجابة الباحث…</p>
+</div>
 </section>
 </main>
 <footer>الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار</footer>
@@ -63,6 +68,15 @@ if (new URLSearchParams(location.search).get("sent") === "1") {
   var form = document.querySelector(".ask-form");
   if (form) form.hidden = true;
   note.scrollIntoView();
+}
+// عند الضغط على الإرسال يتعطل الزر وتظهر «جارٍ الإرسال…» حتى لا يكبس
+// الزائر عدة مرات وهو ينتظر رد FormSubmit البطيء أحياناً.
+var askForm = document.querySelector(".ask-form");
+if (askForm) {
+  askForm.addEventListener("submit", function () {
+    var btn = askForm.querySelector("button[type='submit']");
+    if (btn) { btn.disabled = true; btn.textContent = "جارٍ إرسال سؤالك…"; }
+  });
 }
 </script>
 </body>
