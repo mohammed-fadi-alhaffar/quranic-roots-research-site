@@ -219,6 +219,9 @@ a { color: var(--green-dark); }
 .search-modes label { font-weight: 800; }
 /* نقطة الدويرة المحددة بنفس الأزرق، حتى يتطابق لونها مع لون اسمي الخيارين في الملخص */
 .search-modes input[type="radio"] { accent-color: #1a73e8; }
+/* سهم العودة في أعلى صفحة البحث */
+.back-link { margin: .25rem 0 .75rem; }
+.back-link a { color: var(--green); font-weight: 800; text-decoration: none; }
 /* اسما الخيارين في الملخص بالأزرق مثل نقطة الدويرة المحددة، دائماً */
 .opt-blue { color: #1a73e8; }
 /* نص الملخص سميك مثل نص الخيارين فوقه */
