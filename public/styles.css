@@ -213,3 +213,14 @@ a { color: var(--green-dark); }
 .imp-red { color: #c0392b; font-weight: 700; }
 .move-green { color: #1e6b4a; font-weight: 700; border-bottom: 2px dotted #1e6b4a; }
 .verse-list li p { font-size: 1.15rem; line-height: 2; }
+
+/* بطاقات الآيات: كل آية في مستطيل زهري لحالها، منفصلة عن التي بعدها،
+   بدائرة خضراء برقم الآية في أولها، ودائرة برقمها في آخرها،
+   وخط الآية أكبر وأعرض من الخط العادي. */
+.verse-list { list-style: none; padding: 0; margin: 0; }
+.verse-card { background: var(--bg-soft); border: 1px solid #f3d9de; border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+.verse-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.verse-num { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 800; font-size: 1.05rem; flex: none; }
+.verse-surah { font-weight: 800; color: var(--green-dark); font-size: 1.05rem; }
+.verse-text { font-size: 1.35rem; font-weight: 600; line-height: 2.1; margin: 0; color: var(--ink); }
+.verse-end-num { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 6px; border-radius: 50%; border: 2px solid var(--green); color: var(--green-dark); font-weight: 800; font-size: 1.05rem; margin-inline-start: 10px; vertical-align: middle; }

@@ -1164,32 +1164,41 @@ function searchWord(q) {
 // ودخول حروف الجر) يضاف تدريجياً مع الباحث، كلمة بعد كلمة.
 function genericSearch(q) {
   if (typeof QURAN_DATA === "undefined" || typeof SURAH_NAMES === "undefined") return null;
-  const qn = stemWord(stripWord(q));
-  if (qn.length < 2) return { word: q, verses: [], occ: 0, tooShort: true };
+  const qRoot = rootOf(q, false); // جذر كلمة البحث نفسها: التاء فيها أصلية (تراب ← ترب)
+  if (qRoot.length < 2) return { word: q, root: qRoot, verses: [], occ: 0, forms: [], tooShort: true };
   const verses = [];
+  const forms = new Map();
   let occ = 0;
   for (const row of QURAN_DATA) {
     const text = row[2];
     let found = false;
     for (const tok of text.split(" ")) {
-      if (tokenMatches(tok, qn)) { occ++; found = true; }
+      if (tokenMatches(tok, qRoot)) {
+        occ++; found = true;
+        const f = stripWord(tok);
+        if (!forms.has(f)) forms.set(f, tok);
+      }
     }
     if (found) verses.push({ surah: SURAH_NAMES[row[0] - 1], surah_number: row[0], ayah: row[1], text: text });
   }
-  return { word: q, verses: verses, occ: occ };
+  return { word: q, root: qRoot, verses: verses, occ: occ, forms: [...forms.keys()] };
 }
-function colorGenericVerse(text, q) {
-  const qn = stemWord(stripWord(q));
-  return text.split(" ").map(tok => tokenMatches(tok, qn) ? '<span class="imp-red">' + tok + "</span>" : tok).join(" ");
+function colorGenericVerse(text, qRoot) {
+  return text.split(" ").map(tok => tokenMatches(tok, qRoot) ? '<span class="imp-red">' + tok + "</span>" : tok).join(" ");
+}
+function genericListHtml(g) {
+  let h = "<h3>آيات أسرة «" + g.word + "» — " + g.verses.length + " آية (" + g.occ + " مرة) من القرآن كاملاً</h3><p>المنهج الجزري: كل مشتقات الجذر الثلاثي «" + g.root + "» — تظهر معاً في مكان واحد.</p>";
+  if (g.forms.length) h += "<p>الأشكال الواردة: " + g.forms.slice(0, 40).join("، ") + (g.forms.length > 40 ? "، وغيرها" : "") + ".</p>";
+  h += "<p class=\"muted\">التلوين: <span class='imp-red'>الكلمة كلها بالأحمر</span> — كل كلمة من مشتقات الجذر تتلون كاملة.</p><ol class='verse-list'>";
+  for (const v of g.verses) {
+    h += verseItemHtml(v, colorGenericVerse(v.text, g.root));
+  }
+  return h + "</ol><p class='muted'>نصوص الآيات من النص العثماني كاملاً (6236 آية).</p>";
 }
 function genericVersesHtml(r) {
   if (r.tooShort) return "<div class='card'><strong>" + r.word + "</strong><p>اكتب كلمة من حرفين على الأقل للبحث في القرآن كاملاً.</p></div>";
-  if (!r.verses.length) return "<div class='card'><strong>" + r.word + "</strong><p>لا توجد آية في القرآن فيها هذه الكلمة.</p></div>";
-  let h = "<div class='card'><h2>آيات فيها كلمة «" + r.word + "» — " + r.verses.length + " آية (" + r.occ + " مرة) من القرآن كاملاً</h2><p>التلوين: <span class='imp-red'>الكلمة كلها بالأحمر</span> — كل كلمة فيها «" + r.word + "» تتلون كاملة.</p><p class='muted'>بحث عام في كل القرآن: كل آية وردت فيها هذه الكلمة. تحليل الأسرة الكونية لهذه الكلمة (الأمر والميزان ودخول حروف الجر) يضاف تدريجياً مع الباحث، كلمة بعد كلمة.</p><ol class='verse-list'>";
-  for (const v of r.verses) {
-    h += "<li><strong>" + v.surah + " " + v.ayah + "</strong><p>" + colorGenericVerse(v.text, r.word) + "</p></li>";
-  }
-  return h + "</ol><p class='muted'>نصوص الآيات من النص العثماني كاملاً (6236 آية).</p></div>";
+  if (!r.verses.length) return "<div class='card'><strong>" + r.word + "</strong><p>لا توجد آية في القرآن فيها هذه الكلمة أو مشتقاتها.</p></div>";
+  return "<div class='card'>" + genericListHtml(r) + "<p class='muted'>تحليل الأسرة الكونية لهذه الكلمة (الأمر والميزان ودخول حروف الجر) يضاف تدريجياً مع الباحث، كلمة بعد كلمة.</p></div>";
 }
 
 // تلوين كلمة عربي في الآيات: راء وباء بالأحمر (حروف الأمر الكوني ربي)،
@@ -1271,39 +1280,114 @@ const RABB_SUFFIXES = ["ي","نا","ك","كم","هم","ه","ن","ون","ين","�
 const RABB_BASES = ["رب","ارباب","ربنيون","ربنيين","ربيب","ربياني","ربيون","ربيين"];
 function stripWord(w) {
   let s = "";
-  for (const ch of w) {
+  const chars = [...w];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    // ألف تحمل همزة فوقها أو تحتها في النص العثماني (يأمرون، مأوى، أجنة)
+    // هي همزة واحدة، لا ألفاً وهمزة: نكتبها ء فقط.
+    // وقد يفصل بين الألف والهمزة حرف حركة (فتحة أو ضمة)، فنتخطاها.
+    if (ch === "ا" || ch === "ٱ") {
+      let j = i + 1;
+      while (j < chars.length && DIACRITICS.has(chars[j]) && chars[j] !== "\u0654" && chars[j] !== "\u0655") j++;
+      if (j < chars.length && (chars[j] === "\u0654" || chars[j] === "\u0655")) { s += "ء"; i = j; continue; }
+    }
     if (ch === "ٰ") { s += "ا"; continue; } // الألف الخنجرية في النص العثماني هي ألف
+    if ("\u200E\u200F\u061C\uFEFF\u200B".includes(ch)) continue; // علامات اتجاه وتنسيق خفية في آخر بعض الآيات
+    if (ch === "أ" || ch === "إ") { s += "ء"; continue; } // الهمزة تبقى همزة: امرأة ليست أمراً، وأكل ليس كلاً
+    if (ch === "\u0654" || ch === "\u0655") { s += "ء"; continue; } // همزة فوق الألف أو تحتها هي همزة أيضاً
     if (DIACRITICS.has(ch) || ch === "ـ" || ch === "ۦ" || ch === "ۥ" || ch === "ۧ" || ch === "۞" || ch === "۩") continue;
     s += normLetter(ch);
   }
   return s.replace(/ربب/g, "رب");
 }
-// جذر الكلمة بعد إسقاط حروف الجر والزوائد الشائعة في أولها،
-// للبحث العام: السماء ليست ماء، والمغرب من غرب.
-// (لا نسقط السين هنا: سين أول الكلمة حرف أصلي في سماء وسلام وسمع،
-// فإسقاطها كان يحوّل سماء إلى ماء.)
-const GENERIC_PRES = ["وال", "فال", "بال", "لل", "ال", "و", "ف", "ب", "ل", "ك"];
-function stemWord(w) {
-  let s = w;
+// المنهج الجزري: جذر الكلمة الثلاثي.
+// نجرّد الكلمة من السوابق واللواحق، ثم نسقط حرف العلة الزائد
+// في وسط الكلمة الرباعية (قاتل ← قتل، مقتول ← قتل، قتيل ← قتل،
+// قتال ← قتل)، ونفكّ التضعيف (قتتل ← قتل)، ونسقط الهمزة الزائدة
+// (ترائب ← ترب). فيبقى الجذر الثلاثي، فتطابق كل مشتقاته:
+// قتل، يقتل، يقتلون، قاتل، قاتلوا، مقتول، قتيل، القتلى، اقتتلوا.
+const MULTI_PRES = ["وال", "فال", "بال", "لل", "ال", "است"];
+// حروف الجر والعطف المفردة (واو وفاء وباء ولام وكاف): قد تتكدس
+// (وليقتلوا: واو ثم لام ثم ياء)، فتُسقط كلها.
+// والسين لا تُسقط أبداً: سين سماء وسلام وسمع أصلية، وليست سين المستقبل.
+const CLITIC_PRES = ["و", "ف", "ب", "ل", "ك"];
+// زوائد أول الكلمة: تُسقط مرة واحدة فقط في كل كلمة،
+// لأنها قد تكون حرفاً أصلياً من الجذر (التاء في تراب، والميم في ماء).
+const ONCE_PRES = ["أ", "إ", "ي", "ت", "ن", "م", "ا"];
+const ROOT_SUFS = ["ون", "ين", "ات", "ان", "وا", "ها", "هم", "هما", "هن", "نا", "كم", "كن", "تم", "تن", "ك", "ه", "ة", "ي", "ت", "ا", "ى", "و", "ن"];
+function rootOf(w, aggressive) {
+  let s = stripWord(w);
+  if (!s) return "";
+  let onceUsed = false;
   let changed = true;
-  while (changed) {
+  while (changed && s.length > 3) {
     changed = false;
-    for (const pre of GENERIC_PRES) {
-      if (s.startsWith(pre) && s.length > pre.length + 1) { s = s.slice(pre.length); changed = true; break; }
+    for (const pre of MULTI_PRES) {
+      if (s.startsWith(pre) && s.length - pre.length >= 2) { s = s.slice(pre.length); changed = true; break; }
+    }
+    if (changed) continue;
+    if (aggressive) {
+      for (const pre of CLITIC_PRES) {
+        if (s.startsWith(pre) && s.length - pre.length >= 2) { s = s.slice(pre.length); changed = true; break; }
+      }
+      if (changed) continue;
+      // سين المستقبل قبل ياء أو تاء أو نون أو ألف: سيقتل ← يقتل ← قتل.
+      // أما سين سماء وسلام وسمع فأصلية، فلا تُسقط.
+      if (s.startsWith("س") && s.length > 4 && ["ي", "ت", "ن", "ا", "أ", "إ"].includes(s[1])) { s = s.slice(1); changed = true; continue; }
+      if (!onceUsed) {
+        for (const pre of ONCE_PRES) {
+          if (s.startsWith(pre) && s.length - pre.length >= 2) { s = s.slice(pre.length); onceUsed = true; changed = true; break; }
+        }
+      }
     }
   }
-  if (s.startsWith("أ") && s.length > 2) s = s.slice(1);
+  changed = true;
+  while (changed && s.length > 3) {
+    changed = false;
+    for (const suf of ROOT_SUFS) {
+      // حرف العلة في آخر الكلمة إذا كان قبله همزة مباشرة (مأوى ← ماءو)
+      // هو حرف أصلي من الجذر، لا لاحقة: لا نسقطه.
+      if (["و", "ي", "ا", "ى"].includes(suf) && s[s.length - suf.length - 1] === "ء") continue;
+      // التاء المربوطة في آخر كلمة رباعية مبدوءة بهمزة (أجنة ← ءجنة)
+      // لا نسقطها قبل أن تسقط الهمزة أولاً في خطوة التنظيف.
+      if (suf === "ة" && s.length === 4 && s[0] === "ء") continue;
+      if (s.endsWith(suf) && s.length - suf.length >= 2) { s = s.slice(0, s.length - suf.length); changed = true; break; }
+    }
+  }
+  while (s.length > 3) {
+    // ياء زائدة في الكلمة الخماسية: ترائب ← تراب
+    if (s.length === 5 && s[3] === "ي") { s = s.slice(0, 3) + s.slice(4); continue; }
+    // ألف زائدة في الكلمة الخماسية: مغارب ← مغرب، مقاتل ← مقتل
+    if (s.length === 5 && s[2] === "ا") { s = s.slice(0, 2) + s.slice(3); continue; }
+    // ميم المكان والفاعل في الكلمة الرباعية: مغرب ← غرب، مسجد ← سجد، مكتب ← كتب
+    if (s.length === 4 && s[0] === "م") { s = s.slice(1); continue; }
+    // همزة وصل زائدة في الكلمة الرباعية: اضرب ← ضرب، فاقتلوا ← قتل، امرأة ← مرأ
+    if (s.length === 4 && (s[0] === "ا" || s[0] === "أ")) { s = s.slice(1); continue; }
+    if (s.length === 4 && (s[1] === "ا" || s[1] === "و" || s[1] === "ي" || s[2] === "ا" || s[2] === "و" || s[2] === "ي")) {
+      // نفضّل إسقاط حرف العلة في الموضع الثاني (بيوت ← بيت، موزون ← وزن)،
+      // فإن لم يكن فيه حرف علة نسقط حرف العلة في الموضع الأول (قاتل ← قتل).
+      const mid = (s[2] === "ا" || s[2] === "و" || s[2] === "ي") ? 2 : 1;
+      s = s.slice(0, mid) + s.slice(mid + 1);
+      continue;
+    }
+    // همزة أول الكلمة الرباعية إذا لم يسقطها شيء قبلها: أجنة ← جنة، أنفس ← نفس
+    if (s.length === 4 && s[0] === "ء") { s = s.slice(1); continue; }
+    const dd = s.replace(/(.)\1/g, "$1");
+    if (dd.length < s.length) { s = dd; continue; }
+    const hh = s.replace(/[ءئؤ]/g, "");
+    if (hh.length < s.length) { s = hh; continue; }
+    break;
+  }
   return s;
 }
-function tokenMatches(tok, qn) {
-  const stem = stemWord(stripWord(tok));
-  const idx = stem.indexOf(qn);
-  if (idx < 0) return false;
-  if (idx === 0) return true;
-  return "يتنامأ".includes(stem[idx - 1]);
+function tokenMatches(tok, qRoot) {
+  // الكلمة تطابق إذا كان جذرها هو جذر البحث، سواء جُرّدت التاء أم لا:
+  // تقتل من قتل (التاء زائدة)، أما تراب فجذرها ترب (التاء أصلية)،
+  // فلا تدخل رابية (من رب) مع تراب، ولا تدخل السماء مع ماء.
+  return rootOf(tok, true) === qRoot || rootOf(tok, false) === qRoot;
 }
 function rabbCore(w) {
-  w = w.replace(/^ء+/, "");
+  w = w.replace(/ء/g, "ا").replace(/^ء+/, "");
   let changed = true;
   const pres = ["وال","فال","بال","لل","ال","و","ف","ب","ل","ك","س"];
   while (changed) {
@@ -1330,15 +1414,21 @@ function colorRabbVerse(text) {
 function versesRabbHtml() {
   let h = '<h3>آيات أسرة رب — 843 آية موثّقة من النص العثماني</h3><p class="muted">التلوين: <span class="imp-red">الكلمة كلها بالأحمر</span> — كل كلمة من أسرة رب تتلون كاملة، مثل ربانيين وربك وربهم، والكلمات الأخرى مثل ضرب وقرب لا تتلون.</p><p class="muted">العدد الكامل في المصدر (Quranic Arabic Corpus): 980 مرة في 871 آية. هذه القائمة 843 آية موثّقة من النص العثماني، ونكمل الباقي تباعاً.</p><ol class="verse-list">';
   for (const v of VERSES_RABB) {
-    h += '<li><strong>' + v.surah + ' ' + v.ayah + '</strong><p>' + colorRabbVerse(v.text) + '</p></li>';
+    h += verseItemHtml(v, colorRabbVerse(v.text));
   }
   h += '</ol>';
   h += '<h3>ربوة ورابية — من كلمات الرب في المنهج</h3><p class="muted">هاتان الكلمتان من أسرة الرب في المنهج الكوني، وتظهران هنا مع أسرة رب.</p><ol class="verse-list">';
   for (const v of VERSES_RABB_EXTRA) {
-    h += '<li><strong>' + v.surah + ' ' + v.ayah + '</strong><p>' + colorRabbVerse(v.text) + '</p></li>';
+    h += verseItemHtml(v, colorRabbVerse(v.text));
   }
   h += '</ol><p class="muted">نصوص الآيات من مصدر قرآني موثّق (النص العثماني).</p>';
   return h;
+}
+
+// كل آية في مستطيل لحالها: دائرة خضراء برقم الآية في أولها،
+// ودائرة برقمها في آخرها، وخط الآية أكبر وأعرض من الخط العادي.
+function verseItemHtml(v, coloredText) {
+  return '<li class="verse-card"><div class="verse-head"><span class="verse-num">' + v.ayah + '</span><span class="verse-surah">' + v.surah + '</span></div><p class="verse-text">' + coloredText + ' <span class="verse-end-num">' + v.ayah + '</span></p></li>';
 }
 
 
@@ -1346,13 +1436,19 @@ function versesListHtml(verses, heading, legend) {
   if (!verses || !verses.length) return "";
   let h = "<h4>" + heading + "</h4>" + (legend ? "<p class=\"muted\">" + legend + "</p>" : "") + "<ol class=\"verse-list\">";
   for (const v of verses) {
-    h += "<li><strong>" + v.surah + " " + v.ayah + "</strong><p>" + colorVerse(v.text) + "</p></li>";
+    h += verseItemHtml(v, colorVerse(v.text));
   }
   return h + "</ol>";
 }
 function versesHtml(verses, word) {
   if (word === "عربي" && VERIFIED["عربي"].rabb) return versesRabbHtml();
-  if (!verses || !verses.length) return "";
+  if (!verses || !verses.length) {
+    // كلمة موثقة الأمر والميزان لكن بلا قائمة آيات منسقة بعد (مثل عضد):
+    // نعرض آيات جذرها الثلاثي من القرآن كاملاً.
+    const g = genericSearch(word);
+    if (g && g.verses.length) return genericListHtml(g);
+    return "";
+  }
   let h;
   if (word === "زاني") {
     h = "<h3>آيات الزاني والزانية والميزان — 20 آية موثّقة على الأمر زن</h3><p class=\"muted\">التلوين: <span class=\"imp-red\">زاي ونون وحروف الميزان (ألف وواو وياء) بالأحمر</span> — حروف الأمر الكوني زن وحروف ميزانه، وباقي الحروف أسود.</p><ol class=\"verse-list\">";
@@ -1360,7 +1456,7 @@ function versesHtml(verses, word) {
     h = "<h3>آيات أسرة عربي — 22 آية</h3><p class=\"muted\">التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-green\">عين بالأخضر</span> — حرف حركة.</p><ol class=\"verse-list\">";
   }
   for (const v of verses) {
-    h += "<li><strong>" + v.surah + " " + v.ayah + "</strong><p>" + colorVerse(v.text) + "</p></li>";
+    h += verseItemHtml(v, colorVerse(v.text));
   }
   return h + "</ol><p class='muted'>نصوص الآيات من مصدر قرآني موثّق (api.alquran.cloud — النص العثماني).</p>";
 }
