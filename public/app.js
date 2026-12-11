@@ -1468,6 +1468,21 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!form || !input || !out) return;
   const qParam = new URLSearchParams(location.search).get("q");
   if (qParam) { input.value = qParam; setTimeout(() => form.requestSubmit(), 0); }
+  // بعد البحث في صفحة البحث المتقدم نفسها يجب أن يحس الزائر
+  // أن الصفحة انتقلت إلى النتائج، كما يحس بذلك عندما يأتي من الرئيسية:
+  // نقفز به إلى النتائج مباشرة، مع ومضة خفيفة على بطاقة النتائج،
+  // حتى لا يظن أن كلمته لم تعط شيئاً لأنه لم ينزل بالصفحة.
+  function renderResults(html) {
+    out.innerHTML = html;
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
+    const card = out.querySelector(".card");
+    if (card) {
+      card.classList.remove("result-flash");
+      void card.offsetWidth;
+      card.classList.add("result-flash");
+      setTimeout(() => card.classList.remove("result-flash"), 1500);
+    }
+  }
   // من الصفحة الرئيسية: البحث يأخذ الزائر إلى صفحة البحث المتقدم،
   // وهناك يظهر له الخياران (الجذور الثنائية / دخول حروف الجر) ليختار.
   const hasModes = !!document.querySelector("input[name='search-mode']");
@@ -1488,15 +1503,15 @@ document.addEventListener("DOMContentLoaded", () => {
       // للكلمات التي لم يشرح الباحث حروفها الداخلة بعد.
       if (mode === "roots") {
         const g = genericSearch(input.value);
-        if (g) { out.innerHTML = genericVersesHtml(g); return; }
+        if (g) { renderResults(genericVersesHtml(g)); return; }
       }
-      out.innerHTML = "<div class='card'><strong>" + r.word + "</strong><p>" + r.note + "</p></div>";
+      renderResults("<div class='card'><strong>" + r.word + "</strong><p>" + r.note + "</p></div>");
       return;
     }
     if (mode === "movement") {
       const forms = MOVEMENT_FORMS[r.word];
       if (!forms) {
-        out.innerHTML = "<div class='card'><h2>" + r.word + " — مع دخول حروف الجر عليها</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span></p><p>حروف الجر الداخلة على هذا الأمر قيد التحقق بعد، وسيخبرنا الباحث عنها.</p></div>";
+        renderResults("<div class='card'><h2>" + r.word + " — مع دخول حروف الجر عليها</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span></p><p>حروف الجر الداخلة على هذا الأمر قيد التحقق بعد، وسيخبرنا الباحث عنها.</p></div>");
         return;
       }
       let html = "<div class='card'><h2>" + r.word + " — مع دخول حروف الجر عليها</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span>، الميزان: " + r.balance + "</p>";
@@ -1505,9 +1520,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (f.verses) html += versesListHtml(f.verses, "آيات " + f.word, "التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-green\">حرف الحركة الداخل بالأخضر</span>.");
         if (f.extraVerses) html += versesListHtml(f.extraVerses, "آيات محراب", "التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-green\">حاء بالأخضر</span> — حرف جدلي داخل.");
       }
-      out.innerHTML = html + "</div>";
+      renderResults(html + "</div>");
       return;
     }
-    out.innerHTML = "<div class='card'><h2>" + r.word + "</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span></p><p>الميزان: " + r.balance + "</p><p>" + r.count + "</p>" + (r.family ? "<p>" + r.family + "</p>" : "") + "<p class='muted'>المصدر: " + r.source + "</p>" + versesHtml(r.verses, r.word) + "</div>";
+    renderResults("<div class='card'><h2>" + r.word + "</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span></p><p>الميزان: " + r.balance + "</p><p>" + r.count + "</p>" + (r.family ? "<p>" + r.family + "</p>" : "") + "<p class='muted'>المصدر: " + r.source + "</p>" + versesHtml(r.verses, r.word) + "</div>");
   });
 });
