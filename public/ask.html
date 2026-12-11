@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اسأل محمد فادي الحفار — المنهج الكوني القرآني</title>
+<meta name="description" content="ساحة مخصصة للأسئلة عن المنهج الكوني القرآني: اكتب سؤالك، وسيجيبك الباحث محمد فادي الحفار.">
+<meta property="og:title" content="اسأل محمد فادي الحفار — المنهج الكوني القرآني">
+<meta property="og:description" content="ساحة مخصصة للأسئلة عن المنهج الكوني القرآني: اكتب سؤالك، وسيجيبك الباحث محمد فادي الحفار.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+<p class="back-link"><a href="index.html">→ عودة إلى الرئيسية</a></p>
+<section class="hero">
+<div class="mushaf-frame">
+<svg width="180" height="140" viewBox="0 0 200 150" role="img" aria-label="المصحف الشريف على كرسي"><path d="M55 112 L145 142 M145 112 L55 142" fill="none" stroke="#1e6b4a" stroke-width="7" stroke-linecap="round"/><path d="M38 144 H162" fill="none" stroke="#14532d" stroke-width="4" stroke-linecap="round"/><path d="M100 18 C82 6 52 6 32 14 L32 82 C52 74 82 74 100 86 C118 74 148 74 168 82 L168 14 C148 6 118 6 100 18 Z" fill="#fff5f7" stroke="#1e6b4a" stroke-width="2.5"/><path d="M100 18 L100 86" fill="none" stroke="#1e6b4a" stroke-width="2"/><path d="M42 28 H88 M42 40 H88 M42 52 H88 M112 28 H158 M112 40 H158 M112 52 H158" fill="none" stroke="#2e7d5b" stroke-width="1.8"/><circle cx="100" cy="66" r="7" fill="none" stroke="#1e6b4a" stroke-width="1.5"/></svg>
+<p class="mushaf-caption">المصحف الشريف</p>
+</div>
+</section>
+<section class="card">
+<h2>اسأل محمد فادي الحفار</h2>
+<p>هذه ساحة مخصصة للأسئلة عن المنهج الكوني القرآني: اكتب سؤالك هنا، وسيجيبك الباحث محمد فادي الحفار.</p>
+<form class="ask-form" action="https://formsubmit.co/quran.roots@gmail.com" method="POST">
+<input type="hidden" name="_subject" value="سؤال جديد من موقع المنهج الكوني القرآني">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_next" value="https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/ask.html?sent=1">
+<input type="text" name="_honey" style="display:none">
+<label>اسمك (اختياري)
+<input type="text" name="name" autocomplete="name">
+</label>
+<label>بريدك الإلكتروني (اختياري، للرد عليك)
+<input type="email" name="email" autocomplete="email">
+</label>
+<label>سؤالك
+<textarea name="message" rows="5" required></textarea>
+</label>
+<button class="btn" type="submit">أرسل سؤالك</button>
+</form>
+<p class="muted" id="sent-note" hidden>وصل سؤالك، شكراً لك. سيجيبك الباحث محمد فادي الحفار قريباً.</p>
+</section>
+</main>
+<footer>الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار</footer>
+<script>
+if (new URLSearchParams(location.search).get("sent") === "1") {
+  var note = document.getElementById("sent-note");
+  note.hidden = false;
+  note.scrollIntoView();
+}
+</script>
+</body>
+</html>
