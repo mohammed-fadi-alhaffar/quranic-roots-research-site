@@ -168,6 +168,7 @@ def main():
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>try{{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("dark");else if(t==="light")document.documentElement.classList.add("light")}}catch(e){{}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مقالات محمد فادي الحفار — المنهج الكوني القرآني | الباحث محمد فادي الحفار</title>
 <meta name="description" content="جميع مقالات الباحث محمد فادي الحفار في المنهج الكوني القرآني، منقولة كاملة من مدونته: {total} مقالاً من {first_date} إلى {last_date}.">
