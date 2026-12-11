@@ -20,6 +20,15 @@
   --muted: #4b6357;
   --border: #bcd8c6;
   --border-soft: #d9e8dd;
+  --red: #c0392b;
+  --red-dark: #7b1f16;
+  --red-bg: #fff5f5;
+  --red-soft: #fde8e8;
+  --red-border: #c0392b;
+  --warn-bg: #fff3cd;
+  --warn-ink: #7a5b00;
+  --warn-border: #e0c36a;
+  --pink-border: #f3d9de;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -68,7 +77,7 @@ main { max-width: 720px; margin: 0 auto; padding: 1.2rem 1rem 3rem; display: fle
   outline-offset: 6px;
   border-radius: 6px;
   padding: 1rem 1.6rem .6rem;
-  background: #ffffff;
+  background: var(--card);
 }
 .hero svg { display: block; margin: 0 auto; }
 .hero .mushaf-caption { color: var(--green-dark); font-weight: 700; margin: .6rem 0 0; }
@@ -92,8 +101,8 @@ section { margin: 0; }
 .card h2 { color: var(--green-dark); margin-top: 0; border-bottom: 1px solid var(--border-soft); padding-bottom: .4rem; }
 .card h3 { color: var(--green-dark); margin-bottom: .2rem; }
 /* شريط البحث البيضاوي كما في المرجع: حقل أبيض مع زر أخضر دائري. */
-.search-bar { display: flex; gap: .5rem; align-items: stretch; background: #fff; border: 2px solid var(--green); border-radius: 999px; padding: .35rem .35rem .35rem 1rem; }
-.search-bar input[type="search"] { flex: 1; border: 0; background: transparent; color: #111; padding: .5rem .2rem; font-size: 1.1rem; min-width: 0; }
+.search-bar { display: flex; gap: .5rem; align-items: stretch; background: var(--card); border: 2px solid var(--green); border-radius: 999px; padding: .35rem .35rem .35rem 1rem; }
+.search-bar input[type="search"] { flex: 1; border: 0; background: transparent; color: var(--ink); padding: .5rem .2rem; font-size: 1.1rem; min-width: 0; }
 .search-bar input[type="search"]:focus { outline: none; }
 .search-bar button { border-radius: 999px; padding: .6rem 1.3rem; }
 /* بطاقات الإحصاءات: شبكة، والرقم الأخضر الكبير أولاً ثم الوصف. */
@@ -143,7 +152,7 @@ input[type="search"], input[type="text"] {
   border: 1px solid var(--green);
   border-radius: 8px;
   font-family: inherit;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
 }
 input[type="search"]::placeholder, input[type="text"]::placeholder { color: var(--muted); }
@@ -210,9 +219,9 @@ a { color: var(--green-dark); }
 }
 
 /* تلوين حروف الأمر الكوني وحرف الحركة في الآيات */
-.imp-red { color: #c0392b; font-weight: 700; }
+.imp-red { color: var(--red); font-weight: 700; }
 /* كلمتا الوزن في خياري البحث: أحمر وسميك لتوضيحهما */
-.pattern-red { color: #c0392b; font-weight: 900; }
+.pattern-red { color: var(--red); font-weight: 900; }
 /* كل نص خياري البحث سميك لسهولة القراءة، والأحمر للكلمتين فقط.
    والخياران فوق بعضهما دائماً: كل دائرة في سطر لحالها، بالطول وبالعرض */
 .search-modes { display: flex; flex-direction: column; gap: 0.6rem; }
@@ -221,17 +230,17 @@ a { color: var(--green-dark); }
 .search-modes input[type="radio"] { accent-color: #1a73e8; }
 /* نموذج الأسئلة */
 .ask-form label { display: block; font-weight: 700; margin: .75rem 0; }
-.ask-form input[type="text"], .ask-form input[type="email"], .ask-form textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem .8rem; border: 2px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 1rem; background: #fff; color: #111; box-sizing: border-box; }
+.ask-form input[type="text"], .ask-form input[type="email"], .ask-form textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem .8rem; border: 2px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 1rem; background: var(--card); color: var(--ink); box-sizing: border-box; }
 .ask-form textarea { resize: vertical; }
 /* رسالة تأكيد كبيرة وواضحة بعد إرسال السؤال: تظهر دغري بدل النموذج */
-.sent-confirm { background: #e8f5ee; border: 2px solid #1e6b4a; border-radius: 14px; padding: 1.4rem 1rem; text-align: center; margin-bottom: 1rem; }
-.sent-confirm p { font-size: 1.25rem; font-weight: 800; color: #14532d; margin: .4rem 0; }
-.sent-check { width: 3rem; height: 3rem; line-height: 3rem; border-radius: 50%; background: #1e6b4a; color: #fff; font-size: 1.8rem; font-weight: 900; margin: 0 auto .5rem; }
+.sent-confirm { background: var(--green-pale); border: 2px solid var(--green); border-radius: 14px; padding: 1.4rem 1rem; text-align: center; margin-bottom: 1rem; }
+.sent-confirm p { font-size: 1.25rem; font-weight: 800; color: var(--green-dark); margin: .4rem 0; }
+.sent-check { width: 3rem; height: 3rem; line-height: 3rem; border-radius: 50%; background: var(--green); color: #fff; font-size: 1.8rem; font-weight: 900; margin: 0 auto .5rem; }
 /* قسم الأسئلة والأجوبة المنشورة تحت النموذج */
 .qa-item { border-top: 2px solid var(--border); padding-top: 1rem; margin-top: 1rem; }
 .qa-q { font-size: 1.15rem; font-weight: 700; }
-.qa-meta { color: #555; }
-.qa-pending { display: inline-block; background: #fff3cd; color: #7a5b00; border: 1px solid #e0c36a; border-radius: 999px; padding: .2rem .8rem; font-weight: 700; }
+.qa-meta { color: var(--muted); }
+.qa-pending { display: inline-block; background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-border); border-radius: 999px; padding: .2rem .8rem; font-weight: 700; }
 /* سهم العودة في أعلى صفحة البحث */
 .back-link { margin: .25rem 0 .75rem; }
 .back-link a { color: var(--green); font-weight: 800; text-decoration: none; }
@@ -241,19 +250,19 @@ a { color: var(--green-dark); }
 .summary-text { font-weight: 800; }
 /* بعد البحث تختفي فقرتا الشرح، فتظهر الآيات دغري تحت صندوق البحث */
 .searched .summary-text { display: none; }
-.move-green { color: #1e6b4a; font-weight: 700; border-bottom: 2px dotted #1e6b4a; }
+.move-green { color: var(--green); font-weight: 700; border-bottom: 2px dotted var(--green); }
 .verse-list li p { font-size: 1.15rem; line-height: 2; }
 
 /* بطاقات الآيات: كل آية في مستطيل زهري لحالها، منفصلة عن التي بعدها،
    بدائرة خضراء برقم الآية في أولها، ودائرة برقمها في آخرها،
    وخط الآية أكبر وأعرض من الخط العادي. */
 .verse-list { list-style: none; padding: 0; margin: 0; }
-.verse-card { background: var(--bg-soft); border: 1px solid #f3d9de; border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+.verse-card { background: var(--bg-soft); border: 1px solid var(--pink-border); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
 /* بطاقة الزبانية: خلفية حمراء مختلفة عن باقي الآيات، لأنها تصحيح تنقيط من الباحث */
-.zabaniya-card { background: #fff5f5; border: 2px solid #c0392b; border-radius: 14px; padding: 14px 16px; margin: 20px 0; }
-.zabaniya-card h3 { color: #7b1f16; }
-.verse-card-special { background: #fde8e8; border: 2px solid #c0392b; }
-.zabaniya-note { font-weight: 700; color: #7b1f16; line-height: 1.9; }
+.zabaniya-card { background: var(--red-bg); border: 2px solid var(--red-border); border-radius: 14px; padding: 14px 16px; margin: 20px 0; }
+.zabaniya-card h3 { color: var(--red-dark); }
+.verse-card-special { background: var(--red-soft); border: 2px solid var(--red-border); }
+.zabaniya-note { font-weight: 700; color: var(--red-dark); line-height: 1.9; }
 .zabaniya-link a { font-weight: 800; }
 .verse-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .verse-num { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 800; font-size: 1.05rem; flex: none; }
@@ -263,5 +272,41 @@ a { color: var(--green-dark); }
 
 /* ومضة النتائج: بعد البحث في صفحة البحث المتقدم تقفز الصفحة إلى النتائج،
    وتومض بطاقة النتائج ومضة خفيفة، كأنها صفحة جديدة. */
-@keyframes resultFlash { 0% { background: #e6f4ec; box-shadow: 0 0 0 3px #1e6b4a; } 100% { background: #fff; box-shadow: none; } }
+@keyframes resultFlash { 0% { background: var(--green-pale); box-shadow: 0 0 0 3px var(--green); } 100% { background: var(--card); box-shadow: none; } }
 .result-flash { animation: resultFlash 1.5s ease; }
+
+/* الوضع الليلي (من اقتراح أبو مهند): ألوان داكنة مريحة للقراءة ليلاً.
+   يُفعَّل بزر «الوضع الليلي» ويُحفظ اختيار الزائر في جهازه فقط،
+   أو تلقائياً لمن هاتفه على الوضع الداكن. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --green: #57b585; --green-dark: #a8d8b9; --green-mid: #6fbf8f;
+    --green-light: #1d3a2a; --green-pale: #16281f;
+    --bg: #121a15; --bg-soft: #1a2a21; --card: #1e2f26;
+    --ink: #e8f0e9; --muted: #a9bfae; --border: #2e4a38; --border-soft: #243d2e;
+    --red: #ff9d9d; --red-dark: #ffb4ab; --red-bg: #2a1512; --red-soft: #3a1d1d; --red-border: #e57373;
+    --warn-bg: #3a2f10; --warn-ink: #ffd97a; --warn-border: #8a6d2f; --pink-border: #4a2a2e;
+  }
+}
+html.dark {
+    --green: #57b585; --green-dark: #a8d8b9; --green-mid: #6fbf8f;
+    --green-light: #1d3a2a; --green-pale: #16281f;
+    --bg: #121a15; --bg-soft: #1a2a21; --card: #1e2f26;
+    --ink: #e8f0e9; --muted: #a9bfae; --border: #2e4a38; --border-soft: #243d2e;
+    --red: #ff9d9d; --red-dark: #ffb4ab; --red-bg: #2a1512; --red-soft: #3a1d1d; --red-border: #e57373;
+    --warn-bg: #3a2f10; --warn-ink: #ffd97a; --warn-border: #8a6d2f; --pink-border: #4a2a2e;
+}
+html.light {
+    --green: #1e6b4a; --green-dark: #14532d; --green-mid: #2e7d5b;
+    --green-light: #d9ede2; --green-pale: #e6f4ec;
+    --bg: #fdf2f4; --bg-soft: #fff5f7; --card: #ffffff;
+    --ink: #14261c; --muted: #4b6357; --border: #bcd8c6; --border-soft: #d9e8dd;
+    --red: #c0392b; --red-dark: #7b1f16; --red-bg: #fff5f5; --red-soft: #fde8e8; --red-border: #c0392b;
+    --warn-bg: #fff3cd; --warn-ink: #7a5b00; --warn-border: #e0c36a; --pink-border: #f3d9de;
+}
+.mode-row { display: flex; gap: .5rem; flex-wrap: wrap; margin: .6rem 0 0; }
+.mode-btn { background: transparent; border: 2px solid var(--green); color: var(--green-dark); border-radius: 999px; padding: .4rem 1.1rem; font-size: .95rem; }
+.mode-btn:hover { background: var(--green-pale); }
+nav .mode-btn { padding: .25rem .7rem; }
+/* تنويه صغير قدام آية النور: كلمة «نور» بتشكيلها لا تصلح عند الباحث. */
+.verse-note { background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red-dark); font-weight: 700; border-radius: 10px; padding: .5rem .8rem; margin: .6rem 0 0; line-height: 1.9; }
