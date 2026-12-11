@@ -213,6 +213,8 @@ a { color: var(--green-dark); }
 .imp-red { color: #c0392b; font-weight: 700; }
 /* كلمتا الوزن في خياري البحث: أحمر وسميك لتوضيحهما */
 .pattern-red { color: #c0392b; font-weight: 900; }
+/* كل نص خياري البحث سميك لسهولة القراءة، والأحمر للكلمتين فقط */
+.search-modes label { font-weight: 800; }
 .move-green { color: #1e6b4a; font-weight: 700; border-bottom: 2px dotted #1e6b4a; }
 .verse-list li p { font-size: 1.15rem; line-height: 2; }
 
