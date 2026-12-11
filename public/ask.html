@@ -19,9 +19,15 @@
 </div>
 </section>
 <section class="card">
+<div class="sent-confirm" id="sent-note" hidden>
+<div class="sent-check">✓</div>
+<p><strong>تم إرسال رسالتك، شكراً لك.</strong></p>
+<p>سيجيبك الباحث محمد فادي الحفار قريباً.</p>
+<p><a href="ask.html">أرسل سؤالاً آخر ←</a></p>
+</div>
 <h2>اسأل محمد فادي الحفار</h2>
 <p>هذه ساحة مخصصة للأسئلة عن المنهج الكوني القرآني: اكتب سؤالك هنا، وسيجيبك الباحث محمد فادي الحفار.</p>
-<form class="ask-form" action="https://formsubmit.co/quran.roots@gmail.com" method="POST">
+<form class="ask-form" action="https://formsubmit.co/8c275967c12ba9d380f6a86345b89500" method="POST">
 <input type="hidden" name="_subject" value="سؤال جديد من موقع المنهج الكوني القرآني">
 <input type="hidden" name="_template" value="table">
 <input type="hidden" name="_captcha" value="false">
@@ -38,7 +44,6 @@
 </label>
 <button class="btn" type="submit">أرسل سؤالك</button>
 </form>
-<p class="muted" id="sent-note" hidden>وصل سؤالك، شكراً لك. سيجيبك الباحث محمد فادي الحفار قريباً.</p>
 </section>
 </main>
 <footer>الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار</footer>
@@ -46,6 +51,8 @@
 if (new URLSearchParams(location.search).get("sent") === "1") {
   var note = document.getElementById("sent-note");
   note.hidden = false;
+  var form = document.querySelector(".ask-form");
+  if (form) form.hidden = true;
   note.scrollIntoView();
 }
 </script>
