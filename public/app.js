@@ -1515,6 +1515,9 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       let html = "<div class='card'><h2>" + r.word + " — مع دخول حروف الجر عليها</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span>، الميزان: " + r.balance + "</p>";
+      if (r.word === "رب") {
+        html += "<p>يدخل على كلمة «رب» الكثير من حروف الحركة، مثل العين والحاء والجيم وغيرها، وسنبدأ بها بالترتيب الأبجدي للحروف، حرفاً حرفاً.</p>";
+      }
       for (const f of forms) {
         html += "<h3>دخول حرف " + f.letter + ": " + f.word + "</h3><p>" + f.note + "</p><p>" + f.count + "</p>";
         if (f.verses) html += versesListHtml(f.verses, "آيات " + f.word, "التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-green\">حرف الحركة الداخل بالأخضر</span>.");
