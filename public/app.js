@@ -1157,6 +1157,41 @@ function searchWord(q) {
   return { word: q, status: "pending", note: "هذه الكلمة قيد التحقق بعد، ولم تُوثَّق أعدادها أو آياتها في هذه المرحلة." };
 }
 
+// البحث العام في القرآن كاملاً (الخيار الأول):
+// أي كلمة يكتبها الزائر يبحث عنها في كل آيات القرآن (6236 آية)،
+// وتظهر كل آية وردت فيها الكلمة، والكلمة كلها بالأحمر.
+// هذا بحث عام بالكلمة، وتحليل الأسرة الكونية للكلمة (الأمر والميزان
+// ودخول حروف الجر) يضاف تدريجياً مع الباحث، كلمة بعد كلمة.
+function genericSearch(q) {
+  if (typeof QURAN_DATA === "undefined" || typeof SURAH_NAMES === "undefined") return null;
+  const qn = stemWord(stripWord(q));
+  if (qn.length < 2) return { word: q, verses: [], occ: 0, tooShort: true };
+  const verses = [];
+  let occ = 0;
+  for (const row of QURAN_DATA) {
+    const text = row[2];
+    let found = false;
+    for (const tok of text.split(" ")) {
+      if (tokenMatches(tok, qn)) { occ++; found = true; }
+    }
+    if (found) verses.push({ surah: SURAH_NAMES[row[0] - 1], surah_number: row[0], ayah: row[1], text: text });
+  }
+  return { word: q, verses: verses, occ: occ };
+}
+function colorGenericVerse(text, q) {
+  const qn = stemWord(stripWord(q));
+  return text.split(" ").map(tok => tokenMatches(tok, qn) ? '<span class="imp-red">' + tok + "</span>" : tok).join(" ");
+}
+function genericVersesHtml(r) {
+  if (r.tooShort) return "<div class='card'><strong>" + r.word + "</strong><p>اكتب كلمة من حرفين على الأقل للبحث في القرآن كاملاً.</p></div>";
+  if (!r.verses.length) return "<div class='card'><strong>" + r.word + "</strong><p>لا توجد آية في القرآن فيها هذه الكلمة.</p></div>";
+  let h = "<div class='card'><h2>آيات فيها كلمة «" + r.word + "» — " + r.verses.length + " آية (" + r.occ + " مرة) من القرآن كاملاً</h2><p>التلوين: <span class='imp-red'>الكلمة كلها بالأحمر</span> — كل كلمة فيها «" + r.word + "» تتلون كاملة.</p><p class='muted'>بحث عام في كل القرآن: كل آية وردت فيها هذه الكلمة. تحليل الأسرة الكونية لهذه الكلمة (الأمر والميزان ودخول حروف الجر) يضاف تدريجياً مع الباحث، كلمة بعد كلمة.</p><ol class='verse-list'>";
+  for (const v of r.verses) {
+    h += "<li><strong>" + v.surah + " " + v.ayah + "</strong><p>" + colorGenericVerse(v.text, r.word) + "</p></li>";
+  }
+  return h + "</ol><p class='muted'>نصوص الآيات من النص العثماني كاملاً (6236 آية).</p></div>";
+}
+
 // تلوين كلمة عربي في الآيات: راء وباء بالأحمر (حروف الأمر الكوني ربي)،
 // وعين بالأخضر (حرف حركة)، وباقي الحروف أسود. التلوين حسب دور الحرف في الكلمة،
 // ولا يلوَّن حرف عين في كلمات أخرى مثل تعقلون أو علم.
@@ -1237,10 +1272,35 @@ const RABB_BASES = ["رب","ارباب","ربنيون","ربنيين","ربيب"
 function stripWord(w) {
   let s = "";
   for (const ch of w) {
+    if (ch === "ٰ") { s += "ا"; continue; } // الألف الخنجرية في النص العثماني هي ألف
     if (DIACRITICS.has(ch) || ch === "ـ" || ch === "ۦ" || ch === "ۥ" || ch === "ۧ" || ch === "۞" || ch === "۩") continue;
     s += normLetter(ch);
   }
   return s.replace(/ربب/g, "رب");
+}
+// جذر الكلمة بعد إسقاط حروف الجر والزوائد الشائعة في أولها،
+// للبحث العام: السماء ليست ماء، والمغرب من غرب.
+// (لا نسقط السين هنا: سين أول الكلمة حرف أصلي في سماء وسلام وسمع،
+// فإسقاطها كان يحوّل سماء إلى ماء.)
+const GENERIC_PRES = ["وال", "فال", "بال", "لل", "ال", "و", "ف", "ب", "ل", "ك"];
+function stemWord(w) {
+  let s = w;
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const pre of GENERIC_PRES) {
+      if (s.startsWith(pre) && s.length > pre.length + 1) { s = s.slice(pre.length); changed = true; break; }
+    }
+  }
+  if (s.startsWith("أ") && s.length > 2) s = s.slice(1);
+  return s;
+}
+function tokenMatches(tok, qn) {
+  const stem = stemWord(stripWord(tok));
+  const idx = stem.indexOf(qn);
+  if (idx < 0) return false;
+  if (idx === 0) return true;
+  return "يتنامأ".includes(stem[idx - 1]);
 }
 function rabbCore(w) {
   w = w.replace(/^ء+/, "");
@@ -1326,6 +1386,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const r = searchWord(input.value);
     if (!r) { out.textContent = ""; return; }
     if (r.status === "pending") {
+      // الخيار الأول: أي كلمة من القرآن تُبحث في النص كاملاً،
+      // والكلمة كلها تتلون بالأحمر. الخيار الثاني يبقى قيد التحقق
+      // للكلمات التي لم يشرح الباحث حروفها الداخلة بعد.
+      if (mode === "roots") {
+        const g = genericSearch(input.value);
+        if (g) { out.innerHTML = genericVersesHtml(g); return; }
+      }
       out.innerHTML = "<div class='card'><strong>" + r.word + "</strong><p>" + r.note + "</p></div>";
       return;
     }
