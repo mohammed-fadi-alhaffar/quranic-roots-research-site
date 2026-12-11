@@ -223,4 +223,4 @@ a { color: var(--green-dark); }
 .verse-num { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 800; font-size: 1.05rem; flex: none; }
 .verse-surah { font-weight: 800; color: var(--green-dark); font-size: 1.05rem; }
 .verse-text { font-size: 1.35rem; font-weight: 600; line-height: 2.1; margin: 0; color: var(--ink); }
-.verse-end-num { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 6px; border-radius: 50%; border: 2px solid var(--green); color: var(--green-dark); font-weight: 800; font-size: 1.05rem; margin-inline-start: 10px; vertical-align: middle; }
+.verse-star { color: var(--green); font-size: 1.5rem; font-weight: 700; }

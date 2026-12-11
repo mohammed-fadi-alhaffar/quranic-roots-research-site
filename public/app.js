@@ -1425,10 +1425,11 @@ function versesRabbHtml() {
   return h;
 }
 
-// كل آية في مستطيل لحالها: دائرة خضراء برقم الآية في أولها،
-// ودائرة برقمها في آخرها، وخط الآية أكبر وأعرض من الخط العادي.
+// كل آية في مستطيل لحالها: الرقم مكتوب مرة واحدة فقط فوق،
+// مع اسم السورة (الكهف 17)، ونجمة في أول الآية ونجمة في آخرها،
+// وخط الآية أكبر وأعرض من الخط العادي.
 function verseItemHtml(v, coloredText) {
-  return '<li class="verse-card"><div class="verse-head"><span class="verse-num">' + v.ayah + '</span><span class="verse-surah">' + v.surah + '</span></div><p class="verse-text">' + coloredText + ' <span class="verse-end-num">' + v.ayah + '</span></p></li>';
+  return '<li class="verse-card"><div class="verse-head"><span class="verse-num">' + v.ayah + '</span><span class="verse-surah">' + v.surah + '</span></div><p class="verse-text"><span class="verse-star">۝</span> ' + coloredText + ' <span class="verse-star">۝</span></p></li>';
 }
 
 
