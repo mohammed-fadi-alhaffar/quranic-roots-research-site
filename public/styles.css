@@ -217,6 +217,12 @@ a { color: var(--green-dark); }
    والخياران فوق بعضهما دائماً: كل دائرة في سطر لحالها، بالطول وبالعرض */
 .search-modes { display: flex; flex-direction: column; gap: 0.6rem; }
 .search-modes label { font-weight: 800; }
+/* نقطة الدويرة المحددة بنفس الأزرق، حتى يتطابق لونها مع لون اسمي الخيارين في الملخص */
+.search-modes input[type="radio"] { accent-color: #1a73e8; }
+/* اسما الخيارين في الملخص بالأزرق مثل نقطة الدويرة المحددة، دائماً */
+.opt-blue { color: #1a73e8; }
+/* نص الملخص سميك مثل نص الخيارين فوقه */
+.summary-text { font-weight: 800; }
 .move-green { color: #1e6b4a; font-weight: 700; border-bottom: 2px dotted #1e6b4a; }
 .verse-list li p { font-size: 1.15rem; line-height: 2; }
 
