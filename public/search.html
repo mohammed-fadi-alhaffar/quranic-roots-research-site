@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>try{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("dark");else if(t==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>البحث — الإحصاء القرآني</title>
 <meta name="description" content="ابحث عن الكلمات القرآنية وجذورها الثنائية في المنهج الكوني القرآني.">
@@ -22,6 +23,7 @@
 <label><input type="radio" name="search-mode" value="movement"> ابحث في الكلمة من أمرها الكوني على وزن <span class="pattern-red">كن</span></label>
 </div>
 <form id="search-form" class="search-bar"><input id="search-input" type="search" placeholder="ابحث عن كلمة قرآنية أو جذر ثنائي …" aria-label="ابحث عن كلمة قرآنية أو جذر ثنائي"><button type="submit">بحث</button></form>
+<p class="mode-row"><button id="tashkeel-toggle" type="button" class="mode-btn">عرض بلا تشكيل</button> <button id="theme-toggle" type="button" class="mode-btn">الوضع الليلي</button></p>
 <p class="muted summary-text"><strong class="opt-blue">الخيار&nbsp;الأول</strong> — ابحث في الكلمة من جذرها الثلاثي على وزن <span class="pattern-red">فَعَلَ</span> (المنهج الجزري): اكتب كلمة فيظهر لك كل مشتقات جذرها الثلاثي معاً في مكان واحد — مثلاً اكتب «قتل» فيظهر لك قتل، ويقتل، ويقتلون، وقاتل، وقاتلوا، ومقتول، وقتيل، والقتلى، وكلها. وأي كلمة أخرى من القرآن تظهر مشتقاتها كذلك، والكلمة كلها بالأحمر.</p>
 <p class="muted summary-text"><strong class="opt-blue">الخيار&nbsp;الثاني</strong> — ابحث في الكلمة من أمرها الكوني على وزن <span class="pattern-red">كن</span>: اكتب «رب» فيظهر لك ما أتى بدخول حروف الجر عليها، مثل العرب بدخول العين، والحرب بدخول الحاء.</p>
 <div id="search-result"></div>
