@@ -1275,8 +1275,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const input = document.getElementById("search-input");
   const out = document.getElementById("search-result");
   if (!form || !input || !out) return;
+  const qParam = new URLSearchParams(location.search).get("q");
+  if (qParam) { input.value = qParam; setTimeout(() => form.requestSubmit(), 0); }
+  // من الصفحة الرئيسية: البحث يأخذ الزائر إلى صفحة البحث المتقدم،
+  // وهناك يظهر له الخياران (الجذور الثنائية / دخول حروف الجر) ليختار.
+  const hasModes = !!document.querySelector("input[name='search-mode']");
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!hasModes) {
+      const q = input.value.trim();
+      if (q) location.href = "search.html?q=" + encodeURIComponent(q);
+      return;
+    }
     const modeEl = document.querySelector("input[name='search-mode']:checked");
     const mode = modeEl ? modeEl.value : "roots";
     const r = searchWord(input.value);
