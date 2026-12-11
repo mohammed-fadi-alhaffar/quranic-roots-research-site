@@ -207,6 +207,7 @@ footer {
   color: #fff;
   background: var(--green-dark);
 }
+footer a { color: #fff; text-decoration: underline; }
 a { color: var(--green-dark); }
 @media (max-width: 600px) {
   header h1 { font-size: 1.3rem; }
