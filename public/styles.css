@@ -224,3 +224,8 @@ a { color: var(--green-dark); }
 .verse-surah { font-weight: 800; color: var(--green-dark); font-size: 1.05rem; }
 .verse-text { font-size: 1.35rem; font-weight: 600; line-height: 2.1; margin: 0; color: var(--ink); }
 .verse-star { color: var(--green); font-size: 1.5rem; font-weight: 700; }
+
+/* ومضة النتائج: بعد البحث في صفحة البحث المتقدم تقفز الصفحة إلى النتائج،
+   وتومض بطاقة النتائج ومضة خفيفة، كأنها صفحة جديدة. */
+@keyframes resultFlash { 0% { background: #e6f4ec; box-shadow: 0 0 0 3px #1e6b4a; } 100% { background: #fff; box-shadow: none; } }
+.result-flash { animation: resultFlash 1.5s ease; }
