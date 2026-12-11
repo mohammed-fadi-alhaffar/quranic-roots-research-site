@@ -1412,12 +1412,15 @@ function colorRabbVerse(text) {
   return text.split(" ").map(tok => isRabbWord(tok) ? '<span class="imp-red">' + tok + "</span>" : tok).join(" ");
 }
 function versesRabbHtml() {
-  let h = '<h3>آيات أسرة رب — 843 آية موثّقة من النص العثماني</h3><p class="muted">التلوين: <span class="imp-red">الكلمة كلها بالأحمر</span> — كل كلمة من أسرة رب تتلون كاملة، مثل ربانيين وربك وربهم، والكلمات الأخرى مثل ضرب وقرب لا تتلون.</p><p class="muted">العدد الكامل في المصدر (Quranic Arabic Corpus): 980 مرة في 871 آية. هذه القائمة 843 آية موثّقة من النص العثماني، ونكمل الباقي تباعاً.</p><ol class="verse-list">';
+  // الخيار الأول (الجذور): العنوان فقط «كلمة رب وتفعيلاتها في القرآن الكريم»،
+  // بلا كلمة «عربي» — فهي من المنهج الكوني، أي الخيار الثاني — وبلا شروح طويلة،
+  // ثم الآيات دغري.
+  let h = '<h2>كلمة رب وتفعيلاتها في القرآن الكريم — 843 آية موثّقة</h2><ol class="verse-list">';
   for (const v of VERSES_RABB) {
     h += verseItemHtml(v, colorRabbVerse(v.text));
   }
   h += '</ol>';
-  h += '<h3>ربوة ورابية — من كلمات الرب في المنهج</h3><p class="muted">هاتان الكلمتان من أسرة الرب في المنهج الكوني، وتظهران هنا مع أسرة رب.</p><ol class="verse-list">';
+  h += '<h3>ربوة ورابية — من كلمات الرب في المنهج</h3><ol class="verse-list">';
   for (const v of VERSES_RABB_EXTRA) {
     h += verseItemHtml(v, colorRabbVerse(v.text));
   }
@@ -1526,6 +1529,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (f.extraVerses) html += versesListHtml(f.extraVerses, "آيات محراب", "التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-green\">حاء بالأخضر</span> — حرف جدلي داخل.");
       }
       renderResults(html + "</div>");
+      return;
+    }
+    // الخيار الأول مع رب/عربي: البطاقة عنوانها فقط «كلمة رب وتفعيلاتها في القرآن الكريم»،
+    // بلا عنوان «عربي» وبلا فقرات الأمر والميزان والعدد والمصدر — ثم الآيات دغري.
+    if (r.word === "عربي") {
+      renderResults("<div class='card'>" + versesRabbHtml() + "</div>");
       return;
     }
     renderResults("<div class='card'><h2>" + r.word + "</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span></p><p>الميزان: " + r.balance + "</p><p>" + r.count + "</p>" + (r.family ? "<p>" + r.family + "</p>" : "") + "<p class='muted'>المصدر: " + r.source + "</p>" + versesHtml(r.verses, r.word) + "</div>");
