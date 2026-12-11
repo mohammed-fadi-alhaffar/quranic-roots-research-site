@@ -259,7 +259,7 @@ const VERSES_ZANI = [
   }
 ];
 const VERIFIED = {
-  "عربي": { command: "ربي", balance: "راب، روب، ريب", count: "أسرة رب: 980 مرة في 871 آية — أسرة عربي: 22 مرة في 22 آية", source: "Quranic Arabic Corpus", verses: VERSES_ARABI },
+  "عربي": { command: "ربي", balance: "راب، روب، ريب", count: "أسرة رب: 980 مرة في 871 آية — أسرة عربي: 22 مرة في 22 آية", family: "كلمات أسرة رب: رب، أرباب، ربانيين، رابية، ربوة، وغيرها", source: "Quranic Arabic Corpus", verses: VERSES_ARABI },
   "عضد": { command: "ضد", balance: "ضاد، دود، ضيد", count: "آيتان موثّقتان: القصص 35، الكهف 51 — العدد الكامل قيد التحقق", source: "النص القرآني الموثّق", verses: null },
   "زاني": { command: "زن", balance: "زان، زون، زين", count: "20 آية موثّقة على الأمر زن: الزاني والزانية 4 آيات، وآيات الميزان والوزن 16 آية — العدد الكامل قيد التحقق", source: "النص القرآني الموثّق", verses: VERSES_ZANI, meaning: "الزاني هو من يزن لنفسه ما لا يزنه لغيره: يزن لنفسه بميزان، ولغيره بميزان آخر. مثال: من يقول يحق لي أن أذهب إلى المدرسة، وأختي لا يحق لها أن تذهب إلى المدرسة، فهذا زاني — كلها من الميزان، من الأمر الكوني زن. وكل كلمات الوزن والميزان والموازين من هذا الأمر زن نفسه، فمن يبحث عن الميزان تظهر له الزاني والزانية معها." }
 };
@@ -270,6 +270,15 @@ const ALIASES = {
   "زاني": "زاني", "الزاني": "زاني", "زانية": "زاني", "الزانية": "زاني", "زان": "زاني", "الزنى": "زاني", "الزنا": "زاني", "يزنون": "زاني", "يزني": "زاني",
   "الميزان": "زاني", "ميزان": "زاني", "موزون": "زاني", "الموزون": "زاني", "موازين": "زاني", "الموازين": "زاني", "موازين": "زاني", "الوزن": "زاني", "وزن": "زاني", "يزن": "زاني", "الوزن": "زاني", "زنة": "زاني", "الزنة": "زاني"
 };
+// البحث مع دخول حروف الجر: لكل أمر كوني، الكلمات التي تأتي بدخول حرف حركة عليه.
+// مثال: رب + عين = عرب / عربي / الأعراب (22 آية موثقة)؛ رب + حاء = حرب (قيد التحقق بعد).
+const MOVEMENT_FORMS = {
+  "عربي": [
+    { letter: "عين", word: "عرب / عربي / الأعراب", note: "دخلت العين على الأمر ربي، فصارت عربي — وهي الكلمة الوحيدة في القرآن بهذا المعنى، لا تحتاج رباية لأنها رابية أصلاً.", verses: VERSES_ARABI, count: "22 آية موثّقة: عربيّ 11، الأعراب 10، عُرُب 1" },
+    { letter: "حاء", word: "حرب", note: "دخلت الحاء على الأمر ربي — آياتها وأعدادها قيد التحقق بعد، وسيخبرنا الباحث عنها.", verses: null, count: "قيد التحقق" }
+  ]
+};
+
 function searchWord(q) {
   q = (q || "").trim();
   if (!q) return null;
@@ -364,12 +373,28 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!form || !input || !out) return;
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    const modeEl = document.querySelector("input[name='search-mode']:checked");
+    const mode = modeEl ? modeEl.value : "roots";
     const r = searchWord(input.value);
     if (!r) { out.textContent = ""; return; }
     if (r.status === "pending") {
       out.innerHTML = "<div class='card'><strong>" + r.word + "</strong><p>" + r.note + "</p></div>";
-    } else {
-      out.innerHTML = "<div class='card'><h2>" + r.word + "</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span></p><p>الميزان: " + r.balance + "</p><p>" + r.count + "</p><p class='muted'>المصدر: " + r.source + "</p>" + versesHtml(r.verses, r.word) + "</div>";
+      return;
     }
+    if (mode === "movement") {
+      const forms = MOVEMENT_FORMS[r.word];
+      if (!forms) {
+        out.innerHTML = "<div class='card'><h2>" + r.word + " — مع دخول حروف الجر عليها</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span></p><p>حروف الجر الداخلة على هذا الأمر قيد التحقق بعد، وسيخبرنا الباحث عنها.</p></div>";
+        return;
+      }
+      let html = "<div class='card'><h2>" + r.word + " — مع دخول حروف الجر عليها</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span>، الميزان: " + r.balance + "</p>";
+      for (const f of forms) {
+        html += "<h3>دخول حرف " + f.letter + ": " + f.word + "</h3><p>" + f.note + "</p><p>" + f.count + "</p>";
+        if (f.verses) html += versesHtml(f.verses, r.word);
+      }
+      out.innerHTML = html + "</div>";
+      return;
+    }
+    out.innerHTML = "<div class='card'><h2>" + r.word + "</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span></p><p>الميزان: " + r.balance + "</p><p>" + r.count + "</p>" + (r.family ? "<p>" + r.family + "</p>" : "") + "<p class='muted'>المصدر: " + r.source + "</p>" + versesHtml(r.verses, r.word) + "</div>";
   });
 });
