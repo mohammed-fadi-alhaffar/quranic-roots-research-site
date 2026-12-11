@@ -1246,11 +1246,15 @@ function movementSectionHtml(f) {
   return h;
 }
 function movementSectionFor(q) {
-  const letter = MOVEMENT_WORD_SECTIONS[(q || "").trim()];
+  const word = (q || "").trim();
+  const letter = MOVEMENT_WORD_SECTIONS[word];
   if (!letter) return null;
   const f = MOVEMENT_FORMS["عربي"].find(x => x.letter === letter);
   if (!f) return null;
-  return "<div class='card'>" + movementSectionHtml(f) + "</div>";
+  // تنويه صغير أولاً: رب من الكلمات التي يدخل عليها الكثير من حروف الحركة،
+  // وهكذا كل أمر كوني — ثم الإجابة فقط عن الحرف الذي اختاره السائل.
+  const notice = "<p class=\"muted\">كلمة «رب» من الكلمات التي يدخل عليها الكثير من حروف الحركة، مثل الحاء والعين والغين وغيرها، وهكذا كل أمر كوني. وبما أنك اخترت كلمة «" + word + "»، فسنُجيبك هنا فقط عن دخول حرف " + letter + ".</p>";
+  return "<div class='card'>" + notice + movementSectionHtml(f) + "</div>";
 }
 function searchWord(q) {
   q = (q || "").trim();
