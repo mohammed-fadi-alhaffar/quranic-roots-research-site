@@ -219,6 +219,10 @@ a { color: var(--green-dark); }
 .search-modes label { font-weight: 800; }
 /* نقطة الدويرة المحددة بنفس الأزرق، حتى يتطابق لونها مع لون اسمي الخيارين في الملخص */
 .search-modes input[type="radio"] { accent-color: #1a73e8; }
+/* نموذج الأسئلة */
+.ask-form label { display: block; font-weight: 700; margin: .75rem 0; }
+.ask-form input[type="text"], .ask-form input[type="email"], .ask-form textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem .8rem; border: 2px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 1rem; background: #fff; color: #111; box-sizing: border-box; }
+.ask-form textarea { resize: vertical; }
 /* سهم العودة في أعلى صفحة البحث */
 .back-link { margin: .25rem 0 .75rem; }
 .back-link a { color: var(--green); font-weight: 800; text-decoration: none; }
