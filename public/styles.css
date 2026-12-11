@@ -249,6 +249,12 @@ a { color: var(--green-dark); }
    وخط الآية أكبر وأعرض من الخط العادي. */
 .verse-list { list-style: none; padding: 0; margin: 0; }
 .verse-card { background: var(--bg-soft); border: 1px solid #f3d9de; border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+/* بطاقة الزبانية: خلفية حمراء مختلفة عن باقي الآيات، لأنها تصحيح تنقيط من الباحث */
+.zabaniya-card { background: #fff5f5; border: 2px solid #c0392b; border-radius: 14px; padding: 14px 16px; margin: 20px 0; }
+.zabaniya-card h3 { color: #7b1f16; }
+.verse-card-special { background: #fde8e8; border: 2px solid #c0392b; }
+.zabaniya-note { font-weight: 700; color: #7b1f16; line-height: 1.9; }
+.zabaniya-link a { font-weight: 800; }
 .verse-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .verse-num { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 800; font-size: 1.05rem; flex: none; }
 .verse-surah { font-weight: 800; color: var(--green-dark); font-size: 1.05rem; }
