@@ -1410,6 +1410,7 @@ function genericSearch(q) {
   return { word: q, root: qRoot, verses: verses, occ: occ, forms: [...forms.keys()] };
 }
 function colorGenericVerse(text, qRoot) {
+  text = displayText(text);
   return text.split(" ").map(tok => tokenMatches(tok, qRoot) ? '<span class="imp-red">' + tok + "</span>" : tok).join(" ");
 }
 function genericListHtml(g) {
@@ -1430,6 +1431,13 @@ function genericVersesHtml(r) {
 // تلوين كلمة عربي في الآيات: راء وباء بالأحمر (حروف الأمر الكوني ربي)،
 // وعين بالأخضر (حرف حركة)، وباقي الحروف أسود. التلوين حسب دور الحرف في الكلمة،
 // ولا يلوَّن حرف عين في كلمات أخرى مثل تعقلون أو علم.
+// زر «بلا تشكيل» والوضع الليلي: اختيار الزائر في جهازه فقط، لا يؤثر على غيره.
+let noTashkeel = false;
+try { noTashkeel = localStorage.getItem("tashkeel") === "off"; } catch (e) {}
+function stripTashkeel(text) {
+  return text.replace(/[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u0640]/g, "");
+}
+function displayText(text) { return noTashkeel ? stripTashkeel(text) : text; }
 const DIACRITICS = new Set();
 for (let c = 0x064B; c < 0x0660; c++) DIACRITICS.add(String.fromCodePoint(c));
 [0x0670,0x06D6,0x06D7,0x06D8,0x06D9,0x06DA,0x06DB,0x06DC,0x06DF,0x06E0,0x06E1,0x06E2,0x06E3,0x06E4,0x06E7,0x06E8,0x06EA,0x06EB,0x06EC,0x06ED,0x0653,0x0654,0x0655].forEach(c => DIACRITICS.add(String.fromCodePoint(c)));
@@ -1506,6 +1514,7 @@ const COLOR_PATTERNS = [
   { pat: "زان", cols: ["imp", "imp", "imp"] }
 ];
 function colorVerse(text) {
+  text = displayText(text);
   const toks = [];
   for (const ch of text) {
     if (DIACRITICS.has(ch) || ch === "ـ") { if (toks.length) toks[toks.length-1][1] += ch; else toks.push([ch, ""]); }
@@ -1669,6 +1678,7 @@ function isRabbWord(token) {
   return false;
 }
 function colorRabbVerse(text) {
+  text = displayText(text);
   return text.split(" ").map(tok => isRabbWord(tok) ? '<span class="imp-red">' + tok + "</span>" : tok).join(" ");
 }
 function versesRabbHtml() {
@@ -1688,7 +1698,9 @@ function versesRabbHtml() {
   // الزبانية: تصحيح تنقيط من الباحث — هي الربانية من الأمر ربي والتربية.
   // تظهر وحدها ببطاقة حمراء مختلفة عن باقي الآيات، لأنها ليست من نص الآيات العادي،
   // والضغط على الرابط يأخذ الزائر إلى موضوع «الربانية أم الزبانية؟» كاملاً.
-  h += '<div class="zabaniya-card"><h3>كلمة الزبانية — من الأمر ربي</h3><ol class="verse-list"><li class="verse-card verse-card-special"><div class="verse-head"><span class="verse-num">18</span><span class="verse-surah">العلق</span></div><p class="verse-text"><span class="verse-star">۝</span> سَنَدْعُ <span class="imp-red">الرَّبَانِيَةَ</span> <span class="verse-star">۝</span></p></li></ol><p class="zabaniya-note">الزبانية — برأي الباحث محمد فادي الحفار — هي الربانية، من الأمر ربي والتربية. الأصل في النص العثماني: الزبانية، وصحّحها الباحث إلى الربانية لأن الزبانية بلا أمر كوني.</p><p class="zabaniya-link"><a href="maqalat.html#post-28">اقرأ موضوع «الربانية أم الزبانية؟» كاملاً ←</a></p></div>';
+  const zVerb = noTashkeel ? "سندع" : "سَنَدْعُ";
+  const zWord = noTashkeel ? "الربانية" : "الرَّبَانِيَةَ";
+  h += '<div class="zabaniya-card"><h3>كلمة الزبانية — من الأمر ربي</h3><ol class="verse-list"><li class="verse-card verse-card-special"><div class="verse-head"><span class="verse-num">18</span><span class="verse-surah">العلق</span></div><p class="verse-text"><span class="verse-star">۝</span> ' + zVerb + ' <span class="imp-red">' + zWord + '</span> <span class="verse-star">۝</span></p></li></ol><p class="zabaniya-note">الزبانية — برأي الباحث محمد فادي الحفار — هي الربانية، من الأمر ربي والتربية. الأصل في النص العثماني: الزبانية، وصحّحها الباحث إلى الربانية لأن الزبانية بلا أمر كوني.</p><p class="zabaniya-link"><a href="maqalat.html#post-28">اقرأ موضوع «الربانية أم الزبانية؟» كاملاً ←</a></p></div>';
   h += '<p class="muted">نصوص الآيات من مصدر قرآني موثّق (النص العثماني).</p>';
   return h;
 }
@@ -1697,7 +1709,12 @@ function versesRabbHtml() {
 // مع اسم السورة (الكهف 17)، ونجمة في أول الآية ونجمة في آخرها،
 // وخط الآية أكبر وأعرض من الخط العادي.
 function verseItemHtml(v, coloredText) {
-  return '<li class="verse-card"><div class="verse-head"><span class="verse-num">' + v.ayah + '</span><span class="verse-surah">' + v.surah + '</span></div><p class="verse-text"><span class="verse-star">۝</span> ' + coloredText + ' <span class="verse-star">۝</span></p></li>';
+  let h = '<li class="verse-card"><div class="verse-head"><span class="verse-num">' + v.ayah + '</span><span class="verse-surah">' + v.surah + '</span></div><p class="verse-text"><span class="verse-star">۝</span> ' + coloredText + ' <span class="verse-star">۝</span></p>';
+  // آية النور (24:35): كلمة «نور» بتشكيلها لا تصلح عند الباحث — فالله نوّر السماوات والأرض بنوره.
+  if (v.surah_number === 24 && v.ayah === 35) {
+    h += '<p class="verse-note">تنويه من الباحث: كلمة «نور» بتشكيلها هنا لا تصلح — فالله نوّر السماوات والأرض بنوره، وليس نوراً بذاته.</p>';
+  }
+  return h + '</li>';
 }
 
 
@@ -1814,4 +1831,28 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     renderResults("<div class='card'><h2>" + r.word + "</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span></p><p>الميزان: " + r.balance + "</p><p>" + r.count + "</p>" + (r.family ? "<p>" + r.family + "</p>" : "") + "<p class='muted'>المصدر: " + r.source + "</p>" + versesHtml(r.verses, r.word) + "</div>");
   });
+  // زرا التشكيل والوضع الليلي (إن وُجدا في الصفحة): يحفظان اختيار الزائر في جهازه فقط.
+  const themeBtn = document.getElementById("theme-toggle");
+  if (themeBtn) {
+    const updateThemeBtn = () => { themeBtn.textContent = document.documentElement.classList.contains("dark") ? "الوضع النهاري" : "الوضع الليلي"; };
+    updateThemeBtn();
+    themeBtn.addEventListener("click", () => {
+      const dark = !document.documentElement.classList.contains("dark");
+      document.documentElement.classList.toggle("dark", dark);
+      document.documentElement.classList.toggle("light", !dark);
+      try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+      updateThemeBtn();
+    });
+  }
+  const tashBtn = document.getElementById("tashkeel-toggle");
+  if (tashBtn) {
+    const updateTashBtn = () => { tashBtn.textContent = noTashkeel ? "عرض بالتشكيل" : "عرض بلا تشكيل"; };
+    updateTashBtn();
+    tashBtn.addEventListener("click", () => {
+      noTashkeel = !noTashkeel;
+      try { localStorage.setItem("tashkeel", noTashkeel ? "off" : "on"); } catch (e) {}
+      updateTashBtn();
+      if (input.value.trim()) form.requestSubmit();
+    });
+  }
 });
