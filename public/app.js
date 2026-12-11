@@ -1684,7 +1684,12 @@ function versesRabbHtml() {
   for (const v of VERSES_RABB_EXTRA) {
     h += verseItemHtml(v, colorRabbVerse(v.text));
   }
-  h += '</ol><p class="muted">نصوص الآيات من مصدر قرآني موثّق (النص العثماني).</p>';
+  h += '</ol>';
+  // الزبانية: تصحيح تنقيط من الباحث — هي الربانية من الأمر ربي والتربية.
+  // تظهر وحدها ببطاقة حمراء مختلفة عن باقي الآيات، لأنها ليست من نص الآيات العادي،
+  // والضغط على الرابط يأخذ الزائر إلى موضوع «الربانية أم الزبانية؟» كاملاً.
+  h += '<div class="zabaniya-card"><h3>كلمة الزبانية — من الأمر ربي</h3><ol class="verse-list"><li class="verse-card verse-card-special"><div class="verse-head"><span class="verse-num">18</span><span class="verse-surah">العلق</span></div><p class="verse-text"><span class="verse-star">۝</span> سَنَدْعُ <span class="imp-red">الرَّبَانِيَةَ</span> <span class="verse-star">۝</span></p></li></ol><p class="zabaniya-note">الزبانية — برأي الباحث محمد فادي الحفار — هي الربانية، من الأمر ربي والتربية. الأصل في النص العثماني: الزبانية، وصحّحها الباحث إلى الربانية لأن الزبانية بلا أمر كوني.</p><p class="zabaniya-link"><a href="maqalat.html#post-28">اقرأ موضوع «الربانية أم الزبانية؟» كاملاً ←</a></p></div>';
+  h += '<p class="muted">نصوص الآيات من مصدر قرآني موثّق (النص العثماني).</p>';
   return h;
 }
 
