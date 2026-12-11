@@ -230,6 +230,8 @@ a { color: var(--green-dark); }
 .opt-blue { color: #1a73e8; }
 /* نص الملخص سميك مثل نص الخيارين فوقه */
 .summary-text { font-weight: 800; }
+/* بعد البحث تختفي فقرتا الشرح، فتظهر الآيات دغري تحت صندوق البحث */
+.searched .summary-text { display: none; }
 .move-green { color: #1e6b4a; font-weight: 700; border-bottom: 2px dotted #1e6b4a; }
 .verse-list li p { font-size: 1.15rem; line-height: 2; }
 
