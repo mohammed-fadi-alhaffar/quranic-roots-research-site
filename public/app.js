@@ -1414,7 +1414,13 @@ function colorGenericVerse(text, qRoot) {
   return text.split(" ").map(tok => tokenMatches(tok, qRoot) ? '<span class="imp-red">' + tok + "</span>" : tok).join(" ");
 }
 function genericListHtml(g) {
-  let h = "<h3>آيات أسرة «" + g.word + "» — " + g.verses.length + " آية (" + g.occ + " مرة) من القرآن كاملاً</h3><p>المنهج الجزري: كل مشتقات الجذر الثلاثي «" + g.root + "» — تظهر معاً في مكان واحد.</p>";
+  let h = "";
+  // الزبانية وحدها: تنويه صغير أولاً — هي من أسرة الربانية برأي الباحث.
+  const zw = stripWord(g.word || "").replace(/ة/g, "ه").replace(/^[وف]?ال/, "").replace(/^[وف]/, "");
+  if (zw === "زبانيه") {
+    h += "<p class='verse-note'>تنويه من الباحث: كلمة «الزبانية» هي من أسرة «الربانية» — من الأمر ربي والتربية. الأصل في النص العثماني: الزبانية، وصحّحها الباحث إلى الربانية لأن الزبانية بلا أمر كوني. <a href='maqalat.html#post-28'>اقرأ موضوع «الربانية أم الزبانية؟» كاملاً ←</a></p>";
+  }
+  h += "<h3>آيات أسرة «" + g.word + "» — " + g.verses.length + " آية (" + g.occ + " مرة) من القرآن كاملاً</h3><p>المنهج الجزري: كل مشتقات الجذر الثلاثي «" + g.root + "» — تظهر معاً في مكان واحد.</p>";
   if (g.forms.length) h += "<p>الأشكال الواردة: " + g.forms.slice(0, 40).join("، ") + (g.forms.length > 40 ? "، وغيرها" : "") + ".</p>";
   h += "<p class=\"muted\">التلوين: <span class='imp-red'>الكلمة كلها بالأحمر</span> — كل كلمة من مشتقات الجذر تتلون كاملة.</p><ol class='verse-list'>";
   for (const v of g.verses) {
@@ -1747,6 +1753,21 @@ function versesHtml(verses, word) {
   return h + "</ol><p class='muted'>نصوص الآيات من مصدر قرآني موثّق (api.alquran.cloud — النص العثماني).</p>";
 }
 document.addEventListener("DOMContentLoaded", () => {
+  // زرا التشكيل والوضع الليلي (إن وُجدا في الصفحة): يحفظان اختيار الزائر في جهازه فقط.
+  // ربطهما أولاً، قبل أي شيء، لأن الرئيسية بلا نموذج بحث — فلو عاد السكربت مبكراً
+  // لما عمل زر «الوضع الليلي» فيها.
+  const themeBtn = document.getElementById("theme-toggle");
+  if (themeBtn) {
+    const updateThemeBtn = () => { themeBtn.textContent = document.documentElement.classList.contains("dark") ? "الوضع النهاري" : "الوضع الليلي"; };
+    updateThemeBtn();
+    themeBtn.addEventListener("click", () => {
+      const dark = !document.documentElement.classList.contains("dark");
+      document.documentElement.classList.toggle("dark", dark);
+      document.documentElement.classList.toggle("light", !dark);
+      try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+      updateThemeBtn();
+    });
+  }
   const form = document.getElementById("search-form");
   const input = document.getElementById("search-input");
   const out = document.getElementById("search-result");
@@ -1831,19 +1852,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     renderResults("<div class='card'><h2>" + r.word + "</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span></p><p>الميزان: " + r.balance + "</p><p>" + r.count + "</p>" + (r.family ? "<p>" + r.family + "</p>" : "") + "<p class='muted'>المصدر: " + r.source + "</p>" + versesHtml(r.verses, r.word) + "</div>");
   });
-  // زرا التشكيل والوضع الليلي (إن وُجدا في الصفحة): يحفظان اختيار الزائر في جهازه فقط.
-  const themeBtn = document.getElementById("theme-toggle");
-  if (themeBtn) {
-    const updateThemeBtn = () => { themeBtn.textContent = document.documentElement.classList.contains("dark") ? "الوضع النهاري" : "الوضع الليلي"; };
-    updateThemeBtn();
-    themeBtn.addEventListener("click", () => {
-      const dark = !document.documentElement.classList.contains("dark");
-      document.documentElement.classList.toggle("dark", dark);
-      document.documentElement.classList.toggle("light", !dark);
-      try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
-      updateThemeBtn();
-    });
-  }
   const tashBtn = document.getElementById("tashkeel-toggle");
   if (tashBtn) {
     const updateTashBtn = () => { tashBtn.textContent = noTashkeel ? "عرض بالتشكيل" : "عرض بلا تشكيل"; };
@@ -1852,7 +1860,7 @@ document.addEventListener("DOMContentLoaded", () => {
       noTashkeel = !noTashkeel;
       try { localStorage.setItem("tashkeel", noTashkeel ? "off" : "on"); } catch (e) {}
       updateTashBtn();
-      if (input.value.trim()) form.requestSubmit();
+      if (input && input.value.trim()) form.requestSubmit();
     });
   }
 });
