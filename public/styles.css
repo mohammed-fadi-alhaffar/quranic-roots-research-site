@@ -211,6 +211,8 @@ a { color: var(--green-dark); }
 
 /* تلوين حروف الأمر الكوني وحرف الحركة في الآيات */
 .imp-red { color: #c0392b; font-weight: 700; }
+/* كلمتا الوزن في خياري البحث: أحمر وسميك لتوضيحهما */
+.pattern-red { color: #c0392b; font-weight: 900; }
 .move-green { color: #1e6b4a; font-weight: 700; border-bottom: 2px dotted #1e6b4a; }
 .verse-list li p { font-size: 1.15rem; line-height: 2; }
 
