@@ -1502,6 +1502,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // نقفز به إلى النتائج مباشرة، مع ومضة خفيفة على بطاقة النتائج،
   // حتى لا يظن أن كلمته لم تعط شيئاً لأنه لم ينزل بالصفحة.
   function renderResults(html) {
+    // بعد البحث تختفي فقرتا الشرح (الخيار الأول والخيار الثاني) فوراً،
+    // لأن الزائر اختار وكتب كلمته، فلا معنى لبقائهما فوق النتائج
+    // ودفع الآيات إلى الأسفل — فتظهر الآيات دغري تحت صندوق البحث.
+    document.body.classList.add("searched");
     out.innerHTML = html;
     out.scrollIntoView({ behavior: "smooth", block: "start" });
     const card = out.querySelector(".card");
@@ -1525,7 +1529,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const modeEl = document.querySelector("input[name='search-mode']:checked");
     const mode = modeEl ? modeEl.value : "roots";
     const r = searchWord(input.value);
-    if (!r) { out.textContent = ""; return; }
+    if (!r) { document.body.classList.remove("searched"); out.textContent = ""; return; }
     if (r.status === "pending") {
       // الخيار الأول: أي كلمة من القرآن تُبحث في النص كاملاً،
       // والكلمة كلها تتلون بالأحمر. الخيار الثاني يبقى قيد التحقق
