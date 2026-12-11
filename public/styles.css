@@ -227,6 +227,11 @@ a { color: var(--green-dark); }
 .sent-confirm { background: #e8f5ee; border: 2px solid #1e6b4a; border-radius: 14px; padding: 1.4rem 1rem; text-align: center; margin-bottom: 1rem; }
 .sent-confirm p { font-size: 1.25rem; font-weight: 800; color: #14532d; margin: .4rem 0; }
 .sent-check { width: 3rem; height: 3rem; line-height: 3rem; border-radius: 50%; background: #1e6b4a; color: #fff; font-size: 1.8rem; font-weight: 900; margin: 0 auto .5rem; }
+/* قسم الأسئلة والأجوبة المنشورة تحت النموذج */
+.qa-item { border-top: 2px solid var(--border); padding-top: 1rem; margin-top: 1rem; }
+.qa-q { font-size: 1.15rem; font-weight: 700; }
+.qa-meta { color: #555; }
+.qa-pending { display: inline-block; background: #fff3cd; color: #7a5b00; border: 1px solid #e0c36a; border-radius: 999px; padding: .2rem .8rem; font-weight: 700; }
 /* سهم العودة في أعلى صفحة البحث */
 .back-link { margin: .25rem 0 .75rem; }
 .back-link a { color: var(--green); font-weight: 800; text-decoration: none; }
