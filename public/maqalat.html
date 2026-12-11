@@ -7763,6 +7763,13 @@
     });
     count.textContent = "عرض " + shown + " من " + total + " مقالاً";
   });
+  // فتح المقال المطلوب مباشرة عند القدوم برابط فيه #post-N:
+  // مثلاً من بطاقة الزبانية في صفحة البحث، يفتح المنشور 29 كاملاً.
+  var target = document.getElementById((location.hash || "").slice(1));
+  if (target && target.tagName === "DETAILS") {
+    target.open = true;
+    target.scrollIntoView();
+  }
 })();
 </script>
 </body>
