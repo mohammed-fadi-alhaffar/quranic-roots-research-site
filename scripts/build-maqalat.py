@@ -1,0 +1,259 @@
+# بناء صفحة «مقالات محمد فادي الحفار» من مدونة بلوجر — من الصفر، بلا أي كود منسوخ.
+# يقرأ data/blog-posts.json (مقالات كاملة من تغذية بلوجر) ويولّد public/maqalat.html.
+# الاستعمال:
+#   python3 scripts/build-maqalat.py
+# لا يخترع أي محتوى: كل كلمة في الصفحة من التغذية المجلوبة.
+import html
+import json
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data" / "blog-posts.json"
+OUT = ROOT / "public" / "maqalat.html"
+
+ALLOWED_TAGS = {
+    "a", "b", "strong", "i", "em", "u", "s", "strike", "sub", "sup",
+    "p", "div", "span", "br", "font",
+    "h1", "h2", "h3", "h4", "h5", "h6",
+    "ul", "ol", "li", "blockquote",
+    "table", "thead", "tbody", "tr", "th", "td",
+    "img",
+}
+VOID_TAGS = {"br", "img"}
+ALLOWED_ATTRS = {
+    "a": {"href", "name", "title", "target", "rel"},
+    "img": {"src", "alt", "title", "width", "height", "border", "referrerpolicy", "loading"},
+    "font": {"color", "face", "size"},
+    "td": {"colspan", "rowspan", "align", "valign"},
+    "th": {"colspan", "rowspan", "align", "valign"},
+    "table": {"border", "cellpadding", "cellspacing", "align", "width"},
+    "div": {"dir", "style", "align"},
+    "p": {"dir", "style", "align"},
+    "span": {"dir", "style"},
+    "blockquote": {"dir"},
+}
+# سمات تُقبل على أي وسم مسموح به (تنسيق نص المدونة الأصلي).
+GLOBAL_ATTRS = {"dir", "style"}
+STRIP_TAGS = {"script", "iframe", "object", "embed", "form", "style", "link", "meta", "noscript"}
+
+
+def safe_url(value):
+    v = (value or "").strip()
+    if v.startswith(("http://", "https://", "#", "/", "mailto:")):
+        return v
+    return ""
+
+
+class Sanitiser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.out = []
+        self.skip_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        tag = tag.lower()
+        if tag in STRIP_TAGS:
+            self.skip_depth += 1
+            return
+        if self.skip_depth:
+            return
+        if tag not in ALLOWED_TAGS:
+            return
+        kept = {}
+        allowed = set(ALLOWED_ATTRS.get(tag, set())) | GLOBAL_ATTRS
+        for name, value in attrs:
+            name = name.lower()
+            if name.startswith("on"):
+                continue
+            if name not in allowed:
+                continue
+            if name in ("href", "src"):
+                value = safe_url(value)
+                if not value:
+                    continue
+            kept[name] = value
+        if tag == "img":
+            kept["loading"] = "lazy"
+            kept.setdefault("alt", "")
+        attr_text = "".join(
+            f' {k}="{html.escape(v, quote=True)}"' for k, v in kept.items()
+        )
+        self.out.append(f"<{tag}{attr_text}>")
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        tag = tag.lower()
+        if tag in STRIP_TAGS:
+            self.skip_depth = max(0, self.skip_depth - 1)
+            return
+        if self.skip_depth:
+            return
+        if tag in ALLOWED_TAGS and tag not in VOID_TAGS:
+            self.out.append(f"</{tag}>")
+
+    def handle_data(self, data):
+        if self.skip_depth:
+            return
+        self.out.append(data)
+
+    def handle_entityref(self, name):
+        if not self.skip_depth:
+            self.out.append(f"&{name};")
+
+    def handle_charref(self, name):
+        if not self.skip_depth:
+            self.out.append(f"&#{name};")
+
+
+def sanitise(content):
+    parser = Sanitiser()
+    parser.feed(content or "")
+    parser.close()
+    return "".join(parser.out)
+
+
+def post_number(title):
+    m = re.search(r'"(\d+)"', title)
+    if m:
+        return int(m.group(1))
+    m = re.search(r"المنشور\s*\"?(\d+)", title)
+    if m:
+        return int(m.group(1))
+    return None
+
+
+def main():
+    posts = json.loads(DATA.read_text(encoding="utf-8"))
+    posts.sort(key=lambda p: p["published"])
+    items = []
+    for i, post in enumerate(posts, start=1):
+        num = post_number(post["title"])
+        date = post["published"][:10]
+        items.append({
+            "idx": i,
+            "num": num,
+            "title": post["title"],
+            "date": date,
+            "url": post["url"],
+            "content": sanitise(post["content"]),
+        })
+
+    toc_rows = []
+    article_cards = []
+    for it in items:
+        label = f"المنشور {it['num']}" if it["num"] is not None else f"مقال {it['idx']}"
+        toc_rows.append(
+            f'<li data-search="{html.escape(it["title"] + " " + label + " " + str(it["num"] or ""), quote=True)}">'
+            f'<a href="#post-{it["idx"]}">{html.escape(label)} — {html.escape(it["title"])}</a> '
+            f'<span class="muted">({it["date"]})</span></li>'
+        )
+        article_cards.append(
+            f'<details class="card article" id="post-{it["idx"]}" data-search="{html.escape(it["title"] + " " + label + " " + str(it["num"] or ""), quote=True)}">\n'
+            f'<summary><span class="article-title">{html.escape(it["title"])}</span> '
+            f'<span class="muted">— {it["date"]}</span></summary>\n'
+            f'<div class="article-body">\n{it["content"]}\n</div>\n'
+            f'<p class="muted">المصدر: <a href="{html.escape(it["url"], quote=True)}" target="_blank" rel="noopener">المنشور الأصلي في المدونة ↗</a></p>\n'
+            f'</details>'
+        )
+
+    first_date = items[0]["date"]
+    last_date = items[-1]["date"]
+    total = len(items)
+
+    page = f"""<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقالات محمد فادي الحفار — المنهج الكوني القرآني | الباحث محمد فادي الحفار</title>
+<meta name="description" content="جميع مقالات الباحث محمد فادي الحفار في المنهج الكوني القرآني، منقولة كاملة من مدونته: {total} مقالاً من {first_date} إلى {last_date}.">
+<meta property="og:title" content="مقالات محمد فادي الحفار — المنهج الكوني القرآني">
+<meta property="og:description" content="جميع مقالات الباحث محمد فادي الحفار في المنهج الكوني القرآني، منقولة كاملة من مدونته: {total} مقالاً.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="styles.css">
+<style>
+.article summary {{ cursor: pointer; font-size: 1.15rem; font-weight: 700; color: var(--green-dark); line-height: 1.8; }}
+.article summary:hover {{ color: var(--green); }}
+.article-body {{ line-height: 2; font-size: 1.1rem; overflow-wrap: break-word; }}
+.article-body img {{ max-width: 100%; height: auto; display: block; margin: 1rem auto; }}
+.article-body a {{ color: var(--green); }}
+.toc {{ columns: 1; }}
+.toc li {{ margin: .35rem 0; line-height: 1.9; }}
+.toc a {{ color: var(--green-dark); text-decoration: none; font-weight: 700; }}
+.toc a:hover {{ color: var(--green); text-decoration: underline; }}
+#maqalat-search {{ width: 100%; padding: .7rem 1rem; font-size: 1.1rem; border: 2px solid var(--green); border-radius: 10px; font-family: inherit; }}
+</style>
+</head>
+<body>
+<header>
+<div class="topbar">
+<div class="brand">
+<svg width="44" height="36" viewBox="0 0 120 84" role="img" aria-label="المصحف الشريف: كتاب مفتوح"><path d="M60 14 C48 6 28 6 12 12 L12 70 C28 64 48 64 60 72 C72 64 92 64 108 70 L108 12 C92 6 72 6 60 14 Z" fill="none" stroke="#1e6b4a" stroke-width="3"/><path d="M60 14 L60 72" fill="none" stroke="#1e6b4a" stroke-width="2.5"/><path d="M22 26 H50 M22 36 H50 M22 46 H50 M70 26 H98 M70 36 H98 M70 46 H98" fill="none" stroke="#2e7d5b" stroke-width="2"/></svg>
+<div><div class="brand-name"><a href="manhaj.html" style="color:inherit;text-decoration:none">المنهج الكوني القرآني</a></div><div class="brand-sub">وأصول الكلمات من الجذور الثنائية</div></div>
+</div>
+</div>
+</header>
+<nav><a href="index.html">الرئيسية</a><a href="search.html">البحث</a><a href="root.html">الإحصائيات</a><a class="active" href="maqalat.html">مقالات محمد فادي الحفار</a><a href="researcher.html">حول الباحث</a><a href="about.html">من نحن</a><a href="donate.html">تبرع</a></nav>
+<main>
+<section class="hero">
+<h1 class="hero-title">مقالات محمد فادي الحفار</h1>
+<p class="hero-subtitle">جميع مقالات الباحث محمد فادي الحفار في المنهج الكوني القرآني، منقولة كاملة من مدونته</p>
+<p class="muted">{total} مقالاً — من {first_date} إلى {last_date} — اضغط على عنوان أي مقال لقراءته كاملاً</p>
+</section>
+<section class="card">
+<label for="maqalat-search"><strong>ابحث في المقالات بالعنوان أو الرقم:</strong></label>
+<input id="maqalat-search" type="search" placeholder="مثال: دبر، أو 103، أو السلام…" autocomplete="off">
+<p class="muted" id="maqalat-count">عرض {total} من {total} مقالاً</p>
+</section>
+<section class="card">
+<h2>فهرس المقالات</h2>
+<ol class="toc" id="maqalat-toc">
+{chr(10).join(toc_rows)}
+</ol>
+</section>
+{chr(10).join(article_cards)}
+</main>
+<footer>الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="https://mohammedfadialhaffar.blogspot.com/" target="_blank" rel="noopener">المدونة الأصلية</a></footer>
+<script>
+(function () {{
+  var input = document.getElementById("maqalat-search");
+  var count = document.getElementById("maqalat-count");
+  var rows = Array.prototype.slice.call(document.querySelectorAll("#maqalat-toc li"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll("details.article"));
+  var total = {total};
+  input.addEventListener("input", function () {{
+    var q = input.value.trim();
+    var shown = 0;
+    rows.forEach(function (row) {{
+      var hit = !q || (row.getAttribute("data-search") || "").indexOf(q) !== -1;
+      row.style.display = hit ? "" : "none";
+      if (hit) shown++;
+    }});
+    cards.forEach(function (card) {{
+      var hit = !q || (card.getAttribute("data-search") || "").indexOf(q) !== -1;
+      card.style.display = hit ? "" : "none";
+    }});
+    count.textContent = "عرض " + shown + " من " + total + " مقالاً";
+  }});
+  // فتح المقال المطلوب مباشرة عند القدوم برابط فيه #post-N:
+  // مثلاً من بطاقة الزبانية في صفحة البحث، يفتح المنشور 29 كاملاً.
+  var target = document.getElementById((location.hash || "").slice(1));
+  if (target && target.tagName === "DETAILS") {{
+    target.open = true;
+    target.scrollIntoView();
+  }}
+}})();
+</script>
+</body>
+</html>
+"""
+    OUT.write_text(page, encoding="utf-8")
+    print(f"wrote {OUT} ({OUT.stat().st_size} bytes, {total} articles)")
+
+
+if __name__ == "__main__":
+    main()
