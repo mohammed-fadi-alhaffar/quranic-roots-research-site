@@ -7,7 +7,7 @@
 
   var ADMIN_KEY = "mfadi-aiqxrtchbb";
   var STORAGE_KEY = "adminKey";
-  var FORM_ENDPOINT = "https://formsubmit.co/8c275967c12ba9d380f6a86345b89500";
+  var FORM_ENDPOINT = "https://formsubmit.co/ajax/8c275967c12ba9d380f6a86345b89500";
   var SITE_BASE = "https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/";
 
   var overlay = null;
@@ -250,12 +250,22 @@
     formData.append("_captcha", "false");
     formData.append("_honey", "");
 
+    var controller = window.AbortController ? new AbortController() : null;
+    var timeoutId = controller ? window.setTimeout(function () { controller.abort(); }, 20000) : null;
+
     fetch(FORM_ENDPOINT, {
       method: "POST",
       body: formData,
-      headers: { "Accept": "application/json" }
+      headers: { "Accept": "application/json" },
+      signal: controller ? controller.signal : undefined
     }).then(function (response) {
       if (!response.ok) throw new Error("FormSubmit returned " + response.status);
+      return response.json();
+    }).then(function (data) {
+      if (timeoutId) window.clearTimeout(timeoutId);
+      if (!data || (data.success !== true && data.success !== "true")) {
+        throw new Error("FormSubmit did not confirm sending");
+      }
       showStatus("وصل تصحيحك إلى دينا، ستطبّقه على الموقع قريباً", false);
       sendButton.textContent = "تم الإرسال";
       window.setTimeout(function () {
@@ -263,11 +273,12 @@
         closeModal();
       }, 1800);
     }).catch(function () {
+      if (timeoutId) window.clearTimeout(timeoutId);
       sending = false;
       sendButton.disabled = false;
       cancelButton.disabled = false;
       sendButton.textContent = "أرسل التصحيح";
-      showStatus("تعذّر إرسال التصحيح الآن. تحقق من الاتصال ثم حاول مرة أخرى.", true);
+      showStatus("تعذّر إرسال التصحيح الآن، يمكن النت ضعيف. حاول مرة أخرى، وإذا ما مشي الحال قل لدينا التصحيح بالمحادثة وهي تطبّقه.", true);
     });
   }
 
