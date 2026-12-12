@@ -4729,7 +4729,7 @@ const ALIASES = {
 const LETTER_CHAR = { "ألف": "ا", "باء": "ب", "تاء": "ت", "ثاء": "ث", "حاء": "ح", "دال": "د", "خاء": "خ", "زاي": "ز", "سين": "س", "شين": "ش", "صاد": "ص", "ضاد": "ض", "عين": "ع", "غين": "غ", "فاء": "ف", "قاف": "ق", "كاف": "ك", "لام": "ل", "ميم": "م", "نون": "ن", "هاء": "ه", "واو": "و", "ياء": "ي" };
 function legendHtml(red, green, tail) {
   var parts = red.map(function (c) { return "(<span class=\"imp-red\">" + c + "</span>)"; });
-  var h = "التلوين: " + parts.join(" و ") + " حروف الميزان باللون الأحمر";
+  var h = "التلوين: حروف الميزان " + parts.join(" و ") + " باللون الأحمر";
   if (green) h += "، و(<span class=\"move-green\">" + green + "</span>) حرف الجر باللون الأخضر";
   h += ".";
   h += "<span style=\"display:block;margin-top:0.6em\">وحروف الجر باللون الأخضر." + (tail ? " " + tail : "") + "</span>";
