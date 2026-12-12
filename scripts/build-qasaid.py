@@ -16,11 +16,23 @@ OUT = ROOT / "public" / "qasaid.html"
 
 def main():
     poems = json.loads(DATA.read_text(encoding="utf-8"))
-    # الترتيب في الملف من الأحدث إلى الأقدم، كما في جرد المدونة.
+    # الترتيب في الملف: قصائد الحب أولاً ثم قصائد الزجر والمواجهة (طلب محمد 2026-12-12).
     total = len(poems)
 
     poem_cards = []
+    current_section = None
     for i, poem in enumerate(poems, start=1):
+        if poem.get("section") != current_section:
+            current_section = poem.get("section")
+            if current_section == "love":
+                poem_cards.append(
+                    '<h2 class="section-title" data-i18n="qasaid_section_love">قصائد الحب</h2>'
+                )
+            elif current_section == "rebuke":
+                poem_cards.append(
+                    '<h2 class="section-title" data-i18n="qasaid_section_rebuke">'
+                    'قصائد الزجر والمواجهة</h2>'
+                )
         date_line = (
             f'<span data-i18n="qasaid_published">نُشرت في المدونة:</span> {html.escape(poem["published"])}'
         )
@@ -38,8 +50,15 @@ def main():
                 '<p class="muted">تعذّر جلب نص هذه القصيدة من المدونة حالياً — '
                 'الرابط الأصلي أدناه.</p>'
             )
+        image_html = ""
+        if poem.get("image"):
+            image_html = (
+                f'<img class="poem-image" src="{html.escape(poem["image"], quote=True)}" '
+                f'alt="{html.escape(poem["title"], quote=True)}" loading="lazy">\n'
+            )
         poem_cards.append(
             f'<section class="card poem" id="poem-{i}">\n'
+            f'{image_html}'
             f'<h2 dir="rtl" lang="ar">{html.escape(poem["title"])}</h2>\n'
             f'<p class="muted">{date_line}</p>\n'
             f'{body}\n'
@@ -63,6 +82,7 @@ def main():
 <style>
 .poem-text {{ white-space: pre-line; line-height: 2.1; font-size: 1.15rem; overflow-wrap: break-word; }}
 .poem .muted a {{ color: var(--green); }}
+.poem-image {{ display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto 1rem; border-radius: 14px; }}
 </style>
 </head>
 <body>
@@ -79,7 +99,7 @@ def main():
 <section class="hero">
 <h1 class="hero-title" data-i18n="qasaid_heading">قصائد محمد فادي الحفار</h1>
 <p class="hero-subtitle" data-i18n="qasaid_intro">قصائد الباحث محمد فادي الحفار، جُمعت من مدونته «نفحات من عبير الحب» لتُحفظ كلها في مكان واحد</p>
-<p class="muted" data-i18n="qasaid_count">{total} قصيدة — من الأحدث إلى الأقدم</p>
+<p class="muted" data-i18n="qasaid_count">{total} قصيدة — قصائد الحب أولاً ثم قصائد الزجر والمواجهة</p>
 </section>
 {chr(10).join(poem_cards)}
 </main>
