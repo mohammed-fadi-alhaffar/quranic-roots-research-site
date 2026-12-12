@@ -6996,7 +6996,7 @@ function laqabNoteHtml(key) {
   return "<div class='laqab-note'><p>تنويه: بعض كلمات القرآن <strong>لقب مكوّن من أمرين</strong>، مثل إبراهيم والعنكبوت وجبريل وجهنم.</p>"
     + "<p class='laqab-word'>«" + n.word + "» = <span class='laqab-p1'>" + n.p1 + "</span> + <span class='laqab-p2'>" + n.p2 + "</span></p>"
     + "<p>" + n.line + "</p>"
-    + "<p>وللألقاب تلوين خاص: حروف الأمر الأول <span class='laqab-p1'>بالأزرق</span> وحروف الأمر الثاني <span class='laqab-p2'>بالبنفسجي</span>، حتى يراهما القارئ أمرين لا أمراً واحداً. وفي الآيات تظهر الكلمة داخل مستطيل صغير على مقاسها، حتى تراها عينك فوراً.</p></div>";
+    + "<p>وللألقاب تلوين خاص: حروف الأمر الأول <span class='laqab-p1'>بالأزرق</span> وحروف الأمر الثاني <span class='laqab-p2'>بالبنفسجي</span>، حتى يراهما القارئ أمرين لا أمراً واحداً، وفي الآيات تتلون الكلمة بهذين اللونين.</p></div>";
 }
 // أسطورة تلوين اللقب الخاص: الأمر الأول بالأزرق والأمر الثاني بالبنفسجي —
 // القسم الثاني أمر كوني ثانٍ، لا حرف جر، فلا تُستعمل صيغة legendHtml هنا.
@@ -7176,7 +7176,7 @@ function genericListHtml(g) {
   h += "<h3>آيات أسرة «" + g.word + "» — " + g.verses.length + " آية (" + g.occ + " مرة) من القرآن كاملاً</h3><p>المنهج الجزري: كل مشتقات الجذر الثلاثي «" + g.root + "» — تظهر معاً في مكان واحد.</p>";
   if (g.forms.length) h += "<p>الأشكال الواردة: " + g.forms.slice(0, 40).join("، ") + (g.forms.length > 40 ? "، وغيرها" : "") + ".</p>";
   h += laqabKey
-    ? "<p class=\"muted\">التلوين الخاص بالألقاب: حروف الأمر الأول <span class='laqab-p1'>بالأزرق</span> وحروف الأمر الثاني <span class='laqab-p2'>بالبنفسجي</span>، والكلمة داخل مستطيل صغير على مقاسها.</p><ol class='verse-list'>"
+    ? "<p class=\"muted\">التلوين الخاص بالألقاب: حروف الأمر الأول <span class='laqab-p1'>بالأزرق</span> وحروف الأمر الثاني <span class='laqab-p2'>بالبنفسجي</span>.</p><ol class='verse-list'>"
     : "<p class=\"muted\">التلوين: <span class='imp-red'>الكلمة كلها بالأحمر</span> — كل كلمة من مشتقات الجذر تتلون كاملة.</p><ol class='verse-list'>";
   for (const v of g.verses) {
     h += verseItemHtml(v, colorGenericVerse(v.text, g.root, laqabKey));
