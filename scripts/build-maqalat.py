@@ -175,7 +175,7 @@ def main():
     total = len(items)
 
     page = f"""<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-i18n-title="maqalat_page_title">
 <head>
 <meta charset="utf-8">
 <script>try{{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("dark");else if(t==="light")document.documentElement.classList.add("light")}}catch(e){{}}</script>
@@ -206,31 +206,31 @@ def main():
 <div class="topbar">
 <div class="brand">
 <svg width="44" height="36" viewBox="0 0 120 84" role="img" aria-label="المصحف الشريف: كتاب مفتوح"><path d="M60 14 C48 6 28 6 12 12 L12 70 C28 64 48 64 60 72 C72 64 92 64 108 70 L108 12 C92 6 72 6 60 14 Z" fill="none" stroke="#1e6b4a" stroke-width="3"/><path d="M60 14 L60 72" fill="none" stroke="#1e6b4a" stroke-width="2.5"/><path d="M22 26 H50 M22 36 H50 M22 46 H50 M70 26 H98 M70 36 H98 M70 46 H98" fill="none" stroke="#2e7d5b" stroke-width="2"/></svg>
-<div><div class="brand-name"><a href="manhaj.html" style="color:inherit;text-decoration:none">المنهج الكوني القرآني</a></div><div class="brand-sub">وأصول الكلمات من الجذور الثنائية</div></div>
+<div><div class="brand-name"><a href="manhaj.html" style="color:inherit;text-decoration:none" data-i18n="brand_name">المنهج الكوني القرآني</a></div><div class="brand-sub" data-i18n="brand_sub">وأصول الكلمات من الجذور الثنائية</div></div>
 </div>
 </div>
 </header>
-<nav><input type="checkbox" id="nav-menu-toggle" class="nav-menu-toggle"><label for="nav-menu-toggle" class="nav-menu-btn">☰ القائمة</label><div class="nav-links"><a href="index.html">الرئيسية</a><a href="search.html">البحث</a><a href="root.html">الإحصائيات</a><a class="active" href="maqalat.html">مقالات محمد فادي الحفار</a><a href="qasaid.html">قصائد</a><a href="researcher.html">حول الباحث</a><a href="about.html">من نحن</a><a href="donate.html">تبرع</a><button type="button" class="install-menu-item">📱 أضف الموقع إلى هاتفك</button></div></nav>
+<nav><input type="checkbox" id="nav-menu-toggle" class="nav-menu-toggle"><div class="nav-row"><label for="nav-menu-toggle" class="nav-menu-btn" data-i18n="nav_menu">☰ القائمة</label><div class="lang-switch" role="group" aria-label="اللغة / Language / Lingua"><span class="lang-globe" aria-hidden="true">🌐</span><button type="button" class="lang-btn" data-lang="ar">العربية</button><button type="button" class="lang-btn" data-lang="en">English</button><button type="button" class="lang-btn" data-lang="it">Italiano</button></div></div><div class="nav-links"><a href="index.html" data-i18n="nav_home">الرئيسية</a><a href="search.html" data-i18n="nav_search">البحث</a><a href="root.html" data-i18n="nav_stats">الإحصائيات</a><a class="active" href="maqalat.html" data-i18n="nav_articles">مقالات محمد فادي الحفار</a><a href="qasaid.html" data-i18n="nav_poems">قصائد</a><a href="researcher.html" data-i18n="nav_researcher">حول الباحث</a><a href="about.html" data-i18n="nav_about">من نحن</a><a href="donate.html" data-i18n="nav_donate">تبرع</a><button type="button" class="install-menu-item" data-i18n="install_menu">📱 أضف الموقع إلى هاتفك</button></div></nav>
 <main>
 <section class="hero">
-<h1 class="hero-title">مقالات محمد فادي الحفار</h1>
-<p class="hero-subtitle">جميع مقالات الباحث محمد فادي الحفار في المنهج الكوني القرآني، منقولة كاملة من مدونته</p>
-<p class="muted">{total} مقالاً — من {first_date} إلى {last_date} — اضغط على عنوان أي مقال لقراءته كاملاً</p>
+<h1 class="hero-title" data-i18n="maqalat_heading">مقالات محمد فادي الحفار</h1>
+<p class="hero-subtitle" data-i18n="maqalat_subtitle">جميع مقالات الباحث محمد فادي الحفار في المنهج الكوني القرآني، منقولة كاملة من مدونته</p>
+<p class="muted">{total} <span data-i18n="maqalat_count_suffix">مقالاً — من</span> {first_date} <span data-i18n="maqalat_count_to">إلى</span> {last_date} — <span data-i18n="maqalat_count_hint">اضغط على عنوان أي مقال لقراءته كاملاً</span></p>
 </section>
 <section class="card">
-<label for="maqalat-search"><strong>ابحث في المقالات بالعنوان أو الرقم:</strong></label>
-<input id="maqalat-search" type="search" placeholder="مثال: دبر، أو 103، أو السلام…" autocomplete="off">
-<p class="muted" id="maqalat-count">عرض {total} من {total} مقالاً</p>
+<label for="maqalat-search"><strong data-i18n="maqalat_search_label">ابحث في المقالات بالعنوان أو الرقم:</strong></label>
+<input id="maqalat-search" type="search" data-i18n-placeholder="maqalat_search_placeholder" placeholder="مثال: دبر، أو 103، أو السلام…" autocomplete="off">
+<p class="muted" id="maqalat-count"><span data-i18n="maqalat_showing">عرض</span> {total} <span data-i18n="maqalat_of">من</span> {total} <span data-i18n="maqalat_articles_word">مقالاً</span></p>
 </section>
 <section class="card">
-<h2>فهرس المقالات</h2>
+<h2 data-i18n="maqalat_toc_heading">فهرس المقالات</h2>
 <ol class="toc" id="maqalat-toc">
 {chr(10).join(toc_rows)}
 </ol>
 </section>
 {chr(10).join(article_cards)}
 </main>
-<footer>الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="https://mohammedfadialhaffar.blogspot.com/" target="_blank" rel="noopener">المدونة الأصلية</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
+<footer data-i18n-html="maqalat_footer">الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="https://mohammedfadialhaffar.blogspot.com/" target="_blank" rel="noopener">المدونة الأصلية</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
 <script src="admin-edit.js"></script>
 <script src="overrides.js"></script>
 <script>
@@ -252,7 +252,7 @@ def main():
       var hit = !q || (card.getAttribute("data-search") || "").indexOf(q) !== -1;
       card.style.display = hit ? "" : "none";
     }});
-    count.textContent = "عرض " + shown + " من " + total + " مقالاً";
+    count.textContent = ((window.t && window.t("maqalat_showing")) || "عرض") + " " + shown + " " + ((window.t && window.t("maqalat_of")) || "من") + " " + total + " " + ((window.t && window.t("maqalat_articles_word")) || "مقالاً");
   }});
   // فتح المقال المطلوب مباشرة عند القدوم برابط فيه #post-N:
   // مثلاً من بطاقة الزبانية في صفحة البحث، يفتح المنشور 29 كاملاً.
@@ -263,6 +263,7 @@ def main():
   }}
 }})();
 </script>
+<script src="i18n.js"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="install.js"></script>
 </body>
