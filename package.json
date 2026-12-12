@@ -7,7 +7,7 @@
     "db:apply": "wrangler d1 execute quranic-roots-db --file=db/schema.sql",
     "deploy": "wrangler pages deploy public",
     "dev": "wrangler pages dev public",
-    "test": "node --check src/worker.js && node --check src/db.js && node --check public/app.js && node --check public/i18n.js && node --check public/admin-edit.js && node --check public/install.js && node --check public/sw.js && node --check scripts/generate-seo.mjs && node --check scripts/check-db.mjs && node scripts/generate-seo.mjs --check && node scripts/check-db.mjs && echo TESTS OK"
+    "test": "node --check src/worker.js && node --check src/db.js && node --check public/app.js && node --check public/i18n.js && node --check public/admin-edit.js && node --check public/overrides.js && node --check worker/corrections-worker.js && node --check public/install.js && node --check public/sw.js && node --check scripts/generate-seo.mjs && node --check scripts/check-db.mjs && node scripts/generate-seo.mjs --check && node scripts/check-db.mjs && echo TESTS OK"
   },
   "version": "0.1.0"
 }
