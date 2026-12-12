@@ -29,6 +29,7 @@
       what_btn: "Read about the Cosmic Quranic Methodology →",
       search_btn: "Search for any word in the Holy Quran",
       install_btn: "Install the site on your phone",
+      install_menu: "📱 Add the site to your phone",
       ask_title: "Ask Mohammed Fadi Al-Haffar",
       ask_text: "A space dedicated to questions about the Cosmic Quranic Methodology: write your question, and researcher Mohammed Fadi Al-Haffar will answer you.",
       ask_btn: "Ask your question →",
@@ -111,6 +112,7 @@
       what_btn: "Leggi della Metodologia Cosmica Coranica →",
       search_btn: "Cerca qualsiasi parola nel Sacro Corano",
       install_btn: "Installa il sito sul telefono",
+      install_menu: "📱 Aggiungi il sito al telefono",
       ask_title: "Chiedi a Mohammed Fadi Al-Haffar",
       ask_text: "Uno spazio dedicato alle domande sulla Metodologia Cosmica Coranica: scrivi la tua domanda e il ricercatore Mohammed Fadi Al-Haffar ti risponderà.",
       ask_btn: "Fai la tua domanda →",
@@ -206,7 +208,9 @@
       var orig = poemOriginals.get(card);
       if (lang === "ar" || !tr || !tr[lang]) {
         titleEl.textContent = orig.title;
-        textEl.textContent = orig.text;
+        // تصحيح الباحث الفوري (overrides.js) يسبق النص المنشور أصلاً.
+        var override = window.CORRECTION_OVERRIDES && window.CORRECTION_OVERRIDES[card.id];
+        textEl.textContent = (override && override.text) || orig.text;
         titleEl.setAttribute("dir", "rtl"); titleEl.setAttribute("lang", "ar");
         textEl.setAttribute("dir", "rtl"); textEl.setAttribute("lang", "ar");
         textEl.style.textAlign = "";
