@@ -303,12 +303,12 @@ a { color: var(--green-dark); }
 .verse-text { font-size: 1.35rem; font-weight: 600; line-height: 2.1; margin: 0; color: var(--ink); }
 /* نجمتا الآية بنفس الرسم تماماً: المرقّمة في أول الآية والفاضية في آخرها،
    بلا بياض ولا خلفية بيضاء، والرقم في قلب نجمة الأول ولو صغيراً. */
-.verse-ayah-num { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; background: transparent; color: var(--green); font-weight: 800; font-size: .62rem; line-height: 1; vertical-align: middle; margin-inline-end: .3rem; }
+.verse-ayah-num { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.05rem; height: 1.05rem; background: transparent; color: var(--green); font-weight: 800; font-size: .45rem; line-height: 1; vertical-align: middle; margin-inline-end: .3rem; }
 .verse-ayah-empty { margin-inline-start: .3rem; margin-inline-end: 0; }
 .verse-ayah-num svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 5; }
 .verse-ayah-num-text { position: relative; }
-.verse-ayah-num[data-len="2"] { font-size: .54rem; }
-.verse-ayah-num[data-len="3"] { font-size: .44rem; }
+.verse-ayah-num[data-len="2"] { font-size: .4rem; }
+.verse-ayah-num[data-len="3"] { font-size: .34rem; }
 /* بطاقة الزبانية الحمراء: المستطيل والنجمة بالأحمر بدل الأخضر */
 .verse-card-special .verse-head { background: var(--red-bg); border-color: var(--red-border); }
 .verse-card-special .verse-surah, .verse-card-special .verse-surah-num { color: var(--red-dark); }
