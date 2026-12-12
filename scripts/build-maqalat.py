@@ -210,7 +210,7 @@ def main():
 </div>
 </div>
 </header>
-<nav><input type="checkbox" id="nav-menu-toggle" class="nav-menu-toggle"><label for="nav-menu-toggle" class="nav-menu-btn">☰ القائمة</label><div class="nav-links"><a href="index.html">الرئيسية</a><a href="search.html">البحث</a><a href="root.html">الإحصائيات</a><a class="active" href="maqalat.html">مقالات محمد فادي الحفار</a><a href="qasaid.html">قصائد</a><a href="researcher.html">حول الباحث</a><a href="about.html">من نحن</a><a href="donate.html">تبرع</a></div></nav>
+<nav><input type="checkbox" id="nav-menu-toggle" class="nav-menu-toggle"><label for="nav-menu-toggle" class="nav-menu-btn">☰ القائمة</label><div class="nav-links"><a href="index.html">الرئيسية</a><a href="search.html">البحث</a><a href="root.html">الإحصائيات</a><a class="active" href="maqalat.html">مقالات محمد فادي الحفار</a><a href="qasaid.html">قصائد</a><a href="researcher.html">حول الباحث</a><a href="about.html">من نحن</a><a href="donate.html">تبرع</a><button type="button" class="install-menu-item">📱 أضف الموقع إلى هاتفك</button></div></nav>
 <main>
 <section class="hero">
 <h1 class="hero-title">مقالات محمد فادي الحفار</h1>
@@ -232,6 +232,7 @@ def main():
 </main>
 <footer>الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="https://mohammedfadialhaffar.blogspot.com/" target="_blank" rel="noopener">المدونة الأصلية</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
 <script src="admin-edit.js"></script>
+<script src="overrides.js"></script>
 <script>
 (function () {{
   var input = document.getElementById("maqalat-search");
