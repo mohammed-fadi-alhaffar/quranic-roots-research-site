@@ -204,7 +204,7 @@ def main():
 <meta property="og:title" content="مقالات محمد فادي الحفار — المنهج الكوني القرآني">
 <meta property="og:description" content="جميع مقالات الباحث محمد فادي الحفار في المنهج الكوني القرآني، منقولة كاملة من مدونته: {total} مقالاً.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e6b4a">
 <style>
@@ -386,7 +386,7 @@ def main():
   applyArticleLang(initialLang);
 }})();
 </script>
-<script src="i18n.js?v=2"></script>
+<script src="i18n.js?v=3"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="install.js"></script>
 </body>
