@@ -334,3 +334,12 @@ html.light {
 nav .mode-btn { padding: .25rem .7rem; }
 /* تنويه صغير قدام آية النور: كلمة «نور» بتشكيلها لا تصلح عند الباحث. */
 .verse-note { background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red-dark); font-weight: 700; border-radius: 10px; padding: .5rem .8rem; margin: .6rem 0 0; line-height: 1.9; }
+
+/* مبدّل اللغة — العربية أصل، والإنجليزية والإيطالية للواجهة والشرح */
+.lang-switch { display: flex; gap: .35rem; flex-wrap: wrap; }
+.lang-btn { font: inherit; font-size: .95rem; font-weight: 700; padding: .25rem .8rem; border-radius: 999px; border: 2px solid var(--green); background: var(--card); color: var(--green-dark); cursor: pointer; }
+.lang-btn.active { background: var(--green); color: var(--bg); }
+[dir="ltr"] body { line-height: 1.7; }
+.nav-row { display: flex; align-items: center; justify-content: center; gap: .8rem; flex-wrap: wrap; }
+.lang-switch { align-items: center; }
+.lang-globe { font-size: 1.15rem; }
