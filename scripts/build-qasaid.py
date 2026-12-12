@@ -109,7 +109,7 @@ def main():
 <meta property="og:title" content="قصائد محمد فادي الحفار — المنهج الكوني القرآني">
 <meta property="og:description" content="قصائد الباحث محمد فادي الحفار، جُمعت من مدونته «نفحات من عبير الحب» لتُحفظ كلها في مكان واحد: {total} قصيدة.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e6b4a">
 <style>
