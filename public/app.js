@@ -7149,9 +7149,20 @@ function genericSearch(q) {
   }
   return { word: q, root: qRoot, verses: verses, occ: occ, forms: [...forms.keys()] };
 }
-function colorGenericVerse(text, qRoot) {
+// كلمات اللقب لها تلوينها الخاص حتى في البحث العام (الخيار الأول):
+// لا تُلوَّن كلها بالأحمر، بل تظهر في مستطيلها بلوني الأمرين
+// (جهنم: جه بالأزرق ونم بالبنفسجي) كما في الخيار الثاني تماماً.
+const LAQAB_FAM = { jahannam: "jahannam", ibrahim: "ibrahim", jibril: "jab", ankabut: "bayt" };
+function colorGenericVerse(text, qRoot, laqabKey) {
   text = displayText(text);
-  return text.split(" ").map(tok => tokenMatches(tok, qRoot) ? '<span class="imp-red">' + tok + "</span>" : tok).join(" ");
+  const fam = laqabKey ? LAQAB_FAM[laqabKey] : null;
+  return text.split(" ").map(tok => {
+    if (fam) {
+      const boxed = colorVerse(tok, fam);
+      if (boxed.includes("laqab-box")) return boxed;
+    }
+    return tokenMatches(tok, qRoot) ? '<span class="imp-red">' + tok + "</span>" : tok;
+  }).join(" ");
 }
 function genericListHtml(g) {
   let h = "";
@@ -7164,9 +7175,11 @@ function genericListHtml(g) {
   }
   h += "<h3>آيات أسرة «" + g.word + "» — " + g.verses.length + " آية (" + g.occ + " مرة) من القرآن كاملاً</h3><p>المنهج الجزري: كل مشتقات الجذر الثلاثي «" + g.root + "» — تظهر معاً في مكان واحد.</p>";
   if (g.forms.length) h += "<p>الأشكال الواردة: " + g.forms.slice(0, 40).join("، ") + (g.forms.length > 40 ? "، وغيرها" : "") + ".</p>";
-  h += "<p class=\"muted\">التلوين: <span class='imp-red'>الكلمة كلها بالأحمر</span> — كل كلمة من مشتقات الجذر تتلون كاملة.</p><ol class='verse-list'>";
+  h += laqabKey
+    ? "<p class=\"muted\">التلوين الخاص بالألقاب: حروف الأمر الأول <span class='laqab-p1'>بالأزرق</span> وحروف الأمر الثاني <span class='laqab-p2'>بالبنفسجي</span>، والكلمة داخل مستطيل صغير على مقاسها.</p><ol class='verse-list'>"
+    : "<p class=\"muted\">التلوين: <span class='imp-red'>الكلمة كلها بالأحمر</span> — كل كلمة من مشتقات الجذر تتلون كاملة.</p><ol class='verse-list'>";
   for (const v of g.verses) {
-    h += verseItemHtml(v, colorGenericVerse(v.text, g.root));
+    h += verseItemHtml(v, colorGenericVerse(v.text, g.root, laqabKey));
   }
   return h + "</ol><p class='muted'>نصوص الآيات من النص العثماني كاملاً (6236 آية).</p>";
 }
