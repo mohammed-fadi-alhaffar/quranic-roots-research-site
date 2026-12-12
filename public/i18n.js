@@ -69,7 +69,9 @@
       qasaid_title: "Poems by Mohammed Fadi Al-Haffar — The Cosmic Quranic Methodology | Researcher Mohammed Fadi Al-Haffar",
       qasaid_heading: "Poems by Mohammed Fadi Al-Haffar",
       qasaid_intro: "Poems by researcher Mohammed Fadi Al-Haffar, gathered from his blog «Nafahat min Abeer al-Hob» (Fragrances from the Scent of Love) so they are preserved all in one place. The poems themselves remain in Arabic, as he wrote them.",
-      qasaid_count: "21 poems — newest first",
+      qasaid_count: "21 poems — love poems first, then poems of rebuke",
+      qasaid_section_love: "Love Poems",
+      qasaid_section_rebuke: "Poems of Rebuke and Confrontation",
       qasaid_published: "Published on the blog:",
       qasaid_signed: "Signing date:",
       qasaid_original: "Original post ↗"
@@ -139,7 +141,9 @@
       qasaid_title: "Poesie di Mohammed Fadi Al-Haffar — La Metodologia Cosmica Coranica | Ricercatore Mohammed Fadi Al-Haffar",
       qasaid_heading: "Poesie di Mohammed Fadi Al-Haffar",
       qasaid_intro: "Poesie del ricercatore Mohammed Fadi Al-Haffar, raccolte dal suo blog «Nafahat min Abeer al-Hob» (Fragranze dal profumo dell'amore) perché siano conservate tutte in un unico luogo. Le poesie restano in arabo, come le ha scritte.",
-      qasaid_count: "21 poesie — dalla più recente",
+      qasaid_count: "21 poesie — prima le poesie d'amore, poi quelle di denuncia",
+      qasaid_section_love: "Poesie d'amore",
+      qasaid_section_rebuke: "Poesie di denuncia e confronto",
       qasaid_published: "Pubblicata sul blog:",
       qasaid_signed: "Data della firma:",
       qasaid_original: "Post originale ↗"
