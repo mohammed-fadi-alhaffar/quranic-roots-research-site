@@ -81,6 +81,7 @@ class Sanitiser(HTMLParser):
             kept[name] = value
         if tag == "img":
             kept["loading"] = "lazy"
+            kept["decoding"] = "async"
             kept.setdefault("alt", "")
         attr_text = "".join(
             f' {k}="{html.escape(v, quote=True)}"' for k, v in kept.items()
@@ -160,7 +161,10 @@ def main():
             f'<details class="card article" id="post-{it["idx"]}" data-search="{html.escape(it["title"] + " " + label + " " + str(it["num"] or ""), quote=True)}">\n'
             f'<summary><span class="article-title">{html.escape(it["title"])}</span> '
             f'<span class="muted">— {it["date"]}</span></summary>\n'
-            f'<div class="article-body">\n{it["content"]}\n</div>\n'
+            # جسم المقال داخل <template>: لا يُرسم ولا تُحمَّل صوره حتى يُفتح المقال،
+            # فيخفّ تحميل الصفحة على الهاتف. يُنقل إلى .article-body عند الفتح.
+            f'<div class="article-body"></div>\n'
+            f'<template class="article-template">\n{it["content"]}\n</template>\n'
             # قلم التصحيح: لا يراه إلا الباحث في جهازه بعد فتح الرابط الخاص.
             f'<button type="button" class="edit-pencil" '
             f'data-edit-title="{html.escape(it["title"], quote=True)}" '
@@ -189,6 +193,8 @@ def main():
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e6b4a">
 <style>
+.article {{ content-visibility: auto; contain-intrinsic-size: auto 90px; }}
+.article[open] {{ contain-intrinsic-size: auto 600px; }}
 .article summary {{ cursor: pointer; font-size: 1.15rem; font-weight: 700; color: var(--green-dark); line-height: 1.8; }}
 .article summary:hover {{ color: var(--green); }}
 .article-body {{ line-height: 2; font-size: 1.1rem; overflow-wrap: break-word; }}
@@ -254,13 +260,33 @@ def main():
     }});
     count.textContent = ((window.t && window.t("maqalat_showing")) || "عرض") + " " + shown + " " + ((window.t && window.t("maqalat_of")) || "من") + " " + total + " " + ((window.t && window.t("maqalat_articles_word")) || "مقالاً");
   }});
+  // نقل جسم المقال من <template> إلى مكانه عند أول فتح فقط.
+  // إن كان تصحيح الباحث الفوري (overrides.js) قد ملأ الجسم قبله، لا نلمسه.
+  function hydrate(card) {{
+    if (!card || card.dataset.hydrated) return;
+    card.dataset.hydrated = "1";
+    var body = card.querySelector(".article-body");
+    var tpl = card.querySelector("template.article-template");
+    if (body && tpl && !body.firstChild) {{
+      body.appendChild(tpl.content.cloneNode(true));
+    }}
+    if (tpl) tpl.remove();
+  }}
+  cards.forEach(function (card) {{
+    card.addEventListener("toggle", function () {{ if (card.open) hydrate(card); }});
+  }});
   // فتح المقال المطلوب مباشرة عند القدوم برابط فيه #post-N:
   // مثلاً من بطاقة الزبانية في صفحة البحث، يفتح المنشور 29 كاملاً.
-  var target = document.getElementById((location.hash || "").slice(1));
-  if (target && target.tagName === "DETAILS") {{
-    target.open = true;
-    target.scrollIntoView();
+  function openFromHash() {{
+    var target = document.getElementById((location.hash || "").slice(1));
+    if (target && target.tagName === "DETAILS") {{
+      hydrate(target);
+      target.open = true;
+      target.scrollIntoView();
+    }}
   }}
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
 }})();
 </script>
 <script src="i18n.js?v=2"></script>
