@@ -12,6 +12,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "blog-posts.json"
 OUT = ROOT / "public" / "maqalat.html"
+PENCIL_SVG = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
+)
 
 ALLOWED_TAGS = {
     "a", "b", "strong", "i", "em", "u", "s", "strike", "sub", "sup",
@@ -156,7 +161,18 @@ def main():
             f'<summary><span class="article-title">{html.escape(it["title"])}</span> '
             f'<span class="muted">— {it["date"]}</span></summary>\n'
             f'<div class="article-body">\n{it["content"]}\n</div>\n'
-            f'<p class="muted">المصدر: <a href="{html.escape(it["url"], quote=True)}" target="_blank" rel="noopener">المنشور الأصلي في المدونة ↗</a></p>\n'
+            # أزرار المشاركة بدل رابط «المنشور الأصلي» (طلب محمد 2026-12-12):
+            # الزائر يشارك المقال من بيته هنا، بفيسبوك أو X أو واتساب
+            # أو تيليغرام أو بنسخ الرابط. يبنيها public/share.js،
+            # والرابط المُشارك فيه #post-N فيفتح المقال نفسه عند الوصول.
+            f'<div class="share-bar" data-share-anchor="post-{it["idx"]}" '
+            f'data-share-title="{html.escape(label + " — " + it["title"] + " — محمد فادي الحفار", quote=True)}"></div>\n'
+            # قلم التصحيح: لا يراه إلا الباحث في جهازه بعد فتح الرابط الخاص.
+            f'<button type="button" class="edit-pencil" '
+            f'data-edit-title="{html.escape(it["title"], quote=True)}" '
+            f'data-edit-kind="مقال" data-edit-anchor="post-{it["idx"]}" '
+            f'aria-label="تصحيح مقال {html.escape(it["title"], quote=True)}">'
+            f'{PENCIL_SVG}<span>تصحيح</span></button>\n'
             f'</details>'
         )
 
@@ -219,6 +235,8 @@ def main():
 {chr(10).join(article_cards)}
 </main>
 <footer>الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="https://mohammedfadialhaffar.blogspot.com/" target="_blank" rel="noopener">المدونة الأصلية</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
+<script src="share.js"></script>
+<script src="admin-edit.js"></script>
 <script>
 (function () {{
   var input = document.getElementById("maqalat-search");
