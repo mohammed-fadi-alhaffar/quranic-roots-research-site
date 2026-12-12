@@ -6187,20 +6187,26 @@ function versesRabbHtml() {
   // والضغط على الرابط يأخذ الزائر إلى موضوع «الربانية أم الزبانية؟» كاملاً.
   const zVerb = noTashkeel ? "سندع" : "سَنَدْعُ";
   const zWord = noTashkeel ? "الربانية" : "الرَّبَانِيَةَ";
-  h += '<div class="zabaniya-card"><h3>كلمة الزبانية — من الأمر ربي</h3><ol class="verse-list"><li class="verse-card verse-card-special">' + verseHeadHtml("العلق", 96) + '<p class="verse-text"><span class="verse-star">۝</span> ' + zVerb + ' <span class="imp-red">' + zWord + '</span> <span class="verse-ayah-num">18</span></p></li></ol><p class="zabaniya-note">الزبانية — برأي الباحث محمد فادي الحفار — هي الربانية، من الأمر ربي والتربية. الأصل في النص العثماني: الزبانية، وصحّحها الباحث إلى الربانية لأن الزبانية بلا أمر كوني.</p><p class="zabaniya-link"><a href="maqalat.html#post-28">اقرأ موضوع «الربانية أم الزبانية؟» كاملاً ←</a></p></div>';
+  h += '<div class="zabaniya-card"><h3>كلمة الزبانية — من الأمر ربي</h3><ol class="verse-list"><li class="verse-card verse-card-special">' + verseHeadHtml("العلق", 96) + '<p class="verse-text"><span class="verse-star">۝</span> ' + zVerb + ' <span class="imp-red">' + zWord + '</span> ' + ayahNumHtml(18) + '</p></li></ol><p class="zabaniya-note">الزبانية — برأي الباحث محمد فادي الحفار — هي الربانية، من الأمر ربي والتربية. الأصل في النص العثماني: الزبانية، وصحّحها الباحث إلى الربانية لأن الزبانية بلا أمر كوني.</p><p class="zabaniya-link"><a href="maqalat.html#post-28">اقرأ موضوع «الربانية أم الزبانية؟» كاملاً ←</a></p></div>';
   h += '<p class="muted">نصوص الآيات من مصدر قرآني موثّق (النص العثماني).</p>';
   return h;
 }
 
 // كل آية في مستطيل لحالها: فوقها مستطيل صغير فيه «سورة [الاسم]» ورقم السورة
-// (سورة البقرة — 2)، ورقم الآية في دائرة بيضاء في آخر الآية نفسها مثل المصحف،
+// (سورة البقرة — 2)، ورقم الآية في قلب نجمة مثل نجمة أولها في آخر الآية، بلا خلفية بيضاء،
 // ونجمة في أول الآية، وخط الآية أكبر وأعرض من الخط العادي.
 // رقم السورة من بيانات الآية نفسها (surah_number)، لا من جدول مكتوب باليد.
 function verseHeadHtml(surah, surahNumber) {
   return '<div class="verse-head"><span class="verse-surah">سورة ' + surah + '</span><span class="verse-surah-num">— ' + surahNumber + '</span></div>';
 }
+// رقم الآية داخل نفس نجمة أول الآية (۝): نجمة ثمانية بلا خلفية بيضاء،
+// الرقم في قلبها ولو صغيراً، فالناس تكبّر الصورة. مربّعان متعاكسان مثل علامة المصحف.
+function ayahNumHtml(n) {
+  const len = String(n).length;
+  return '<span class="verse-ayah-num" data-len="' + len + '"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="22" width="56" height="56"/><polygon points="50,10 90,50 50,90 10,50"/></svg><span class="verse-ayah-num-text">' + n + '</span></span>';
+}
 function verseItemHtml(v, coloredText) {
-  let h = '<li class="verse-card">' + verseHeadHtml(v.surah, v.surah_number) + '<p class="verse-text"><span class="verse-star">۝</span> ' + coloredText + ' <span class="verse-ayah-num">' + v.ayah + '</span></p>';
+  let h = '<li class="verse-card">' + verseHeadHtml(v.surah, v.surah_number) + '<p class="verse-text"><span class="verse-star">۝</span> ' + coloredText + ' ' + ayahNumHtml(v.ayah) + '</p>';
   // آية النور (24:35): كلمة «نور» بتشكيلها لا تصلح عند الباحث — فالله نوّر السماوات والأرض بنوره.
   if (v.surah_number === 24 && v.ayah === 35) {
     h += '<p class="verse-note">تنويه من الباحث: كلمة «نور» بتشكيلها هنا لا تصلح — فالله نوّر السماوات والأرض بنوره، وليس نوراً بذاته.</p>';
