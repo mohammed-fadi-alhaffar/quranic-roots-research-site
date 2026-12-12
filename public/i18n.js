@@ -74,7 +74,8 @@
       qasaid_section_rebuke: "Poems of Rebuke and Confrontation",
       qasaid_published: "Published on the blog:",
       qasaid_signed: "Signing date:",
-      qasaid_original: "Original post ↗"
+      qasaid_original: "Original post ↗",
+      qasaid_listen: "Listen in the poet's voice"
     },
     it: {
       title: "La Metodologia Cosmica Coranica — Statistica coranica e origini delle parole dalle radici bilittere | Ricercatore Mohammed Fadi Al-Haffar",
@@ -146,7 +147,8 @@
       qasaid_section_rebuke: "Poesie di denuncia e confronto",
       qasaid_published: "Pubblicata sul blog:",
       qasaid_signed: "Data della firma:",
-      qasaid_original: "Post originale ↗"
+      qasaid_original: "Post originale ↗",
+      qasaid_listen: "Ascoltala con la voce del poeta"
     }
   };
 
