@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "blog-posts.json"
+TRANSLATIONS = ROOT / "data" / "article-translations.json"
 OUT = ROOT / "public" / "maqalat.html"
 PENCIL_SVG = (
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
@@ -134,6 +135,10 @@ def post_number(title):
 
 def main():
     posts = json.loads(DATA.read_text(encoding="utf-8"))
+    # ترجمات المقالات (EN/IT) بمفتاح المرساة post-N؛ تُضمَّن المترجمة فقط.
+    translations = {}
+    if TRANSLATIONS.exists():
+        translations = json.loads(TRANSLATIONS.read_text(encoding="utf-8"))
     posts.sort(key=lambda p: p["published"])
     items = []
     for i, post in enumerate(posts, start=1):
@@ -153,7 +158,7 @@ def main():
     for it in items:
         label = f"المنشور {it['num']}" if it["num"] is not None else f"مقال {it['idx']}"
         toc_rows.append(
-            f'<li data-search="{html.escape(it["title"] + " " + label + " " + str(it["num"] or ""), quote=True)}">'
+            f'<li data-anchor="post-{it["idx"]}" data-search="{html.escape(it["title"] + " " + label + " " + str(it["num"] or ""), quote=True)}">'
             f'<a href="#post-{it["idx"]}">{html.escape(label)} — {html.escape(it["title"])}</a> '
             f'<span class="muted">({it["date"]})</span></li>'
         )
@@ -165,8 +170,14 @@ def main():
             # فيخفّ تحميل الصفحة على الهاتف. يُنقل إلى .article-body عند الفتح.
             f'<div class="article-body"></div>\n'
             f'<template class="article-template">\n{it["content"]}\n</template>\n'
+            # الترجمة (إن وجدت): جسم مترجم منفصل عن العربي، مع زر النص الأصلي.
+            # غير المترجم: ملاحظة صغيرة تظهر في العرض الإنجليزي/الإيطالي فقط.
+            + (f'<div class="article-translated-body" hidden></div>\n'
+               f'<button type="button" class="article-original-toggle" hidden>النص العربي الأصلي</button>\n'
+               if f"post-{it['idx']}" in translations else
+               f'<p class="article-coming-soon muted" hidden></p>\n')
             # قلم التصحيح: لا يراه إلا الباحث في جهازه بعد فتح الرابط الخاص.
-            f'<button type="button" class="edit-pencil" '
+            + f'<button type="button" class="edit-pencil" '
             f'data-edit-title="{html.escape(it["title"], quote=True)}" '
             f'data-edit-kind="مقال" data-edit-anchor="post-{it["idx"]}" '
             f'aria-label="تصحيح مقال {html.escape(it["title"], quote=True)}">'
@@ -178,6 +189,10 @@ def main():
     last_date = items[-1]["date"]
     total = len(items)
 
+    article_i18n_json = json.dumps(
+        {k: v for k, v in translations.items()
+         if any(it["idx"] == int(k.split("-")[1]) for it in items)},
+        ensure_ascii=False).replace("</script", "<\\/script")
     page = f"""<!DOCTYPE html>
 <html lang="ar" dir="rtl" translate="no" data-i18n-title="maqalat_page_title">
 <head>
@@ -202,6 +217,9 @@ def main():
 .article-body a {{ color: var(--green) !important; }}
 .article-body img {{ max-width: 100%; height: auto; display: block; margin: 1rem auto; }}
 .article-body a {{ color: var(--green); }}
+.article-translated-body {{ line-height: 2; font-size: 1.1rem; overflow-wrap: break-word; color: var(--text); white-space: pre-line; text-align: left; }}
+.article-original-toggle {{ margin: .5rem 0 1rem; padding: .45rem 1rem; border: 2px solid var(--green); border-radius: 10px; background: var(--card-bg, #fff); color: var(--green-dark); font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }}
+.article-coming-soon {{ font-style: italic; }}
 .toc {{ columns: 1; }}
 .toc li {{ margin: .35rem 0; line-height: 1.9; }}
 .toc a {{ color: var(--green-dark); text-decoration: none; font-weight: 700; }}
@@ -241,6 +259,7 @@ def main():
 <footer data-i18n-html="maqalat_footer">الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="https://mohammedfadialhaffar.blogspot.com/" target="_blank" rel="noopener">المدونة الأصلية</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
 <script src="admin-edit.js"></script>
 <script src="overrides.js"></script>
+<script>window.ARTICLE_I18N = {article_i18n_json};</script>
 <script>
 (function () {{
   var input = document.getElementById("maqalat-search");
@@ -289,6 +308,81 @@ def main():
   }}
   openFromHash();
   window.addEventListener("hashchange", openFromHash);
+  // ترجمة المقالات: المترجم يظهر مترجماً في EN/IT مع زر «النص العربي الأصلي»،
+  // وغير المترجم يبقى عربياً مع ملاحظة «الترجمة قادمة». القلم والتصحيحات
+  // الفورية تعمل على الجسم العربي (.article-body) دائماً.
+  var ARTICLE_I18N = window.ARTICLE_I18N || {{}};
+  function renderTranslated(card, lang) {{
+    var tr = ARTICLE_I18N[card.id];
+    var box = card.querySelector(".article-translated-body");
+    if (!tr || !box || box.dataset.lang === lang) return;
+    box.dataset.lang = lang;
+    box.textContent = "";
+    (tr["body_" + lang] || []).forEach(function (para) {{
+      var p = document.createElement("p");
+      p.textContent = para;
+      box.appendChild(p);
+    }});
+  }}
+  function applyArticleLang(lang) {{
+    if (lang !== "en" && lang !== "it") lang = "ar";
+    cards.forEach(function (card) {{
+      var tr = ARTICLE_I18N[card.id];
+      var titleEl = card.querySelector(".article-title");
+      var body = card.querySelector(".article-body");
+      var box = card.querySelector(".article-translated-body");
+      var toggle = card.querySelector(".article-original-toggle");
+      var soon = card.querySelector(".article-coming-soon");
+      if (titleEl && !titleEl.dataset.arTitle) titleEl.dataset.arTitle = titleEl.textContent;
+      if (lang === "ar" || !tr) {{
+        if (titleEl) titleEl.textContent = titleEl.dataset.arTitle;
+        if (body) body.hidden = false;
+        if (box) box.hidden = true;
+        if (toggle) {{ toggle.hidden = true; toggle.dataset.showing = ""; }}
+      }} else {{
+        renderTranslated(card, lang);
+        if (titleEl) titleEl.textContent = tr["title_" + lang] || titleEl.dataset.arTitle;
+        var showingArabic = toggle && toggle.dataset.showing === "1";
+        if (box) box.hidden = !!showingArabic;
+        if (body) body.hidden = !showingArabic;
+        if (toggle) toggle.hidden = false;
+      }}
+      if (soon) {{
+        soon.hidden = lang === "ar";
+        soon.textContent = lang === "it" ? "Traduzione in arrivo — il testo qui sotto è in arabo." :
+          "Translation coming soon — the text below is in Arabic.";
+      }}
+    }});
+    rows.forEach(function (row) {{
+      var link = row.querySelector("a");
+      if (!link) return;
+      if (!link.dataset.arText) link.dataset.arText = link.textContent;
+      var tr = ARTICLE_I18N[row.getAttribute("data-anchor")];
+      if (lang !== "ar" && tr && tr["title_" + lang]) {{
+        link.textContent = tr["title_" + lang];
+      }} else {{
+        link.textContent = link.dataset.arText;
+      }}
+    }});
+  }}
+  cards.forEach(function (card) {{
+    var toggle = card.querySelector(".article-original-toggle");
+    if (!toggle) return;
+    toggle.addEventListener("click", function () {{
+      var showing = toggle.dataset.showing === "1";
+      toggle.dataset.showing = showing ? "" : "1";
+      if (!showing) hydrate(card);
+      var lang = "ar";
+      try {{ lang = localStorage.getItem("lang") || "ar"; }} catch (e) {{}}
+      applyArticleLang(lang);
+    }});
+  }});
+  document.querySelectorAll(".lang-btn").forEach(function (b) {{
+    b.addEventListener("click", function () {{ applyArticleLang(b.getAttribute("data-lang")); }});
+  }});
+  var initialLang = "ar";
+  try {{ initialLang = localStorage.getItem("lang") || "ar"; }} catch (e) {{}}
+  applyArticleLang(initialLang);
 }})();
 </script>
 <script src="i18n.js?v=2"></script>
