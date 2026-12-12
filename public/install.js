@@ -6,29 +6,39 @@
     });
   }
   var deferred = null;
-  var btn = null;
-  function showBtn() { if (btn) btn.style.display = ""; }
+  var triggers = [];
+  function showTriggers() {
+    triggers.forEach(function (el) { el.style.display = ""; });
+  }
+  function hideTriggers() {
+    triggers.forEach(function (el) { el.style.display = "none"; });
+  }
+  function install() {
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; });
+    } else {
+      alert("لتثبيت الموقع على شاشتك: اكبس النقط الثلاث ⋮ فوق، ثم «التثبيت وإنشاء اختصار»، ثم «إضافة».");
+    }
+  }
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferred = e;
-    showBtn();
+    showTriggers();
   });
   window.addEventListener("appinstalled", function () {
     deferred = null;
-    if (btn) btn.style.display = "none";
+    hideTriggers();
   });
   document.addEventListener("DOMContentLoaded", function () {
-    btn = document.getElementById("install-btn");
-    if (!btn) return;
-    if (window.matchMedia("(display-mode: standalone)").matches) { btn.style.display = "none"; return; }
-    showBtn();
-    btn.addEventListener("click", function () {
-      if (deferred) {
-        deferred.prompt();
-        deferred.userChoice.then(function () { deferred = null; });
-      } else {
-        alert("لتثبيت الموقع على شاشتك: اكبس النقط الثلاث ⋮ فوق، ثم «التثبيت وإنشاء اختصار»، ثم «إضافة».");
-      }
+    var btn = document.getElementById("install-btn");
+    if (btn) triggers.push(btn);
+    document.querySelectorAll(".install-menu-item").forEach(function (el) {
+      triggers.push(el);
     });
+    if (!triggers.length) return;
+    if (window.matchMedia("(display-mode: standalone)").matches) { hideTriggers(); return; }
+    showTriggers();
+    triggers.forEach(function (el) { el.addEventListener("click", install); });
   });
 })();
