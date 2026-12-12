@@ -1803,7 +1803,8 @@ function versesListHtml(verses, heading, legend, fam, sec) {
   }
   return h + "</ol>";
 }
-function versesHtml(verses, word) {
+// extra اختياري (الخيار الثاني مع زن): intro شرح قبل الآيات، وoutro تنويه ختامي بعدها.
+function versesHtml(verses, word, extra) {
   if (word === "عربي" && VERIFIED["عربي"].rabb) return versesRabbHtml();
   if (!verses || !verses.length) {
     // كلمة موثقة الأمر والميزان لكن بلا قائمة آيات منسقة بعد (مثل عضد):
@@ -1814,7 +1815,7 @@ function versesHtml(verses, word) {
   }
   let h;
   if (word === "زاني") {
-    h = "<h3>آيات الزاني والزانية والميزان — 20 آية موثّقة على الأمر زن</h3><p class=\"muted\">التلوين: <span class=\"imp-red\">زاي ونون وحروف الميزان (ألف وواو وياء) بالأحمر</span> — حروف الأمر الكوني زن وحروف ميزانه، وباقي الحروف أسود.</p><ol class=\"verse-list\">";
+    h = "<h3>آيات الزاني والزانية والميزان — 20 آية موثّقة على الأمر زن</h3><p class=\"muted\">التلوين: <span class=\"imp-red\">زاي ونون وحروف الميزان (ألف وواو وياء) بالأحمر</span> — حروف الأمر الكوني زن وحروف ميزانه، وباقي الحروف أسود.</p>" + (extra && extra.intro ? "<p>" + extra.intro + "</p>" : "") + "<ol class=\"verse-list\">";
   } else {
     h = "<h3>آيات أسرة عربي — 22 آية</h3><p class=\"muted\">التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-green\">عين بالأخضر</span> — حرف حركة.</p><ol class=\"verse-list\">";
   }
@@ -1822,7 +1823,7 @@ function versesHtml(verses, word) {
     // أسرة زن وحدها في نتائج زن، وأسرة رب (قسم العين) وحدها في نتائج عربي.
     h += verseItemHtml(v, word === "زاني" ? colorVerse(v.text, "zan") : colorVerse(v.text, "rabb", "عين"));
   }
-  return h + "</ol><p class='muted'>نصوص الآيات من مصدر قرآني موثّق (api.alquran.cloud — النص العثماني).</p>";
+  return h + "</ol><p class='muted'>نصوص الآيات من مصدر قرآني موثّق (api.alquran.cloud — النص العثماني).</p>" + (extra && extra.outro ? "<p class='muted'>" + extra.outro + "</p>" : "");
 }
 document.addEventListener("DOMContentLoaded", () => {
   // زرا التشكيل والوضع الليلي (إن وُجدا في الصفحة): يحفظان اختيار الزائر في جهازه فقط.
@@ -1897,6 +1898,12 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     if (mode === "movement") {
+      // زن (الزاني/الميزان): آياتها العشرون الموثّقة تظهر في الخيار الثاني أيضاً،
+      // ملوّنة حروف زن وحدها، وحروف الحركة الداخلة عليها قيد التحقق بعد.
+      if (r.word === "زاني") {
+        renderResults("<div class='card'>" + versesHtml(r.verses, r.word, { intro: r.meaning, outro: "حروف الحركة الداخلة على الأمر زن قيد التحقق بعد، وسيشرحها الباحث." }) + "</div>");
+        return;
+      }
       const forms = MOVEMENT_FORMS[r.word];
       if (!forms) {
         renderResults("<div class='card'><h2>" + r.word + " — مع دخول حروف الجر عليها</h2><p>الأمر الكوني: <span class='cmd'>" + r.command + "</span></p><p>حروف الجر الداخلة على هذا الأمر قيد التحقق بعد، وسيخبرنا الباحث عنها.</p></div>");
