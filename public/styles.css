@@ -298,10 +298,10 @@ a { color: var(--green-dark); }
 .verse-surah { font-weight: 800; color: var(--green-dark); font-size: 1.05rem; line-height: 1.7; }
 .verse-surah-num { font-weight: 800; color: var(--green-dark); font-size: 1.05rem; line-height: 1.7; }
 .verse-text { font-size: 1.35rem; font-weight: 600; line-height: 2.1; margin: 0; color: var(--ink); }
-.verse-star { color: var(--green); font-size: 1.5rem; font-weight: 700; }
-/* رقم الآية في قلب نجمة مثل نجمة أول الآية (۝)، بلا بياض ولا خلفية بيضاء:
-   النجمة نفسها تحمل الرقم ولو صغيراً، فالناس تكبّر الصورة. */
-.verse-ayah-num { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 2.7rem; height: 2.7rem; background: transparent; color: var(--green); font-weight: 800; font-size: 1rem; line-height: 1; vertical-align: middle; margin-inline-start: .35rem; }
+/* نجمتا الآية بنفس الرسم تماماً: المرقّمة في أول الآية والفاضية في آخرها،
+   بلا بياض ولا خلفية بيضاء، والرقم في قلب نجمة الأول ولو صغيراً. */
+.verse-ayah-num { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 2.7rem; height: 2.7rem; background: transparent; color: var(--green); font-weight: 800; font-size: 1rem; line-height: 1; vertical-align: middle; margin-inline-end: .35rem; }
+.verse-ayah-empty { margin-inline-start: .35rem; margin-inline-end: 0; }
 .verse-ayah-num svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 4.5; }
 .verse-ayah-num-text { position: relative; }
 .verse-ayah-num[data-len="2"] { font-size: .88rem; }
@@ -309,7 +309,6 @@ a { color: var(--green-dark); }
 /* بطاقة الزبانية الحمراء: المستطيل والنجمة بالأحمر بدل الأخضر */
 .verse-card-special .verse-head { background: var(--red-bg); border-color: var(--red-border); }
 .verse-card-special .verse-surah, .verse-card-special .verse-surah-num { color: var(--red-dark); }
-.verse-card-special .verse-star { color: var(--red); }
 .verse-card-special .verse-ayah-num { color: var(--red); }
 
 /* ومضة النتائج: بعد البحث في صفحة البحث المتقدم تقفز الصفحة إلى النتائج،
