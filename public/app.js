@@ -1358,8 +1358,8 @@ function movementSectionHtml(f) {
   // الآيات أولاً دغري بعد عنوان الحرف، ثم الشرح والعدد بعدها،
   // حتى يصل الزائر إلى الآيات بلا ديباجة طويلة.
   let h = "<h3>دخول حرف " + f.letter + ": " + f.word + "</h3>";
-  if (f.verses) h += versesListHtml(f.verses, "آيات " + f.word, "التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-green\">حرف الحركة الداخل بالأخضر</span>.");
-  if (f.extraVerses) h += versesListHtml(f.extraVerses, f.extraHeading || "آيات محراب", f.extraLegend || "التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-green\">حاء بالأخضر</span> — حرف جدلي داخل.");
+  if (f.verses) h += versesListHtml(f.verses, "آيات " + f.word, "التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-green\">حرف الحركة الداخل بالأخضر</span>.", "rabb", f.letter);
+  if (f.extraVerses) h += versesListHtml(f.extraVerses, f.extraHeading || "آيات محراب", f.extraLegend || "التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-green\">حاء بالأخضر</span> — حرف جدلي داخل.", "rabb", f.letter);
   h += "<p>" + f.note + "</p><p>" + f.count + "</p>";
   return h;
 }
@@ -1453,74 +1453,84 @@ function normLetter(ch) {
   if ("ىيئیے".includes(ch)) return "ي";
   return ch;
 }
+// أنماط التلوين، كل نمط موسوم بأسرته وقسمه حتى لا يتلون في نتائج غيره:
+// fam: "rabb" أسرة رب (وsec حرف الحركة الداخل)، "zan" أسرة زن،
+// "ajam" أعجمي من الأمر جم — لا تتلون في نتائج عربي ولا غيرها ما لم تُبحث أسرتها.
 const COLOR_PATTERNS = [
-  { pat: "المحراب", cols: ["", "", "", "move", "imp", "imp", "imp"] },
-  { pat: "محراب", cols: ["", "move", "imp", "imp", "imp"] },
-  { pat: "الحرب", cols: ["", "", "move", "imp", "imp"] },
-  { pat: "حرب", cols: ["move", "imp", "imp"] },
-  { pat: "ضرب", cols: ["move", "imp", "imp"] },
-  { pat: "الكرب", cols: ["", "", "move", "imp", "imp"] },
-  { pat: "كرب", cols: ["move", "imp", "imp"] },
-  { pat: "ارباب", cols: ["move", "imp", "imp", "imp", "imp"] },
-  { pat: "الاربه", cols: ["", "", "move", "imp", "imp", ""] },
-  { pat: "مارب", cols: ["", "move", "imp", "imp"] },
-  { pat: "تربص", cols: ["move", "imp", "imp", ""] },
-  { pat: "يتربص", cols: ["", "move", "imp", "imp", ""] },
-  { pat: "متربص", cols: ["", "move", "imp", "imp", ""] },
-  { pat: "يثرب", cols: ["", "move", "imp", "imp"] },
-  { pat: "تثريب", cols: ["", "move", "imp", "imp", "imp"] },
-  { pat: "محريب", cols: ["", "move", "imp", "imp", "imp"] },
-  { pat: "خراب", cols: ["move", "imp", "imp", "imp"] },
-  { pat: "يخرب", cols: ["", "move", "imp", "imp"] },
-  { pat: "زرابي", cols: ["move", "imp", "imp", "imp", ""] },
-  { pat: "سرابيل", cols: ["move", "imp", "imp", "imp", "", ""] },
-  { pat: "سراب", cols: ["move", "imp", "imp", "imp"] },
-  { pat: "سارب", cols: ["move", "imp", "imp", "imp"] },
-  { pat: "سرب", cols: ["move", "imp", "imp"] },
-  { pat: "شراب", cols: ["move", "imp", "imp", "imp"] },
-  { pat: "شارب", cols: ["move", "imp", "imp", "imp"] },
-  { pat: "مشارب", cols: ["", "move", "imp", "imp", "imp"] },
-  { pat: "مشرب", cols: ["", "move", "imp", "imp"] },
-  { pat: "يشرب", cols: ["", "move", "imp", "imp"] },
-  { pat: "اشرب", cols: ["", "move", "imp", "imp"] },
-  { pat: "تشرب", cols: ["", "move", "imp", "imp"] },
-  { pat: "فشرب", cols: ["", "move", "imp", "imp"] },
-  { pat: "شرب", cols: ["move", "imp", "imp"] },
-  { pat: "مريب", cols: ["move", "imp", "imp", "imp"] },
-  { pat: "هرب", cols: ["move", "imp", "imp"] },
-  { pat: "قربان", cols: ["move", "imp", "imp", "", "", ""] },
-  { pat: "التراب", cols: ["", "", "move", "imp", "imp", "imp"] },
-  { pat: "اتراب", cols: ["", "move", "imp", "imp", "imp"] },
-  { pat: "تراب", cols: ["move", "imp", "imp", "imp"] },
-  { pat: "تربا", cols: ["move", "imp", "imp", "imp"] },
-  { pat: "الاعراب", cols: ["", "", "", "move", "imp", "imp", "imp"] },
-  { pat: "عربي", cols: ["move", "imp", "imp", ""] },
-  { pat: "اعراب", cols: ["", "move", "imp", "imp", "imp"] },
-  { pat: "اعجمي", cols: ["", "move", "imp", "imp", ""] },
-  { pat: "عرب", cols: ["move", "imp", "imp"] },
-  { pat: "الموازين", cols: ["", "", "", "", "", "imp", "imp", "imp"] },
-  { pat: "موازين", cols: ["", "", "", "imp", "imp", "imp"] },
-  { pat: "الميزان", cols: ["", "", "", "", "imp", "imp", "imp"] },
-  { pat: "ميزان", cols: ["", "", "imp", "imp", "imp"] },
-  { pat: "موزون", cols: ["", "", "imp", "imp", "imp"] },
-  { pat: "الوزن", cols: ["", "", "", "imp", "imp"] },
-  { pat: "وزنوهم", cols: ["", "imp", "imp", "", "", ""] },
-  { pat: "وزنوا", cols: ["", "imp", "imp", "", ""] },
-  { pat: "يزنين", cols: ["", "imp", "imp", "", ""] },
-  { pat: "وزن", cols: ["", "imp", "imp"] },
-  { pat: "الزانية", cols: ["", "", "imp", "imp", "imp", "", ""] },
-  { pat: "الزاني", cols: ["", "", "imp", "imp", "imp", ""] },
-  { pat: "زانية", cols: ["imp", "imp", "imp", "", ""] },
-  { pat: "زاني", cols: ["imp", "imp", "imp", ""] },
-  { pat: "يزنون", cols: ["", "imp", "imp", "imp", ""] },
-  { pat: "الزني", cols: ["", "", "imp", "imp", ""] },
-  { pat: "زينة", cols: ["imp", "imp", "imp", ""] },
-  { pat: "زون", cols: ["imp", "imp", "imp"] },
-  { pat: "زين", cols: ["imp", "imp", "imp"] },
-  { pat: "زان", cols: ["imp", "imp", "imp"] }
+  { pat: "المحراب", fam: "rabb", sec: "حاء", cols: ["", "", "", "move", "imp", "imp", "imp"] },
+  { pat: "محراب", fam: "rabb", sec: "حاء", cols: ["", "move", "imp", "imp", "imp"] },
+  { pat: "الحرب", fam: "rabb", sec: "حاء", cols: ["", "", "move", "imp", "imp"] },
+  { pat: "حرب", fam: "rabb", sec: "حاء", cols: ["move", "imp", "imp"] },
+  { pat: "ضرب", fam: "rabb", sec: "ضاد", cols: ["move", "imp", "imp"] },
+  { pat: "الكرب", fam: "rabb", sec: "كاف", cols: ["", "", "move", "imp", "imp"] },
+  { pat: "كرب", fam: "rabb", sec: "كاف", cols: ["move", "imp", "imp"] },
+  { pat: "ارباب", fam: "rabb", sec: "ألف", cols: ["move", "imp", "imp", "imp", "imp"] },
+  { pat: "الاربة", fam: "rabb", sec: "ألف", cols: ["", "", "move", "imp", "imp", ""] },
+  { pat: "مارب", fam: "rabb", sec: "ألف", cols: ["", "move", "imp", "imp"] },
+  { pat: "تربص", fam: "rabb", sec: "تاء", cols: ["move", "imp", "imp", ""] },
+  { pat: "يتربص", fam: "rabb", sec: "تاء", cols: ["", "move", "imp", "imp", ""] },
+  { pat: "متربص", fam: "rabb", sec: "تاء", cols: ["", "move", "imp", "imp", ""] },
+  { pat: "يثرب", fam: "rabb", sec: "ثاء", cols: ["", "move", "imp", "imp"] },
+  { pat: "تثريب", fam: "rabb", sec: "ثاء", cols: ["", "move", "imp", "imp", "imp"] },
+  { pat: "محريب", fam: "rabb", sec: "حاء", cols: ["", "move", "imp", "imp", "imp"] },
+  { pat: "خراب", fam: "rabb", sec: "خاء", cols: ["move", "imp", "imp", "imp"] },
+  { pat: "يخرب", fam: "rabb", sec: "خاء", cols: ["", "move", "imp", "imp"] },
+  { pat: "زرابي", fam: "rabb", sec: "زاي", cols: ["move", "imp", "imp", "imp", ""] },
+  { pat: "سرابيل", fam: "rabb", sec: "سين", cols: ["move", "imp", "imp", "imp", "", ""] },
+  { pat: "سراب", fam: "rabb", sec: "سين", cols: ["move", "imp", "imp", "imp"] },
+  { pat: "سارب", fam: "rabb", sec: "سين", cols: ["move", "imp", "imp", "imp"] },
+  { pat: "سرب", fam: "rabb", sec: "سين", cols: ["move", "imp", "imp"] },
+  { pat: "شراب", fam: "rabb", sec: "شين", cols: ["move", "imp", "imp", "imp"] },
+  { pat: "شارب", fam: "rabb", sec: "شين", cols: ["move", "imp", "imp", "imp"] },
+  { pat: "مشارب", fam: "rabb", sec: "شين", cols: ["", "move", "imp", "imp", "imp"] },
+  { pat: "مشرب", fam: "rabb", sec: "شين", cols: ["", "move", "imp", "imp"] },
+  { pat: "يشرب", fam: "rabb", sec: "شين", cols: ["", "move", "imp", "imp"] },
+  { pat: "اشرب", fam: "rabb", sec: "شين", cols: ["", "move", "imp", "imp"] },
+  { pat: "تشرب", fam: "rabb", sec: "شين", cols: ["", "move", "imp", "imp"] },
+  { pat: "فشرب", fam: "rabb", sec: "شين", cols: ["", "move", "imp", "imp"] },
+  { pat: "شرب", fam: "rabb", sec: "شين", cols: ["move", "imp", "imp"] },
+  { pat: "مريب", fam: "rabb", sec: "ميم", cols: ["move", "imp", "imp", "imp"] },
+  { pat: "هرب", fam: "rabb", sec: "هاء", cols: ["move", "imp", "imp"] },
+  { pat: "قربان", fam: "rabb", sec: "قاف", cols: ["move", "imp", "imp", "", "", ""] },
+  { pat: "التراب", fam: "rabb", sec: "تاء", cols: ["", "", "move", "imp", "imp", "imp"] },
+  { pat: "اتراب", fam: "rabb", sec: "تاء", cols: ["", "move", "imp", "imp", "imp"] },
+  { pat: "تراب", fam: "rabb", sec: "تاء", cols: ["move", "imp", "imp", "imp"] },
+  { pat: "تربا", fam: "rabb", sec: "تاء", cols: ["move", "imp", "imp", "imp"] },
+  { pat: "الاعراب", fam: "rabb", sec: "عين", cols: ["", "", "", "move", "imp", "imp", "imp"] },
+  { pat: "عربي", fam: "rabb", sec: "عين", cols: ["move", "imp", "imp", ""] },
+  { pat: "اعراب", fam: "rabb", sec: "عين", cols: ["", "move", "imp", "imp", "imp"] },
+  { pat: "اعجمي", fam: "ajam", cols: ["", "move", "imp", "imp", ""] },
+  { pat: "عرب", fam: "rabb", sec: "عين", cols: ["move", "imp", "imp"] },
+  { pat: "الموازين", fam: "zan", cols: ["", "", "", "", "", "imp", "imp", "imp"] },
+  { pat: "موازين", fam: "zan", cols: ["", "", "", "imp", "imp", "imp"] },
+  { pat: "الميزان", fam: "zan", cols: ["", "", "", "", "imp", "imp", "imp"] },
+  { pat: "ميزان", fam: "zan", cols: ["", "", "imp", "imp", "imp"] },
+  { pat: "موزون", fam: "zan", cols: ["", "", "imp", "imp", "imp"] },
+  { pat: "الوزن", fam: "zan", cols: ["", "", "", "imp", "imp"] },
+  { pat: "وزنوهم", fam: "zan", cols: ["", "imp", "imp", "", "", ""] },
+  { pat: "وزنوا", fam: "zan", cols: ["", "imp", "imp", "", ""] },
+  { pat: "يزنين", fam: "zan", cols: ["", "imp", "imp", "", ""] },
+  { pat: "وزن", fam: "zan", cols: ["", "imp", "imp"] },
+  { pat: "الزانية", fam: "zan", cols: ["", "", "imp", "imp", "imp", "", ""] },
+  { pat: "الزاني", fam: "zan", cols: ["", "", "imp", "imp", "imp", ""] },
+  { pat: "زانية", fam: "zan", cols: ["imp", "imp", "imp", "", ""] },
+  { pat: "زاني", fam: "zan", cols: ["imp", "imp", "imp", ""] },
+  { pat: "يزنون", fam: "zan", cols: ["", "imp", "imp", "imp", ""] },
+  { pat: "الزني", fam: "zan", cols: ["", "", "imp", "imp", ""] },
+  { pat: "زينة", fam: "zan", cols: ["imp", "imp", "imp", ""] },
+  { pat: "زون", fam: "zan", cols: ["imp", "imp", "imp"] },
+  { pat: "زين", fam: "zan", cols: ["imp", "imp", "imp"] },
+  { pat: "زان", fam: "zan", cols: ["imp", "imp", "imp"] }
 ];
-function colorVerse(text) {
+// التلوين محصور بأسرة البحث وحدها (ملاحظة الباحث): الآية الواحدة قد تجمع
+// أكثر من أمر كوني، فلا تتلون حروفها كلها حتى لا يضيع الزائر —
+// حروف زن (زينتهم، الميزان) تتلون فقط عند البحث عن زن/الزاني/الميزان،
+// وحروف رب فقط عند البحث عن رب وأسرته، وداخل أقسام رب يتلون فقط
+// قسم حرف الحركة المعروض (في قسم حرب لا تتلون ضرب، وفي قسم ضرب لا تتلون شرب).
+// لذلك كل نمط موسوم بأسرته (fam) وقسمه (sec)، ولا يُستعمل إلا نمط الأسرة المطلوبة.
+function colorVerse(text, fam, sec) {
   text = displayText(text);
+  const patterns = COLOR_PATTERNS.filter(p => p.fam === fam && (!sec || p.sec === sec));
   const toks = [];
   for (const ch of text) {
     if (DIACRITICS.has(ch) || ch === "ـ") { if (toks.length) toks[toks.length-1][1] += ch; else toks.push([ch, ""]); }
@@ -1531,7 +1541,7 @@ function colorVerse(text) {
   let i = 0;
   while (i < toks.length) {
     let matched = false;
-    for (const p of COLOR_PATTERNS) {
+    for (const p of patterns) {
       if (base.startsWith(p.pat, i)) {
         p.cols.forEach((c, j) => { colors[i+j] = c; });
         i += p.pat.length; matched = true; break;
@@ -1763,16 +1773,20 @@ function versesRabbHtml() {
   // والضغط على الرابط يأخذ الزائر إلى موضوع «الربانية أم الزبانية؟» كاملاً.
   const zVerb = noTashkeel ? "سندع" : "سَنَدْعُ";
   const zWord = noTashkeel ? "الربانية" : "الرَّبَانِيَةَ";
-  h += '<div class="zabaniya-card"><h3>كلمة الزبانية — من الأمر ربي</h3><ol class="verse-list"><li class="verse-card verse-card-special"><div class="verse-head"><span class="verse-num">18</span><span class="verse-surah">العلق</span></div><p class="verse-text"><span class="verse-star">۝</span> ' + zVerb + ' <span class="imp-red">' + zWord + '</span> <span class="verse-star">۝</span></p></li></ol><p class="zabaniya-note">الزبانية — برأي الباحث محمد فادي الحفار — هي الربانية، من الأمر ربي والتربية. الأصل في النص العثماني: الزبانية، وصحّحها الباحث إلى الربانية لأن الزبانية بلا أمر كوني.</p><p class="zabaniya-link"><a href="maqalat.html#post-28">اقرأ موضوع «الربانية أم الزبانية؟» كاملاً ←</a></p></div>';
+  h += '<div class="zabaniya-card"><h3>كلمة الزبانية — من الأمر ربي</h3><ol class="verse-list"><li class="verse-card verse-card-special">' + verseHeadHtml("العلق", 96) + '<p class="verse-text"><span class="verse-star">۝</span> ' + zVerb + ' <span class="imp-red">' + zWord + '</span> <span class="verse-ayah-num">18</span></p></li></ol><p class="zabaniya-note">الزبانية — برأي الباحث محمد فادي الحفار — هي الربانية، من الأمر ربي والتربية. الأصل في النص العثماني: الزبانية، وصحّحها الباحث إلى الربانية لأن الزبانية بلا أمر كوني.</p><p class="zabaniya-link"><a href="maqalat.html#post-28">اقرأ موضوع «الربانية أم الزبانية؟» كاملاً ←</a></p></div>';
   h += '<p class="muted">نصوص الآيات من مصدر قرآني موثّق (النص العثماني).</p>';
   return h;
 }
 
-// كل آية في مستطيل لحالها: الرقم مكتوب مرة واحدة فقط فوق،
-// مع اسم السورة (الكهف 17)، ونجمة في أول الآية ونجمة في آخرها،
-// وخط الآية أكبر وأعرض من الخط العادي.
+// كل آية في مستطيل لحالها: فوقها مستطيل صغير فيه «سورة [الاسم]» ورقم السورة
+// (سورة البقرة — 2)، ورقم الآية في دائرة بيضاء في آخر الآية نفسها مثل المصحف،
+// ونجمة في أول الآية، وخط الآية أكبر وأعرض من الخط العادي.
+// رقم السورة من بيانات الآية نفسها (surah_number)، لا من جدول مكتوب باليد.
+function verseHeadHtml(surah, surahNumber) {
+  return '<div class="verse-head"><span class="verse-surah">سورة ' + surah + '</span><span class="verse-surah-num">— ' + surahNumber + '</span></div>';
+}
 function verseItemHtml(v, coloredText) {
-  let h = '<li class="verse-card"><div class="verse-head"><span class="verse-num">' + v.ayah + '</span><span class="verse-surah">' + v.surah + '</span></div><p class="verse-text"><span class="verse-star">۝</span> ' + coloredText + ' <span class="verse-star">۝</span></p>';
+  let h = '<li class="verse-card">' + verseHeadHtml(v.surah, v.surah_number) + '<p class="verse-text"><span class="verse-star">۝</span> ' + coloredText + ' <span class="verse-ayah-num">' + v.ayah + '</span></p>';
   // آية النور (24:35): كلمة «نور» بتشكيلها لا تصلح عند الباحث — فالله نوّر السماوات والأرض بنوره.
   if (v.surah_number === 24 && v.ayah === 35) {
     h += '<p class="verse-note">تنويه من الباحث: كلمة «نور» بتشكيلها هنا لا تصلح — فالله نوّر السماوات والأرض بنوره، وليس نوراً بذاته.</p>';
@@ -1781,11 +1795,11 @@ function verseItemHtml(v, coloredText) {
 }
 
 
-function versesListHtml(verses, heading, legend) {
+function versesListHtml(verses, heading, legend, fam, sec) {
   if (!verses || !verses.length) return "";
   let h = "<h4>" + heading + "</h4>" + (legend ? "<p class=\"muted\">" + legend + "</p>" : "") + "<ol class=\"verse-list\">";
   for (const v of verses) {
-    h += verseItemHtml(v, colorVerse(v.text));
+    h += verseItemHtml(v, colorVerse(v.text, fam, sec));
   }
   return h + "</ol>";
 }
@@ -1805,7 +1819,8 @@ function versesHtml(verses, word) {
     h = "<h3>آيات أسرة عربي — 22 آية</h3><p class=\"muted\">التلوين: <span class=\"imp-red\">راء وباء بالأحمر</span> — حروف الأمر الكوني ربي، و<span class=\"move-green\">عين بالأخضر</span> — حرف حركة.</p><ol class=\"verse-list\">";
   }
   for (const v of verses) {
-    h += verseItemHtml(v, colorVerse(v.text));
+    // أسرة زن وحدها في نتائج زن، وأسرة رب (قسم العين) وحدها في نتائج عربي.
+    h += verseItemHtml(v, word === "زاني" ? colorVerse(v.text, "zan") : colorVerse(v.text, "rabb", "عين"));
   }
   return h + "</ol><p class='muted'>نصوص الآيات من مصدر قرآني موثّق (api.alquran.cloud — النص العثماني).</p>";
 }
