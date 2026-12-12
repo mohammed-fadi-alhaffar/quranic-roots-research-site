@@ -260,6 +260,7 @@ def main():
   }}
 }})();
 </script>
+<script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
 """
