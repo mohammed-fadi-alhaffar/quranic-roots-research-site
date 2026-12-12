@@ -146,7 +146,7 @@ def main():
 </main>
 <footer data-i18n-html="footer">الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="maqalat.html">مقالات محمد فادي الحفار</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
 <script>window.POEM_I18N = {poem_i18n_js};</script>
-<script src="i18n.js"></script>
+<script src="i18n.js?v=2"></script>
 <script src="admin-edit.js"></script>
 <script src="overrides.js"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
