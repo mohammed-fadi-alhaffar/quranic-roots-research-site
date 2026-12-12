@@ -3,7 +3,7 @@
 # الاستعمال:
 #   python3 scripts/build-qasaid.py
 # لا يخترع أي محتوى: نص كل قصيدة كما نُشر حرفاً بحرف، بلا تصحيح ولا اختصار.
-# قصيدة لم يُجلب نصها (text = null) تظهر بعنوانها وتاريخها ورابطها الأصلي فقط،
+# قصيدة لم يُجلب نصها (text = null) تظهر بعنوانها وتاريخها فقط،
 # مع تنويه صريح أن نصها تعذّر جلبه، ولا يُخترع لها أي نص.
 import html
 import json
@@ -12,6 +12,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "poems.json"
 OUT = ROOT / "public" / "qasaid.html"
+PENCIL_SVG = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
+)
 
 
 def main():
@@ -52,8 +57,7 @@ def main():
             )
         else:
             body = (
-                '<p class="muted">تعذّر جلب نص هذه القصيدة من المدونة حالياً — '
-                'الرابط الأصلي أدناه.</p>'
+                '<p class="muted">تعذّر جلب نص هذه القصيدة من المدونة حالياً.</p>'
             )
         image_html = ""
         if poem.get("image"):
@@ -76,8 +80,17 @@ def main():
             f'<p class="muted">{date_line}</p>\n'
             f'{body}\n'
             f'{audio_html}'
-            f'<p class="muted"><a href="{html.escape(poem["url"], quote=True)}" '
-            f'target="_blank" rel="noopener" data-i18n="qasaid_original">المنشور الأصلي ↗</a></p>\n'
+            # أزرار المشاركة بدل رابط «المنشور الأصلي» (طلب محمد 2026-12-12):
+            # الزائر يشارك القصيدة من بيتها هنا، بفيسبوك أو X أو واتساب
+            # أو تيليغرام أو بنسخ الرابط. يبنيها public/share.js.
+            f'<div class="share-bar" data-share-anchor="poem-{i}" '
+            f'data-share-title="{html.escape("«" + poem["title"] + "» — قصيدة محمد فادي الحفار", quote=True)}"></div>\n'
+            # قلم التصحيح: لا يراه إلا الباحث في جهازه بعد فتح الرابط الخاص.
+            f'<button type="button" class="edit-pencil" '
+            f'data-edit-title="{html.escape(poem["title"], quote=True)}" '
+            f'data-edit-kind="قصيدة" data-edit-anchor="poem-{i}" '
+            f'aria-label="تصحيح قصيدة {html.escape(poem["title"], quote=True)}">'
+            f'{PENCIL_SVG}<span>تصحيح</span></button>\n'
             f'</section>'
         )
 
@@ -136,7 +149,9 @@ def main():
 </main>
 <footer data-i18n-html="footer">الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="maqalat.html">مقالات محمد فادي الحفار</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
 <script>window.POEM_I18N = {poem_i18n_js};</script>
+<script src="share.js"></script>
 <script src="i18n.js"></script>
+<script src="admin-edit.js"></script>
 </body>
 </html>
 """
