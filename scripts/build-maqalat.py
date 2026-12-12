@@ -208,6 +208,9 @@ def main():
             "idx": i,
             "title": title,
             # الترقيم التسلسلي للموقع: «1. المنشور الأول: ...»
+            # البادئة بلون النص (أبيض في الداكن) واسم المنشور بالأخضر،
+            # حتى لا تندمج الجملة على القارئ (طلب الباحث 2026-12-13).
+            "prefix": f"{i}. المنشور {arabic_ordinal(i)}:",
             "label": f"{i}. المنشور {arabic_ordinal(i)}: {title}",
             "date": date,
             "display_date": f"{date[8:10]}-{date[5:7]}-{date[0:4]}",
@@ -220,14 +223,17 @@ def main():
     for it in items:
         search_text = html.escape(
             f"{it['title']} {it['label']}", quote=True)
+        label_html = (
+            f'<span class="post-prefix">{html.escape(it["prefix"])}</span> '
+            f'<span class="post-name">{html.escape(it["title"])}</span>')
         toc_rows.append(
             f'<li data-anchor="post-{it["idx"]}" data-search="{search_text}">'
-            f'<a href="#post-{it["idx"]}">{html.escape(it["label"])}</a> '
+            f'<a href="#post-{it["idx"]}">{label_html}</a> '
             f'<span class="muted">({it["display_date"]})</span></li>'
         )
         article_cards.append(
             f'<details class="card article" id="post-{it["idx"]}" data-search="{search_text}">\n'
-            f'<summary><span class="article-title">{html.escape(it["label"])}</span> '
+            f'<summary><span class="article-title">{label_html}</span> '
             f'<span class="muted">({it["display_date"]})</span></summary>\n'
             # جسم المقال داخل <template>: لا يُرسم ولا تُحمَّل صوره حتى يُفتح المقال،
             # فيخفّ تحميل الصفحة على الهاتف. يُنقل إلى .article-body عند الفتح.
@@ -273,20 +279,23 @@ def main():
 <style>
 .article {{ content-visibility: auto; contain-intrinsic-size: auto 90px; }}
 .article[open] {{ contain-intrinsic-size: auto 600px; }}
-.article summary {{ cursor: pointer; font-size: 1.15rem; font-weight: 700; color: var(--green-dark); line-height: 1.8; }}
-.article summary:hover {{ color: var(--green); }}
-.article-body {{ line-height: 2; font-size: 1.1rem; overflow-wrap: break-word; color: var(--text); }}
+.article summary {{ cursor: pointer; font-size: 1.15rem; font-weight: 700; color: var(--ink); line-height: 1.8; }}
+/* بادئة «1. المنشور الأول:» بلون النص — أبيض تقريباً في الداكن وداكن واضح
+   في الفاتح — واسم المنشور بالأخضر، حتى لا تندمج الجملة. */
+.post-prefix {{ color: var(--ink); }}
+.post-name {{ color: var(--green); }}
+.article-body {{ line-height: 2; font-size: 1.1rem; overflow-wrap: break-word; color: var(--ink); }}
 .article-body * {{ color: inherit !important; background-color: transparent !important; }}
 .article-body a {{ color: var(--green) !important; }}
 .article-body img {{ max-width: 100%; height: auto; display: block; margin: 1rem auto; }}
 .article-body a {{ color: var(--green); }}
-.article-translated-body {{ line-height: 2; font-size: 1.1rem; overflow-wrap: break-word; color: var(--text); white-space: pre-line; text-align: left; }}
+.article-translated-body {{ line-height: 2; font-size: 1.1rem; overflow-wrap: break-word; color: var(--ink); white-space: pre-line; text-align: left; }}
 .article-original-toggle {{ margin: .5rem 0 1rem; padding: .45rem 1rem; border: 2px solid var(--green); border-radius: 10px; background: var(--card-bg, #fff); color: var(--green-dark); font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }}
 .article-coming-soon {{ font-style: italic; }}
 .toc {{ columns: 1; list-style: none; padding-inline-start: 0; }}
 .toc li {{ margin: .35rem 0; line-height: 1.9; }}
-.toc a {{ color: var(--green-dark); text-decoration: none; font-weight: 700; }}
-.toc a:hover {{ color: var(--green); text-decoration: underline; }}
+.toc a {{ color: var(--ink); text-decoration: none; font-weight: 700; }}
+.toc a:hover {{ text-decoration: underline; }}
 #maqalat-search {{ width: 100%; padding: .7rem 1rem; font-size: 1.1rem; border: 2px solid var(--green); border-radius: 10px; font-family: inherit; }}
 </style>
 </head>
@@ -376,6 +385,21 @@ def main():
   // وغير المترجم يبقى عربياً مع ملاحظة «الترجمة قادمة». القلم والتصحيحات
   // الفورية تعمل على الجسم العربي (.article-body) دائماً.
   var ARTICLE_I18N = window.ARTICLE_I18N || {{}};
+  // عنوان ملوّن: البادئة بلون النص واسم المنشور بالأخضر (عربياً ومترجماً).
+  function paintTitle(el, text) {{
+    var i = text.indexOf(": ");
+    el.textContent = "";
+    if (i === -1) {{ el.textContent = text; return; }}
+    var pre = document.createElement("span");
+    pre.className = "post-prefix";
+    pre.textContent = text.slice(0, i + 1);
+    var name = document.createElement("span");
+    name.className = "post-name";
+    name.textContent = text.slice(i + 2);
+    el.appendChild(pre);
+    el.appendChild(document.createTextNode(" "));
+    el.appendChild(name);
+  }}
   function renderTranslated(card, lang) {{
     var tr = ARTICLE_I18N[card.id];
     var box = card.querySelector(".article-translated-body");
@@ -399,13 +423,13 @@ def main():
       var soon = card.querySelector(".article-coming-soon");
       if (titleEl && !titleEl.dataset.arTitle) titleEl.dataset.arTitle = titleEl.textContent;
       if (lang === "ar" || !tr) {{
-        if (titleEl) titleEl.textContent = titleEl.dataset.arTitle;
+        if (titleEl) paintTitle(titleEl, titleEl.dataset.arTitle);
         if (body) body.hidden = false;
         if (box) box.hidden = true;
         if (toggle) {{ toggle.hidden = true; toggle.dataset.showing = ""; }}
       }} else {{
         renderTranslated(card, lang);
-        if (titleEl) titleEl.textContent = tr["title_" + lang] || titleEl.dataset.arTitle;
+        if (titleEl) paintTitle(titleEl, tr["title_" + lang] || titleEl.dataset.arTitle);
         var showingArabic = toggle && toggle.dataset.showing === "1";
         if (box) box.hidden = !!showingArabic;
         if (body) body.hidden = !showingArabic;
@@ -423,9 +447,9 @@ def main():
       if (!link.dataset.arText) link.dataset.arText = link.textContent;
       var tr = ARTICLE_I18N[row.getAttribute("data-anchor")];
       if (lang !== "ar" && tr && tr["title_" + lang]) {{
-        link.textContent = tr["title_" + lang];
+        paintTitle(link, tr["title_" + lang]);
       }} else {{
-        link.textContent = link.dataset.arText;
+        paintTitle(link, link.dataset.arText);
       }}
     }});
   }}
