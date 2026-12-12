@@ -13,6 +13,8 @@
   --green-mid: #2e7d5b;
   --green-light: #d9ede2;
   --green-pale: #e6f4ec;
+  --footer-bg: #14532d;
+  --btn-hover-bg: #14532d;
   --bg: #fdf2f4;
   --bg-soft: #fff5f7;
   --card: #ffffff;
@@ -74,7 +76,7 @@ nav {
   cursor: pointer;
   user-select: none;
 }
-.nav-menu-btn:hover { background: var(--green-dark); }
+.nav-menu-btn:hover { background: var(--btn-hover-bg); }
 .nav-links {
   display: none;
   flex-direction: column;
@@ -158,7 +160,7 @@ section { margin: 0; }
   border-radius: 999px; font-size: 1rem; font-weight: 800; cursor: pointer;
   font-family: inherit; text-decoration: none;
 }
-.btn:hover { background: var(--green-dark); }
+.btn:hover { background: var(--btn-hover-bg); }
 .section-title { text-align: center; color: var(--green-dark); font-size: 1.5rem; margin: 0; }
 /* شريط المميزات. */
 .features {
@@ -191,7 +193,7 @@ button {
   cursor: pointer;
   font-family: inherit;
 }
-button:hover { background: var(--green-dark); }
+button:hover { background: var(--btn-hover-bg); }
 /* تلوين الحروف بالأخضر فقط، لقراءة واضحة:
    الأمر الكوني أخضر داكن عريض، وحرف الحركة أخضر متوسط مع خط منقط تحته. */
 .cmd { color: var(--green-dark); font-weight: 800; }
@@ -228,7 +230,7 @@ footer {
   padding: 1.2rem 1rem;
   text-align: center;
   color: #fff;
-  background: var(--green-dark);
+  background: var(--footer-bg);
 }
 footer a { color: #fff; text-decoration: underline; }
 a { color: var(--green-dark); }
@@ -314,7 +316,7 @@ a { color: var(--green-dark); }
 @media (prefers-color-scheme: dark) {
   :root {
     --green: #57b585; --green-dark: #a8d8b9; --green-mid: #6fbf8f;
-    --green-light: #1d3a2a; --green-pale: #16281f;
+    --green-light: #1d3a2a; --green-pale: #16281f; --footer-bg: #16281f; --btn-hover-bg: #1a5c3e;
     --bg: #121a15; --bg-soft: #1a2a21; --card: #1e2f26;
     --ink: #e8f0e9; --muted: #a9bfae; --border: #2e4a38; --border-soft: #243d2e;
     --red: #ff9d9d; --red-dark: #ffb4ab; --red-bg: #2a1512; --red-soft: #3a1d1d; --red-border: #e57373;
@@ -323,7 +325,7 @@ a { color: var(--green-dark); }
 }
 html.dark {
     --green: #57b585; --green-dark: #a8d8b9; --green-mid: #6fbf8f;
-    --green-light: #1d3a2a; --green-pale: #16281f;
+    --green-light: #1d3a2a; --green-pale: #16281f; --footer-bg: #16281f; --btn-hover-bg: #1a5c3e;
     --bg: #121a15; --bg-soft: #1a2a21; --card: #1e2f26;
     --ink: #e8f0e9; --muted: #a9bfae; --border: #2e4a38; --border-soft: #243d2e;
     --red: #ff9d9d; --red-dark: #ffb4ab; --red-bg: #2a1512; --red-soft: #3a1d1d; --red-border: #e57373;
@@ -331,7 +333,7 @@ html.dark {
 }
 html.light {
     --green: #1e6b4a; --green-dark: #14532d; --green-mid: #2e7d5b;
-    --green-light: #d9ede2; --green-pale: #e6f4ec;
+    --green-light: #d9ede2; --green-pale: #e6f4ec; --footer-bg: #14532d; --btn-hover-bg: #14532d;
     --bg: #fdf2f4; --bg-soft: #fff5f7; --card: #ffffff;
     --ink: #14261c; --muted: #4b6357; --border: #bcd8c6; --border-soft: #d9e8dd;
     --red: #c0392b; --red-dark: #7b1f16; --red-bg: #fff5f5; --red-soft: #fde8e8; --red-border: #c0392b;
@@ -352,3 +354,10 @@ nav .mode-btn { padding: .25rem .7rem; }
 .nav-row { display: flex; align-items: center; justify-content: center; gap: .8rem; flex-wrap: wrap; }
 .lang-switch { align-items: center; }
 .lang-globe { font-size: 1.15rem; }
+
+/* أزرار المشاركة تحت كل قصيدة ومقال (طلب محمد 2026-12-12):
+   فيسبوك، X، واتساب، تيليغرام، نسخ الرابط — روابط عادية بلا تتبع. */
+.share-bar { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; margin: 1rem 0 .2rem; padding-top: .8rem; border-top: 1px solid var(--border-soft); }
+.share-label { font-weight: 800; color: var(--green-dark); }
+.share-btn { display: inline-flex; align-items: center; font: inherit; font-size: .95rem; font-weight: 700; padding: .3rem .95rem; border-radius: 999px; border: 2px solid var(--green); background: var(--card); color: var(--green-dark); text-decoration: none; cursor: pointer; line-height: 1.6; }
+.share-btn:hover { background: var(--green-pale); }
