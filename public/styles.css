@@ -382,11 +382,11 @@ nav .mode-btn { padding: .25rem .7rem; }
 .laqab-box { display: inline-block; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 0 .35em; margin: 0 .1em; line-height: 1.7; }
 
 /* مبدّل اللغة — العربية أصل، والإنجليزية والإيطالية للواجهة والشرح */
-.lang-switch { display: flex; gap: .35rem; flex-wrap: nowrap; }
+.lang-switch { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: center; max-width: 100%; }
 .lang-btn { font: inherit; font-size: .95rem; font-weight: 700; padding: .25rem .8rem; border-radius: 999px; border: 2px solid var(--green); background: var(--card); color: var(--green-dark); cursor: pointer; }
 .lang-btn.active { background: var(--green); color: var(--bg); }
 [dir="ltr"] body { line-height: 1.7; }
-.nav-row { display: flex; align-items: center; justify-content: center; gap: .8rem; flex-wrap: nowrap; }
+.nav-row { display: flex; align-items: center; justify-content: center; gap: .8rem; flex-wrap: wrap; width: 100%; max-width: 100%; }
 .lang-switch { align-items: center; }
 .lang-globe { font-size: 1.15rem; }
 
@@ -483,3 +483,25 @@ body.admin .edit-pencil { display: inline-flex; }
 .admin-edit-mail, .admin-edit-cancel { background: var(--card); color: var(--green-dark); border: 2px solid var(--green); }
 .admin-edit-mail:hover, .admin-edit-cancel:hover { background: var(--green-pale); }
 .admin-edit-send:disabled, .admin-edit-mail:disabled, .admin-edit-cancel:disabled { opacity: .65; cursor: wait; }
+
+/* إصلاح فيض صف القائمة واللغة على الموبايل: الزر واللغات يلتفّان
+   ويتوسّطان ضمن عرض الشاشة، بلا خروج أفقي أبداً.
+   هذا المقطع في آخر الملف عمداً حتى يغلب التعريفات الأساسية فوقه. */
+html, body { overflow-x: clip; }
+nav { max-width: 100%; }
+.nav-menu-btn { white-space: nowrap; max-width: 100%; }
+.lang-btn { flex: none; white-space: nowrap; }
+@media (max-width: 600px) {
+  nav { padding: .6rem .5rem; }
+  .nav-row { gap: .5rem; row-gap: .55rem; }
+  .nav-menu-btn { padding: .35rem 1.1rem; }
+  .lang-switch { gap: .3rem; }
+  .lang-btn { font-size: .85rem; padding: .2rem .6rem; }
+  .lang-globe { font-size: 1rem; }
+}
+
+/* قرار الباحث: زر القائمة وحده في السطر العلوي،
+   وأزرار اللغة في السطر الذي تحته، كلاهما متوسّطان بلا فيض. */
+nav .nav-row { flex-direction: column; align-items: center; gap: .55rem; }
+nav .nav-menu-btn { flex: none; }
+nav .lang-switch { width: 100%; justify-content: center; }
