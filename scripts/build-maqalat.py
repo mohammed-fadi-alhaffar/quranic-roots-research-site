@@ -186,6 +186,8 @@ def main():
 <meta property="og:description" content="جميع مقالات الباحث محمد فادي الحفار في المنهج الكوني القرآني، منقولة كاملة من مدونته: {total} مقالاً.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e6b4a">
 <style>
 .article summary {{ cursor: pointer; font-size: 1.15rem; font-weight: 700; color: var(--green-dark); line-height: 1.8; }}
 .article summary:hover {{ color: var(--green); }}
@@ -261,6 +263,7 @@ def main():
 }})();
 </script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="install.js"></script>
 </body>
 </html>
 """
