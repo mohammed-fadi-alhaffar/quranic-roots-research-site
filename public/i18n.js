@@ -68,14 +68,16 @@
       footer: "Quranic Statistics — pioneering scientific research in the service of the Holy Quran — Mohammed Fadi Al-Haffar — <a href=\"maqalat.html\">Articles by Mohammed Fadi Al-Haffar</a><br>© All rights reserved to Mohammed Fadi Al-Haffar 2026 — <a href=\"privacy.html\">Privacy and Intellectual Property Policy</a> — <a href=\"https://www.facebook.com/mohammed.fadi.alhaffar3\">Follow the researcher on Facebook</a>",
       qasaid_title: "Poems by Mohammed Fadi Al-Haffar — The Cosmic Quranic Methodology | Researcher Mohammed Fadi Al-Haffar",
       qasaid_heading: "Poems by Mohammed Fadi Al-Haffar",
-      qasaid_intro: "Poems by researcher Mohammed Fadi Al-Haffar, gathered from his blog «Nafahat min Abeer al-Hob» (Fragrances from the Scent of Love) so they are preserved all in one place. The poems themselves remain in Arabic, as he wrote them.",
+      qasaid_intro: "Poems by researcher Mohammed Fadi Al-Haffar, gathered from his blog «Nafahat min Abeer al-Hob» (Fragrances from the Scent of Love) so they are preserved all in one place.",
       qasaid_count: "21 poems — love poems first, then poems of rebuke",
       qasaid_section_love: "Love Poems",
       qasaid_section_rebuke: "Poems of Rebuke and Confrontation",
       qasaid_published: "Published on the blog:",
       qasaid_signed: "Signing date:",
       qasaid_original: "Original post ↗",
-      qasaid_listen: "Listen in the poet's voice"
+      qasaid_listen: "Listen in the poet's voice",
+      qasaid_translation_note: "The poems are translated for meaning; the Arabic original is one tap away under each poem.",
+      qasaid_original_toggle: "Arabic original"
     },
     it: {
       title: "La Metodologia Cosmica Coranica — Statistica coranica e origini delle parole dalle radici bilittere | Ricercatore Mohammed Fadi Al-Haffar",
@@ -141,14 +143,16 @@
       footer: "Statistica coranica — ricerca scientifica pionieristica al servizio del Sacro Corano — Mohammed Fadi Al-Haffar — <a href=\"maqalat.html\">Articoli di Mohammed Fadi Al-Haffar</a><br>© Tutti i diritti riservati a Mohammed Fadi Al-Haffar 2026 — <a href=\"privacy.html\">Politica sulla privacy e sulla proprietà intellettuale</a> — <a href=\"https://www.facebook.com/mohammed.fadi.alhaffar3\">Segui il ricercatore su Facebook</a>",
       qasaid_title: "Poesie di Mohammed Fadi Al-Haffar — La Metodologia Cosmica Coranica | Ricercatore Mohammed Fadi Al-Haffar",
       qasaid_heading: "Poesie di Mohammed Fadi Al-Haffar",
-      qasaid_intro: "Poesie del ricercatore Mohammed Fadi Al-Haffar, raccolte dal suo blog «Nafahat min Abeer al-Hob» (Fragranze dal profumo dell'amore) perché siano conservate tutte in un unico luogo. Le poesie restano in arabo, come le ha scritte.",
+      qasaid_intro: "Poesie del ricercatore Mohammed Fadi Al-Haffar, raccolte dal suo blog «Nafahat min Abeer al-Hob» (Fragranze dal profumo dell'amore) perché siano conservate tutte in un unico luogo.",
       qasaid_count: "21 poesie — prima le poesie d'amore, poi quelle di denuncia",
       qasaid_section_love: "Poesie d'amore",
       qasaid_section_rebuke: "Poesie di denuncia e confronto",
       qasaid_published: "Pubblicata sul blog:",
       qasaid_signed: "Data della firma:",
       qasaid_original: "Post originale ↗",
-      qasaid_listen: "Ascoltala con la voce del poeta"
+      qasaid_listen: "Ascoltala con la voce del poeta",
+      qasaid_translation_note: "Le poesie sono tradotte nel significato; l'originale arabo è a un tocco sotto ogni poesia.",
+      qasaid_original_toggle: "Originale arabo"
     }
   };
 
@@ -165,6 +169,43 @@
     var isDay = /النهاري|Day mode|diurna/.test(btn.textContent);
     if (lang === "ar") btn.textContent = isDay ? "الوضع النهاري" : "الوضع الليلي";
     else btn.textContent = I18N[lang][isDay ? "theme_day" : "theme_night"];
+  }
+
+  var poemOriginals = new WeakMap();
+
+  // صفحة القصائد فقط: عند الإنجليزي/الإيطالي تظهر ترجمة المعنى نصاً رئيسياً،
+  // والنص العربي الأصلي خلف زر «النص العربي الأصلي» تحت كل قصيدة.
+  // الصفحات بلا POEM_I18N (الرئيسية مثلاً) لا تتأثر إطلاقاً.
+  function applyPoems(lang) {
+    if (!window.POEM_I18N) return;
+    var note = document.querySelector(".poem-translation-note");
+    if (note) note.hidden = lang === "ar";
+    document.querySelectorAll(".card.poem").forEach(function (card) {
+      var tr = window.POEM_I18N[card.id];
+      var titleEl = card.querySelector(".poem-title");
+      var textEl = card.querySelector(".poem-text");
+      var wrap = card.querySelector(".poem-original-wrap");
+      if (!titleEl || !textEl) return;
+      if (!poemOriginals.has(card)) {
+        poemOriginals.set(card, { title: titleEl.textContent, text: textEl.textContent });
+      }
+      var orig = poemOriginals.get(card);
+      if (lang === "ar" || !tr || !tr[lang]) {
+        titleEl.textContent = orig.title;
+        textEl.textContent = orig.text;
+        titleEl.setAttribute("dir", "rtl"); titleEl.setAttribute("lang", "ar");
+        textEl.setAttribute("dir", "rtl"); textEl.setAttribute("lang", "ar");
+        textEl.style.textAlign = "";
+        if (wrap) wrap.hidden = true;
+      } else {
+        titleEl.textContent = tr[lang].title || orig.title;
+        textEl.textContent = tr[lang].text || orig.text;
+        titleEl.setAttribute("dir", "ltr"); titleEl.setAttribute("lang", lang);
+        textEl.setAttribute("dir", "ltr"); textEl.setAttribute("lang", lang);
+        textEl.style.textAlign = "left";
+        if (wrap) wrap.hidden = false;
+      }
+    });
   }
 
   function applyLang(lang) {
@@ -188,6 +229,7 @@
     try { localStorage.setItem("lang", lang); } catch (e) {}
     window.currentLang = lang;
     translateThemeBtn(lang);
+    applyPoems(lang);
   }
 
   // لاستعمال app.js لاحقاً في نصوص الواجهة المتولدة
@@ -204,6 +246,12 @@
     var themeBtn = document.getElementById("theme-toggle");
     if (themeBtn) themeBtn.addEventListener("click", function () {
       setTimeout(function () { translateThemeBtn(currentLang()); }, 0);
+    });
+    document.querySelectorAll(".poem-original-toggle").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var orig = btn.parentElement.querySelector(".poem-original");
+        if (orig) orig.hidden = !orig.hidden;
+      });
     });
     applyLang(currentLang());
   });
