@@ -123,14 +123,74 @@ def sanitise(content):
     return "".join(parser.out)
 
 
-def post_number(title):
-    m = re.search(r'"(\d+)"', title)
-    if m:
-        return int(m.group(1))
-    m = re.search(r"المنشور\s*\"?(\d+)", title)
-    if m:
-        return int(m.group(1))
-    return None
+# ترقيم الموقع التسلسلي (1..284) بألفاظ عربية ترتيبية للمذكر (المنشور).
+# أرقام المدونة الأصلية (2..284 مع تكرار 172) لا تظهر للزائر بعد الآن؛
+# تبقى في data/blog-posts.json كما هي، والمراسي post-N ثابتة لا تتغير.
+_ORDINALS_1_9 = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس",
+                 "السادس", "السابع", "الثامن", "التاسع"]
+_ORDINALS_TENS = {20: "العشرون", 30: "الثلاثون", 40: "الأربعون",
+                  50: "الخمسون", 60: "الستون", 70: "السبعون",
+                  80: "الثمانون", 90: "التسعون"}
+
+
+def _ordinal_under_100(n):
+    if n < 10:
+        return _ORDINALS_1_9[n - 1]
+    if n == 10:
+        return "العاشر"
+    if n < 20:
+        unit = "الحادي" if n == 11 else _ORDINALS_1_9[n - 11]
+        return f"{unit} عشر"
+    tens, unit = divmod(n, 10)
+    if unit == 0:
+        return _ORDINALS_TENS[n]
+    unit_word = "الحادي" if unit == 1 else _ORDINALS_1_9[unit - 1]
+    return f"{unit_word} و{_ORDINALS_TENS[tens * 10]}"
+
+
+def arabic_ordinal(n):
+    """اللفظ الترتيبي العربي للمذكر: 1 الأول، 21 الحادي والعشرون،
+    101 الحادي والمئة، 284 الرابع والثمانون والمئتان."""
+    if n < 100:
+        return _ordinal_under_100(n)
+    hundreds, rest = divmod(n, 100)
+    hundred_word = "المئة" if hundreds == 1 else "المئتان"
+    if rest == 0:
+        return hundred_word
+    # الواحد في المركّب «الحادي» لا «الأول»: الحادي والمئة.
+    rest_word = "الحادي" if rest == 1 else _ordinal_under_100(rest)
+    return f"{rest_word} و{hundred_word}"
+
+
+def clean_title(title):
+    """عنوان نظيف للعرض: بلا :::: وبلا «المنشور "N"» المكررة وبلا قوسين
+    يحيطان بالعنوان كله. النص الأصلي في blog-posts.json لا يُمسّ."""
+    t = re.sub(r"\s+", " ", title or "").strip()
+    t = re.sub(r"^:{2,}\s*", "", t)
+    t = re.sub(r"\s*:{2,}$", "", t)
+    # بادئة الترقيم الأصلي بصيغها المختلفة (ومعها أخطاء إملائية في المدونة).
+    t = re.sub(
+        r"^(?:المنشور|المتشور|النشور|المنشو|منشور)\s*ا?\s*\"?\d+\"?\s*",
+        "", t)
+    t = t.strip()
+    if t.startswith("("):
+        # قوس يفتح العنوان: نأخذ ما بداخله، وما بعده (؟ أو . أو «مكرر»...)
+        # يلتصق به أو يتبعه بمسافة إن كان كلاماً.
+        depth = 0
+        for i, ch in enumerate(t):
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    inner, suffix = t[1:i].strip(), t[i + 1:].strip()
+                    if suffix and suffix[0] not in "؟?.!…":
+                        return f"{inner} {suffix}"
+                    return inner + suffix
+    # عنوان محاط كله بعلامتي اقتباس (مثل المنشور 283).
+    if len(t) >= 2 and t.startswith('"') and t.endswith('"'):
+        t = t[1:-1].strip()
+    return t or re.sub(r"\s+", " ", title or "").strip()
 
 
 def main():
@@ -142,13 +202,15 @@ def main():
     posts.sort(key=lambda p: p["published"])
     items = []
     for i, post in enumerate(posts, start=1):
-        num = post_number(post["title"])
         date = post["published"][:10]
+        title = clean_title(post["title"])
         items.append({
             "idx": i,
-            "num": num,
-            "title": post["title"],
+            "title": title,
+            # الترقيم التسلسلي للموقع: «1. المنشور الأول: ...»
+            "label": f"{i}. المنشور {arabic_ordinal(i)}: {title}",
             "date": date,
+            "display_date": f"{date[8:10]}-{date[5:7]}-{date[0:4]}",
             "url": post["url"],
             "content": sanitise(post["content"]),
         })
@@ -156,16 +218,17 @@ def main():
     toc_rows = []
     article_cards = []
     for it in items:
-        label = f"المنشور {it['num']}" if it["num"] is not None else f"مقال {it['idx']}"
+        search_text = html.escape(
+            f"{it['title']} {it['label']}", quote=True)
         toc_rows.append(
-            f'<li data-anchor="post-{it["idx"]}" data-search="{html.escape(it["title"] + " " + label + " " + str(it["num"] or ""), quote=True)}">'
-            f'<a href="#post-{it["idx"]}">{html.escape(label)} — {html.escape(it["title"])}</a> '
-            f'<span class="muted">({it["date"]})</span></li>'
+            f'<li data-anchor="post-{it["idx"]}" data-search="{search_text}">'
+            f'<a href="#post-{it["idx"]}">{html.escape(it["label"])}</a> '
+            f'<span class="muted">({it["display_date"]})</span></li>'
         )
         article_cards.append(
-            f'<details class="card article" id="post-{it["idx"]}" data-search="{html.escape(it["title"] + " " + label + " " + str(it["num"] or ""), quote=True)}">\n'
-            f'<summary><span class="article-title">{html.escape(it["title"])}</span> '
-            f'<span class="muted">— {it["date"]}</span></summary>\n'
+            f'<details class="card article" id="post-{it["idx"]}" data-search="{search_text}">\n'
+            f'<summary><span class="article-title">{html.escape(it["label"])}</span> '
+            f'<span class="muted">({it["display_date"]})</span></summary>\n'
             # جسم المقال داخل <template>: لا يُرسم ولا تُحمَّل صوره حتى يُفتح المقال،
             # فيخفّ تحميل الصفحة على الهاتف. يُنقل إلى .article-body عند الفتح.
             f'<div class="article-body"></div>\n'
@@ -178,9 +241,9 @@ def main():
                f'<p class="article-coming-soon muted" hidden></p>\n')
             # قلم التصحيح: لا يراه إلا الباحث في جهازه بعد فتح الرابط الخاص.
             + f'<button type="button" class="edit-pencil" '
-            f'data-edit-title="{html.escape(it["title"], quote=True)}" '
+            f'data-edit-title="{html.escape(it["label"], quote=True)}" '
             f'data-edit-kind="مقال" data-edit-anchor="post-{it["idx"]}" '
-            f'aria-label="تصحيح مقال {html.escape(it["title"], quote=True)}">'
+            f'aria-label="تصحيح {html.escape(it["label"], quote=True)}">'
             f'{PENCIL_SVG}<span>تصحيح</span></button>\n'
             f'</details>'
         )
@@ -204,7 +267,7 @@ def main():
 <meta property="og:title" content="مقالات محمد فادي الحفار — المنهج الكوني القرآني">
 <meta property="og:description" content="جميع مقالات الباحث محمد فادي الحفار في المنهج الكوني القرآني، منقولة كاملة من مدونته: {total} مقالاً.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=6">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e6b4a">
 <style>
@@ -220,7 +283,7 @@ def main():
 .article-translated-body {{ line-height: 2; font-size: 1.1rem; overflow-wrap: break-word; color: var(--text); white-space: pre-line; text-align: left; }}
 .article-original-toggle {{ margin: .5rem 0 1rem; padding: .45rem 1rem; border: 2px solid var(--green); border-radius: 10px; background: var(--card-bg, #fff); color: var(--green-dark); font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }}
 .article-coming-soon {{ font-style: italic; }}
-.toc {{ columns: 1; }}
+.toc {{ columns: 1; list-style: none; padding-inline-start: 0; }}
 .toc li {{ margin: .35rem 0; line-height: 1.9; }}
 .toc a {{ color: var(--green-dark); text-decoration: none; font-weight: 700; }}
 .toc a:hover {{ color: var(--green); text-decoration: underline; }}
@@ -386,7 +449,7 @@ def main():
   applyArticleLang(initialLang);
 }})();
 </script>
-<script src="i18n.js?v=3"></script>
+<script src="i18n.js?v=4"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="install.js"></script>
 </body>
