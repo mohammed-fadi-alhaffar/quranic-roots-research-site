@@ -56,12 +56,21 @@ def main():
                 f'<img class="poem-image" src="{html.escape(poem["image"], quote=True)}" '
                 f'alt="{html.escape(poem["title"], quote=True)}" loading="lazy">\n'
             )
+        audio_html = ""
+        if poem.get("audio"):
+            audio_html = (
+                '<div class="poem-audio">'
+                '<p class="poem-audio-label" data-i18n="qasaid_listen">اسمعها بصوت الشاعر</p>'
+                f'<audio controls preload="none" src="{html.escape(poem["audio"], quote=True)}"></audio>'
+                '</div>\n'
+            )
         poem_cards.append(
             f'<section class="card poem" id="poem-{i}">\n'
             f'{image_html}'
             f'<h2 dir="rtl" lang="ar">{html.escape(poem["title"])}</h2>\n'
             f'<p class="muted">{date_line}</p>\n'
             f'{body}\n'
+            f'{audio_html}'
             f'<p class="muted"><a href="{html.escape(poem["url"], quote=True)}" '
             f'target="_blank" rel="noopener" data-i18n="qasaid_original">المنشور الأصلي ↗</a></p>\n'
             f'</section>'
@@ -83,6 +92,9 @@ def main():
 .poem-text {{ white-space: pre-line; line-height: 2.1; font-size: 1.15rem; overflow-wrap: break-word; }}
 .poem .muted a {{ color: var(--green); }}
 .poem-image {{ display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto 1rem; border-radius: 14px; }}
+.poem-audio {{ margin: 1rem 0 .5rem; padding: .8rem 1rem; background: var(--bg-soft); border: 1px solid var(--pink-border); border-radius: 14px; }}
+.poem-audio-label {{ margin: 0 0 .5rem; font-weight: 700; color: var(--green-dark); }}
+.poem-audio audio {{ display: block; width: 100%; accent-color: var(--green); }}
 </style>
 </head>
 <body>
