@@ -197,7 +197,9 @@ def main():
 .article[open] {{ contain-intrinsic-size: auto 600px; }}
 .article summary {{ cursor: pointer; font-size: 1.15rem; font-weight: 700; color: var(--green-dark); line-height: 1.8; }}
 .article summary:hover {{ color: var(--green); }}
-.article-body {{ line-height: 2; font-size: 1.1rem; overflow-wrap: break-word; }}
+.article-body {{ line-height: 2; font-size: 1.1rem; overflow-wrap: break-word; color: var(--text); }}
+.article-body * {{ color: inherit !important; background-color: transparent !important; }}
+.article-body a {{ color: var(--green) !important; }}
 .article-body img {{ max-width: 100%; height: auto; display: block; margin: 1rem auto; }}
 .article-body a {{ color: var(--green); }}
 .toc {{ columns: 1; }}
