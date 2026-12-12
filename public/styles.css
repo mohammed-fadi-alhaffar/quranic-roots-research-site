@@ -57,11 +57,34 @@ nav {
   background: var(--bg-soft);
   padding: .6rem 1rem;
   display: flex;
-  gap: .8rem;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: .6rem;
   border-bottom: 1px solid var(--border-soft);
 }
+/* القائمة المنسدلة: زر «☰ القائمة» يفتح روابط التنقّل كلها تحته،
+   بلا جافاسكربت — تعمل في كل الصفحات. */
+.nav-menu-toggle { display: none; }
+.nav-menu-btn {
+  background: var(--green);
+  color: #fff;
+  font-weight: 800;
+  padding: .45rem 1.6rem;
+  border-radius: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.nav-menu-btn:hover { background: var(--green-dark); }
+.nav-links {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  width: 100%;
+}
+.nav-menu-toggle:checked ~ .nav-links { display: flex; }
+nav .nav-links a { padding: .5rem 1.2rem; }
+nav .nav-links .mode-btn { padding: .5rem 1.2rem; margin-top: .3rem; }
 nav a { color: var(--green-dark); text-decoration: none; font-weight: 700; padding: .25rem .7rem; border-radius: 8px; }
 nav a:hover { color: var(--green); text-decoration: underline; }
 nav a.active { background: var(--green); color: #fff; }
