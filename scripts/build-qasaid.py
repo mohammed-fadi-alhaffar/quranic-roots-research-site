@@ -80,11 +80,6 @@ def main():
             f'<p class="muted">{date_line}</p>\n'
             f'{body}\n'
             f'{audio_html}'
-            # أزرار المشاركة بدل رابط «المنشور الأصلي» (طلب محمد 2026-12-12):
-            # الزائر يشارك القصيدة من بيتها هنا، بفيسبوك أو X أو واتساب
-            # أو تيليغرام أو بنسخ الرابط. يبنيها public/share.js.
-            f'<div class="share-bar" data-share-anchor="poem-{i}" '
-            f'data-share-title="{html.escape("«" + poem["title"] + "» — قصيدة محمد فادي الحفار", quote=True)}"></div>\n'
             # قلم التصحيح: لا يراه إلا الباحث في جهازه بعد فتح الرابط الخاص.
             f'<button type="button" class="edit-pencil" '
             f'data-edit-title="{html.escape(poem["title"], quote=True)}" '
@@ -149,7 +144,6 @@ def main():
 </main>
 <footer data-i18n-html="footer">الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="maqalat.html">مقالات محمد فادي الحفار</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
 <script>window.POEM_I18N = {poem_i18n_js};</script>
-<script src="share.js"></script>
 <script src="i18n.js"></script>
 <script src="admin-edit.js"></script>
 </body>
