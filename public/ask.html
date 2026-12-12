@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-i18n-title="ask_page_title">
 <head>
 <meta charset="utf-8">
 <script>try{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("dark");else if(t==="light")document.documentElement.classList.add("light")}catch(e){}</script>
@@ -14,56 +14,56 @@
 </head>
 <body>
 <main>
-<p class="back-link"><a href="index.html">→ عودة إلى الرئيسية</a></p>
+<div class="nav-row" style="justify-content:space-between"><p class="back-link"><a href="index.html" data-i18n="back_home">→ عودة إلى الرئيسية</a></p><div class="lang-switch" role="group" aria-label="اللغة / Language / Lingua"><span class="lang-globe" aria-hidden="true">🌐</span><button type="button" class="lang-btn" data-lang="ar">العربية</button><button type="button" class="lang-btn" data-lang="en">English</button><button type="button" class="lang-btn" data-lang="it">Italiano</button></div></div>
 <section class="hero">
 <div class="mushaf-frame">
 <svg width="180" height="140" viewBox="0 0 200 150" role="img" aria-label="المصحف الشريف على كرسي"><path d="M55 112 L145 142 M145 112 L55 142" fill="none" stroke="#1e6b4a" stroke-width="7" stroke-linecap="round"/><path d="M38 144 H162" fill="none" stroke="#14532d" stroke-width="4" stroke-linecap="round"/><path d="M100 18 C82 6 52 6 32 14 L32 82 C52 74 82 74 100 86 C118 74 148 74 168 82 L168 14 C148 6 118 6 100 18 Z" fill="#fff5f7" stroke="#1e6b4a" stroke-width="2.5"/><path d="M100 18 L100 86" fill="none" stroke="#1e6b4a" stroke-width="2"/><path d="M42 28 H88 M42 40 H88 M42 52 H88 M112 28 H158 M112 40 H158 M112 52 H158" fill="none" stroke="#2e7d5b" stroke-width="1.8"/><circle cx="100" cy="66" r="7" fill="none" stroke="#1e6b4a" stroke-width="1.5"/></svg>
-<p class="mushaf-caption">المصحف الشريف</p>
+<p class="mushaf-caption" data-i18n="mushaf_caption">المصحف الشريف</p>
 </div>
 </section>
 <section class="card">
 <div class="sent-confirm" id="sent-note" hidden>
 <div class="sent-check">✓</div>
-<p><strong>تم إرسال رسالتك، شكراً لك.</strong></p>
-<p>سيجيبك الباحث محمد فادي الحفار قريباً.</p>
-<p><a href="ask.html">أرسل سؤالاً آخر ←</a></p>
+<p data-i18n-html="ask_sent_title"><strong>تم إرسال رسالتك، شكراً لك.</strong></p>
+<p data-i18n="ask_sent_text">سيجيبك الباحث محمد فادي الحفار قريباً.</p>
+<p><a href="ask.html" data-i18n="ask_sent_again">أرسل سؤالاً آخر ←</a></p>
 </div>
-<h2>اسأل محمد فادي الحفار</h2>
-<p>هذه ساحة مخصصة للأسئلة عن المنهج الكوني القرآني: اكتب سؤالك هنا، وسيجيبك الباحث محمد فادي الحفار.</p>
+<h2 data-i18n="ask_title">اسأل محمد فادي الحفار</h2>
+<p data-i18n="ask_intro">هذه ساحة مخصصة للأسئلة عن المنهج الكوني القرآني: اكتب سؤالك هنا، وسيجيبك الباحث محمد فادي الحفار.</p>
 <form class="ask-form" action="https://formsubmit.co/8c275967c12ba9d380f6a86345b89500" method="POST">
 <input type="hidden" name="_subject" value="سؤال جديد من موقع المنهج الكوني القرآني">
 <input type="hidden" name="_template" value="table">
 <input type="hidden" name="_captcha" value="false">
 <input type="hidden" name="_next" value="https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/ask.html?sent=1">
 <input type="text" name="_honey" style="display:none">
-<label>اسمك (اختياري)
+<label><span data-i18n="ask_label_name">اسمك (اختياري)</span>
 <input type="text" name="name" autocomplete="name">
 </label>
-<label>بريدك الإلكتروني (اختياري، للرد عليك)
+<label><span data-i18n="ask_label_email">بريدك الإلكتروني (اختياري، للرد عليك)</span>
 <input type="email" name="email" autocomplete="email">
 </label>
-<label>سؤالك
+<label><span data-i18n="ask_label_question">سؤالك</span>
 <textarea name="message" rows="5" required></textarea>
 </label>
-<button class="btn" type="submit">أرسل سؤالك</button>
+<button class="btn" type="submit" data-i18n="ask_submit">أرسل سؤالك</button>
 </form>
 </section>
 <section class="card">
-<h2>أسئلة وأجوبة</h2>
-<p>هنا تظهر أسئلة الزوار وأجوبة الباحث محمد فادي الحفار عليها.</p>
+<h2 data-i18n="ask_qa_heading">أسئلة وأجوبة</h2>
+<p data-i18n="ask_qa_intro">هنا تظهر أسئلة الزوار وأجوبة الباحث محمد فادي الحفار عليها.</p>
 <div class="qa-item">
-<p class="qa-q"><strong>السؤال:</strong> هل ذكر الأنبياء بالترتيب المتواجد في التاليات له معنى؟ وما هو المعنى؟ هل هو ترتيب زماني ام ترتيب مقامي؟</p>
-<p class="qa-meta">سأل: إيهاب عمر</p>
-<p class="qa-pending">بانتظار إجابة الباحث…</p>
+<p class="qa-q"><strong data-i18n="ask_question_label">السؤال:</strong> هل ذكر الأنبياء بالترتيب المتواجد في التاليات له معنى؟ وما هو المعنى؟ هل هو ترتيب زماني ام ترتيب مقامي؟</p>
+<p class="qa-meta"><span data-i18n="ask_asked_by">سأل:</span> إيهاب عمر</p>
+<p class="qa-pending" data-i18n="ask_pending">بانتظار إجابة الباحث…</p>
 </div>
 <div class="qa-item">
-<p class="qa-q"><strong>السؤال:</strong> مرحبا شو معنى غير في تالية الفاتحه غير المعصوب عليهم؟</p>
-<p class="qa-meta">سأل: إيهاب عمر</p>
-<p class="qa-pending">بانتظار إجابة الباحث…</p>
+<p class="qa-q"><strong data-i18n="ask_question_label">السؤال:</strong> مرحبا شو معنى غير في تالية الفاتحه غير المعصوب عليهم؟</p>
+<p class="qa-meta"><span data-i18n="ask_asked_by">سأل:</span> إيهاب عمر</p>
+<p class="qa-pending" data-i18n="ask_pending">بانتظار إجابة الباحث…</p>
 </div>
 </section>
 </main>
-<footer>الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار<br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
+<footer data-i18n-html="footer_simple">الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار<br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
 <script>
 if (new URLSearchParams(location.search).get("sent") === "1") {
   var note = document.getElementById("sent-note");
@@ -78,10 +78,11 @@ var askForm = document.querySelector(".ask-form");
 if (askForm) {
   askForm.addEventListener("submit", function () {
     var btn = askForm.querySelector("button[type='submit']");
-    if (btn) { btn.disabled = true; btn.textContent = "جارٍ إرسال سؤالك…"; }
+    if (btn) { btn.disabled = true; btn.textContent = (window.t && window.t("ask_sending")) || "جارٍ إرسال سؤالك…"; }
   });
 }
 </script>
+<script src="i18n.js"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="install.js"></script>
 </body>
