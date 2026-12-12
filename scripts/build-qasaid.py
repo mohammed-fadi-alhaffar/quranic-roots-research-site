@@ -110,6 +110,8 @@ def main():
 <meta property="og:description" content="قصائد الباحث محمد فادي الحفار، جُمعت من مدونته «نفحات من عبير الحب» لتُحفظ كلها في مكان واحد: {total} قصيدة.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e6b4a">
 <style>
 .poem-text {{ white-space: pre-line; line-height: 2.1; font-size: 1.15rem; overflow-wrap: break-word; }}
 .poem .muted a {{ color: var(--green); }}
@@ -147,6 +149,7 @@ def main():
 <script src="i18n.js"></script>
 <script src="admin-edit.js"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="install.js"></script>
 </body>
 </html>
 """
