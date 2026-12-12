@@ -28,6 +28,7 @@
       what_text: "The good word is like the good tree: it has a fixed root that never changes, and every Quranic word returns to an effective cosmic imperative of two letters, on the pattern of «Kun» (Be). Read the first article in full.",
       what_btn: "Read about the Cosmic Quranic Methodology →",
       search_btn: "Search for any word in the Holy Quran",
+      install_btn: "Install the site on your phone",
       ask_title: "Ask Mohammed Fadi Al-Haffar",
       ask_text: "A space dedicated to questions about the Cosmic Quranic Methodology: write your question, and researcher Mohammed Fadi Al-Haffar will answer you.",
       ask_btn: "Ask your question →",
@@ -77,7 +78,13 @@
       qasaid_original: "Original post ↗",
       qasaid_listen: "Listen in the poet's voice",
       qasaid_translation_note: "The poems are translated for meaning; the Arabic original is one tap away under each poem.",
-      qasaid_original_toggle: "Arabic original"
+      qasaid_original_toggle: "Arabic original",
+      share_label: "Share:",
+      share_facebook: "Facebook",
+      share_whatsapp: "WhatsApp",
+      share_telegram: "Telegram",
+      share_copy: "Copy link",
+      share_copied: "Copied ✓"
     },
     it: {
       title: "La Metodologia Cosmica Coranica — Statistica coranica e origini delle parole dalle radici bilittere | Ricercatore Mohammed Fadi Al-Haffar",
@@ -103,6 +110,7 @@
       what_text: "La parola buona è come l'albero buono: ha una radice fissa che non cambia, e ogni parola coranica ritorna a un imperativo cosmico efficace di due lettere, sul modello di «Kun» (Sii). Leggi il primo articolo per intero.",
       what_btn: "Leggi della Metodologia Cosmica Coranica →",
       search_btn: "Cerca qualsiasi parola nel Sacro Corano",
+      install_btn: "Installa il sito sul telefono",
       ask_title: "Chiedi a Mohammed Fadi Al-Haffar",
       ask_text: "Uno spazio dedicato alle domande sulla Metodologia Cosmica Coranica: scrivi la tua domanda e il ricercatore Mohammed Fadi Al-Haffar ti risponderà.",
       ask_btn: "Fai la tua domanda →",
@@ -152,7 +160,13 @@
       qasaid_original: "Post originale ↗",
       qasaid_listen: "Ascoltala con la voce del poeta",
       qasaid_translation_note: "Le poesie sono tradotte nel significato; l'originale arabo è a un tocco sotto ogni poesia.",
-      qasaid_original_toggle: "Originale arabo"
+      qasaid_original_toggle: "Originale arabo",
+      share_label: "Condividi:",
+      share_facebook: "Facebook",
+      share_whatsapp: "WhatsApp",
+      share_telegram: "Telegram",
+      share_copy: "Copia il link",
+      share_copied: "Copiato ✓"
     }
   };
 
