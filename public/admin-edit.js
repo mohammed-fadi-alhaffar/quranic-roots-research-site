@@ -1,13 +1,15 @@
 /* قلم التصحيح الخاص بالباحث فقط.
    لا يظهر للزائر العادي: يظهر فقط بعد فتح الرابط الخاص مرة واحدة،
-   فيُحفظ المفتاح في جهاز الباحث نفسه. التصحيح لا يغيّر الموقع وحده،
-   بل يصل إلى دينا بالبريد وهي تطبّقه على الموقع. */
+   فيُحفظ المفتاح في جهاز الباحث نفسه. يكبس القلم، يصلح الكلمات،
+   يكبس «احفظ التصحيح»، فيُحفظ فوراً على خادم Cloudflare الصغير
+   ويظهر على الموقع مباشرة. زر «أرسل بالبريد» يبقى احتياطاً. */
 (function () {
   "use strict";
 
   var ADMIN_KEY = "mfadi-aiqxrtchbb";
   var STORAGE_KEY = "adminKey";
-  var FORM_ENDPOINT = "https://formsubmit.co/8c275967c12ba9d380f6a86345b89500";
+  // ⚠️ بعد نشر الخادم: ضع هنا رابط workers.dev نفسه الموجود في overrides.js
+  var WORKER_URL = "https://corrections.mohammed-fadi-alhaffar.workers.dev";
   var SITE_BASE = "https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/";
 
   var overlay = null;
@@ -139,7 +141,7 @@
         '<textarea class="admin-edit-textarea" id="admin-edit-text" dir="rtl" lang="ar"></textarea>' +
         '<p class="admin-edit-status" role="status" aria-live="polite" hidden></p>' +
         '<div class="admin-edit-actions">' +
-          '<button type="button" class="admin-edit-send">أرسل التصحيح</button>' +
+          '<button type="button" class="admin-edit-send">احفظ التصحيح</button>' +
           '<button type="button" class="admin-edit-mail">أرسل بالبريد</button>' +
           '<button type="button" class="admin-edit-cancel">إلغاء</button>' +
         '</div>' +
@@ -202,7 +204,7 @@
     sendButton.disabled = false;
     mailButton.disabled = false;
     cancelButton.disabled = false;
-    sendButton.textContent = "أرسل التصحيح";
+    sendButton.textContent = "احفظ التصحيح";
     sending = false;
 
     previousOverflow = document.body.style.overflow;
@@ -259,101 +261,71 @@
 
   function sendCorrection() {
     if (!current || sending) return;
+    var text = textarea.value;
+    if (!text.trim()) {
+      showStatus("النص فارغ، اكتب التصحيح أولاً.", true);
+      return;
+    }
     sending = true;
     sendButton.disabled = true;
     mailButton.disabled = true;
     cancelButton.disabled = true;
-    sendButton.textContent = "جارٍ إرسال التصحيح…";
+    sendButton.textContent = "جارٍ الحفظ…";
     statusBox.hidden = true;
 
-    // الإرسال الكلاسيكي بنموذج مخفي إلى إطار مخفي، كما في صفحة الأسئلة:
-    // طلبات fetch إلى FormSubmit كانت تعلق ولا يصل البريد.
-    var frameName = "admin-edit-frame-" + Date.now();
-    var iframe = document.createElement("iframe");
-    iframe.name = frameName;
-    iframe.style.display = "none";
-    iframe.setAttribute("aria-hidden", "true");
-
-    var form = document.createElement("form");
-    form.method = "POST";
-    form.action = FORM_ENDPOINT;
-    form.target = frameName;
-    form.style.display = "none";
-    form.acceptCharset = "UTF-8";
-
-    function addField(name, value) {
-      var field = document.createElement("textarea");
-      field.name = name;
-      field.value = value;
-      form.appendChild(field);
-    }
-
-    addField("_subject", "تصحيح من الباحث: " + current.title);
-    addField("النوع", current.kind);
-    addField("العنوان", current.title);
-    addField("الرابط", anchoredUrl(current.anchor));
-    addField("النص المصحح", textarea.value);
-    if (current.kind === "قصيدة" && current.original.length <= 10000) {
-      addField("النص الأصلي", current.original);
-    }
-    addField("_template", "table");
-    addField("_captcha", "false");
-    addField("_honey", "");
-
-    var submitted = false;
-    var finished = false;
-    var successTimer = null;
-    var errorTimer = null;
-
-    function cleanup() {
-      if (successTimer) window.clearTimeout(successTimer);
-      if (errorTimer) window.clearTimeout(errorTimer);
-      window.setTimeout(function () {
-        if (form.parentNode) form.parentNode.removeChild(form);
-        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-      }, 1000);
-    }
-
-    function succeed() {
-      if (finished) return;
-      finished = true;
-      cleanup();
-      showStatus("وصل تصحيحك إلى دينا، ستطبّقه على الموقع قريباً", false);
-      sendButton.textContent = "تم الإرسال";
-      window.setTimeout(function () {
-        sending = false;
-        closeModal();
-      }, 1800);
-    }
-
     function fail() {
-      if (finished) return;
-      finished = true;
-      cleanup();
       sending = false;
       sendButton.disabled = false;
       mailButton.disabled = false;
       cancelButton.disabled = false;
-      sendButton.textContent = "أرسل التصحيح";
-      showStatus("تعذّر إرسال التصحيح الآن، يمكن النت ضعيف. حاول مرة أخرى، وإذا ما مشي الحال قل لدينا التصحيح بالمحادثة وهي تطبّقه.", true);
+      sendButton.textContent = "احفظ التصحيح";
+      showStatus("تعذّر الحفظ الآن، يمكن النت ضعيف. حاول مرة أخرى، أو اكبس «أرسل بالبريد» حتى لا يضيع تصحيحك.", true);
     }
 
-    iframe.addEventListener("load", function () {
-      if (!submitted) {
-        // أول تحميل هو الإطار الفارغ نفسه؛ نرسل النموذج بعده.
-        submitted = true;
-        form.submit();
-        // ردّ FormSubmit داخل الإطار لا يُقرأ من موقعنا، فاكتمال
-        // تحميله أو مرور 8 ثوانٍ على الإرسال يكفي لإعلان الوصول.
-        successTimer = window.setTimeout(succeed, 8000);
-        errorTimer = window.setTimeout(fail, 25000);
-        return;
-      }
-      succeed();
-    });
+    if (WORKER_URL.indexOf("REPLACE-ME") !== -1) {
+      fail();
+      return;
+    }
 
-    document.body.appendChild(iframe);
-    document.body.appendChild(form);
+    var controller = window.AbortController ? new AbortController() : null;
+    var timer = controller
+      ? window.setTimeout(function () { controller.abort(); }, 15000)
+      : null;
+
+    fetch(WORKER_URL + "/correct", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        key: storageGet() || ADMIN_KEY,
+        kind: current.kind,
+        title: current.title,
+        anchor: current.anchor,
+        text: text
+      }),
+      signal: controller ? controller.signal : undefined
+    })
+      .then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (data) {
+          if (!res.ok || !data || data.ok !== true) throw new Error("save failed");
+        });
+      })
+      .then(function () {
+        if (timer) window.clearTimeout(timer);
+        // يرى الباحث تصحيحه على الصفحة فوراً، قبل إغلاق النافذة.
+        if (window.applyCorrectionOverride) {
+          window.applyCorrectionOverride(current.anchor, current.kind, text);
+        }
+        showStatus("تم الحفظ، صار تصحيحك على الموقع", false);
+        sendButton.textContent = "تم الحفظ ✓";
+        window.setTimeout(function () {
+          sending = false;
+          closeModal();
+        }, 1800);
+      })
+      .catch(function () {
+        if (timer) window.clearTimeout(timer);
+        fail();
+      });
   }
 
   document.addEventListener("click", function (event) {
