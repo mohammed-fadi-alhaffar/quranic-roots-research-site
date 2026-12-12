@@ -99,9 +99,9 @@ def main():
     poem_i18n_js = json.dumps(poem_i18n, ensure_ascii=False).replace("</", "<\\/")
 
     page = f"""<!DOCTYPE html>
-<html lang="ar" dir="rtl" data-i18n-title="qasaid_title">
+<html lang="ar" dir="rtl" translate="no" data-i18n-title="qasaid_title">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="google" content="notranslate">
 <script>try{{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("dark");else if(t==="light")document.documentElement.classList.add("light")}}catch(e){{}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قصائد محمد فادي الحفار — المنهج الكوني القرآني | الباحث محمد فادي الحفار</title>
