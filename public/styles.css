@@ -51,8 +51,11 @@ header {
   padding: 1rem;
   border-bottom: 3px solid var(--green);
 }
-.topbar { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: nowrap; }
-.brand { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+/* الترويسة سطر واحد: المصحف على اليمين، دويرة التحديث على اليسار،
+   وكلام العنوان متوسّط الصفحة بينهما لا متطرّفاً لناحية المصحف */
+.topbar { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .8rem; }
+.brand { display: contents; }
+.brand > div { text-align: center; min-width: 0; }
 .brand svg { flex: none; }
 .brand-name, .brand-sub { white-space: nowrap; }
 .brand .brand-name { color: var(--green-dark); font-weight: 800; font-size: clamp(.95rem, 4.6vw, 1.25rem); line-height: 1.4; }
