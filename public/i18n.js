@@ -13,6 +13,7 @@
       nav_search: "Search",
       nav_stats: "Statistics",
       nav_articles: "Articles by Mohammed Fadi Al-Haffar",
+      nav_poems: "Poems",
       nav_researcher: "About the Researcher",
       nav_about: "About Us",
       nav_donate: "Donate",
@@ -64,7 +65,14 @@
       feat3: "<strong>Scientific accuracy</strong> and trusted sources",
       feat4: "<strong>Built on</strong> GitHub and Cloudflare",
       accuracy_note: "<strong>Scientific accuracy rule:</strong> no root, analysis or count is published without a named trusted source. Anything unverified remains «under verification» and does not appear to visitors.",
-      footer: "Quranic Statistics — pioneering scientific research in the service of the Holy Quran — Mohammed Fadi Al-Haffar — <a href=\"maqalat.html\">Articles by Mohammed Fadi Al-Haffar</a><br>© All rights reserved to Mohammed Fadi Al-Haffar 2026 — <a href=\"privacy.html\">Privacy and Intellectual Property Policy</a> — <a href=\"https://www.facebook.com/mohammed.fadi.alhaffar3\">Follow the researcher on Facebook</a>"
+      footer: "Quranic Statistics — pioneering scientific research in the service of the Holy Quran — Mohammed Fadi Al-Haffar — <a href=\"maqalat.html\">Articles by Mohammed Fadi Al-Haffar</a><br>© All rights reserved to Mohammed Fadi Al-Haffar 2026 — <a href=\"privacy.html\">Privacy and Intellectual Property Policy</a> — <a href=\"https://www.facebook.com/mohammed.fadi.alhaffar3\">Follow the researcher on Facebook</a>",
+      qasaid_title: "Poems by Mohammed Fadi Al-Haffar — The Cosmic Quranic Methodology | Researcher Mohammed Fadi Al-Haffar",
+      qasaid_heading: "Poems by Mohammed Fadi Al-Haffar",
+      qasaid_intro: "Poems by researcher Mohammed Fadi Al-Haffar, gathered from his blog «Nafahat min Abeer al-Hob» (Fragrances from the Scent of Love) so they are preserved all in one place. The poems themselves remain in Arabic, as he wrote them.",
+      qasaid_count: "21 poems — newest first",
+      qasaid_published: "Published on the blog:",
+      qasaid_signed: "Signing date:",
+      qasaid_original: "Original post ↗"
     },
     it: {
       title: "La Metodologia Cosmica Coranica — Statistica coranica e origini delle parole dalle radici bilittere | Ricercatore Mohammed Fadi Al-Haffar",
@@ -75,6 +83,7 @@
       nav_search: "Ricerca",
       nav_stats: "Statistiche",
       nav_articles: "Articoli di Mohammed Fadi Al-Haffar",
+      nav_poems: "Poesie",
       nav_researcher: "Il ricercatore",
       nav_about: "Chi siamo",
       nav_donate: "Dona",
@@ -126,7 +135,14 @@
       feat3: "<strong>Precisione scientifica</strong> e fonti affidabili",
       feat4: "<strong>Costruito su</strong> GitHub e Cloudflare",
       accuracy_note: "<strong>Regola di precisione scientifica:</strong> nessuna radice, analisi o conteggio viene pubblicato senza una fonte affidabile citata. Ciò che non è verificato resta «in verifica» e non appare ai visitatori.",
-      footer: "Statistica coranica — ricerca scientifica pionieristica al servizio del Sacro Corano — Mohammed Fadi Al-Haffar — <a href=\"maqalat.html\">Articoli di Mohammed Fadi Al-Haffar</a><br>© Tutti i diritti riservati a Mohammed Fadi Al-Haffar 2026 — <a href=\"privacy.html\">Politica sulla privacy e sulla proprietà intellettuale</a> — <a href=\"https://www.facebook.com/mohammed.fadi.alhaffar3\">Segui il ricercatore su Facebook</a>"
+      footer: "Statistica coranica — ricerca scientifica pionieristica al servizio del Sacro Corano — Mohammed Fadi Al-Haffar — <a href=\"maqalat.html\">Articoli di Mohammed Fadi Al-Haffar</a><br>© Tutti i diritti riservati a Mohammed Fadi Al-Haffar 2026 — <a href=\"privacy.html\">Politica sulla privacy e sulla proprietà intellettuale</a> — <a href=\"https://www.facebook.com/mohammed.fadi.alhaffar3\">Segui il ricercatore su Facebook</a>",
+      qasaid_title: "Poesie di Mohammed Fadi Al-Haffar — La Metodologia Cosmica Coranica | Ricercatore Mohammed Fadi Al-Haffar",
+      qasaid_heading: "Poesie di Mohammed Fadi Al-Haffar",
+      qasaid_intro: "Poesie del ricercatore Mohammed Fadi Al-Haffar, raccolte dal suo blog «Nafahat min Abeer al-Hob» (Fragranze dal profumo dell'amore) perché siano conservate tutte in un unico luogo. Le poesie restano in arabo, come le ha scritte.",
+      qasaid_count: "21 poesie — dalla più recente",
+      qasaid_published: "Pubblicata sul blog:",
+      qasaid_signed: "Data della firma:",
+      qasaid_original: "Post originale ↗"
     }
   };
 
@@ -156,7 +172,10 @@
       var val = I18N[lang][key];
       if (val != null) el.innerHTML = val;
     });
-    document.title = lang === "ar" ? originalTitle : (I18N[lang].title || originalTitle);
+    // عنوان الصفحة: كل صفحة تستطيع تسمية مفتاح عنوانها بـ data-i18n-title
+    // على وسم html (مثل صفحة القصائد)، وإلا يُستعمل مفتاح title العام.
+    var titleKey = document.documentElement.getAttribute("data-i18n-title") || "title";
+    document.title = lang === "ar" ? originalTitle : (I18N[lang][titleKey] || I18N[lang].title || originalTitle);
     document.querySelectorAll(".lang-btn").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-lang") === lang);
     });
