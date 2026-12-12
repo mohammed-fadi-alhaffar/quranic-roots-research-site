@@ -179,7 +179,18 @@
       return poemText ? poemText.textContent.trim() : "";
     }
 
-    return extractPlainText(card.querySelector(".article-body"));
+    // المقالات: القلم يحرّر النص العربي الأصلي دائماً، حتى في عرض
+    // الإنجليزية/الإيطالية (الجسم المترجم في .article-translated-body منفصل).
+    var arabicBody = card.querySelector(".article-body");
+    var arabicText = extractPlainText(arabicBody);
+    if (arabicText) return arabicText;
+    var tpl = card.querySelector("template.article-template");
+    if (tpl) {
+      var holder = document.createElement("div");
+      holder.appendChild(tpl.content.cloneNode(true));
+      return extractPlainText(holder);
+    }
+    return "";
   }
 
   function openModal(button) {
