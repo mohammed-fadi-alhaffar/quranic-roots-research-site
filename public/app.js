@@ -6665,7 +6665,13 @@ try { noTashkeel = localStorage.getItem("tashkeel") === "off"; } catch (e) {}
 function stripTashkeel(text) {
   return text.replace(/[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u0640]/g, "");
 }
-function displayText(text) { return noTashkeel ? stripTashkeel(text) : text; }
+// علامتا ۞ (ربع حزب) و۩ (سجدة) و۝ في نص الآية لا تظهران: نجمتا الآية
+// المرقّمة والفاضية تكفيان، وملاحظة الباحث (البقرة 177) أن النجمة الصغيرة
+// الزائدة بعد النجمة تُملى. تُمحى دائماً، بالتشكيل وبلا تشكيل.
+function displayText(text) {
+  const t = text.replace(/[\u06DD\u06DE\u06E9]/g, "").replace(/^\s+/, "");
+  return noTashkeel ? stripTashkeel(t) : t;
+}
 const DIACRITICS = new Set();
 for (let c = 0x064B; c < 0x0660; c++) DIACRITICS.add(String.fromCodePoint(c));
 [0x0670,0x06D6,0x06D7,0x06D8,0x06D9,0x06DA,0x06DB,0x06DC,0x06DF,0x06E0,0x06E1,0x06E2,0x06E3,0x06E4,0x06E7,0x06E8,0x06EA,0x06EB,0x06EC,0x06ED,0x0653,0x0654,0x0655].forEach(c => DIACRITICS.add(String.fromCodePoint(c)));
