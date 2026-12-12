@@ -283,7 +283,7 @@ a { color: var(--green-dark); }
 
 /* بطاقات الآيات: كل آية في مستطيل زهري لحالها، منفصلة عن التي بعدها،
    فوقها مستطيل صغير فيه «سورة [الاسم]» ورقم السورة،
-   ورقم الآية في دائرة بيضاء في آخر الآية مثل المصحف،
+   ورقم الآية في قلب نجمة مثل نجمة أولها في آخر الآية بلا خلفية بيضاء،
    وخط الآية أكبر وأعرض من الخط العادي. */
 .verse-list { list-style: none; padding: 0; margin: 0; }
 .verse-card { background: var(--bg-soft); border: 1px solid var(--pink-border); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
@@ -299,13 +299,18 @@ a { color: var(--green-dark); }
 .verse-surah-num { font-weight: 800; color: var(--green-dark); font-size: 1.05rem; line-height: 1.7; }
 .verse-text { font-size: 1.35rem; font-weight: 600; line-height: 2.1; margin: 0; color: var(--ink); }
 .verse-star { color: var(--green); font-size: 1.5rem; font-weight: 700; }
-/* رقم الآية في دائرة بيضاء في آخر الآية، مثل علامة الآية في المصحف */
-.verse-ayah-num { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: 0 .4rem; border-radius: 999px; background: #fff; border: 2px solid var(--green); color: #14532d; font-weight: 800; font-size: 1rem; line-height: 1; vertical-align: middle; margin-inline-start: .35rem; }
-/* بطاقة الزبانية الحمراء: المستطيل والدائرة بالأحمر بدل الأخضر */
+/* رقم الآية في قلب نجمة مثل نجمة أول الآية (۝)، بلا بياض ولا خلفية بيضاء:
+   النجمة نفسها تحمل الرقم ولو صغيراً، فالناس تكبّر الصورة. */
+.verse-ayah-num { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 2.7rem; height: 2.7rem; background: transparent; color: var(--green); font-weight: 800; font-size: 1rem; line-height: 1; vertical-align: middle; margin-inline-start: .35rem; }
+.verse-ayah-num svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 4.5; }
+.verse-ayah-num-text { position: relative; }
+.verse-ayah-num[data-len="2"] { font-size: .88rem; }
+.verse-ayah-num[data-len="3"] { font-size: .72rem; }
+/* بطاقة الزبانية الحمراء: المستطيل والنجمة بالأحمر بدل الأخضر */
 .verse-card-special .verse-head { background: var(--red-bg); border-color: var(--red-border); }
 .verse-card-special .verse-surah, .verse-card-special .verse-surah-num { color: var(--red-dark); }
 .verse-card-special .verse-star { color: var(--red); }
-.verse-card-special .verse-ayah-num { border-color: var(--red-border); color: #7b1f16; }
+.verse-card-special .verse-ayah-num { color: var(--red); }
 
 /* ومضة النتائج: بعد البحث في صفحة البحث المتقدم تقفز الصفحة إلى النتائج،
    وتومض بطاقة النتائج ومضة خفيفة، كأنها صفحة جديدة. */
