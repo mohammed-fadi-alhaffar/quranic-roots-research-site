@@ -43,7 +43,12 @@ def main():
         if poem.get("text"):
             body = (
                 f'<div class="poem-text" dir="rtl" lang="ar">'
-                f'{html.escape(poem["text"])}</div>'
+                f'{html.escape(poem["text"])}</div>\n'
+                '<div class="poem-original-wrap" hidden>'
+                '<button type="button" class="poem-original-toggle" '
+                'data-i18n="qasaid_original_toggle">النص العربي الأصلي</button>'
+                f'<div class="poem-original" dir="rtl" lang="ar" hidden>'
+                f'{html.escape(poem["text"])}</div></div>'
             )
         else:
             body = (
@@ -67,7 +72,7 @@ def main():
         poem_cards.append(
             f'<section class="card poem" id="poem-{i}">\n'
             f'{image_html}'
-            f'<h2 dir="rtl" lang="ar">{html.escape(poem["title"])}</h2>\n'
+            f'<h2 class="poem-title" dir="rtl" lang="ar">{html.escape(poem["title"])}</h2>\n'
             f'<p class="muted">{date_line}</p>\n'
             f'{body}\n'
             f'{audio_html}'
@@ -75,6 +80,15 @@ def main():
             f'target="_blank" rel="noopener" data-i18n="qasaid_original">المنشور الأصلي ↗</a></p>\n'
             f'</section>'
         )
+
+    poem_i18n = {}
+    for i, poem in enumerate(poems, start=1):
+        if poem.get("text_en") or poem.get("text_it"):
+            poem_i18n[f"poem-{i}"] = {
+                "en": {"title": poem.get("title_en", ""), "text": poem.get("text_en", "")},
+                "it": {"title": poem.get("title_it", ""), "text": poem.get("text_it", "")},
+            }
+    poem_i18n_js = json.dumps(poem_i18n, ensure_ascii=False).replace("</", "<\\/")
 
     page = f"""<!DOCTYPE html>
 <html lang="ar" dir="rtl" data-i18n-title="qasaid_title">
@@ -95,6 +109,10 @@ def main():
 .poem-audio {{ margin: 1rem 0 .5rem; padding: .8rem 1rem; background: var(--bg-soft); border: 1px solid var(--pink-border); border-radius: 14px; }}
 .poem-audio-label {{ margin: 0 0 .5rem; font-weight: 700; color: var(--green-dark); }}
 .poem-audio audio {{ display: block; width: 100%; accent-color: var(--green); }}
+.poem-original-wrap {{ margin: .8rem 0 .2rem; }}
+.poem-original-toggle {{ background: var(--green); color: #fff; border: 0; border-radius: 999px; padding: .45rem 1.1rem; font: inherit; font-weight: 700; cursor: pointer; }}
+.poem-original {{ white-space: pre-line; line-height: 2.1; font-size: 1.1rem; margin-top: .8rem; padding: .8rem 1rem; background: var(--bg-soft); border: 1px solid var(--pink-border); border-radius: 14px; overflow-wrap: break-word; }}
+[hidden] {{ display: none !important; }}
 </style>
 </head>
 <body>
@@ -112,10 +130,12 @@ def main():
 <h1 class="hero-title" data-i18n="qasaid_heading">قصائد محمد فادي الحفار</h1>
 <p class="hero-subtitle" data-i18n="qasaid_intro">قصائد الباحث محمد فادي الحفار، جُمعت من مدونته «نفحات من عبير الحب» لتُحفظ كلها في مكان واحد</p>
 <p class="muted" data-i18n="qasaid_count">{total} قصيدة — قصائد الحب أولاً ثم قصائد الزجر والمواجهة</p>
+<p class="muted poem-translation-note" data-i18n="qasaid_translation_note" hidden>القصائد مترجمة ترجمةَ معنى، والنص العربي الأصلي على بُعد لمسة واحدة تحت كل قصيدة.</p>
 </section>
 {chr(10).join(poem_cards)}
 </main>
 <footer data-i18n-html="footer">الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="maqalat.html">مقالات محمد فادي الحفار</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
+<script>window.POEM_I18N = {poem_i18n_js};</script>
 <script src="i18n.js"></script>
 </body>
 </html>
