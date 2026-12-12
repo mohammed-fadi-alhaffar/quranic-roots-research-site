@@ -15,6 +15,7 @@
   var textarea = null;
   var statusBox = null;
   var sendButton = null;
+  var mailButton = null;
   var cancelButton = null;
   var current = null;
   var sending = false;
@@ -139,6 +140,7 @@
         '<p class="admin-edit-status" role="status" aria-live="polite" hidden></p>' +
         '<div class="admin-edit-actions">' +
           '<button type="button" class="admin-edit-send">أرسل التصحيح</button>' +
+          '<button type="button" class="admin-edit-mail">أرسل بالبريد</button>' +
           '<button type="button" class="admin-edit-cancel">إلغاء</button>' +
         '</div>' +
       '</div>';
@@ -148,10 +150,12 @@
     textarea = overlay.querySelector(".admin-edit-textarea");
     statusBox = overlay.querySelector(".admin-edit-status");
     sendButton = overlay.querySelector(".admin-edit-send");
+    mailButton = overlay.querySelector(".admin-edit-mail");
     cancelButton = overlay.querySelector(".admin-edit-cancel");
 
     cancelButton.addEventListener("click", closeModal);
     sendButton.addEventListener("click", sendCorrection);
+    mailButton.addEventListener("click", sendByMail);
     overlay.addEventListener("mousedown", function (event) {
       if (event.target === overlay) closeModal();
     });
@@ -196,6 +200,7 @@
     statusBox.textContent = "";
     statusBox.className = "admin-edit-status";
     sendButton.disabled = false;
+    mailButton.disabled = false;
     cancelButton.disabled = false;
     sendButton.textContent = "أرسل التصحيح";
     sending = false;
@@ -229,10 +234,34 @@
     statusBox.hidden = false;
   }
 
+  // بديل احتياطي موثوق: يفتح بريد الباحث نفسه جاهزاً إلى بريد الموقع،
+  // فيكبس إرسال هناك. يُستخدم إذا تأخرت خدمة الإرسال أو لم يصل البريد.
+  function sendByMail() {
+    if (!current || sending) return;
+    var header =
+      "النوع: " + current.kind + "\n" +
+      "العنوان: " + current.title + "\n" +
+      "الرابط: " + anchoredUrl(current.anchor) + "\n\n" +
+      "النص المصحح:\n";
+    var text = textarea.value;
+    var limit = 6000 - header.length;
+    if (text.length > limit) {
+      text = text.slice(0, Math.max(0, limit - 40)) +
+        "\n\n[النص طويل وقُصّ هنا، الباقي عند الباحث]";
+    }
+    var subject = "تصحيح من الباحث: " + current.title;
+    showStatus("فتحنا بريدك جاهزاً، اكبس إرسال هناك حتى يصل التصحيح إلى دينا.", false);
+    window.location.href =
+      "mailto:quran.roots@gmail.com" +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(header + text);
+  }
+
   function sendCorrection() {
     if (!current || sending) return;
     sending = true;
     sendButton.disabled = true;
+    mailButton.disabled = true;
     cancelButton.disabled = true;
     sendButton.textContent = "جارٍ إرسال التصحيح…";
     statusBox.hidden = true;
@@ -303,6 +332,7 @@
       cleanup();
       sending = false;
       sendButton.disabled = false;
+      mailButton.disabled = false;
       cancelButton.disabled = false;
       sendButton.textContent = "أرسل التصحيح";
       showStatus("تعذّر إرسال التصحيح الآن، يمكن النت ضعيف. حاول مرة أخرى، وإذا ما مشي الحال قل لدينا التصحيح بالمحادثة وهي تطبّقه.", true);
