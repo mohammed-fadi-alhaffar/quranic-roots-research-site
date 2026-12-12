@@ -7,6 +7,8 @@
 # مع تنويه صريح أن نصها تعذّر جلبه، ولا يُخترع لها أي نص.
 import html
 import json
+import re
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,8 +21,29 @@ PENCIL_SVG = (
 )
 
 
+# قصيدتان طلب الباحث (2026-12-13) إبقاءهما مخفيتين عن كل الزوار،
+# لا يراهما إلا هو ونورا: لا تظهران في qasaid.html العامة أبداً،
+# حتى لو أُضيفتا لاحقاً إلى data/poems.json. سجلّهما محفوظ في
+# hidden_files/hidden-poems.md عند الباحث.
+HIDDEN_TITLES = {
+    "رسول قريش كان ويبقى سفاحا",
+    "طلع الجهل علينا",
+}
+
+
+def _normalize_title(title):
+    title = unicodedata.normalize("NFKD", title or "")
+    title = re.sub(r"[ً-ٰٟ]", "", title)  # التشكيل
+    title = title.replace("اً", "ا").replace("إ", "ا").replace("أ", "ا")
+    return re.sub(r"\s+", " ", title).strip()
+
+
+def _is_hidden(poem):
+    return bool(poem.get("hidden")) or _normalize_title(poem.get("title")) in HIDDEN_TITLES
+
+
 def main():
-    poems = json.loads(DATA.read_text(encoding="utf-8"))
+    poems = [p for p in json.loads(DATA.read_text(encoding="utf-8")) if not _is_hidden(p)]
     # الترتيب في الملف: قصائد الحب أولاً ثم قصائد الزجر والمواجهة (طلب محمد 2026-12-12).
     total = len(poems)
 
@@ -109,7 +132,7 @@ def main():
 <meta property="og:title" content="قصائد محمد فادي الحفار — المنهج الكوني القرآني">
 <meta property="og:description" content="قصائد الباحث محمد فادي الحفار، جُمعت من مدونته «نفحات من عبير الحب» لتُحفظ كلها في مكان واحد: {total} قصيدة.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=6">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e6b4a">
 <style>
@@ -147,7 +170,7 @@ def main():
 </main>
 <footer data-i18n-html="footer">الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="maqalat.html">مقالات محمد فادي الحفار</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
 <script>window.POEM_I18N = {poem_i18n_js};</script>
-<script src="i18n.js?v=3"></script>
+<script src="i18n.js?v=4"></script>
 <script src="admin-edit.js"></script>
 <script src="overrides.js"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
