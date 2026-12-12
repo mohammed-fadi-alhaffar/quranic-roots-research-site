@@ -10,6 +10,8 @@
 <meta property="og:description" content="كل كلمة قرآنية ترجع إلى أمر كوني من حرفين على نمط «كنّ». ابحث بالكلمة لتظهر كل ما أتى على أمرها الكوني.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e6b4a">
 </head>
 <body>
 <header>
@@ -43,6 +45,7 @@
 </section>
 <section class="card">
 <p><a class="btn" href="search.html" data-i18n="search_btn">ابحث عن أي كلمة في القرآن الكريم</a></p>
+<p><button id="install-btn" type="button" class="btn" style="display:none" data-i18n="install_btn">ثبّت الموقع على شاشة تلفونك</button></p>
 </section>
 <section class="card">
 <h2 data-i18n="ask_title">اسأل محمد فادي الحفار</h2>
@@ -89,5 +92,6 @@
 <script src="app.js"></script>
 <script src="i18n.js"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="install.js"></script>
 </body>
 </html>
