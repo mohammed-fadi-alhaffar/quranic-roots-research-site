@@ -146,6 +146,7 @@ def main():
 <script>window.POEM_I18N = {poem_i18n_js};</script>
 <script src="i18n.js"></script>
 <script src="admin-edit.js"></script>
+<script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
 """
