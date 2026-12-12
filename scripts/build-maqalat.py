@@ -161,12 +161,6 @@ def main():
             f'<summary><span class="article-title">{html.escape(it["title"])}</span> '
             f'<span class="muted">— {it["date"]}</span></summary>\n'
             f'<div class="article-body">\n{it["content"]}\n</div>\n'
-            # أزرار المشاركة بدل رابط «المنشور الأصلي» (طلب محمد 2026-12-12):
-            # الزائر يشارك المقال من بيته هنا، بفيسبوك أو X أو واتساب
-            # أو تيليغرام أو بنسخ الرابط. يبنيها public/share.js،
-            # والرابط المُشارك فيه #post-N فيفتح المقال نفسه عند الوصول.
-            f'<div class="share-bar" data-share-anchor="post-{it["idx"]}" '
-            f'data-share-title="{html.escape(label + " — " + it["title"] + " — محمد فادي الحفار", quote=True)}"></div>\n'
             # قلم التصحيح: لا يراه إلا الباحث في جهازه بعد فتح الرابط الخاص.
             f'<button type="button" class="edit-pencil" '
             f'data-edit-title="{html.escape(it["title"], quote=True)}" '
@@ -235,7 +229,6 @@ def main():
 {chr(10).join(article_cards)}
 </main>
 <footer>الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="https://mohammedfadialhaffar.blogspot.com/" target="_blank" rel="noopener">المدونة الأصلية</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
-<script src="share.js"></script>
 <script src="admin-edit.js"></script>
 <script>
 (function () {{
