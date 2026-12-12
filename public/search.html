@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-i18n-title="search_page_title">
 <head>
 <meta charset="utf-8">
 <script>try{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("dark");else if(t==="light")document.documentElement.classList.add("light")}catch(e){}</script>
@@ -12,34 +12,35 @@
 </head>
 <body>
 <main>
-<p class="back-link"><a href="index.html">→ عودة إلى الرئيسية</a></p>
+<div class="nav-row" style="justify-content:space-between"><p class="back-link"><a href="index.html" data-i18n="back_home">→ عودة إلى الرئيسية</a></p><div class="lang-switch" role="group" aria-label="اللغة / Language / Lingua"><span class="lang-globe" aria-hidden="true">🌐</span><button type="button" class="lang-btn" data-lang="ar">العربية</button><button type="button" class="lang-btn" data-lang="en">English</button><button type="button" class="lang-btn" data-lang="it">Italiano</button></div></div>
 <section class="hero">
 <div class="mushaf-frame">
 <svg width="180" height="140" viewBox="0 0 200 150" role="img" aria-label="المصحف الشريف على كرسي"><path d="M55 112 L145 142 M145 112 L55 142" fill="none" stroke="#1e6b4a" stroke-width="7" stroke-linecap="round"/><path d="M38 144 H162" fill="none" stroke="#14532d" stroke-width="4" stroke-linecap="round"/><path d="M100 18 C82 6 52 6 32 14 L32 82 C52 74 82 74 100 86 C118 74 148 74 168 82 L168 14 C148 6 118 6 100 18 Z" fill="#fff5f7" stroke="#1e6b4a" stroke-width="2.5"/><path d="M100 18 L100 86" fill="none" stroke="#1e6b4a" stroke-width="2"/><path d="M42 28 H88 M42 40 H88 M42 52 H88 M112 28 H158 M112 40 H158 M112 52 H158" fill="none" stroke="#2e7d5b" stroke-width="1.8"/><circle cx="100" cy="66" r="7" fill="none" stroke="#1e6b4a" stroke-width="1.5"/></svg>
-<p class="mushaf-caption">المصحف الشريف</p>
+<p class="mushaf-caption" data-i18n="mushaf_caption">المصحف الشريف</p>
 </div>
 </section>
 <section class="card">
 <div class="search-modes">
-<label><input type="radio" name="search-mode" value="roots" checked> ابحث في الكلمة من جذرها الثلاثي على وزن <span class="pattern-red">فَعَلَ</span></label>
-<label><input type="radio" name="search-mode" value="movement"> ابحث في الكلمة من أمرها الكوني على وزن <span class="pattern-red">كن</span></label>
+<label><input type="radio" name="search-mode" value="roots" checked> <span data-i18n-html="search_opt_roots">ابحث في الكلمة من جذرها الثلاثي على وزن <span class="pattern-red">فَعَلَ</span></span></label>
+<label><input type="radio" name="search-mode" value="movement"> <span data-i18n-html="search_opt_movement">ابحث في الكلمة من أمرها الكوني على وزن <span class="pattern-red">كن</span></span></label>
 </div>
-<form id="search-form" class="search-bar"><input id="search-input" type="search" placeholder="ابحث عن كلمة قرآنية أو جذر ثنائي …" aria-label="ابحث عن كلمة قرآنية أو جذر ثنائي"><button type="submit">بحث</button></form>
-<p class="mode-row"><button id="tashkeel-toggle" type="button" class="mode-btn">عرض بلا تشكيل</button> <button id="theme-toggle" type="button" class="mode-btn">الوضع الليلي</button></p>
-<p class="muted summary-text"><strong class="opt-blue">الخيار&nbsp;الأول</strong> — ابحث في الكلمة من جذرها الثلاثي على وزن <span class="pattern-red">فَعَلَ</span> (المنهج الجزري): اكتب كلمة فيظهر لك كل مشتقات جذرها الثلاثي معاً في مكان واحد — مثلاً اكتب «قتل» فيظهر لك قتل، ويقتل، ويقتلون، وقاتل، وقاتلوا، ومقتول، وقتيل، والقتلى، وكلها. وأي كلمة أخرى من القرآن تظهر مشتقاتها كذلك، والكلمة كلها بالأحمر.</p>
-<p class="muted summary-text"><strong class="opt-blue">الخيار&nbsp;الثاني</strong> — ابحث في الكلمة من أمرها الكوني على وزن <span class="pattern-red">كن</span>: اكتب «رب» فيظهر لك ما أتى بدخول حروف الجر عليها، مثل العرب بدخول العين، والحرب بدخول الحاء.</p>
+<form id="search-form" class="search-bar"><input id="search-input" type="search" data-i18n-placeholder="search_placeholder" placeholder="ابحث عن كلمة قرآنية أو جذر ثنائي …" aria-label="ابحث عن كلمة قرآنية أو جذر ثنائي"><button type="submit" data-i18n="search_button">بحث</button></form>
+<p class="mode-row"><button id="tashkeel-toggle" type="button" class="mode-btn" data-i18n="search_tashkeel_off">عرض بلا تشكيل</button> <button id="theme-toggle" type="button" class="mode-btn">الوضع الليلي</button></p>
+<p class="muted summary-text" data-i18n-html="search_summary_roots"><strong class="opt-blue">الخيار&nbsp;الأول</strong> — ابحث في الكلمة من جذرها الثلاثي على وزن <span class="pattern-red">فَعَلَ</span> (المنهج الجزري): اكتب كلمة فيظهر لك كل مشتقات جذرها الثلاثي معاً في مكان واحد — مثلاً اكتب «قتل» فيظهر لك قتل، ويقتل، ويقتلون، وقاتل، وقاتلوا، ومقتول، وقتيل، والقتلى، وكلها. وأي كلمة أخرى من القرآن تظهر مشتقاتها كذلك، والكلمة كلها بالأحمر.</p>
+<p class="muted summary-text" data-i18n-html="search_summary_movement"><strong class="opt-blue">الخيار&nbsp;الثاني</strong> — ابحث في الكلمة من أمرها الكوني على وزن <span class="pattern-red">كن</span>: اكتب «رب» فيظهر لك ما أتى بدخول حروف الجر عليها، مثل العرب بدخول العين، والحرب بدخول الحاء.</p>
 <div id="search-result"></div>
 </section>
 <section class="card">
-<h2>أمثلة موثّقة للبحث</h2>
-<p><strong>عربي</strong> — الأمر <span class="cmd">ربي</span>: أسرة رب 980 مرة في 871 آية، وأسرة عربي 22 مرة في 22 آية. المصدر: Quranic Arabic Corpus.</p>
-<p><strong>عضد</strong> — الأمر <span class="cmd">ضد</span>: آيتان موثّقتان، القصص 35 والكهف 51، والعدد الكامل قيد التحقق.</p>
+<h2 data-i18n="search_examples_title">أمثلة موثّقة للبحث</h2>
+<p data-i18n-html="search_example_arabi"><strong>عربي</strong> — الأمر <span class="cmd">ربي</span>: أسرة رب 980 مرة في 871 آية، وأسرة عربي 22 مرة في 22 آية. المصدر: Quranic Arabic Corpus.</p>
+<p data-i18n-html="search_example_adud"><strong>عضد</strong> — الأمر <span class="cmd">ضد</span>: آيتان موثّقتان، القصص 35 والكهف 51، والعدد الكامل قيد التحقق.</p>
 </section>
-<p class="muted">البحث يكون بالأمر الكوني: كتابة «عربي» تعرض أسرة رب كلها، لا كلمة عربي وحدها. والخيار الأول هو المنهج الجزري: أي كلمة تكتبها تعرض كل مشتقات جذرها الثلاثي. تحليل الأسرة الكونية للكلمات يضاف تدريجياً مع الباحث.</p>
+<p class="muted" data-i18n="search_closing_note">البحث يكون بالأمر الكوني: كتابة «عربي» تعرض أسرة رب كلها، لا كلمة عربي وحدها. والخيار الأول هو المنهج الجزري: أي كلمة تكتبها تعرض كل مشتقات جذرها الثلاثي. تحليل الأسرة الكونية للكلمات يضاف تدريجياً مع الباحث.</p>
 </main>
-<footer>الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار<br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
+<footer data-i18n-html="footer_simple">الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار<br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
 <script src="quran-data.js"></script>
 <script src="app.js"></script>
+<script src="i18n.js"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="install.js"></script>
 </body>
