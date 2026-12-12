@@ -380,9 +380,8 @@ nav .mode-btn { padding: .25rem .7rem; }
 .laqab-note { background: var(--green-pale); border: 1px solid var(--green); border-radius: 12px; padding: .7rem 1rem; margin: 0 0 1rem; line-height: 1.9; }
 .laqab-note p { margin: .3rem 0; }
 .laqab-word { font-size: 1.25rem; font-weight: 800; text-align: center; }
-/* مستطيل صغير على مقاس كلمة اللقب داخل الآية: خلفية أفتح قليلاً من
-   بطاقة الآية وحدود هادئة، لا تزعج العين، وبداخله لونا الأمرين. */
-.laqab-box { display: inline-block; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 0 .35em; margin: 0 .1em; line-height: 1.7; }
+/* كلمة اللقب داخل الآية بلوني الأمرين فقط، بلا مستطيل ولا خلفية. */
+.laqab-box { display: inline; background: none; border: none; padding: 0; margin: 0; }
 
 /* مبدّل اللغة — العربية أصل، والإنجليزية والإيطالية للواجهة والشرح */
 .lang-switch { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: center; max-width: 100%; }
