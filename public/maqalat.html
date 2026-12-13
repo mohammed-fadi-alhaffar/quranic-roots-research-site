@@ -9,7 +9,7 @@
 <meta property="og:title" content="مقالات محمد فادي الحفار — المنهج الكوني القرآني">
 <meta property="og:description" content="جميع مقالات الباحث محمد فادي الحفار في المنهج الكوني القرآني، منقولة كاملة من مدونته: 284 مقالاً.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e6b4a">
 <style>
@@ -45,7 +45,7 @@
 <span class="refresh-wrap"><button type="button" class="refresh-btn" aria-label="تحديث الصفحة" title="تحديث الصفحة" onclick="location.reload()">↻</button><span class="refresh-label" data-i18n="refresh_label">تحديث</span></span>
 </div>
 </header>
-<nav><input type="checkbox" id="nav-menu-toggle" class="nav-menu-toggle"><div class="nav-row"><label for="nav-menu-toggle" class="nav-menu-btn" data-i18n="nav_menu">☰ القائمة</label><div class="lang-switch" role="group" aria-label="اللغة / Language / Lingua / Язык"><span class="lang-globe" aria-hidden="true">🌐</span><button type="button" class="lang-btn" data-lang="ar">العربية</button><button type="button" class="lang-btn" data-lang="en">English</button><button type="button" class="lang-btn" data-lang="it">Italiano</button><button type="button" class="lang-btn" data-lang="ru">Русский</button></div></div><div class="nav-links"><a href="index.html" data-i18n="nav_home">الرئيسية</a><a href="search.html" data-i18n="nav_search">البحث</a><a href="jadwal.html" data-i18n="nav_jadwal">جدول الأوامر الكونية (كن)</a><a class="active" href="maqalat.html" data-i18n="nav_articles">مقالات محمد فادي الحفار</a><a href="qasaid.html" data-i18n="nav_poems">قصائد محمد فادي الحفار</a><a href="researcher.html" data-i18n="nav_researcher">حول الباحث</a><a href="about.html" data-i18n="nav_about">من نحن</a><a href="donate.html" data-i18n="nav_donate">تبرع</a><a href="root.html" data-i18n="nav_stats">الإحصائيات</a><button type="button" class="install-menu-item" data-i18n="install_menu">📱 أضف الموقع إلى هاتفك</button></div></nav>
+<nav><input type="checkbox" id="nav-menu-toggle" class="nav-menu-toggle"><div class="nav-row"><label for="nav-menu-toggle" class="nav-menu-btn" data-i18n="nav_menu">☰ القائمة</label><details class="lang-menu"><summary class="lang-menu-btn" aria-label="اللغة / Language / Lingua / Язык"><span aria-hidden="true">🌐</span> <span class="lang-current">اللغة</span></summary><div class="lang-switch" role="group" aria-label="اللغة / Language / Lingua / Язык"><button type="button" class="lang-btn" data-lang="ar">العربية</button><button type="button" class="lang-btn" data-lang="en">English</button><button type="button" class="lang-btn" data-lang="it">Italiano</button><button type="button" class="lang-btn" data-lang="ru">Русский</button></div></details></div><div class="nav-links"><a href="index.html" data-i18n="nav_home">الرئيسية</a><a href="search.html" data-i18n="nav_search">البحث</a><a href="jadwal.html" data-i18n="nav_jadwal">جدول الأوامر الكونية (كن)</a><a class="active" href="maqalat.html" data-i18n="nav_articles">مقالات محمد فادي الحفار</a><a href="qasaid.html" data-i18n="nav_poems">قصائد محمد فادي الحفار</a><a href="researcher.html" data-i18n="nav_researcher">حول الباحث</a><a href="about.html" data-i18n="nav_about">من نحن</a><a href="donate.html" data-i18n="nav_donate">تبرع</a><a href="root.html" data-i18n="nav_stats">الإحصائيات</a><button type="button" class="install-menu-item" data-i18n="install_menu">📱 أضف الموقع إلى هاتفك</button></div></nav>
 <main>
 <section class="hero">
 <h1 class="hero-title" data-i18n="maqalat_heading">مقالات محمد فادي الحفار</h1>
@@ -8480,20 +8480,30 @@
       var showing = toggle.dataset.showing === "1";
       toggle.dataset.showing = showing ? "" : "1";
       if (!showing) hydrate(card);
-      var lang = "ar";
-      try { lang = localStorage.getItem("lang") || "ar"; } catch (e) {}
-      applyArticleLang(lang);
+      applyArticleLang(window.currentLang || siteLang());
     });
   });
   document.querySelectorAll(".lang-btn").forEach(function (b) {
     b.addEventListener("click", function () { applyArticleLang(b.getAttribute("data-lang")); });
   });
-  var initialLang = "ar";
-  try { initialLang = localStorage.getItem("lang") || "ar"; } catch (e) {}
-  applyArticleLang(initialLang);
+  function siteLang() {
+    try {
+      var saved = localStorage.getItem("lang");
+      if (saved === "ar" || saved === "en" || saved === "it" || saved === "ru") return saved;
+    } catch (e) {}
+    var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    var hebrew = false;
+    for (var i = 0; i < langs.length; i++) {
+      var code = String(langs[i] || "").toLowerCase().split("-")[0];
+      if (code === "ar" || code === "en" || code === "it" || code === "ru") return code;
+      if (code === "he" || code === "iw") hebrew = true;
+    }
+    return hebrew ? "en" : "ar";
+  }
+  applyArticleLang(siteLang());
 })();
 </script>
-<script src="i18n.js?v=6"></script>
+<script src="i18n.js?v=7"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="install.js"></script>
 </body>

@@ -836,8 +836,27 @@
   var originals = new WeakMap();
   var originalTitle = document.title;
 
+  // أول زيارة: لغة الموبايل/المتصفح تلقائياً (navigator.language).
+  // العربية/الإنجليزية/الإيطالية/الروسية مدعومة؛ العبرية ترجع للإنجليزية
+  // مؤقتاً حتى تُضاف. اختيار الزائر المحفوظ يغلب دائماً على الكشف التلقائي.
+  function detectLang() {
+    var langs = (navigator.languages && navigator.languages.length)
+      ? navigator.languages : [navigator.language || ""];
+    var hebrew = false;
+    for (var i = 0; i < langs.length; i++) {
+      var code = String(langs[i] || "").toLowerCase().split("-")[0];
+      if (code === "ar" || code === "en" || code === "it" || code === "ru") return code;
+      if (code === "he" || code === "iw") hebrew = true;
+    }
+    return hebrew ? "en" : "ar";
+  }
+
   function currentLang() {
-    try { return localStorage.getItem("lang") || "ar"; } catch (e) { return "ar"; }
+    try {
+      var saved = localStorage.getItem("lang");
+      if (saved === "ar" || saved === "en" || saved === "it" || saved === "ru") return saved;
+    } catch (e) {}
+    return detectLang();
   }
 
   function translateThemeBtn(lang) {
@@ -899,7 +918,7 @@
 
   var placeholderOriginals = new WeakMap();
 
-  function applyLang(lang) {
+  function applyLang(lang, saveChoice) {
     if (lang !== "en" && lang !== "it" && lang !== "ru") lang = "ar";
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
@@ -923,7 +942,13 @@
     document.querySelectorAll(".lang-btn").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-lang") === lang);
     });
-    try { localStorage.setItem("lang", lang); } catch (e) {}
+    var langNames = { ar: "العربية", en: "English", it: "Italiano", ru: "Русский" };
+    document.querySelectorAll(".lang-current").forEach(function (el) {
+      el.textContent = langNames[lang];
+    });
+    // لا يُحفظ إلا اختيار الزائر الصريح؛ الكشف التلقائي يبقى حراً
+    // حتى يختار بنفسه، فاختياره المحفوظ يغلب بعدها دائماً.
+    if (saveChoice) { try { localStorage.setItem("lang", lang); } catch (e) {} }
     window.currentLang = lang;
     translateThemeBtn(lang);
     translateTashkeelBtn(lang);
@@ -939,7 +964,11 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".lang-btn").forEach(function (b) {
-      b.addEventListener("click", function () { applyLang(b.getAttribute("data-lang")); });
+      b.addEventListener("click", function () {
+        applyLang(b.getAttribute("data-lang"), true);
+        var menu = b.closest(".lang-menu");
+        if (menu) menu.removeAttribute("open");
+      });
     });
     var tashBtn = document.getElementById("tashkeel-toggle");
     if (tashBtn) tashBtn.addEventListener("click", function () {

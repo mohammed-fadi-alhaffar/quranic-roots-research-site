@@ -10,11 +10,21 @@
   window.CORRECTION_OVERRIDES = window.CORRECTION_OVERRIDES || {};
 
   function currentLang() {
+    // نفس قاعدة i18n.js: اختيار الزائر المحفوظ يغلب، وإلا لغة الموبايل
+    // تلقائياً في أول زيارة (العبرية ترجع للإنجليزية حتى تُضاف).
     try {
-      return window.localStorage.getItem("lang") || "ar";
-    } catch (e) {
-      return "ar";
+      var saved = window.localStorage.getItem("lang");
+      if (saved === "ar" || saved === "en" || saved === "it" || saved === "ru") return saved;
+    } catch (e) {}
+    var langs = (navigator.languages && navigator.languages.length)
+      ? navigator.languages : [navigator.language || ""];
+    var hebrew = false;
+    for (var i = 0; i < langs.length; i++) {
+      var code = String(langs[i] || "").toLowerCase().split("-")[0];
+      if (code === "ar" || code === "en" || code === "it" || code === "ru") return code;
+      if (code === "he" || code === "iw") hebrew = true;
     }
+    return hebrew ? "en" : "ar";
   }
 
   function applyPoem(card, text) {
