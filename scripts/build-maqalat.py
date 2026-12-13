@@ -436,7 +436,7 @@ def main():
         if (toggle) toggle.hidden = false;
       }}
       if (soon) {{
-        soon.hidden = lang === "ar";
+        soon.hidden = lang === "ar" || !!(tr && tr["body_" + lang]);
         soon.textContent = lang === "it" ? "Traduzione in arrivo — il testo qui sotto è in arabo." :
           lang === "ru" ? "Перевод скоро появится — текст ниже на арабском." :
           "Translation coming soon — the text below is in Arabic.";
