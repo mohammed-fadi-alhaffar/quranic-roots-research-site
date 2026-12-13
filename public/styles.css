@@ -525,3 +525,8 @@ main > *, .card > *, section > * { min-width: 0; max-width: 100%; }
   overflow-wrap: break-word; word-break: normal; text-align: start;
 }
 img, svg, video, table { max-width: 100%; }
+
+.jadwal{width:100%;border-collapse:collapse;font-size:1.05rem}
+.jadwal th,.jadwal td{border:1px solid var(--border-soft);padding:.45rem .6rem;text-align:start}
+.jadwal th{background:var(--green);color:#fff}
+.jadwal td.cmd{font-weight:700;color:var(--red);white-space:nowrap;font-size:1.2rem}
