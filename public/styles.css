@@ -542,3 +542,10 @@ img, svg, video, table { max-width: 100%; }
 .jadwal th,.jadwal td{border:1px solid var(--border-soft);padding:.45rem .6rem;text-align:start}
 .jadwal th{background:var(--green);color:#fff}
 .jadwal td.cmd{font-weight:700;color:var(--red);white-space:nowrap;font-size:1.2rem}
+
+/* زر «النص العربي الأصلي»: أخضر الترويسة الثابت #1e6b4a وكتابة بيضاء
+   في الفاتح والداكن معاً — لا مستطيل أبيض يؤذي العين، ولا أخضر شاحب
+   في الوضع الداكن يضعف تباين الكتابة البيضاء. */
+.article-original-toggle, .poem-original-toggle { background: #1e6b4a; color: #fff; border: 2px solid #1e6b4a; font-weight: 700; cursor: pointer; }
+.article-original-toggle:hover, .poem-original-toggle:hover { background: #14532d; border-color: #14532d; }
+.article-original-toggle:focus-visible, .poem-original-toggle:focus-visible { outline: 3px solid #1e6b4a; outline-offset: 2px; }
