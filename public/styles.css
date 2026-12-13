@@ -517,3 +517,11 @@ nav { max-width: 100%; }
 nav .nav-row { flex-direction: column; align-items: center; gap: .55rem; }
 nav .nav-menu-btn { flex: none; }
 nav .lang-switch { width: 100%; justify-content: center; }
+
+/* LTR (EN/IT) text must wrap inside its card, never clip at the edge. */
+[dir="ltr"] main, [dir="ltr"] .card, [dir="ltr"] section { max-width: 100%; min-width: 0; }
+main > *, .card > *, section > * { min-width: 0; max-width: 100%; }
+[dir="ltr"] p, [dir="ltr"] li, [dir="ltr"] h1, [dir="ltr"] h2, [dir="ltr"] h3 {
+  overflow-wrap: break-word; word-break: normal; text-align: start;
+}
+img, svg, video, table { max-width: 100%; }
