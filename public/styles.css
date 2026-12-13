@@ -61,6 +61,13 @@ header {
 .brand .brand-name { color: var(--green-dark); font-weight: 800; font-size: clamp(.82rem, 3.7vw, 1.15rem); line-height: 1.4; }
 .brand .brand-sub { color: var(--muted); font-size: clamp(.62rem, 2.9vw, .88rem); line-height: 1.4; }
 .refresh-btn { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 2px solid var(--green); background: var(--green); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+/* كلمة «تحديث» صغيرة تحت الدويرة حتى ينتبه لها الزائر،
+   ويقابلها حامل المصحف (×) تحت أيقونة القرآن ليتوازن السطر */
+.refresh-wrap { flex: none; display: inline-flex; flex-direction: column; align-items: center; gap: .05rem; }
+.refresh-label { font-size: .68rem; line-height: 1.2; font-weight: 700; color: var(--green-dark); white-space: nowrap; }
+.brand-icon { flex: none; display: inline-flex; flex-direction: column; align-items: center; }
+.brand-icon svg { display: block; }
+.brand-icon .mushaf-stand { width: 32px; height: auto; margin-top: -2px; }
 .refresh-btn:hover { background: var(--btn-hover-bg); }
 .refresh-btn:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 header h1 { margin: 0; font-size: 1.6rem; color: var(--green-dark); }
@@ -245,7 +252,10 @@ footer {
   background: var(--footer-bg);
 }
 footer a { color: #fff; text-decoration: underline; }
-a { color: var(--green-dark); }
+a { color: var(--green-dark); overflow-wrap: anywhere; }
+/* Long URLs written as plain text (e.g. blogspot source line) must wrap, not spill off-screen in RTL.
+   break-word (not anywhere) so paragraph min-content sizing / card layout is unchanged. */
+p, li, .muted { overflow-wrap: break-word; }
 @media (max-width: 600px) {
   header { padding: .7rem .6rem; }
   .topbar { gap: .5rem; }
