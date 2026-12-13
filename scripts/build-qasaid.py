@@ -132,7 +132,7 @@ def main():
 <meta property="og:title" content="قصائد محمد فادي الحفار — المنهج الكوني القرآني">
 <meta property="og:description" content="قصائد الباحث محمد فادي الحفار، جُمعت من مدونته «نفحات من عبير الحب» لتُحفظ كلها في مكان واحد: {total} قصيدة.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e6b4a">
 <style>
@@ -143,7 +143,9 @@ def main():
 .poem-audio-label {{ margin: 0 0 .5rem; font-weight: 700; color: var(--green-dark); }}
 .poem-audio audio {{ display: block; width: 100%; accent-color: var(--green); }}
 .poem-original-wrap {{ margin: .8rem 0 .2rem; }}
-.poem-original-toggle {{ background: var(--green); color: #fff; border: 0; border-radius: 999px; padding: .45rem 1.1rem; font: inherit; font-weight: 700; cursor: pointer; }}
+.poem-original-toggle {{ background: #1e6b4a; color: #fff; border: 2px solid #1e6b4a; border-radius: 999px; padding: .45rem 1.1rem; font: inherit; font-weight: 700; cursor: pointer; }}
+.poem-original-toggle:hover {{ background: #14532d; border-color: #14532d; }}
+.poem-original-toggle:focus-visible {{ outline: 3px solid #1e6b4a; outline-offset: 2px; }}
 .poem-original {{ white-space: pre-line; line-height: 2.1; font-size: 1.1rem; margin-top: .8rem; padding: .8rem 1rem; background: var(--bg-soft); border: 1px solid var(--pink-border); border-radius: 14px; overflow-wrap: break-word; }}
 [hidden] {{ display: none !important; }}
 </style>
