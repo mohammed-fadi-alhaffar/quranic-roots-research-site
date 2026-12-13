@@ -2,8 +2,8 @@
 // يقرأ PUBLIC_SITE_URL من متغير البيئة، وإلا من wrangler.toml [vars]،
 // وإلا يستعمل الدومين المجاني المؤقت الافتراضي.
 // الاستعمال:
-//   node scripts/generate-seo.mjs            يكتب public/sitemap.xml و public/robots.txt
-//   node scripts/generate-seo.mjs --check    يتحقق فقط أن الملفين مطابقان للدومين المهيأ
+//   node scripts/generate-seo.mjs            يكتب sitemap وrobots ويضبط canonical الصفحة الرئيسية
+//   node scripts/generate-seo.mjs --check    يتحقق فقط أن الكل مطابق للدومين المهيأ
 // القاعدة: الدومين يُغيَّر في سطر واحد فقط (PUBLIC_SITE_URL في wrangler.toml)،
 // وهذا السكربت ينسخ التغيير إلى sitemap وrobots تلقائياً.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -27,7 +27,7 @@ if (!/^https:\/\/[A-Za-z0-9.-]+(\/[A-Za-z0-9._~-]+)*$/.test(siteUrl)) {
   process.exit(1);
 }
 
-const pages = ["", "search.html", "ask.html", "root.html?root=ربي", "root.html?root=ضد", "researcher.html", "about.html", "donate.html", "manhaj.html", "jadwal.html", "maqalat.html", "qasaid.html", "privacy.html"];
+const pages = ["", "search.html", "ask.html", "root.html?root=ربي", "root.html?root=ضد", "researcher.html", "about.html", "donate.html", "manhaj.html", "jadwal.html", "maqalat.html", "qasaid.html", "videos.html", "privacy.html"];
 const sitemap =
   `<?xml version="1.0" encoding="UTF-8"?>\n` +
   `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
@@ -42,12 +42,25 @@ const robots =
 const check = process.argv.includes("--check");
 const sitemapPath = join(root, "public", "sitemap.xml");
 const robotsPath = join(root, "public", "robots.txt");
+const indexPath = join(root, "public", "index.html");
+// canonical وog:url للصفحة الرئيسية يجب أن يطابقا أول رابط في sitemap تماماً
+const homeUrl = `${siteUrl}/`;
+const canonicalTag = `<link rel="canonical" href="${homeUrl}">`;
+const ogUrlTag = `<meta property="og:url" content="${homeUrl}">`;
+function fixedIndex(html) {
+  let out = html.replace(/<link rel="canonical"[^>]*>\n?/g, "");
+  out = out.replace(/<meta property="og:url"[^>]*>\n?/g, "");
+  return out.replace(/(<meta property="og:type"[^>]*>\n?)/, `$1${canonicalTag}\n${ogUrlTag}\n`);
+}
+const indexHtml = readFileSync(indexPath, "utf8");
 if (check) {
   const ok =
     readFileSync(sitemapPath, "utf8") === sitemap &&
-    readFileSync(robotsPath, "utf8") === robots;
+    readFileSync(robotsPath, "utf8") === robots &&
+    indexHtml.includes(canonicalTag) &&
+    indexHtml.includes(ogUrlTag);
   if (ok) {
-    console.log(`SEO OK — sitemap وrobots يطابقان الدومين: ${siteUrl}`);
+    console.log(`SEO OK — sitemap وrobots وcanonical يطابقان الدومين: ${siteUrl}`);
   } else {
     console.error(`SEO غير مطابق للدومين ${siteUrl} — شغّل: npm run build`);
     process.exit(1);
@@ -55,5 +68,6 @@ if (check) {
 } else {
   writeFileSync(sitemapPath, sitemap);
   writeFileSync(robotsPath, robots);
+  writeFileSync(indexPath, fixedIndex(indexHtml));
   console.log(`SEO مولَّد للدومين: ${siteUrl}`);
 }
