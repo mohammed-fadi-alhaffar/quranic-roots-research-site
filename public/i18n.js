@@ -6,6 +6,7 @@
   var I18N = {
     en: {
       title: "The Quranic Formation Methodology (Kun) — Quranic Statistics and Word Origins from Two-Letter Roots | Researcher Mohammed Fadi Al-Haffar",
+      brand_person: "Mohammed Fadi Al-Haffar",
       brand_name: "The Quranic Formation Methodology (Kun)",
       brand_sub: "and word origins from two-letter roots",
       refresh_label: "Update",
@@ -288,6 +289,7 @@
     },
     it: {
       title: "La Metodologia Coranica della Formazione (Kun) — Statistica coranica e origini delle parole dalle radici bilittere | Ricercatore Mohammed Fadi Al-Haffar",
+      brand_person: "Mohammed Fadi Al-Haffar",
       brand_name: "La Metodologia Coranica della Formazione (Kun)",
       brand_sub: "e le origini delle parole dalle radici bilittere",
       refresh_label: "Aggiorna",
@@ -570,6 +572,7 @@
     },
     ru: {
       title: "Кораническая методология становления (Кун) — кораническая статистика и происхождение слов от двухбуквенных корней | Исследователь Мухаммед Фади аль-Хаффар",
+      brand_person: "Мухаммед Фади Аль-Хаффар",
       brand_name: "Кораническая методология становления (Кун)",
       brand_sub: "и происхождение слов от двухбуквенных корней",
       refresh_label: "Обновить",
@@ -883,9 +886,10 @@
   function translateThemeBtn(lang) {
     var btn = document.getElementById("theme-toggle");
     if (!btn) return;
-    var isDay = /النهاري|Day mode|diurna|Дневной/.test(btn.textContent);
-    if (lang === "ar") btn.textContent = isDay ? "الوضع النهاري" : "الوضع الليلي";
-    else btn.textContent = I18N[lang][isDay ? "theme_day" : "theme_night"];
+    var isDay = document.documentElement.classList.contains("dark");
+    btn.textContent = isDay ? "☀️" : "🌙";
+    var label = lang === "ar" ? (isDay ? "الوضع النهاري" : "الوضع الليلي") : I18N[lang][isDay ? "theme_day" : "theme_night"];
+    btn.setAttribute("aria-label", label); btn.title = label;
   }
 
   var poemOriginals = new WeakMap();
@@ -997,7 +1001,11 @@
     });
     var themeBtn = document.getElementById("theme-toggle");
     if (themeBtn) themeBtn.addEventListener("click", function () {
-      setTimeout(function () { translateThemeBtn(currentLang()); }, 0);
+      var dark = !document.documentElement.classList.contains("dark");
+      document.documentElement.classList.toggle("dark", dark);
+      document.documentElement.classList.toggle("light", !dark);
+      try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+      translateThemeBtn(currentLang());
     });
     document.querySelectorAll(".poem-original-toggle").forEach(function (btn) {
       btn.addEventListener("click", function () {
