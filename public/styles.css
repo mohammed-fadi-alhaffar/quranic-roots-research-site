@@ -574,3 +574,25 @@ header{position:sticky;top:0;z-index:60;padding:.55rem .8rem}
 .top-donate:hover{background:#14532d}
 .refresh-wrap{flex:none}
 @media(max-width:560px){.refresh-label{display:none}.refresh-btn{width:2.35rem;height:2.35rem;font-size:1.2rem}.brand-icon svg{width:32px}.top-icon,.top-icons .lang-menu-btn{width:2.05rem;height:2.05rem;font-size:.95rem}.top-donate{padding:.2rem .6rem;font-size:.85rem}}
+
+/* إصلاح ازدحام الشريط العلوي على الموبايل (2026-12-14): الاسم في سطر
+   كامل لا يُقصّ أبداً، والأيقونات والتبرع والتحديث في سطر ثانٍ،
+   وقائمة اللغات ثابتة متوسّطة الشاشة فلا تخرج عنها في RTL أو LTR. */
+.lang-menu .lang-switch{position:fixed;top:4.4rem;left:50%;right:auto;inset-inline-end:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 1rem);flex-wrap:wrap;z-index:80}
+@media(max-width:600px){
+  header{padding:.45rem .55rem}
+  .topbar{flex-wrap:wrap;gap:.35rem .5rem}
+  .brand{flex:1 1 100%;gap:.45rem}
+  .brand-icon svg{width:30px;height:auto}
+  .brand-icon .mushaf-stand{width:24px}
+  .brand-text{flex:1 1 auto}
+  .brand .brand-name{font-size:1rem;white-space:normal;overflow-wrap:break-word}
+  .brand .brand-sub{font-size:.8rem;white-space:normal;overflow-wrap:break-word}
+  .top-icons{margin-inline-start:0;gap:.3rem;flex-wrap:wrap;min-width:0}
+  .top-icon,.top-icons .lang-menu-btn{width:2.15rem;height:2.15rem;font-size:.95rem}
+  .top-donate{padding:.2rem .7rem;font-size:.85rem}
+  .refresh-wrap{margin-inline-start:auto;flex-direction:row;align-items:center;gap:.25rem}
+  .refresh-btn{width:2.15rem;height:2.15rem;font-size:1.15rem}
+  .refresh-label{display:inline;font-size:.75rem}
+  .lang-menu .lang-switch{top:6.1rem}
+}
