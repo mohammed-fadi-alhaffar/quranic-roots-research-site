@@ -578,7 +578,10 @@ header{position:sticky;top:0;z-index:60;padding:.55rem .8rem}
 /* إصلاح ازدحام الشريط العلوي على الموبايل (2026-12-14): الاسم في سطر
    كامل لا يُقصّ أبداً، والأيقونات والتبرع والتحديث في سطر ثانٍ،
    وقائمة اللغات ثابتة متوسّطة الشاشة فلا تخرج عنها في RTL أو LTR. */
-.lang-menu .lang-switch{position:fixed;top:4.4rem;left:50%;right:auto;inset-inline-end:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 1rem);flex-wrap:wrap;z-index:80}
+/* لوحة اللغات (إصلاح 2026-12-14): مثبتة بحواف فيزيائية يميناً ويساراً
+   معاً فلا تخرج عن الشاشة أبداً في RTL أو LTR مهما كان موضع الكرة،
+   والأزرار تلتف داخلها. لا transform ولا max-content. */
+.lang-menu .lang-switch{position:fixed;top:4.6rem;left:.5rem;right:.5rem;inset-inline-start:.5rem;inset-inline-end:.5rem;transform:none;width:auto;max-width:26rem;margin:0 auto;flex-wrap:wrap;justify-content:center;z-index:80}
 @media(max-width:600px){
   header{padding:.45rem .55rem}
   .topbar{flex-wrap:wrap;gap:.35rem .5rem}
@@ -594,5 +597,5 @@ header{position:sticky;top:0;z-index:60;padding:.55rem .8rem}
   .refresh-wrap{margin-inline-start:auto;flex-direction:row;align-items:center;gap:.25rem}
   .refresh-btn{width:2.15rem;height:2.15rem;font-size:1.15rem}
   .refresh-label{display:inline;font-size:.75rem}
-  .lang-menu .lang-switch{top:6.1rem}
+  .lang-menu .lang-switch{top:7.4rem}
 }
