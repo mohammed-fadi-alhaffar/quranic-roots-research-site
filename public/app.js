@@ -9558,6 +9558,9 @@ function genericListHtml(g) {
     h += "<p class='verse-note'>تنويه من الباحث: كلمة «الزبانية» هي من أسرة «الربانية» — من الأمر ربي والتربية. الأصل في النص العثماني: الزبانية، وصحّحها الباحث إلى الربانية لأن الزبانية بلا أمر كوني. <a href='maqalat.html#post-28'>اقرأ موضوع «الربانية أم الزبانية؟» كاملاً ←</a></p>";
   }
   h += "<h3>آيات أسرة «" + g.word + "» — " + g.verses.length + " آية (" + g.occ + " مرة) من القرآن كاملاً</h3><p>المنهج الجزري: كل مشتقات الجذر الثلاثي «" + g.root + "» — تظهر معاً في مكان واحد.</p>";
+  if (exactNorm(g.word || "") === "محمد") {
+    h += "<p class=\"muted\">كلمة «<span class='imp-red'>محمد</span>» من فعلها الثلاثي «<span class='imp-red'>حمد</span>» وتفعيلاته، وردت " + g.occ + " مرة في " + g.verses.length + " آية.</p>";
+  }
   if (g.forms.length) h += "<p>الأشكال الواردة: " + g.forms.slice(0, 40).join("، ") + (g.forms.length > 40 ? "، وغيرها" : "") + ".</p>";
   h += laqabKey
     ? "<p class=\"muted\">التلوين الخاص بالألقاب: حروف الأمر الأول <span class='laqab-p1'>بالأزرق</span> وحروف الأمر الثاني <span class='laqab-p2'>بالبنفسجي</span>.</p><ol class='verse-list'>"
@@ -12760,14 +12763,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const ex = exactSearch(input.value);
       if (!ex) { document.body.classList.remove("searched"); out.textContent = ""; return; }
       renderResults(exactVersesHtml(ex));
-      return;
-    }
-    // استثناء ضيّق بطلب الباحث: «محمد» في خيار فَعَلَ تظهر هي نفسها
-    // فقط — مراتها الأربع في القرآن، كما في البحث العادي — لا كل
-    // مشتقات جذر حمد. أما «حمد» نفسها فتبقى على مشتقاتها كاملة،
-    // والخيار الكوني يبقى لأسرتها من الأمر مد بدخول الحاء.
-    if (mode === "roots" && exactNorm(input.value.trim()) === "محمد") {
-      renderResults(exactVersesHtml(exactSearch(input.value)));
       return;
     }
     const r = searchWord(input.value);
