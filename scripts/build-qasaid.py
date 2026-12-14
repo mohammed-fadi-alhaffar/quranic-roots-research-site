@@ -114,10 +114,11 @@ def main():
 
     poem_i18n = {}
     for i, poem in enumerate(poems, start=1):
-        if poem.get("text_en") or poem.get("text_it"):
+        if poem.get("text_en") or poem.get("text_it") or poem.get("text_ru"):
             poem_i18n[f"poem-{i}"] = {
                 "en": {"title": poem.get("title_en", ""), "text": poem.get("text_en", "")},
                 "it": {"title": poem.get("title_it", ""), "text": poem.get("text_it", "")},
+                "ru": {"title": poem.get("title_ru", ""), "text": poem.get("text_ru", "")},
             }
     poem_i18n_js = json.dumps(poem_i18n, ensure_ascii=False).replace("</", "<\\/")
 
@@ -132,8 +133,12 @@ def main():
 <meta property="og:title" content="قصائد محمد فادي الحفار — المنهج الكوني القرآني">
 <meta property="og:description" content="قصائد الباحث محمد فادي الحفار، جُمعت من مدونته «نفحات من عبير الحب» لتُحفظ كلها في مكان واحد: {total} قصيدة.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="styles.css?v=9">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/qasaid.html">
+<meta property="og:url" content="https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/qasaid.html">
+<link rel="stylesheet" href="styles.css?v=13">
+<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=3">
 <meta name="theme-color" content="#1e6b4a">
 <style>
 .poem-text {{ white-space: pre-line; line-height: 2.1; font-size: 1.15rem; overflow-wrap: break-word; }}
@@ -155,12 +160,12 @@ def main():
 <div class="topbar">
 <div class="brand">
 <span class="brand-icon"><svg width="44" height="36" viewBox="0 0 120 84" role="img" aria-label="المصحف الشريف: كتاب مفتوح"><path d="M60 14 C48 6 28 6 12 12 L12 70 C28 64 48 64 60 72 C72 64 92 64 108 70 L108 12 C92 6 72 6 60 14 Z" fill="none" stroke="#1e6b4a" stroke-width="3"/><path d="M60 14 L60 72" fill="none" stroke="#1e6b4a" stroke-width="2.5"/><path d="M22 26 H50 M22 36 H50 M22 46 H50 M70 26 H98 M70 36 H98 M70 46 H98" fill="none" stroke="#2e7d5b" stroke-width="2"/></svg><svg class="mushaf-stand" width="34" height="11" viewBox="0 0 60 20" aria-hidden="true"><path d="M9 2 L51 14 M51 2 L9 14" fill="none" stroke="#1e6b4a" stroke-width="3.5" stroke-linecap="round"/><path d="M7 18 H53" fill="none" stroke="#14532d" stroke-width="3" stroke-linecap="round"/></svg></span>
-<div><div class="brand-name"><a href="manhaj.html" style="color:inherit;text-decoration:none" data-i18n="brand_name">المنهج الكوني القرآني</a></div><div class="brand-sub" data-i18n="brand_sub">وأصول الكلمات من الجذور الثنائية</div></div>
+<div class="brand-text"><div class="brand-name" data-i18n="brand_person">محمد فادي الحفار</div><div class="brand-sub"><a href="manhaj.html" style="color:inherit;text-decoration:none" data-i18n="brand_name">المنهج الكوني القرآني</a></div></div>
 </div>
-<span class="refresh-wrap"><button type="button" class="refresh-btn" aria-label="تحديث الصفحة" title="تحديث الصفحة" onclick="location.reload()">↻</button><span class="refresh-label" data-i18n="refresh_label">تحديث</span></span>
+<span class="top-icons"><a class="top-icon" href="search.html" aria-label="البحث" title="البحث">🔍</a><details class="lang-menu"><summary class="lang-menu-btn" aria-label="اللغة / Language / Lingua / Язык / שפה"><span aria-hidden="true">🌐</span> <span class="lang-current">اللغة</span></summary><div class="lang-switch" role="group" aria-label="اللغة / Language / Lingua / Язык / שפה"><button type="button" class="lang-btn" data-lang="ar">العربية</button><button type="button" class="lang-btn" data-lang="en">English</button><button type="button" class="lang-btn" data-lang="it">Italiano</button><button type="button" class="lang-btn" data-lang="ru">Русский</button><button type="button" class="lang-btn" data-lang="he">עברית</button></div></details><button id="theme-toggle" type="button" class="top-icon" aria-label="الوضع الليلي" title="الوضع الليلي">🌙</button><label for="nav-menu-toggle" class="top-icon" aria-label="القائمة" title="القائمة">☰</label><a class="top-donate" href="donate.html" data-i18n="nav_donate">تبرع</a></span><span class="refresh-wrap"><button type="button" class="refresh-btn" aria-label="تحديث الصفحة" title="تحديث الصفحة" onclick="location.reload()">↻</button><span class="refresh-label" data-i18n="refresh_label">تحديث</span></span>
 </div>
 </header>
-<nav><input type="checkbox" id="nav-menu-toggle" class="nav-menu-toggle"><div class="nav-row"><label for="nav-menu-toggle" class="nav-menu-btn" data-i18n="nav_menu">☰ القائمة</label><details class="lang-menu"><summary class="lang-menu-btn" aria-label="اللغة / Language / Lingua / Язык"><span aria-hidden="true">🌐</span> <span class="lang-current">اللغة</span></summary><div class="lang-switch" role="group" aria-label="اللغة / Language / Lingua / Язык"><button type="button" class="lang-btn" data-lang="ar">العربية</button><button type="button" class="lang-btn" data-lang="en">English</button><button type="button" class="lang-btn" data-lang="it">Italiano</button><button type="button" class="lang-btn" data-lang="ru">Русский</button></div></details></div><div class="nav-links"><a href="index.html" data-i18n="nav_home">الرئيسية</a><a href="search.html" data-i18n="nav_search">البحث</a><a href="jadwal.html" data-i18n="nav_jadwal">جدول الأوامر الكونية (كن)</a><a href="maqalat.html" data-i18n="nav_articles">مقالات محمد فادي الحفار</a><a class="active" href="qasaid.html" data-i18n="nav_poems">قصائد محمد فادي الحفار</a><a href="researcher.html" data-i18n="nav_researcher">حول الباحث</a><a href="about.html" data-i18n="nav_about">من نحن</a><a href="donate.html" data-i18n="nav_donate">تبرع</a><a href="index.html#stats" data-i18n="nav_stats">الإحصائيات</a><button type="button" class="install-menu-item" data-i18n="install_menu">📱 أضف الموقع إلى هاتفك</button></div></nav>
+<nav><input type="checkbox" id="nav-menu-toggle" class="nav-menu-toggle"><div class="nav-links"><a href="index.html" data-i18n="nav_home">الرئيسية</a><a href="search.html" data-i18n="nav_search">البحث</a><a href="jadwal.html" data-i18n="nav_jadwal">جدول الأوامر الكونية (كن)</a><a href="maqalat.html" data-i18n="nav_articles">مقالات محمد فادي الحفار</a><a class="active" href="qasaid.html" data-i18n="nav_poems">قصائد محمد فادي الحفار</a><a href="videos.html" data-i18n="nav_videos">فيديوهات محمد فادي</a><a href="researcher.html" data-i18n="nav_researcher">حول الباحث</a><a href="about.html" data-i18n="nav_about">من نحن</a><a href="donate.html" data-i18n="nav_donate">تبرع</a><a href="stats.html" data-i18n="nav_stats">الإحصائيات</a><button type="button" class="install-menu-item" data-i18n="install_menu">📱 أضف الموقع إلى هاتفك</button></div></nav>
 <main>
 <section class="hero">
 <h1 class="hero-title" data-i18n="qasaid_heading">قصائد محمد فادي الحفار</h1>
@@ -172,7 +177,7 @@ def main():
 </main>
 <footer data-i18n-html="footer">الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="maqalat.html">مقالات محمد فادي الحفار</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
 <script>window.POEM_I18N = {poem_i18n_js};</script>
-<script src="i18n.js?v=7"></script>
+<script src="i18n.js?v=16"></script>
 <script src="admin-edit.js"></script>
 <script src="overrides.js"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
