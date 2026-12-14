@@ -556,3 +556,21 @@ img, svg, video, table { max-width: 100%; }
 .video-thumb img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:.6rem;display:block}
 .video-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.6rem;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7)}
 .video-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:.6rem}
+
+/* الشريط العلوي (2026-12-14): شعار واسم على اليمين، أيقونات بحث/لغة/قمر/قائمة
+   وتبرع ظاهر — بالأخضر البسيط نفسه، ثابت أعلى الصفحة. */
+header{position:sticky;top:0;z-index:60;padding:.55rem .8rem}
+.topbar{display:flex;align-items:center;gap:.55rem;max-width:860px}
+.brand{display:flex;align-items:center;gap:.55rem;min-width:0}
+.brand-text{text-align:start;min-width:0}
+.brand .brand-name{font-size:clamp(.85rem,3.6vw,1.1rem);white-space:nowrap}
+.brand .brand-sub{font-size:clamp(.62rem,2.7vw,.85rem);white-space:nowrap}
+.top-icons{display:flex;align-items:center;gap:.35rem;margin-inline-start:auto;flex:none}
+.top-icon{width:2.35rem;height:2.35rem;border-radius:50%;border:2px solid var(--green);background:var(--card);color:var(--green-dark);font-size:1.05rem;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;text-decoration:none}
+.top-icon:hover{background:var(--green);color:#fff}
+.top-icons .lang-menu-btn{width:2.35rem;height:2.35rem;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem}
+.top-icons .lang-current{display:none}
+.top-donate{background:#1e6b4a;color:#fff!important;border:2px solid #c9a227;border-radius:999px;padding:.28rem .85rem;font-weight:800;text-decoration:none;white-space:nowrap;font-size:.92rem}
+.top-donate:hover{background:#14532d}
+.refresh-wrap{flex:none}
+@media(max-width:560px){.refresh-label{display:none}.refresh-btn{width:2.35rem;height:2.35rem;font-size:1.2rem}.brand-icon svg{width:32px}.top-icon,.top-icons .lang-menu-btn{width:2.05rem;height:2.05rem;font-size:.95rem}.top-donate{padding:.2rem .6rem;font-size:.85rem}}
