@@ -10,21 +10,25 @@
   window.CORRECTION_OVERRIDES = window.CORRECTION_OVERRIDES || {};
 
   function currentLang() {
-    // نفس قاعدة i18n.js: اختيار الزائر المحفوظ يغلب، وإلا لغة الموبايل
-    // تلقائياً في أول زيارة (العبرية ترجع للإنجليزية حتى تُضاف).
+    // نفس قاعدة i18n.js: لغة الموقع الحالية أولاً، ثم اختيار الزائر
+    // المحفوظ، وإلا لغة الموبايل تلقائياً في أول زيارة.
+    var current = window.currentLang;
+    if (current === "ar" || current === "en" || current === "it" ||
+        current === "ru" || current === "he") return current;
     try {
       var saved = window.localStorage.getItem("lang");
-      if (saved === "ar" || saved === "en" || saved === "it" || saved === "ru") return saved;
+      if (saved === "ar" || saved === "en" || saved === "it" ||
+          saved === "ru" || saved === "he") return saved;
     } catch (e) {}
     var langs = (navigator.languages && navigator.languages.length)
       ? navigator.languages : [navigator.language || ""];
-    var hebrew = false;
     for (var i = 0; i < langs.length; i++) {
       var code = String(langs[i] || "").toLowerCase().split("-")[0];
-      if (code === "ar" || code === "en" || code === "it" || code === "ru") return code;
-      if (code === "he" || code === "iw") hebrew = true;
+      if (code === "iw") code = "he";
+      if (code === "ar" || code === "en" || code === "it" ||
+          code === "ru" || code === "he") return code;
     }
-    return hebrew ? "en" : "ar";
+    return "ar";
   }
 
   function applyPoem(card, text) {
@@ -32,7 +36,7 @@
     // زر «النص العربي الأصلي» سيُظهر النص المصحح.
     var original = card.querySelector(".poem-original");
     if (original) original.textContent = text;
-    // النص الرئيسي يُصحَّح فقط في العربية؛ الترجمة الإنجليزية/الإيطالية
+    // النص الرئيسي يُصحَّح فقط في العربية؛ أي ترجمة أخرى
     // تبقى كما هي ولا تُستبدل بنص عربي.
     if (currentLang() === "ar") {
       var poemText = card.querySelector(".poem-text");
