@@ -293,7 +293,7 @@ def main():
 .article-body a {{ color: var(--green) !important; }}
 .article-body img {{ max-width: 100%; height: auto; display: block; margin: 1rem auto; }}
 .article-body a {{ color: var(--green); }}
-.article-translated-body {{ line-height: 2; font-size: 1.1rem; overflow-wrap: break-word; color: var(--ink); white-space: pre-line; text-align: left; }}
+.article-translated-body {{ line-height: 2; font-size: 1.1rem; overflow-wrap: break-word; color: var(--ink); white-space: pre-line; text-align: start; }}
 .article-original-toggle {{ margin: .5rem 0 1rem; padding: .45rem 1rem; border: 2px solid #1e6b4a; border-radius: 10px; background: #1e6b4a; color: #fff; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }}
 .article-original-toggle:hover {{ background: #14532d; border-color: #14532d; }}
 .article-original-toggle:focus-visible {{ outline: 3px solid #1e6b4a; outline-offset: 2px; }}
@@ -337,7 +337,7 @@ def main():
 </main>
 <footer data-i18n-html="maqalat_footer">الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="https://mohammedfadialhaffar.blogspot.com/" target="_blank" rel="noopener">المدونة الأصلية</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
 <script src="admin-edit.js"></script>
-<script src="overrides.js"></script>
+<script src="overrides.js?v=2"></script>
 <script>window.ARTICLE_I18N = {article_i18n_json};</script>
 <script>
 (function () {{
@@ -409,11 +409,19 @@ def main():
   function renderTranslated(card, lang) {{
     var tr = ARTICLE_I18N[card.id];
     var box = card.querySelector(".article-translated-body");
-    if (!tr || !box || box.dataset.lang === lang) return;
+    if (!tr || !box) return;
+    var rtl = lang === "he" || lang === "ar";
+    box.setAttribute("dir", rtl ? "rtl" : "ltr");
+    box.setAttribute("lang", lang);
+    box.style.textAlign = rtl ? "right" : "left";
+    if (box.dataset.lang === lang) return;
     box.dataset.lang = lang;
     box.textContent = "";
     (tr["body_" + lang] || []).forEach(function (para) {{
       var p = document.createElement("p");
+      p.setAttribute("dir", rtl ? "rtl" : "ltr");
+      p.setAttribute("lang", lang);
+      p.style.textAlign = rtl ? "right" : "left";
       p.textContent = para;
       box.appendChild(p);
     }});
@@ -428,14 +436,20 @@ def main():
       var toggle = card.querySelector(".article-original-toggle");
       var soon = card.querySelector(".article-coming-soon");
       if (titleEl && !titleEl.dataset.arTitle) titleEl.dataset.arTitle = titleEl.textContent;
+      var rtl = lang === "he" || lang === "ar";
+      var dir = rtl ? "rtl" : "ltr";
+      var align = rtl ? "right" : "left";
+      if (body) {{ body.setAttribute("dir", "rtl"); body.setAttribute("lang", "ar"); body.style.textAlign = "right"; }}
+      if (box) {{ box.setAttribute("dir", dir); box.setAttribute("lang", lang); box.style.textAlign = align; }}
+      if (soon) {{ soon.setAttribute("dir", dir); soon.setAttribute("lang", lang); soon.style.textAlign = align; }}
       if (lang === "ar" || !tr || !tr["body_" + lang]) {{
-        if (titleEl) paintTitle(titleEl, titleEl.dataset.arTitle);
+        if (titleEl) {{ titleEl.setAttribute("dir", "rtl"); titleEl.setAttribute("lang", "ar"); titleEl.style.textAlign = "right"; paintTitle(titleEl, titleEl.dataset.arTitle); }}
         if (body) body.hidden = false;
         if (box) box.hidden = true;
         if (toggle) {{ toggle.hidden = true; toggle.dataset.showing = ""; }}
       }} else {{
         renderTranslated(card, lang);
-        if (titleEl) paintTitle(titleEl, tr["title_" + lang] || titleEl.dataset.arTitle);
+        if (titleEl) {{ titleEl.setAttribute("dir", dir); titleEl.setAttribute("lang", lang); titleEl.style.textAlign = align; paintTitle(titleEl, tr["title_" + lang] || titleEl.dataset.arTitle); }}
         var showingArabic = toggle && toggle.dataset.showing === "1";
         if (box) box.hidden = !!showingArabic;
         if (body) body.hidden = !showingArabic;
@@ -455,8 +469,12 @@ def main():
       if (!link.dataset.arText) link.dataset.arText = link.textContent;
       var tr = ARTICLE_I18N[row.getAttribute("data-anchor")];
       if (lang !== "ar" && tr && tr["title_" + lang]) {{
+        link.setAttribute("dir", lang === "he" ? "rtl" : "ltr");
+        link.setAttribute("lang", lang);
         paintTitle(link, tr["title_" + lang]);
       }} else {{
+        link.setAttribute("dir", "rtl");
+        link.setAttribute("lang", "ar");
         paintTitle(link, link.dataset.arText);
       }}
     }});
