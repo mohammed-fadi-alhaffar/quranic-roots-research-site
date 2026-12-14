@@ -30,6 +30,11 @@ concurrency:
   group: github-pages
   cancel-in-progress: false
 
+env:
+  # الدومين الحي على GitHub Pages؛ يثبّت canonical وog:url وsitemap وrobots
+  # على github.io ولا يتركها لدومين قديم غير حي.
+  PUBLIC_SITE_URL: https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site
+
 jobs:
   test:
     name: اختبار قبل النشر
