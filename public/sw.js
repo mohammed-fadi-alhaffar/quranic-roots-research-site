@@ -1,5 +1,5 @@
 // المنهج الكوني القرآني — عامل خدمة بسيط: الشبكة أولاً حتى لا يقدّم المحتوى أبداً
-var CACHE = "manhaj-v20";
+var CACHE = "manhaj-v22";
 self.addEventListener("install", function (e) { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {

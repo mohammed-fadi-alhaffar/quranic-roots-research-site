@@ -9536,6 +9536,63 @@ function genericVersesHtml(r) {
   return "<div class='card'>" + genericListHtml(r) + "<p class='muted'>تحليل الأسرة الكونية لهذه الكلمة (الأمر والميزان ودخول حروف الجر) يضاف تدريجياً مع الباحث، كلمة بعد كلمة.</p></div>";
 }
 
+// البحث عن الكلمة كما هي (الخيار الأول، للناس العاديين):
+// الكلمة نفسها فقط، بلا مشتقات ولا تفعيلات — «من» تظهر أين جاءت «من»
+// وعددها، و«ملك» تظهر «ملك» وحدها لا الملائكة ولا يملك.
+// المطابقة حرفية بعد تطبيع الإملاء العادي: بلا تشكيل، والهمزة ألف
+// («اي» تجد «أي»، و«امر» تجد «أمر»)، والتاء المربوطة هاء، والألف
+// الخنجرية ألف كما في stripWord.
+// استثناء واحد ضيّق بإملاء الناس العاديين: «ملاك» تُكتب في النص
+// العثماني «مَلَك» بلا ألف، فمن كتب ملاك يقصدها هي. لا نطوي الألف
+// الوسطى عموماً، و«مالك» تبقى كلمة وحدها لا تختلط بـ«ملك».
+const EXACT_ALIASES = { "ملاك": "ملك", "الملاك": "الملك", "ملاكا": "ملكا" };
+function exactNorm(w) {
+  return stripWord(w).replace(/ء/g, "ا").replace(/ة/g, "ه");
+}
+function exactSearch(q) {
+  if (typeof QURAN_DATA === "undefined" || typeof SURAH_NAMES === "undefined") return null;
+  const typed = (q || "").trim().split(/\s+/).map(exactNorm).filter(Boolean);
+  const words = typed.map(w => EXACT_ALIASES[w] || w);
+  const aliases = typed.map((w, i) => [w, words[i]]).filter(([w, a]) => a !== w);
+  if (!words.length) return null;
+  const verses = [];
+  let occ = 0;
+  for (const row of QURAN_DATA) {
+    const toks = row[2].split(" ");
+    const norms = toks.map(exactNorm);
+    let found = 0;
+    for (let i = 0; i + words.length <= norms.length; i++) {
+      if (words.every((w, j) => norms[i + j] === w)) found++;
+    }
+    if (found) {
+      occ += found;
+      verses.push({ surah: SURAH_NAMES[row[0] - 1], surah_number: row[0], ayah: row[1], text: row[2] });
+    }
+  }
+  return { word: (q || "").trim(), words: words, aliases: aliases, verses: verses, occ: occ };
+}
+function colorExactVerse(text, words) {
+  const toks = displayText(text).split(" ");
+  const norms = toks.map(exactNorm);
+  const hit = new Array(toks.length).fill(false);
+  for (let i = 0; i + words.length <= norms.length; i++) {
+    if (words.every((w, j) => norms[i + j] === w)) {
+      for (let j = 0; j < words.length; j++) hit[i + j] = true;
+    }
+  }
+  return toks.map((tok, i) => hit[i] ? '<span class="imp-red">' + tok + "</span>" : tok).join(" ");
+}
+function exactVersesHtml(r) {
+  if (!r.verses.length) return "<div class='card'><strong>" + r.word + "</strong><p>لا توجد آية في القرآن فيها كلمة «" + r.word + "» كما هي. جرّب الخيار الثاني لترى مشتقات جذرها، أو الخيار الثالث لترى أسرتها بالأمر الكوني.</p></div>";
+  let h = "<div class='card'><h3>كلمة «" + r.word + "» كما هي في القرآن — وردت " + r.occ + " مرة في " + r.verses.length + " آية</h3>";
+  if (r.aliases && r.aliases.length) h += "<p class=\"muted\">في النص العثماني تُكتب «" + r.aliases[0][1] + "» بلا ألف.</p>";
+  h += "<p class=\"muted\">التلوين: <span class='imp-red'>الكلمة كلها بالأحمر</span> — الكلمة نفسها فقط، بلا مشتقاتها.</p><ol class='verse-list'>";
+  for (const v of r.verses) {
+    h += verseItemHtml(v, colorExactVerse(v.text, r.words));
+  }
+  return h + "</ol><p class='muted'>نصوص الآيات من النص العثماني كاملاً (6236 آية).</p></div>";
+}
+
 // تلوين كلمة عربي في الآيات: راء وباء بالأحمر (حروف الأمر الكوني ربي)،
 // وعين بالأخضر (حرف حركة)، وباقي الحروف أسود. التلوين حسب دور الحرف في الكلمة،
 // ولا يلوَّن حرف عين في كلمات أخرى مثل تعقلون أو علم.
@@ -12612,7 +12669,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // نقفز به إلى النتائج مباشرة، مع ومضة خفيفة على بطاقة النتائج،
   // حتى لا يظن أن كلمته لم تعط شيئاً لأنه لم ينزل بالصفحة.
   function renderResults(html) {
-    // بعد البحث تختفي فقرتا الشرح (الخيار الأول والخيار الثاني) فوراً،
+    // بعد البحث تختفي فقرات الشرح (الخيارات الثلاثة) فوراً،
     // لأن الزائر اختار وكتب كلمته، فلا معنى لبقائهما فوق النتائج
     // ودفع الآيات إلى الأسفل — فتظهر الآيات دغري تحت صندوق البحث.
     document.body.classList.add("searched");
@@ -12638,17 +12695,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const modeEl = document.querySelector("input[name='search-mode']:checked");
     const mode = modeEl ? modeEl.value : "roots";
+    // الخيار الأول: الكلمة كما هي فقط، قبل أي تحليل للجذر أو الأمر.
+    if (mode === "exact") {
+      const ex = exactSearch(input.value);
+      if (!ex) { document.body.classList.remove("searched"); out.textContent = ""; return; }
+      renderResults(exactVersesHtml(ex));
+      return;
+    }
     const r = searchWord(input.value);
     if (!r) { document.body.classList.remove("searched"); out.textContent = ""; return; }
     if (r.status === "pending") {
-      // الخيار الأول: أي كلمة من القرآن تُبحث في النص كاملاً،
-      // والكلمة كلها تتلون بالأحمر. الخيار الثاني يبقى قيد التحقق
+      // الخيار الثاني: أي كلمة من القرآن تُبحث في النص كاملاً،
+      // والكلمة كلها تتلون بالأحمر. الخيار الثالث يبقى قيد التحقق
       // للكلمات التي لم يشرح الباحث حروفها الداخلة بعد.
       if (mode === "roots") {
         const g = genericSearch(input.value);
         if (g) { renderResults(genericVersesHtml(g)); return; }
       }
-      // الخيار الثاني: كلمة مشتقة مثل حرب أو ضرب تعرض قسمها وحدها،
+      // الخيار الثالث: كلمة مشتقة مثل حرب أو ضرب تعرض قسمها وحدها،
       // لا كل أقسام رب — كل حرف في مكانه.
       if (mode === "movement") {
         const sec = movementSectionFor(input.value);
@@ -12683,7 +12747,7 @@ document.addEventListener("DOMContentLoaded", () => {
       renderResults(html + "</div>");
       return;
     }
-    // الخيار الأول مع رب/عربي: البطاقة عنوانها فقط «كلمة رب وتفعيلاتها في القرآن الكريم»،
+    // الخيار الثاني مع رب/عربي: البطاقة عنوانها فقط «كلمة رب وتفعيلاتها في القرآن الكريم»،
     // بلا عنوان «عربي» وبلا فقرات الأمر والميزان والعدد والمصدر — ثم الآيات دغري.
     if (r.word === "عربي") {
       renderResults("<div class='card'>" + versesRabbHtml() + "</div>");
