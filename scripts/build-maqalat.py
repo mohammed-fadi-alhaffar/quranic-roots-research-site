@@ -49,6 +49,8 @@ def safe_url(value):
     v = (value or "").strip()
     if v.startswith(("http://", "https://", "#", "/", "mailto:")):
         return v
+    if v.startswith("images/") and ".." not in v:
+        return v
     return ""
 
 
