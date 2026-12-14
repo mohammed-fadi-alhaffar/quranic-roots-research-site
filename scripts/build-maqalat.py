@@ -200,6 +200,15 @@ def main():
     if TRANSLATIONS.exists():
         translations = json.loads(TRANSLATIONS.read_text(encoding="utf-8"))
     posts.sort(key=lambda p: p["published"])
+    # طلب الباحث 2026-12-14: تبديل موضعي «النفس والتنافس» و«النفس ام النفش»
+    # حتى يأتي موضوع النفس قبل موضوع النفش، رغم ترتيب تاريخي النشر.
+    # التبديل بالعنوان لا برقم ثابت، وترجماتهما مبدّلة بالمفاتيح نفسها
+    # (post-160 للنفس والتنافس، post-278 للنفس ام النفش).
+    _nafs = next(i for i, p in enumerate(posts)
+                 if "النفس و التنافس" in p["title"])
+    _nafash = next(i for i, p in enumerate(posts)
+                   if "النفس ام النفش" in p["title"])
+    posts[_nafs], posts[_nafash] = posts[_nafash], posts[_nafs]
     items = []
     for i, post in enumerate(posts, start=1):
         date = post["published"][:10]
@@ -323,8 +332,8 @@ def main():
 <p class="muted">{total} <span data-i18n="maqalat_count_suffix">مقالاً — من</span> {first_date} <span data-i18n="maqalat_count_to">إلى</span> {last_date} — <span data-i18n="maqalat_count_hint">اضغط على عنوان أي مقال لقراءته كاملاً</span></p>
 </section>
 <section class="card">
-<label for="maqalat-search"><strong data-i18n="maqalat_search_label">ابحث في المقالات بالعنوان أو الرقم:</strong></label>
-<input id="maqalat-search" type="search" data-i18n-placeholder="maqalat_search_placeholder" placeholder="مثال: دبر، أو 103، أو السلام…" autocomplete="off">
+<label for="maqalat-search"><strong data-i18n="maqalat_search_label">ابحث في المقالات بالعنوان أو الرقم أو كلمة من النص:</strong></label>
+<input id="maqalat-search" type="search" data-i18n-placeholder="maqalat_search_placeholder" placeholder="مثال: الإرهاب، أو 11، أو السلام…" autocomplete="off">
 <p class="muted" id="maqalat-count"><span data-i18n="maqalat_showing">عرض</span> {total} <span data-i18n="maqalat_of">من</span> {total} <span data-i18n="maqalat_articles_word">مقالاً</span></p>
 </section>
 <section class="card">
@@ -346,16 +355,73 @@ def main():
   var rows = Array.prototype.slice.call(document.querySelectorAll("#maqalat-toc li"));
   var cards = Array.prototype.slice.call(document.querySelectorAll("details.article"));
   var total = {total};
+  // بحث نصّي كامل: العنوان والرقم وجسم المقال العربي وترجماته (EN/IT/RU/HE).
+  // الفهرس يُبنى من DOM الموجود أصلاً في الصفحة (قوالب الأجسام + ARTICLE_I18N)
+  // على دفعات في وقت الخمول حتى لا يثقل التحميل، ويُستكمل فوراً عند أول كتابة.
+  // التطبيع بلا همزة/تشكيل: «الإرهاب» و«الارهاب» نتيجة واحدة.
+  var NORM_MAP = {{"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ؤ": "و", "ئ": "ي",
+    "ة": "ه", "ى": "ي", "ء": "",
+    "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
+    "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
+    "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4",
+    "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9"}};
+  function normSearch(s) {{
+    // مرور واحد فقط: النصوص كلها ~11 مليون حرف، فلا نكرر المسح.
+    return String(s || "").toLowerCase().replace(
+      /[\\u064b-\\u065f\\u0670\\u0640\\u06d6-\\u06ed\\u05b0-\\u05bd\\u05bf-\\u05c7أإآٱؤئةىء٠-٩۰-۹]/g,
+      function (c) {{ return NORM_MAP[c] !== undefined ? NORM_MAP[c] : ""; }});
+  }}
+  var searchIndex = {{}};
+  var indexedUpTo = 0;
+  function indexCard(card) {{
+    var parts = [card.getAttribute("data-search") || ""];
+    var tpl = card.querySelector("template.article-template");
+    if (tpl && tpl.content) parts.push(tpl.content.textContent || "");
+    var body = card.querySelector(".article-body");
+    if (body && body.textContent) parts.push(body.textContent);
+    var tr = (window.ARTICLE_I18N || {{}})[card.id];
+    if (tr) {{
+      ["en", "it", "ru", "he"].forEach(function (lang) {{
+        if (tr["title_" + lang]) parts.push(tr["title_" + lang]);
+        if (tr["body_" + lang]) parts.push(tr["body_" + lang].join(" "));
+      }});
+    }}
+    searchIndex[card.id] = normSearch(parts.join(" "));
+  }}
+  function buildIndexChunk(deadline) {{
+    while (indexedUpTo < cards.length) {{
+      indexCard(cards[indexedUpTo++]);
+      if (deadline && deadline.timeRemaining && deadline.timeRemaining() < 5) break;
+    }}
+    if (indexedUpTo < cards.length && window.requestIdleCallback) {{
+      window.requestIdleCallback(buildIndexChunk, {{ timeout: 3000 }});
+    }}
+  }}
+  if (window.requestIdleCallback) {{
+    window.requestIdleCallback(buildIndexChunk, {{ timeout: 3000 }});
+  }}
+  function ensureIndex() {{
+    while (indexedUpTo < cards.length) indexCard(cards[indexedUpTo++]);
+  }}
   input.addEventListener("input", function () {{
-    var q = input.value.trim();
+    var q = normSearch(input.value.trim());
     var shown = 0;
+    // رقم وحده = بحث بالرقم/العنوان كما كان، حتى لا تغرق النتائج بأرقام النصوص.
+    var numericOnly = /^\\d+$/.test(q);
+    if (q && !numericOnly) ensureIndex();
+    var tokens = q ? q.split(" ") : [];
+    function hitFor(id, titleText) {{
+      if (!q) return true;
+      var hay = numericOnly ? normSearch(titleText) : (searchIndex[id] || "");
+      return tokens.every(function (tok) {{ return hay.indexOf(tok) !== -1; }});
+    }}
     rows.forEach(function (row) {{
-      var hit = !q || (row.getAttribute("data-search") || "").indexOf(q) !== -1;
+      var hit = hitFor(row.getAttribute("data-anchor"), row.getAttribute("data-search") || "");
       row.style.display = hit ? "" : "none";
       if (hit) shown++;
     }});
     cards.forEach(function (card) {{
-      var hit = !q || (card.getAttribute("data-search") || "").indexOf(q) !== -1;
+      var hit = hitFor(card.id, card.getAttribute("data-search") || "");
       card.style.display = hit ? "" : "none";
     }});
     count.textContent = ((window.t && window.t("maqalat_showing")) || "عرض") + " " + shown + " " + ((window.t && window.t("maqalat_of")) || "من") + " " + total + " " + ((window.t && window.t("maqalat_articles_word")) || "مقالاً");
@@ -508,7 +574,7 @@ def main():
   applyArticleLang(siteLang());
 }})();
 </script>
-<script src="i18n.js?v=16"></script>
+<script src="i18n.js?v=17"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="install.js"></script>
 </body>
