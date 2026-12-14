@@ -114,11 +114,12 @@ def main():
 
     poem_i18n = {}
     for i, poem in enumerate(poems, start=1):
-        if poem.get("text_en") or poem.get("text_it") or poem.get("text_ru"):
+        if poem.get("text_en") or poem.get("text_it") or poem.get("text_ru") or poem.get("text_he"):
             poem_i18n[f"poem-{i}"] = {
                 "en": {"title": poem.get("title_en", ""), "text": poem.get("text_en", "")},
                 "it": {"title": poem.get("title_it", ""), "text": poem.get("text_it", "")},
                 "ru": {"title": poem.get("title_ru", ""), "text": poem.get("text_ru", "")},
+                "he": {"title": poem.get("title_he", ""), "text": poem.get("text_he", "")},
             }
     poem_i18n_js = json.dumps(poem_i18n, ensure_ascii=False).replace("</", "<\\/")
 
