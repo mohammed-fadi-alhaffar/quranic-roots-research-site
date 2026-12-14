@@ -599,3 +599,18 @@ header{position:sticky;top:0;z-index:60;padding:.55rem .8rem}
   .refresh-label{display:inline;font-size:.75rem}
   .lang-menu .lang-switch{top:7.4rem}
 }
+
+/* مقالات: تقليص المسافة الكبيرة بين صورة المقال والنص.
+   السبب: هامش الصورة 1rem في CSS الصفحة المولّدة + <br> فارغة
+   وفقرات <p></p> فارغة من بلوجر بعد حاوية الصورة، مع line-height:2.
+   محددات أعلى خصوصية حتى تتغلب على <style> داخل maqalat.html
+   دون لمس المولّد (وكيل آخر يعمل على بحث المقالات فيه). */
+details.article .article-body{line-height:1.9;margin-top:.25rem}
+details.article .article-body img{margin:.35rem auto}
+details.article .article-body div:has(>a>img){margin:0;padding:0;line-height:0}
+details.article .article-body div:has(>a>img)>a{display:block;margin:0;line-height:0}
+details.article .article-body div:has(>a>img)+br{display:none}
+details.article .article-body p:empty{display:none;margin:0;padding:0}
+@media(max-width:600px){
+  details.article .article-body img{margin:.25rem auto}
+}
