@@ -376,3 +376,106 @@
     }
   });
 })();
+
+
+// صندوق أصل الكلمة — الصفحة الرئيسية تحت الشريط
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  ready(function () {
+    if (!/\/(index\.html)?$/.test(location.pathname)) return;
+    if (document.querySelector(".root-box")) return;
+    var style = document.createElement("style");
+    style.textContent =
+      ".root-box{background:#0b2e21;border:2px solid #c9a227;border-radius:18px;" +
+      "margin:14px auto;max-width:760px;padding:16px;color:#fff;direction:rtl;text-align:center}" +
+      ".root-box h3{color:#e8c766;margin:0 0 12px;font-size:22px}" +
+      ".root-box form{display:flex;gap:8px;justify-content:center}" +
+      ".root-box input{flex:1;max-width:420px;padding:12px;border-radius:999px;border:2px solid #c9a227;" +
+      "font-size:19px;text-align:center;background:#fff;color:#0b2e21}" +
+      ".root-box button{padding:12px 26px;border-radius:999px;border:none;background:#c9a227;" +
+      "color:#0b2e21;font-size:18px;font-weight:bold;cursor:pointer}" +
+      ".root-forms{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}" +
+      ".root-forms a{text-decoration:none;background:#123f2c;border:1px solid #c9a227;border-radius:14px;" +
+      "padding:10px 18px;color:#fff;min-width:96px}" +
+      ".root-forms small{display:block;color:#e8c766;font-size:14px}" +
+      ".root-forms b{font-size:26px}";
+    document.head.appendChild(style);
+    var box = document.createElement("section");
+    box.className = "root-box";
+    box.innerHTML =
+      "<h3>أصل الكلمة</h3>" +
+      "<form><input type='text' placeholder='اكتب الأمر الكوني، مثال: عد' aria-label='أصل الكلمة'>" +
+      "<button type='submit'>بحث</button></form><div class='root-forms'></div>";
+    var ticker = document.querySelector(".roots-ticker");
+    if (ticker && ticker.parentNode) {
+      ticker.parentNode.insertBefore(box, ticker.nextSibling);
+    } else {
+      document.body.insertBefore(box, document.body.firstChild);
+    }
+    var form = box.querySelector("form");
+    var input = box.querySelector("input");
+    var out = box.querySelector(".root-forms");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var w = input.value.trim().replace(/[ً-ٰٟ]/g, "");
+      if (w.length > 2) w = w.replace(/[اوي]/g, "").slice(0, 2);
+      if (w.length !== 2) {
+        out.innerHTML = "<p>اكتب حرفين، مثال: عد</p>";
+        return;
+      }
+      var a = w[0], b = w[1];
+      var forms = [
+        ["الأصل الثنائي", a + b],
+        ["الفاعل", a + "ا" + b],
+        ["المفعول به", a + "ي" + b],
+        ["الصفة", a + "و" + b]
+      ];
+      out.innerHTML = "";
+      forms.forEach(function (f) {
+        var link = document.createElement("a");
+        link.href = "search.html?q=" + encodeURIComponent(w);
+        link.innerHTML = "<small></small><b></b>";
+        link.querySelector("small").textContent = f[0];
+        link.querySelector("b").textContent = f[1];
+        out.appendChild(link);
+      });
+    });
+  });
+})();
+// زر اقرأ المنشور بعد نتائج البحث
+(function(){
+  var TITLES=[[276,"معنى مصطلح النساء"],[285,"معنى اسم الله"],[44,"معنى مصطلح كلام"],[195,"معنى اسم السامري"],[231,"معنى لقب فرعون"],[241,"معنى مصطلح الليل القرآني"],[270,"معنى مصطلح الكهف القرآني"],[275,"معنى اسم البادية"],[26,"الذكر"],[50,"العنكبوت"],[68,"الخرطوم"],[97,"مريم ابنة عمران"],[108,"جبريل"],[145,"جهنم القرآن"],[172,"شهر رمضان"],[286,"آيات الله"]];
+  function norm(s){return (s||"").replace(/[ً-ٰٟ]/g,"").replace(/إ|أ|آ/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").trim();}
+  function stripAl(w){return w.indexOf("ال")===0?w.slice(2):w;}
+  function check(){
+    var out=document.getElementById("search-result");
+    if(!out||out.querySelector(".read-post-btn"))return;
+    var m=out.textContent.match(/آيات أسرة «([^»]+)»/)||out.textContent.match(/«([^»]+)»/);
+    if(!m)return;
+    var word=norm(m[1]), bare=stripAl(word);
+    var hit=null;
+    for(var i=0;i<TITLES.length;i++){
+      var t=norm(TITLES[i][1]);
+      var words=t.split(/\s+/).map(stripAl);
+      if(words.indexOf(bare)>-1||t.indexOf(word)>-1){hit=TITLES[i];break;}
+    }
+    if(!hit)return;
+    var a=document.createElement("a");
+    a.className="read-post-btn";
+    a.href="maqalat.html#post-"+hit[0];
+    a.textContent="اقرأ المنشور: "+hit[1];
+    a.style.cssText="display:inline-block;margin:12px 0;padding:10px 22px;background:#0b2e21;color:#e8c766;border:2px solid #c9a227;border-radius:999px;text-decoration:none;font-weight:bold";
+    var h=out.querySelector("h2,h3");
+    if(h&&h.parentNode){h.parentNode.insertBefore(a,h.nextSibling);}else{out.insertBefore(a,out.firstChild);}
+  }
+  document.addEventListener("DOMContentLoaded",function(){
+    var out=document.getElementById("search-result");
+    if(!out)return;
+    new MutationObserver(check).observe(out,{childList:true,subtree:true});
+    check();
+  });
+})();
