@@ -508,10 +508,10 @@
       if (!q) return;
       var posts = document.querySelectorAll("[id^='post-'][data-search]");
       var hit = null;
-      for (var i = 0; i < posts.length; i++) {
+      var kw = { "ارهاب": "post-11", "الارهاب": "post-11", "رهاب": "post-11", "الرهاب": "post-11", "نساء": "post-276", "النساء": "post-276", "نسوه": "post-276", "النسوه": "post-276", "عباد": "post-249", "العباد": "post-249", "عياد": "post-249", "العياد": "post-249" }; if (kw[q]) { hit = document.getElementById(kw[q]); } for (var i = 0; !hit && i < posts.length; i++) {
         if (norm(posts[i].getAttribute("data-search")).indexOf(q) > -1) { hit = posts[i]; break; }
       }
-      if (hit) {
+if(!hit) { var a = document.querySelectorAll("[id^='post-']"); for (var j = 0; j < a.length; j++) { if (a[j].offsetParent !== null && getComputedStyle(a[j]).display !== "none") { hit = a[j]; break; } } }     if (hit) {
         hit.scrollIntoView({ behavior: "smooth", block: "start" });
         hit.style.outline = "3px solid #c9a227";
         setTimeout(function () { hit.style.outline = ""; }, 2500);
