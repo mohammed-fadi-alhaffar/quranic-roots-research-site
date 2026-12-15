@@ -245,3 +245,67 @@
     if (donate) { bar.insertBefore(btn, donate); } else { bar.appendChild(btn); }
   });
 })();
+
+// بطاقة شارك — أخضر داكن وإطار ذهبي
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  ready(function () {
+    if (document.querySelector(".share-card")) return;
+    var url = encodeURIComponent(location.href);
+    var title = encodeURIComponent(document.title);
+    var links = [
+      ["WhatsApp", "https://wa.me/?text=" + title + "%20" + url, "#25D366", "W"],
+      ["Telegram", "https://t.me/share/url?url=" + url + "&text=" + title, "#229ED9", "T"],
+      ["FB", "https://www." + "facebook" + ".com/sharer/sharer.php?u=" + url, "#1877F2", "f"],
+      ["X", "https://twitter.com/intent/tweet?url=" + url + "&text=" + title, "#000000", "X"],
+      ["Threads", "https://www.threads.net/intent/post?text=" + title + "%20" + url, "#333333", "@"]
+    ];
+    var card = document.createElement("section");
+    card.className = "share-card";
+    card.setAttribute("aria-label", "شارك");
+    card.style.cssText = "max-width:560px;margin:28px auto;padding:20px 16px;background:#0b2e21;" +
+      "border:2px solid #c9a227;border-radius:16px;text-align:center;color:#fff";
+    var h = document.createElement("div");
+    h.textContent = "شارك";
+    h.style.cssText = "font-size:22px;font-weight:bold;color:#e8c766;margin-bottom:14px";
+    card.appendChild(h);
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:16px";
+    links.forEach(function (l) {
+      var a = document.createElement("a");
+      a.href = l[1]; a.target = "_blank"; a.rel = "noopener";
+      a.title = l[0]; a.setAttribute("aria-label", l[0]);
+      a.textContent = l[3];
+      a.style.cssText = "width:48px;height:48px;border-radius:50%;background:" + l[2] +
+        ";color:#fff;display:flex;align-items:center;justify-content:center;" +
+        "font-size:20px;font-weight:bold;text-decoration:none";
+      row.appendChild(a);
+    });
+    card.appendChild(row);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "نسخ الرابط";
+    btn.style.cssText = "width:100%;padding:13px;border:none;border-radius:10px;background:#c9a227;" +
+      "color:#0b2e21;font-size:18px;font-weight:bold;cursor:pointer";
+    btn.addEventListener("click", function () {
+      function done() {
+        btn.textContent = "تم النسخ ✓";
+        setTimeout(function () { btn.textContent = "نسخ الرابط"; }, 2000);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(location.href).then(done).catch(function () {});
+      }
+    });
+    card.appendChild(btn);
+    var footer = document.querySelector("footer");
+    if (footer && footer.parentNode) {
+      footer.parentNode.insertBefore(card, footer);
+    } else {
+      document.body.appendChild(card);
+    }
+  });
+})();
