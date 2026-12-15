@@ -207,3 +207,41 @@
     });
   });
 })();
+
+// أيقونة مشاركة الموقع في الشريط العلوي
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  ready(function () {
+    var bar = document.querySelector(".top-icons");
+    if (!bar || bar.querySelector(".site-share-btn")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "top-icon site-share-btn";
+    btn.setAttribute("aria-label", "مشاركة الموقع");
+    btn.title = "مشاركة الموقع";
+    btn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.2" stroke-linecap="round" aria-hidden="true">' +
+      '<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5" r="2.6"/>' +
+      '<circle cx="17.5" cy="19" r="2.6"/>' +
+      '<path d="M8.3 10.8 15.2 6.4M8.3 13.2l6.9 4.4"/></svg>';
+    btn.addEventListener("click", function () {
+      var url = location.origin + location.pathname.replace(/[^/]*$/, "");
+      var text = "المنهج الكوني القرآني — محمد فادي الحفار";
+      if (navigator.share) {
+        navigator.share({ title: text, text: text, url: url }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          btn.title = "تم نسخ الرابط ✓";
+          setTimeout(function () { btn.title = "مشاركة الموقع"; }, 2000);
+        }).catch(function () {});
+      }
+    });
+    var donate = bar.querySelector(".top-donate");
+    if (donate) { bar.insertBefore(btn, donate); } else { bar.appendChild(btn); }
+  });
+})();
