@@ -319,7 +319,7 @@
   }
   ready(function () {
     var path = location.pathname;
-    if (!/\/(index\.html)?$/.test(path)) return;
+    if (!/\/(index\.html|jadwal\.html)?$/.test(location.pathname)) return;
     if (document.querySelector(".roots-ticker")) return;
     var items = [
       ["عد • عاد • عود • عيد", "تفيد العودة", "عد"],
