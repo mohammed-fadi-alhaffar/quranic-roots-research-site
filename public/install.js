@@ -320,7 +320,7 @@
   ready(function () {
     var path = location.pathname;
     if (!/\/(index\.html|jadwal\.html)?$/.test(location.pathname)) return;
-    if (document.documentElement.lang && document.documentElement.lang.toLowerCase().indexOf("ar") !== 0) return; if (document.querySelector(".roots-ticker")) return;
+    new MutationObserver(function () { var l = document.documentElement.lang, el = document.querySelector(".roots-ticker"); if (el) el.style.display = (!l || l.toLowerCase().indexOf("ar") === 0) ? "" : "none"; }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); if (document.documentElement.lang && document.documentElement.lang.toLowerCase().indexOf("ar") !== 0) return; if (document.querySelector(".roots-ticker")) return;
     var items = [
       ["عد • عاد • عود • عيد", "تفيد العودة", "عد"],
       ["صد • صاد • صود • صيد", "تفيد الصد والصدود", "صد"],
@@ -387,7 +387,7 @@
   }
   ready(function () {
     if (!/\/jadwal\.html$/.test(location.pathname)) return;
-    if (document.documentElement.lang && document.documentElement.lang.toLowerCase().indexOf("ar") !== 0) return; if (document.querySelector(".root-box")) return;
+    new MutationObserver(function () { var l = document.documentElement.lang, el = document.querySelector(".root-box"); if (el) el.style.display = (!l || l.toLowerCase().indexOf("ar") === 0) ? "" : "none"; }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); if (document.documentElement.lang && document.documentElement.lang.toLowerCase().indexOf("ar") !== 0) return; if (document.querySelector(".root-box")) return;
     var style = document.createElement("style");
     style.textContent =
       ".root-box{background:#0b2e21;border:2px solid #c9a227;border-radius:18px;" +
