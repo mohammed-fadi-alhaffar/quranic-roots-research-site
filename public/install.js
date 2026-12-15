@@ -512,7 +512,7 @@
         if (norm(posts[i].getAttribute("data-search")).indexOf(q) > -1) { hit = posts[i]; break; }
       }
 if(!hit) { var a = document.querySelectorAll("[id^='post-']"); for (var j = 0; j < a.length; j++) { if (a[j].offsetParent !== null && getComputedStyle(a[j]).display !== "none") { hit = a[j]; break; } } }     if (hit) {
-        hit.scrollIntoView({ behavior: "smooth", block: "start" });
+        hit.style.scrollMarginTop = "90px"; hit.scrollIntoView({ behavior: "smooth", block: "start" });
         hit.style.outline = "3px solid #c9a227";
         setTimeout(function () { hit.style.outline = ""; }, 2500);
       }
