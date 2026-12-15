@@ -386,7 +386,7 @@
     } else { fn(); }
   }
   ready(function () {
-    if (!/\/(index\.html)?$/.test(location.pathname)) return;
+    if (!/\/jadwal\.html$/.test(location.pathname)) return;
     if (document.querySelector(".root-box")) return;
     var style = document.createElement("style");
     style.textContent =
