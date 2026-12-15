@@ -479,3 +479,46 @@
     check();
   });
 })();
+
+
+// زر ابحث في صفحة المقالات
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  ready(function () {
+    if (!/\/maqalat\.html$/.test(location.pathname)) return;
+    var input = document.getElementById("maqalat-search");
+    if (!input || document.querySelector(".maqalat-go")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "maqalat-go";
+    btn.textContent = "ابحث";
+    btn.style.cssText = "display:block;margin:12px auto 4px;padding:12px 44px;border-radius:999px;" +
+      "border:2px solid #c9a227;background:#c9a227;color:#0b2e21;font-size:19px;font-weight:bold;cursor:pointer";
+    input.parentNode.insertBefore(btn, input.nextSibling);
+    function norm(s) {
+      return (s || "").replace(/[ً-ٰٟ]/g, "").replace(/إ|أ|آ/g, "ا")
+        .replace(/ى/g, "ي").replace(/ة/g, "ه").trim();
+    }
+    btn.addEventListener("click", function () {
+      var q = norm(input.value);
+      if (!q) return;
+      var posts = document.querySelectorAll("[id^='post-'][data-search]");
+      var hit = null;
+      for (var i = 0; i < posts.length; i++) {
+        if (norm(posts[i].getAttribute("data-search")).indexOf(q) > -1) { hit = posts[i]; break; }
+      }
+      if (hit) {
+        hit.scrollIntoView({ behavior: "smooth", block: "start" });
+        hit.style.outline = "3px solid #c9a227";
+        setTimeout(function () { hit.style.outline = ""; }, 2500);
+      }
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); btn.click(); }
+    });
+  });
+})();
