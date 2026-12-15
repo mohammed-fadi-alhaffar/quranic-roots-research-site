@@ -107,3 +107,103 @@
     triggers.forEach(function (el) { el.addEventListener("click", install); });
   });
 })();
+
+// زر مشاركة تحت كل مقال وقصيدة — روابط عادية بلا أي تتبّع
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  ready(function () {
+    var items = document.querySelectorAll(
+      "details.card.article[id], section.card.poem[id]"
+    );
+    if (!items.length) return;
+    var style = document.createElement("style");
+    style.textContent =
+      ".share-row{margin:1rem 0 .25rem;text-align:center}" +
+      ".share-btn{display:inline-flex;align-items:center;gap:.55rem;" +
+      "background:#e3eefc;color:#14261c;border:none;border-radius:999px;" +
+      "cursor:pointer;font:inherit;font-weight:800;font-size:1.15rem;" +
+      "padding:.55rem 2.2rem}" +
+      ".share-btn:hover{background:#d3e4fa}" +
+      ".share-btn svg{width:1.25rem;height:1.25rem;flex:none}" +
+      ".share-menu{display:none;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.7rem}" +
+      ".share-menu.open{display:flex}" +
+      ".share-menu a,.share-menu button{background:#eef4fc;color:#14532d;" +
+      "border:1px solid #c9dcf5;border-radius:999px;cursor:pointer;font:inherit;" +
+      "font-weight:700;font-size:.98rem;padding:.4rem 1.1rem;text-decoration:none}";
+    document.head.appendChild(style);
+    var icon =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.2" stroke-linecap="round" aria-hidden="true">' +
+      '<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5" r="2.6"/>' +
+      '<circle cx="17.5" cy="19" r="2.6"/>' +
+      '<path d="M8.3 10.8 15.2 6.4M8.3 13.2l6.9 4.4"/></svg>';
+    items.forEach(function (item) {
+      if (item.querySelector(".share-row")) return;
+      var titleEl = item.querySelector(".post-name, .poem-title, summary");
+      var title = titleEl ? titleEl.textContent.trim().replace(/\s+/g, " ") : document.title;
+      var url = location.origin + location.pathname + "#" + item.id;
+      var text = title + " — محمد فادي الحفار";
+      var enc = encodeURIComponent;
+      var row = document.createElement("div");
+      row.className = "share-row";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "share-btn";
+      btn.setAttribute("aria-label", "مشاركة: " + title);
+      btn.innerHTML = icon + "<span>مشاركة</span>";
+      var menu = document.createElement("div");
+      menu.className = "share-menu";
+      var links = [
+        ["واتساب", "https://wa.me/?text=" + enc(text + "\n" + url)],
+        ["تيليغرام", "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(text)],
+        ["فيسبوك", "https://www.facebook.com/sharer/sharer.php?u=" + enc(url)],
+        ["إكس", "https://twitter.com/intent/tweet?text=" + enc(text) + "&url=" + enc(url)]
+      ];
+      links.forEach(function (pair) {
+        var a = document.createElement("a");
+        a.href = pair[1];
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = pair[0];
+        menu.appendChild(a);
+      });
+      var copy = document.createElement("button");
+      copy.type = "button";
+      copy.textContent = "نسخ الرابط";
+      copy.addEventListener("click", function () {
+        function done() {
+          copy.textContent = "تم النسخ ✓";
+          setTimeout(function () { copy.textContent = "نسخ الرابط"; }, 2000);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done).catch(function () {});
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) {}
+          ta.remove();
+        }
+      });
+      menu.appendChild(copy);
+      btn.addEventListener("click", function () {
+        if (navigator.share) {
+          navigator.share({ title: title, text: text, url: url })
+            .catch(function (err) {
+              if (err && err.name !== "AbortError") menu.classList.toggle("open");
+            });
+        } else {
+          menu.classList.toggle("open");
+        }
+      });
+      row.appendChild(btn);
+      row.appendChild(menu);
+      item.appendChild(row);
+    });
+  });
+})();
