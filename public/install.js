@@ -547,3 +547,18 @@ if(!hit) { var a = document.querySelectorAll("[id^='post-']"); for (var j = 0; j
     new MutationObserver(fix).observe(document.body, { childList: true });
   });
 })();
+
+
+// السمة الليلية (الداكنة الخضراء) افتراضيًا عند أول زيارة، ما لم توجد تفضيلة محفوظة.
+(function () {
+  try {
+    var savedTheme = localStorage.getItem("theme");
+    if (savedTheme !== "dark" && savedTheme !== "light") {
+      localStorage.setItem("theme", "dark");
+      document.documentElement.classList.remove("light");
+      document.documentElement.classList.add("dark");
+    }
+  } catch (e) {
+    document.documentElement.classList.add("dark");
+  }
+})();
