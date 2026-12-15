@@ -496,8 +496,8 @@
     btn.type = "button";
     btn.className = "maqalat-go";
     btn.textContent = "ابحث";
-    btn.style.cssText = "display:block;margin:12px auto 4px;padding:12px 44px;border-radius:999px;" +
-      "border:2px solid #c9a227;background:#c9a227;color:#0b2e21;font-size:19px;font-weight:bold;cursor:pointer";
+    btn.style.cssText = "display:block;margin:12px auto 4px;padding:8px 30px;border-radius:999px;" +
+      "border:2px solid #c9a227;background:#c9a227;color:#0b2e21;font-size:17px;font-weight:bold;cursor:pointer";
     input.parentNode.insertBefore(btn, input.nextSibling);
     function norm(s) {
       return (s || "").replace(/[ً-ٰٟ]/g, "").replace(/إ|أ|آ/g, "ا")
