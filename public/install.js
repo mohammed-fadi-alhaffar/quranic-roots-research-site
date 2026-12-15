@@ -309,3 +309,70 @@
     }
   });
 })();
+
+// شريط الجذور المتحرك — الصفحة الرئيسية
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  ready(function () {
+    var path = location.pathname;
+    if (!/\/(index\.html)?$/.test(path)) return;
+    if (document.querySelector(".roots-ticker")) return;
+    var items = [
+      ["عد • عاد • عيد", "تفيد العودة", "عاد"],
+      ["صد • صاد • صيد", "تفيد الصد والصدود", "صاد"],
+      ["حم • حام • حيم", "تفيد الحماية", "حام"],
+      ["نم • نام • نيم", "تفيد النماء", "نام"],
+      ["صل • صال • صيل", "تفيد الوصل والتواصل", "صال"],
+      ["در • دار • دير", "تفيد الإدارة", "دار"],
+      ["قل • قال • قيل", "تفيد النقل", "قال"],
+      ["مد • ماد • ميد", "تفيد المدد", "ماد"],
+      ["جد • جاد • جيد", "تفيد الجدية", "جاد"],
+      ["رد • راد • ريد", "تفيد الإرادة", "راد"],
+      ["صم • صام • صيم", "تفيد التصميم", "صام"],
+      ["سد • ساد • سيد", "تفيد السيادة", "ساد"],
+      ["رب • راب • ريب", "تفيد التربية", "راب"]
+    ];
+    var style = document.createElement("style");
+    style.textContent =
+      ".roots-ticker{overflow:hidden;background:#0b2e21;border-top:2px solid #c9a227;" +
+      "border-bottom:2px solid #c9a227;padding:10px 0;direction:rtl}" +
+      ".roots-ticker-track{display:flex;gap:0;width:max-content;animation:roots-scroll 90s linear infinite}" +
+      ".roots-ticker:hover .roots-ticker-track,.roots-ticker:active .roots-ticker-track{animation-play-state:paused}" +
+      "@keyframes roots-scroll{from{transform:translateX(0)}to{transform:translateX(50%)}}" +
+      ".roots-ticker a{color:#fff;text-decoration:none;white-space:nowrap;padding:0 14px;font-size:17px}" +
+      ".roots-ticker b{color:#e8c766}" +
+      ".roots-ticker .sep{color:#c9a227;align-self:center}";
+    document.head.appendChild(style);
+    var bar = document.createElement("div");
+    bar.className = "roots-ticker";
+    bar.setAttribute("aria-label", "أمثلة الجذور القرآنية ودلالاتها");
+    var track = document.createElement("div");
+    track.className = "roots-ticker-track";
+    function fill() {
+      items.forEach(function (it) {
+        var a = document.createElement("a");
+        a.href = "search.html?q=" + encodeURIComponent(it[2]);
+        a.innerHTML = "<b></b> — ";
+        a.querySelector("b").textContent = it[0];
+        a.appendChild(document.createTextNode(it[1]));
+        track.appendChild(a);
+        var s = document.createElement("span");
+        s.className = "sep";
+        s.textContent = "◆";
+        track.appendChild(s);
+      });
+    }
+    fill(); fill();
+    bar.appendChild(track);
+    var nav = document.querySelector("nav");
+    if (nav && nav.parentNode) {
+      nav.parentNode.insertBefore(bar, nav.nextSibling);
+    } else {
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+  });
+})();
