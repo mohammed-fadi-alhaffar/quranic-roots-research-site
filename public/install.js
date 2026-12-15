@@ -522,3 +522,28 @@ if(!hit) { var a = document.querySelectorAll("[id^='post-']"); for (var j = 0; j
     });
   });
 })();
+
+// install-help-i18n: prompt follows page language
+(function () {
+  var T = {
+    en: ["📱 Add this site to your phone", "Tap the Share button ⬆ below, then “Add to Home Screen”.", "OK"],
+    ru: ["📱 Добавьте сайт на телефон", "Нажмите кнопку «Поделиться» ⬆ внизу, затем «На экран Домой».", "Хорошо"],
+    it: ["📱 Aggiungi il sito al telefono", "Tocca il pulsante Condividi ⬆ in basso, poi «Aggiungi alla schermata Home».", "OK"]
+  };
+  function lang() {
+    var l = (document.documentElement.lang || "").slice(0, 2).toLowerCase();
+    return T[l] ? l : null;
+  }
+  function fix() {
+    var l = lang(); if (!l) return;
+    var box = document.getElementById("install-help"); if (!box) return;
+    var card = box.firstElementChild; if (!card) return;
+    if (card.children[0]) card.children[0].textContent = T[l][0];
+    if (card.children[1]) card.children[1].textContent = T[l][1];
+    if (card.children[2]) card.children[2].textContent = T[l][2];
+    box.setAttribute("aria-label", T[l][0]);
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    new MutationObserver(fix).observe(document.body, { childList: true });
+  });
+})();
