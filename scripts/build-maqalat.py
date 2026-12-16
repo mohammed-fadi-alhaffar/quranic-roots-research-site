@@ -348,7 +348,7 @@ def main():
 </main>
 <footer data-i18n-html="maqalat_footer">الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار — <a href="https://mohammedfadialhaffar.blogspot.com/" target="_blank" rel="noopener">المدونة الأصلية</a><br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
 <script src="admin-edit.js"></script>
-<script src="overrides.js?v=4"></script>
+<script src="overrides.js?v=5"></script>
 <script>window.ARTICLE_I18N = {article_i18n_json};</script>
 <script>
 (function () {{

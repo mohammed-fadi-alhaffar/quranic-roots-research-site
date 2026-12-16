@@ -106,7 +106,7 @@
     var cardParent = cards.length ? cards[0].parentNode : null;
     var MAP = {"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ؤ":"و","ئ":"ي","ة":"ه","ى":"ي","ء":"","٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"};
     function norm(x) { return String(x || "").toLowerCase().replace(/[\u064b-\u065f\u0670\u0640\u06d6-\u06edأإآٱؤئةىء٠-٩۰-۹]/g, function (c) { return MAP[c] !== undefined ? MAP[c] : ""; }); }
-    function titleHit(el, tokens) { var hay = norm(el.getAttribute("data-search") || ""); return tokens.every(function (t) { return hay.indexOf(t) !== -1; }); }
+    function titleHit(el, tokens) { var hay = norm(el.tagName === "DETAILS" ? ((el.querySelector("summary") || {}).textContent || "") : (el.getAttribute("data-search") || "")); return tokens.every(function (t) { return hay.indexOf(t) !== -1; }); }
     function reorder(list, parent, tokens) {
       if (!parent || !list.length) return;
       var visible = list.filter(function (el) { return el.style.display !== "none"; });
