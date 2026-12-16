@@ -1,0 +1,30 @@
+name: apply-temp
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply fix
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('public/app.js'); s=p.read_text(encoding='utf-8')
+          old='if (boxed.includes("laqab-box")) return boxed;'
+          new='if (boxed.includes("laqab-box") && !tokenMatches(tok, qRoot)) return boxed;'
+          assert s.count(old)==1, s.count(old)
+          p.write_text(s.replace(old,new),encoding='utf-8')
+          for f in ['public/index.html','public/search.html']:
+              p=pathlib.Path(f); s=p.read_text(encoding='utf-8')
+              assert 'app.js?v=15' in s, f
+              p.write_text(s.replace('app.js?v=15','app.js?v=16'),encoding='utf-8')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/app.js public/index.html public/search.html
+          git commit -m "app.js: root search whole derivative word red, bump app.js v16"
+          git push
