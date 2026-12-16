@@ -645,3 +645,14 @@ details.article .article-body p:empty{display:none;margin:0;padding:0}
   .top-donate{height:2.15rem}
   .refresh-btn{width:3rem;height:2.15rem}
 }
+
+/* مقاس واحد ثابت متطابق لحبة تبرع وزر التحديث بكل اللغات 2026-12-16 */
+.top-donate,.refresh-btn{width:7rem;height:2.35rem;flex:0 0 auto;box-sizing:border-box}
+.top-donate{padding:0 .25rem;font-size:.8rem;white-space:nowrap;overflow:hidden}
+@media(max-width:600px){
+  .top-donate,.refresh-btn{width:6.2rem;height:2.15rem}
+  .top-donate{padding:0 .2rem;font-size:.7rem}
+  .brand>div{padding-inline:6.5rem}
+  .brand .brand-name{font-size:.88rem}
+  .brand .brand-sub{font-size:.66rem}
+}
