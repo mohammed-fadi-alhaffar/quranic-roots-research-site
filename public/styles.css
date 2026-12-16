@@ -637,11 +637,11 @@ details.article .article-body p:empty{display:none;margin:0;padding:0}
 .top-icons{gap:.35rem}
 .refresh-wrap{margin-inline-start:0}
 .top-donate{height:2.35rem;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
-.refresh-btn{width:4rem;height:2.35rem;padding:0;border-radius:999px;border:2px solid #c9a227;background:var(--card);color:#c9a227;font-size:1.2rem;line-height:1}
+.refresh-btn{width:3.35rem;height:2.35rem;padding:0;border-radius:999px;border:2px solid #c9a227;background:var(--card);color:#c9a227;font-size:1.2rem;line-height:1}
 .refresh-btn:hover{background:var(--card);color:#c9a227}
 @media(max-width:600px){
   .top-icons{gap:.3rem}
   .refresh-wrap{margin-inline-start:0}
   .top-donate{height:2.15rem}
-  .refresh-btn{width:3.5rem;height:2.15rem}
+  .refresh-btn{width:3rem;height:2.15rem}
 }
