@@ -148,7 +148,7 @@
       var url = location.origin + location.pathname + "#" + item.id;
       var text = title + " — محمد فادي الحفار";
       var enc = encodeURIComponent;
-      var row = document.createElement("div");
+      var btn = document.createElement("a");
       row.className = "share-row";
       var btn = document.createElement("button");
       btn.type = "button";
@@ -157,14 +157,14 @@
       btn.innerHTML = icon + "<span>مشاركة</span>";
       var menu = document.createElement("div");
       menu.className = "share-menu";
-      var links = [
+      badge.style.cssText = "background:#fff;border-radius:10px;padding:12px;margin-bottom:16px;font-family:Arial,Helvetica,sans-serif;font-size:30px;font-weight:bold;font-style:italic;line-height:1.2";
         ["واتساب", "https://wa.me/?text=" + enc(text + "\n" + url)],
         ["تيليغرام", "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(text)],
         ["فيسبوك", "https://www.facebook.com/sharer/sharer.php?u=" + enc(url)],
         ["إكس", "https://twitter.com/intent/tweet?text=" + enc(text) + "&url=" + enc(url)]
       ];
-      links.forEach(function (pair) {
-        var a = document.createElement("a");
+    btn.textContent = "تبرع";
+        btn.style.cssText = "display:block;width:100%;padding:13px;border:none;border-radius:10px;background:#c9a227;color:#0b2e21;font-size:18px;font-weight:bold;text-decoration:none;box-sizing:border-box";
         a.href = pair[1];
         a.target = "_blank";
         a.rel = "noopener";
@@ -246,7 +246,7 @@
   });
 })();
 
-// بطاقة شارك — أخضر داكن وإطار ذهبي
+// صندوق التبرع — أخضر داكن وإطار ذهبي، بدل بطاقة شارك (2026-12-16): شارة PayPal فقط وزر ذهبي إلى donate.html
 (function () {
   function ready(fn) {
     if (document.readyState === "loading") {
@@ -254,52 +254,29 @@
     } else { fn(); }
   }
   ready(function () {
-    if (document.querySelector(".share-card")) return;
-    var url = encodeURIComponent(location.href);
-    var title = encodeURIComponent(document.title);
-    var links = [
-      ["WhatsApp", "https://wa.me/?text=" + title + "%20" + url, "#25D366", "W"],
-      ["Telegram", "https://t.me/share/url?url=" + url + "&text=" + title, "#229ED9", "T"],
-      ["FB", "https://www." + "facebook" + ".com/sharer/sharer.php?u=" + url, "#1877F2", "f"],
-      ["X", "https://twitter.com/intent/tweet?url=" + url + "&text=" + title, "#000000", "X"],
-      ["Threads", "https://www.threads.net/intent/post?text=" + title + "%20" + url, "#333333", "@"]
-    ];
+    if (document.querySelector(".donate-card")) return;
+    var badge = document.createElement("div");
+    badge.setAttribute("dir", "ltr");
+    badge.style.cssText = "background:#fff;border-radius:10px;padding:12px;margin-bottom:16px;font-family:Arial,Helvetica,sans-serif;font-size:30px;font-weight:bold;font-style:italic;line-height:1.2";
+    var pay = document.createElement("span");
+    pay.textContent = "Pay";
+    pay.style.color = "#003087";
+    var pal = document.createElement("span");
+    pal.textContent = "Pal"; pal.style.color = "#0079c1";
+    // ];
     var card = document.createElement("section");
-    card.className = "share-card";
-    card.setAttribute("aria-label", "شارك");
+    card.className = "donate-card";
+    card.setAttribute("aria-label", "التبرع لدعم الموقع");
     card.style.cssText = "max-width:560px;margin:28px auto;padding:20px 16px;background:#0b2e21;" +
       "border:2px solid #c9a227;border-radius:16px;text-align:center;color:#fff";
-    var h = document.createElement("div");
-    h.textContent = "شارك";
-    h.style.cssText = "font-size:22px;font-weight:bold;color:#e8c766;margin-bottom:14px";
-    card.appendChild(h);
-    var row = document.createElement("div");
-    row.style.cssText = "display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:16px";
-    links.forEach(function (l) {
-      var a = document.createElement("a");
-      a.href = l[1]; a.target = "_blank"; a.rel = "noopener";
-      a.title = l[0]; a.setAttribute("aria-label", l[0]);
-      a.textContent = l[3];
-      a.style.cssText = "width:48px;height:48px;border-radius:50%;background:" + l[2] +
-        ";color:#fff;display:flex;align-items:center;justify-content:center;" +
-        "font-size:20px;font-weight:bold;text-decoration:none";
-      row.appendChild(a);
-    });
-    card.appendChild(row);
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = "نسخ الرابط";
-    btn.style.cssText = "width:100%;padding:13px;border:none;border-radius:10px;background:#c9a227;" +
-      "color:#0b2e21;font-size:18px;font-weight:bold;cursor:pointer";
-    btn.addEventListener("click", function () {
-      function done() {
-        btn.textContent = "تم النسخ ✓";
-        setTimeout(function () { btn.textContent = "نسخ الرابط"; }, 2000);
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(location.href).then(done).catch(function () {});
-      }
-    });
+    badge.appendChild(pay);
+    badge.appendChild(pal);
+    card.appendChild(badge);
+    var topDonate = document.querySelector(".top-donate");
+    var btn = document.createElement("a");
+    btn.href = topDonate ? topDonate.getAttribute("href") : "donate.html";
+    btn.textContent = "تبرع";
+      btn.style.cssText = "display:block;width:100%;padding:13px;border:none;border-radius:10px;background:#c9a227;color:#0b2e21;font-size:18px;font-weight:bold;text-decoration:none;box-sizing:border-box";
     card.appendChild(btn);
     var footer = document.querySelector("footer");
     if (footer && footer.parentNode) {
@@ -354,7 +331,7 @@
     track.className = "roots-ticker-track";
     function fill() {
       items.forEach(function (it) {
-        var a = document.createElement("a");
+        btn.style.cssText = "display:block;width:100%;padding:13px;border:none;border-radius:10px;background:#c9a227;color:#0b2e21;font-size:18px;font-weight:bold;text-decoration:none;box-sizing:border-box";
         a.href = "search.html?q=" + encodeURIComponent(it[2]);
         a.innerHTML = "<b></b> — ";
         a.querySelector("b").textContent = it[0];
