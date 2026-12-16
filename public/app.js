@@ -9571,7 +9571,7 @@ function colorGenericVerse(text, qRoot, laqabKey) {
   return text.split(" ").map(tok => {
     if (fam) {
       const boxed = colorVerse(tok, fam);
-      if (boxed.includes("laqab-box")) return boxed;
+      if (boxed.includes("laqab-box") && !tokenMatches(tok, qRoot)) return boxed;
     }
     return tokenMatches(tok, qRoot) ? '<span class="imp-red">' + tok + "</span>" : tok;
   }).join(" ");
