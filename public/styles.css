@@ -614,3 +614,21 @@ details.article .article-body p:empty{display:none;margin:0;padding:0}
 @media(max-width:600px){
   details.article .article-body img{margin:.25rem auto}
 }
+
+/* الترويسة 2026-12-16: المصحف يمين، تبرع يسار، الاسم بالنص، ست أيقونات صف واحد مع التحديث بلا التفاف */
+@media(max-width:600px){
+  header{position:sticky}
+  .topbar{flex-wrap:wrap;position:relative}
+  .brand{flex:1 1 100%;justify-content:center;position:relative;min-height:2.6rem}
+  .brand-icon{position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%)}
+  .brand-text{text-align:center;flex:0 1 auto;padding-inline:4.2rem;box-sizing:border-box}
+  .brand .brand-name{font-size:.95rem}
+  .brand .brand-sub{font-size:.72rem}
+  .top-donate{position:absolute;inset-inline-end:0;top:.35rem;z-index:2}
+  .top-icons{flex-wrap:nowrap;gap:.3rem;order:2;margin-inline:auto}
+  .refresh-wrap{order:3;margin-inline-start:.3rem;flex-direction:row}
+  .refresh-label{display:none}
+  .site-share-btn{width:2.15rem!important;height:2.15rem!important}
+  .refresh-btn{width:2.15rem;height:2.15rem}
+  .lang-menu .lang-switch{top:5.6rem}
+}
