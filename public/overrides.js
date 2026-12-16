@@ -62,7 +62,7 @@
   window.applyCorrectionOverride = function (anchor, kind, text) {
     window.CORRECTION_OVERRIDES[anchor] = { kind: kind, text: text };
     var card = document.getElementById(anchor);
-    if (!card || typeof text !== "string") return;
+    if (!card || typeof text !== "string") return;    if (text.trim() === "[[محذوف]]") { card.style.display = "none"; return; }
     if (kind === "قصيدة" || card.classList.contains("poem")) {
       applyPoem(card, text);
     } else {
