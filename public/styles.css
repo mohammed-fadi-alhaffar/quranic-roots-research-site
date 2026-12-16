@@ -666,3 +666,19 @@ main>section,main>.card{margin-bottom:1rem}
   main .btn{display:flex;align-items:center;justify-content:center;width:100%;margin:.45rem 0;padding:.7rem .9rem}
   main>section,main>.card{margin-bottom:1rem}
 }
+
+/* ترويسة الهاتف بالعرض الأفقي 2026-12-17: لا تغطي الأيقونات الاسم ولا كلمة تحديث */
+.refresh-label{display:none!important}
+@media(max-width:900px){
+  header{position:sticky}
+  .topbar{flex-wrap:wrap;position:relative}
+  .brand{flex:1 1 100%;justify-content:center;position:relative;min-height:2.6rem}
+  .brand-icon{position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%)}
+  .brand>div{text-align:center;flex:0 1 auto;padding-inline:6.5rem;box-sizing:border-box}
+  .top-donate{position:absolute;inset-inline-end:0;top:.35rem;z-index:2;width:6.2rem;height:2.15rem;padding:0 .2rem;font-size:.7rem}
+  .top-icons{flex-wrap:nowrap;gap:.3rem;order:2;margin-inline:auto}
+  .refresh-wrap{order:3;margin-inline-start:0;flex-direction:row}
+  .refresh-label{display:none!important}
+  .site-share-btn{width:2.15rem!important;height:2.15rem!important}
+  .refresh-btn{width:6.2rem;height:2.15rem}
+}
