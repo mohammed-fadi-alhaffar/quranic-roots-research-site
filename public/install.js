@@ -148,7 +148,7 @@
       var url = location.origin + location.pathname + "#" + item.id;
       var text = title + " — محمد فادي الحفار";
       var enc = encodeURIComponent;
-      var btn = document.createElement("a");
+      var row = document.createElement("div");
       row.className = "share-row";
       var btn = document.createElement("button");
       btn.type = "button";
@@ -157,14 +157,14 @@
       btn.innerHTML = icon + "<span>مشاركة</span>";
       var menu = document.createElement("div");
       menu.className = "share-menu";
-      badge.style.cssText = "background:#fff;border-radius:10px;padding:12px;margin-bottom:16px;font-family:Arial,Helvetica,sans-serif;font-size:30px;font-weight:bold;font-style:italic;line-height:1.2";
+      var links = [
         ["واتساب", "https://wa.me/?text=" + enc(text + "\n" + url)],
         ["تيليغرام", "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(text)],
         ["فيسبوك", "https://www.facebook.com/sharer/sharer.php?u=" + enc(url)],
         ["إكس", "https://twitter.com/intent/tweet?text=" + enc(text) + "&url=" + enc(url)]
       ];
-    btn.textContent = "تبرع";
-        btn.style.cssText = "display:block;width:100%;padding:13px;border:none;border-radius:10px;background:#c9a227;color:#0b2e21;font-size:18px;font-weight:bold;text-decoration:none;box-sizing:border-box";
+      links.forEach(function (pair) {
+        var a = document.createElement("a");
         a.href = pair[1];
         a.target = "_blank";
         a.rel = "noopener";
@@ -331,7 +331,7 @@
     track.className = "roots-ticker-track";
     function fill() {
       items.forEach(function (it) {
-        btn.style.cssText = "display:block;width:100%;padding:13px;border:none;border-radius:10px;background:#c9a227;color:#0b2e21;font-size:18px;font-weight:bold;text-decoration:none;box-sizing:border-box";
+        var a = document.createElement("a");
         a.href = "search.html?q=" + encodeURIComponent(it[2]);
         a.innerHTML = "<b></b> — ";
         a.querySelector("b").textContent = it[0];
