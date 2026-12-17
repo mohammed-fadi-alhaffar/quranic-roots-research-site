@@ -30,8 +30,8 @@
 <p class="arena-open" role="status">التقديم مفتوح الآن — املأ طلب الانضمام في أسفل الصفحة، وسيُراجع يدويًا.</p>
 </section>
 <section class="card" id="arena-success" hidden>
-<h2>وصل طلبك بنجاح</h2>
-<p>شكرًا لك. سيُراجع طلبك يدويًا من محمد ونورا، وإذا اعتُمدت سيصلك رابط الدخول الخاص إلى الجلسة على بريدك الإلكتروني. لا توجد قائمة عامة بالطلبات أو الأعضاء.</p>
+<div style="font-size:4rem" aria-hidden="true">✓</div><h2 style="font-size:2.4rem">وصل طلبك بنجاح</h2>
+<p>شكرًا لك. سيُراجع طلبك يدويًا من محمد ونورا، وإذا اعتُمدت سيصلك رابط الدخول الخاص إلى الجلسة على بريدك الإلكتروني. لا توجد قائمة عامة بالطلبات أو الأعضاء، ولا حاجة لإعادة الإرسال.</p><p><a href="index.html" style="display:inline-block;padding:1rem 2.2rem;border-radius:999px;background:#0b5d3b;color:#fff;font-size:1.2rem;font-weight:800;text-decoration:none">العودة إلى الصفحة الرئيسة</a></p>
 </section>
 <section class="card">
 <h2>من يستطيع الدخول؟</h2>
@@ -105,7 +105,7 @@
 <p class="footer-mail"><a href="mailto:quran.roots@gmail.com">quran.roots@gmail.com</a></p>
 </div>
 </footer>
-<script>if(new URLSearchParams(location.search).get('sent')==='1'){var s=document.getElementById('arena-success');if(s){s.hidden=false;s.scrollIntoView();}}</script>
+<script>if(new URLSearchParams(location.search).get('sent')==='1'){var s=document.getElementById('arena-success');if(s){s.hidden=false;s.style.textAlign='center';}var f=document.querySelector('.arena-form');if(f){var sec=f.closest('section');if(sec)sec.style.display='none';}window.scrollTo(0,0);}</script>
 <script src="overrides.js" defer></script>
 <script src="admin-edit.js" defer></script>
 </body>
