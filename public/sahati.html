@@ -34,7 +34,7 @@
 <div class="members" id="members"></div>
 <section class="panel" id="write-panel" aria-label="كتابة منشور في ساحتي">
 <h2>✍️ كتابة منشور في ساحتي</h2>
-<p>اكتب منشورك هنا واضغط «أرسل المنشور». يصل إلى محمد ونورا للمراجعة، ثم يُنشر في الساحة بعد الاعتماد. قد يستغرق الإرسال حتى دقيقة؛ انتظر حتى تظهر رسالة النجاح ولا تغلق الصفحة.</p>
+<p>اكتب منشورك واضغط «نشر» فيظهر فورًا على صفحتك في ساحتك. تصل نسخة إلى محمد ونورا للإشراف بعد النشر. لا حاجة لكتابة اسمك أو بريدك من جديد.</p>
 <form method="POST" action="https://formsubmit.co/8c275967c12ba9d380f6a86345b89500">
 <input type="hidden" name="_subject" value="منشور في ساحتي">
 <input type="hidden" name="_captcha" value="false">
@@ -43,7 +43,7 @@
 <label>الاسم الكريم<input type="text" name="name" required minlength="2" autocomplete="name" placeholder="اسمك"></label>
 <label>البريد الإلكتروني<input type="email" name="email" required autocomplete="email" placeholder="name@example.com"></label>
 <label>المنشور<textarea name="post" required minlength="2" rows="6" placeholder="اكتب منشورك هنا…"></textarea></label>
-<button class="send" type="submit">أرسل المنشور</button>
+<button class="send" type="submit">نشر</button>
 </form></section>
 <section class="panel" id="session-panel" aria-label="طلب جلسة في الساحة">
 <h2 id="session-title">🎙️ طلب جلسة في الساحة</h2>
@@ -77,9 +77,9 @@ return '<article class="member">'+pic+'<h2>'+m.name+'</h2><div class="role">'+m.
 function showPanel(id){['write-panel','session-panel'].forEach(function(p){document.getElementById(p).classList.toggle('open',p===id)});document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'})}
 function openWrite(){showPanel('write-panel')}
 function openSession(kind){document.getElementById('session-type').value='جلسة '+kind;document.getElementById('session-title').textContent=(kind==='صوتية'?'🎙️':'🎥')+' طلب جلسة '+kind+' في الساحة';showPanel('session-panel')}
-document.querySelectorAll('.panel form').forEach(function(f){f.addEventListener('submit',function(){var b=f.querySelector('.send');b.disabled=true;b.textContent='جارٍ الإرسال… انتظر من فضلك'})});
+
 var sent=new URLSearchParams(location.search).get('sent');
 if(sent){var box=document.getElementById('success-box');box.textContent=sent==='write'?'✓ وصل منشورك بنجاح، وسيُراجع من محمد ونورا قبل النشر في الساحة. لا حاجة لإعادة الإرسال.':'✓ وصل طلب الجلسة بنجاح، وسيُراجع من محمد ونورا، وسيصلك رابط الدخول الخاص على بريدك قبل الموعد. لا حاجة لإعادة الإرسال.';box.classList.add('show');window.scrollTo(0,0)}
 </script>
 <script src="overrides.js" defer></script><script src="admin-edit.js" defer></script>
-</body></html>
+<script>(function(){var name='',email='';try{name=localStorage.getItem('arenaName')||(typeof ownName!=='undefined'?ownName:'');email=localStorage.getItem('arenaEmail')||''}catch(e){} function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')} function renderPosts(){try{var posts=JSON.parse(localStorage.getItem('sahatiPosts')||'[]');var box=document.querySelector('.member .post');if(box&&posts.length)box.innerHTML=posts.map(function(p){return '<div style="text-align:right;border-top:1px solid rgba(201,162,39,.5);padding:.6rem 0">'+esc(p)+'</div>'}).join('')}catch(e){}} renderPosts(); function sendCopy(subject,fields){try{var fd=new FormData();fd.append('_subject',subject);fd.append('_captcha','false');fd.append('_template','table');fd.append('name',name);if(email)fd.append('email',email);Object.keys(fields).forEach(function(k){fd.append(k,fields[k])});fetch('https://formsubmit.co/8c275967c12ba9d380f6a86345b89500',{method:'POST',body:fd,mode:'no-cors'}).catch(function(){})}catch(e){}} document.querySelectorAll('.panel form').forEach(function(f){var n=f.querySelector('[name=name]'),e=f.querySelector('[name=email]');if(n){n.value=name;n.removeAttribute('required');var l=n.closest('label');if(l)l.style.display='none'} if(e){e.value=email;e.removeAttribute('required');var l2=e.closest('label');if(l2)l2.style.display='none'} f.addEventListener('submit',function(ev){ev.preventDefault();var isWrite=!!f.querySelector('[name=post]');if(isWrite){var t=f.querySelector('[name=post]').value.trim();if(!t)return;try{var posts=JSON.parse(localStorage.getItem('sahatiPosts')||'[]');posts.unshift(t);localStorage.setItem('sahatiPosts',JSON.stringify(posts))}catch(x){} renderPosts();sendCopy('منشور في ساحتي',{post:t});f.querySelector('[name=post]').value='';var b=document.getElementById('success-box');b.textContent='✓ نُشر منشورك على صفحتك في ساحتك، ووصلت نسخة إلى محمد ونورا للإشراف بعد النشر.';b.classList.add('show');document.querySelector('.member').scrollIntoView({behavior:'smooth'})}else{var type=(f.querySelector('[name=session_type]')||{}).value||'';var msg=f.querySelector('[name=message]').value.trim();if(!msg)return;sendCopy('طلب جلسة ساحة',{session_type:type,message:msg});f.querySelector('[name=message]').value='';var b2=document.getElementById('success-box');b2.textContent='✓ وصل طلب الجلسة، وسيصلك رابط الدخول الخاص على بريدك قبل الموعد بموافقة المضيف.';b2.classList.add('show');window.scrollTo({top:0,behavior:'smooth'})}})});})();</script></body></html>
