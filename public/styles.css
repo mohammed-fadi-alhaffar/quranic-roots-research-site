@@ -713,3 +713,8 @@ html.dark .arena-cta-title,html.dark .arena-title{color:#b7f0c9}
 .arena-form textarea{min-height:7rem;resize:vertical}
 .arena-form .arena-consent{font-weight:400}
 .arena-form button{margin-top:1.2rem;padding:.8rem 1.6rem;border:0;border-radius:999px;background:var(--green);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+
+/* وضوح نص حقول نموذج الساحة 2026-12-17: نص داكن كبير على أبيض دائماً */
+.arena-form input[type=text],.arena-form input[type=email],.arena-form textarea,.arena-form select{background:#ffffff!important;color:#111111!important;caret-color:#111111;font-size:1.15rem;line-height:1.8;-webkit-text-fill-color:#111111}
+.arena-form input::placeholder,.arena-form textarea::placeholder{color:#666666!important;opacity:1;-webkit-text-fill-color:#666666}
+.arena-form input:focus,.arena-form textarea:focus,.arena-form select:focus{outline:3px solid #c9a227;outline-offset:1px}
