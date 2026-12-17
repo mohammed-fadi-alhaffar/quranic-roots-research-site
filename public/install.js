@@ -274,7 +274,7 @@
     card.appendChild(badge);
     var topDonate = document.querySelector(".top-donate");
     var btn = document.createElement("a");
-    btn.href = ((topDonate && topDonate.href && topDonate.href.indexOf("donate.html") > -1) ? topDonate.href : new URL("donate.html", location.href).href) + "?v=20261217";
+    btn.href = "https://www.paypal.com/qrcodes/p2pqrc/7GTLYNE5NG4WJ";
     btn.textContent = "تبرع";
       btn.style.cssText = "display:block;width:100%;padding:13px;border:none;border-radius:10px;background:#c9a227;color:#0b2e21;font-size:18px;font-weight:bold;text-decoration:none;box-sizing:border-box";
     card.appendChild(btn);
