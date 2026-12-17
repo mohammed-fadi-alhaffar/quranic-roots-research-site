@@ -705,3 +705,5 @@ html[data-theme="dark"] .arena-title{color:#b7f0c9}
 .arena-consent{display:flex;gap:.6rem;align-items:flex-start;margin:1rem 0;font-weight:700}
 .arena-consent input{width:1.4rem;height:1.4rem;flex:0 0 auto;margin-top:.35rem}
 .arena-form [disabled]{opacity:.72}
+html.dark .arena-cta{background:linear-gradient(135deg,#0d2b1d,#14532d);color:#eafff2}
+html.dark .arena-cta-title,html.dark .arena-title{color:#b7f0c9}
