@@ -682,3 +682,26 @@ main>section,main>.card{margin-bottom:1rem}
   .site-share-btn{width:2.15rem!important;height:2.15rem!important}
   .refresh-btn{width:6.2rem;height:2.15rem}
 }
+/* ساحة الحوار 2026-12-17: صندوق نابض بلطف وصفحة خاصة، النموذج مغلق */
+.arena-cta{display:block;box-sizing:border-box;margin:1rem auto;padding:1.15rem 1rem;border:2px solid #c9a227;border-radius:18px;background:linear-gradient(135deg,#e7f6ec,#f7fbf3);color:#123b26;text-align:center;text-decoration:none;animation:arenaPulse 2.8s ease-in-out infinite}
+.arena-cta-title{display:block;font-size:clamp(1.35rem,5.5vw,2rem);line-height:1.5;font-weight:800;color:#14532d}
+.arena-cta-sub{display:block;margin-top:.5rem;font-size:clamp(1rem,4vw,1.15rem);line-height:1.8}
+.arena-cta:focus-visible{outline:3px solid #c9a227;outline-offset:3px}
+@keyframes arenaPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,162,39,0)}50%{box-shadow:0 0 0 9px rgba(201,162,39,.18)}}
+@media(prefers-reduced-motion:reduce){.arena-cta{animation:none}}
+html[data-theme="dark"] .arena-cta{background:linear-gradient(135deg,#0d2b1d,#123b26);color:#eafff2}
+html[data-theme="dark"] .arena-cta-title{color:#b7f0c9}
+.arena-page{font-size:1.12rem;line-height:1.95}
+.arena-hero{text-align:center;padding:1.4rem 1rem}
+.arena-title{font-size:clamp(1.7rem,7vw,2.6rem);line-height:1.55;margin:.4rem 0;color:#14532d}
+html[data-theme="dark"] .arena-title{color:#b7f0c9}
+.arena-lead{font-size:clamp(1.08rem,4.5vw,1.3rem)}
+.arena-list{padding-inline-start:1.4rem}
+.arena-list li{margin:.45rem 0}
+.arena-closed{border:2px solid #c9a227;border-radius:14px;padding:1rem;text-align:center;font-weight:800;font-size:1.2rem;background:rgba(201,162,39,.1)}
+.arena-form fieldset{border:0;padding:0;margin:0;min-width:0}
+.arena-field{display:block;margin:1rem 0;font-weight:700}
+.arena-field input,.arena-field textarea{display:block;box-sizing:border-box;width:100%;margin-top:.4rem;padding:.8rem;border-radius:12px;border:1px solid #7aa98a;font:inherit;font-weight:400;min-height:3.2rem;background:var(--card,#fff);color:inherit}
+.arena-consent{display:flex;gap:.6rem;align-items:flex-start;margin:1rem 0;font-weight:700}
+.arena-consent input{width:1.4rem;height:1.4rem;flex:0 0 auto;margin-top:.35rem}
+.arena-form [disabled]{opacity:.72}
