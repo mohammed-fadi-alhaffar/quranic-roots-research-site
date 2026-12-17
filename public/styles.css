@@ -718,3 +718,7 @@ html.dark .arena-cta-title,html.dark .arena-title{color:#b7f0c9}
 .arena-form input[type=text],.arena-form input[type=email],.arena-form textarea,.arena-form select{background:#ffffff!important;color:#111111!important;caret-color:#111111;font-size:1.15rem;line-height:1.8;-webkit-text-fill-color:#111111}
 .arena-form input::placeholder,.arena-form textarea::placeholder{color:#666666!important;opacity:1;-webkit-text-fill-color:#666666}
 .arena-form input:focus,.arena-form textarea:focus,.arena-form select:focus{outline:3px solid #c9a227;outline-offset:1px}
+
+.arena-form label{display:block!important;margin-top:1rem!important}
+.arena-form input[type=text],.arena-form input[type=email],.arena-form textarea,.arena-form select{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:.8rem!important;background:#ffffff!important;color:#111111!important;caret-color:#111111!important;font-size:1.15rem!important;line-height:1.8!important;-webkit-text-fill-color:#111111!important}
+.arena-form textarea{min-height:8rem!important}
