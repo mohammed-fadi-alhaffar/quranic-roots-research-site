@@ -29,7 +29,7 @@
 <header><div class="topbar"><div class="brand"><a class="brand-text" href="index.html">المنهج الكوني القرآني</a></div></div></header>
 <main><a class="back-link" href="arena.html">← العودة إلى ساحة الحوار</a>
 <section class="sahati"><h1>🎙️ ساحتي</h1>
-<p class="lead">مكانك الخاص إن كنت عضوًا معتمدًا في ساحة الحوار. هنا تجد بطاقتك وبطاقات الأعضاء، وتكتب، وتطلب جلسة صوتية أو مرئية، وتدعو الأعضاء — وكل ذلك هنا داخل الصفحة، دون فتح أي تطبيق بريد. روابط الجلسات لا تُنشر هنا أبدًا؛ تصلك على بريدك قبل الجلسة وتدخل بموافقة المضيف.</p>
+<p class="lead">مكانك الخاص إن كنت عضوًا معتمدًا في ساحة الحوار. هنا تجد بطاقتك وحدك، وتكتب، وتطلب جلسة صوتية أو مرئية، وتدعو الأعضاء — وكل ذلك هنا داخل الصفحة، دون فتح أي تطبيق بريد. روابط الجلسات لا تُنشر هنا أبدًا؛ تصلك على بريدك قبل الجلسة وتدخل بموافقة المضيف.</p>
 <div class="success" id="success-box" role="status"></div>
 <div class="members" id="members"></div>
 <section class="panel" id="write-panel" aria-label="كتابة منشور في ساحتي">
@@ -67,13 +67,13 @@ var members=[
 {name:'محمد فادي الحفار',role:'صاحب الموقع ومضيف الساحة',photo:'mohammed-fadi-alhaffar.jpg',bio:'باحث في المنهج الكوني القرآني والإحصاء القرآني وأصول الكلمات من الجذور الثنائية.',post:'مساحة منشورات محمد القادمة في الساحة.'},
 {name:'إيهاب عمر',role:'عضو معتمد في الساحة',initials:'إ ع',bio:'مساهم وعضو في ساحة الحوار الخاصة بالمساهمين بالموقع.',post:'مساحة منشورات إيهاب القادمة في الساحة.'},
 {name:'أبو مهند',role:'عضو معتمد في الساحة',initials:'أ م',bio:'مساهم وعضو في ساحة الحوار الخاصة بالمساهمين بالموقع.',post:'مساحة منشورات أبي مهند القادمة في الساحة.'}];
-document.getElementById('members').innerHTML=members.map(function(m){
+try{localStorage.setItem('arenaMember','1')}catch(e){} var ownName='محمد فادي الحفار';try{ownName=localStorage.getItem('sahatiMember')||ownName}catch(e){} if(!members.some(function(m){return m.name===ownName}))ownName='محمد فادي الحفار'; document.getElementById('members').innerHTML=members.filter(function(m){return m.name===ownName}).map(function(m){
 var pic=m.photo?'<img src="'+m.photo+'" alt="'+m.name+'">':'<div class="initials" aria-hidden="true">'+m.initials+'</div>';
 return '<article class="member">'+pic+'<h2>'+m.name+'</h2><div class="role">'+m.role+'</div><p class="bio">'+m.bio+'</p><div class="post">'+m.post+'</div><div class="actions">'
 +'<button type="button" onclick="openWrite()">✍️ كتابة</button>'
 +'<button type="button" class="alt" onclick="openSession(\'صوتية\')">🎙️ صوت</button>'
 +'<button type="button" class="alt" onclick="openSession(\'مرئية\')">🎥 فيديو</button>'
-+'<a href="arena.html">✉️ دعوة الأعضاء</a></div></article>'}).join('');
++'<a href="arena.html">✉️ دعوة الأعضاء</a></div></article>'}).join('')+'<div class="note" style="grid-column:1/-1;text-align:center">أعضاء الساحة الذين يمكنك دعوتهم إلى الجلسة: <b>'+members.filter(function(m){return m.name!==ownName}).map(function(m){return m.name}).join('، ')+'</b></div>';
 function showPanel(id){['write-panel','session-panel'].forEach(function(p){document.getElementById(p).classList.toggle('open',p===id)});document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'})}
 function openWrite(){showPanel('write-panel')}
 function openSession(kind){document.getElementById('session-type').value='جلسة '+kind;document.getElementById('session-title').textContent=(kind==='صوتية'?'🎙️':'🎥')+' طلب جلسة '+kind+' في الساحة';showPanel('session-panel')}
