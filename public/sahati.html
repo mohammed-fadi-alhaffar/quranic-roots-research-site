@@ -25,15 +25,15 @@
 .panel .send{margin-top:1.1rem;width:100%;padding:1rem;border:0;border-radius:999px;background:#1a7f4b;color:#fff;font-weight:900;font-size:1.25rem;cursor:pointer;font-family:inherit}
 .success{display:none;background:#14532d;border:2px solid #4ade80;border-radius:16px;padding:1.2rem;text-align:center;font-size:1.3rem;font-weight:800;line-height:2;margin-top:1.4rem}
 .success.show{display:block}
-</style></head><body>
+.sahati{background:linear-gradient(180deg,#0b6b3a,#064e2a);max-width:760px;border-radius:28px} .sahati h1{color:#fff;font-size:2.8rem}.sahati .subtitle{text-align:center;color:#e8c766;font-size:1.5rem;font-weight:900;margin:.2rem 0} .members{grid-template-columns:1fr;max-width:560px;margin:1.2rem auto 0} .member{background:transparent;border:0;padding:.6rem} .member img,.member .initials{width:170px;height:170px;border:5px solid #c9a227;box-shadow:0 0 0 4px rgba(232,199,102,.35)} .member h2{font-size:2rem}.tabs{color:#f7f1da;font-weight:800;font-size:1.15rem;margin:.8rem 0} .member .post{background:#fff8e6;color:#17301f;border-radius:18px;text-align:right} .actions{grid-template-columns:repeat(3,1fr);justify-items:center;gap:.8rem} .actions button{width:104px;height:104px;border-radius:50%;font-size:1.15rem;padding:.4rem} .actions a{grid-column:1/-1;border-radius:999px;padding:1rem;font-size:1.2rem} .panel{background:#fff8e6;color:#17301f;border-radius:20px}.panel h2{color:#064e2a;text-align:center} @media(max-width:560px){.actions button{width:92px;height:92px}.member img,.member .initials{width:150px;height:150px}} </style></head><body>
 <header><div class="topbar"><div class="brand"><a class="brand-text" href="index.html">المنهج الكوني القرآني</a></div></div></header>
 <main><a class="back-link" href="arena.html">← العودة إلى ساحة الحوار</a>
-<section class="sahati"><h1>🎙️ ساحتي</h1>
+<section class="sahati"><h1>ساحة الحوار</h1><p class="subtitle">صفحتك الخاصة بين المقبولين</p>
 <p class="lead">مكانك الخاص إن كنت عضوًا معتمدًا في ساحة الحوار. هنا تجد بطاقتك وحدك، وتكتب، وتطلب جلسة صوتية أو مرئية، وتدعو الأعضاء — وكل ذلك هنا داخل الصفحة، دون فتح أي تطبيق بريد. روابط الجلسات لا تُنشر هنا أبدًا؛ تصلك على بريدك قبل الجلسة وتدخل بموافقة المضيف.</p>
 <div class="success" id="success-box" role="status"></div>
 <div class="members" id="members"></div>
 <section class="panel" id="write-panel" aria-label="كتابة منشور في ساحتي">
-<h2>✍️ كتابة منشور في ساحتي</h2>
+<h2>اكتب منشورك وشاركه مع الأعضاء المقبولين</h2>
 <p>اكتب منشورك واضغط «نشر» فيظهر فورًا على صفحتك في ساحتك. تصل نسخة إلى محمد ونورا للإشراف بعد النشر. لا حاجة لكتابة اسمك أو بريدك من جديد.</p>
 <form method="POST" action="https://formsubmit.co/8c275967c12ba9d380f6a86345b89500">
 <input type="hidden" name="_subject" value="منشور في ساحتي">
@@ -69,11 +69,11 @@ var members=[
 {name:'أبو مهند',role:'عضو معتمد في الساحة',initials:'أ م',bio:'مساهم وعضو في ساحة الحوار الخاصة بالمساهمين بالموقع.',post:'مساحة منشورات أبي مهند القادمة في الساحة.'}];
 try{localStorage.setItem('arenaMember','1')}catch(e){} var ownName='محمد فادي الحفار';try{ownName=localStorage.getItem('sahatiMember')||ownName}catch(e){} if(!members.some(function(m){return m.name===ownName}))ownName='محمد فادي الحفار'; document.getElementById('members').innerHTML=members.filter(function(m){return m.name===ownName}).map(function(m){
 var pic=m.photo?'<img src="'+m.photo+'" alt="'+m.name+'">':'<div class="initials" aria-hidden="true">'+m.initials+'</div>';
-return '<article class="member">'+pic+'<h2>'+m.name+'</h2><div class="role">'+m.role+'</div><p class="bio">'+m.bio+'</p><div class="post">'+m.post+'</div><div class="actions">'
+return '<article class="member">'+pic+'<h2>'+m.name+'</h2><div class="role">'+m.role+'</div><div class="tabs">صورتك &nbsp;-&nbsp; نبذة عنك &nbsp;-&nbsp; منشوراتك</div><p class="bio">'+m.bio+'</p><div class="post">'+m.post+'</div><div class="actions">'
 +'<button type="button" onclick="openWrite()">✍️ كتابة</button>'
 +'<button type="button" class="alt" onclick="openSession(\'صوتية\')">🎙️ صوت</button>'
 +'<button type="button" class="alt" onclick="openSession(\'مرئية\')">🎥 فيديو</button>'
-+'<a href="arena.html">✉️ دعوة الأعضاء</a></div></article>'}).join('')+'<div class="note" style="grid-column:1/-1;text-align:center">أعضاء الساحة الذين يمكنك دعوتهم إلى الجلسة: <b>'+members.filter(function(m){return m.name!==ownName}).map(function(m){return m.name}).join('، ')+'</b></div>';
++'<a href="arena.html">ادعُ الأعضاء الموجودين للقاء صوتي أو مرئي خاص</a></div></article>'}).join('')+'<div class="note" style="grid-column:1/-1;text-align:center">أعضاء الساحة الذين يمكنك دعوتهم إلى الجلسة: <b>'+members.filter(function(m){return m.name!==ownName}).map(function(m){return m.name}).join('، ')+'</b></div>';
 function showPanel(id){['write-panel','session-panel'].forEach(function(p){document.getElementById(p).classList.toggle('open',p===id)});document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'})}
 function openWrite(){showPanel('write-panel')}
 function openSession(kind){document.getElementById('session-type').value='جلسة '+kind;document.getElementById('session-title').textContent=(kind==='صوتية'?'🎙️':'🎥')+' طلب جلسة '+kind+' في الساحة';showPanel('session-panel')}
