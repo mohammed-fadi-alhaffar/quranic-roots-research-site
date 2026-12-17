@@ -76,16 +76,16 @@
 <label for="arena-email">البريد الإلكتروني</label>
 <input id="arena-email" style="color:#111!important;-webkit-text-fill-color:#111!important;background:#fff!important;opacity:1;font-size:1.15rem" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="name@example.com">
 <label for="arena-bio">نبذة قصيرة عنك</label>
-<textarea id="arena-bio" style="color:#111!important;-webkit-text-fill-color:#111!important;background:#fff!important;opacity:1;font-size:1.15rem" name="bio" required minlength="20" maxlength="1000" placeholder="عرّف بنفسك باختصار: اهتماماتك ومساهماتك إن وجدت"></textarea>
+<textarea id="arena-bio" style="color:#111!important;-webkit-text-fill-color:#111!important;background:#fff!important;opacity:1;font-size:1.15rem" name="bio" required minlength="2" maxlength="1000" placeholder="عرّف بنفسك باختصار: اهتماماتك ومساهماتك إن وجدت"></textarea>
 <label for="arena-interest">لماذا تريد الانضمام إلى الساحة؟</label>
-<textarea id="arena-interest" style="color:#111!important;-webkit-text-fill-color:#111!important;background:#fff!important;opacity:1;font-size:1.15rem" name="interest" required minlength="10" maxlength="500" placeholder="ما الذي تأمل أن تشارك به أو تستفيده من الحوار؟"></textarea>
+<textarea id="arena-interest" style="color:#111!important;-webkit-text-fill-color:#111!important;background:#fff!important;opacity:1;font-size:1.15rem" name="interest" required minlength="2" maxlength="500" placeholder="ما الذي تأمل أن تشارك به أو تستفيده من الحوار؟"></textarea>
 <label for="arena-topic">موضوع تقترح مناقشته</label>
 <input id="arena-topic" style="color:#111!important;-webkit-text-fill-color:#111!important;background:#fff!important;opacity:1;font-size:1.15rem" name="topic" type="text" required minlength="3" maxlength="200" placeholder="موضوع أو سؤال تقترحه لأولى الجلسات">
 <label class="arena-consent" for="arena-consent">
 <input id="arena-consent" name="consent" type="checkbox" value="أوافق" required>
 أوافق على أن يطّلع محمد ونورا على هذا الطلب للمراجعة اليدوية، وأن يتواصلا معي على بريدي بشأن الاعتماد ورابط الجلسة، وفق <a href="privacy.html">سياسة الخصوصية</a>.
 </label>
-<button type="submit">إرسال طلب الانضمام</button>
+<button type="submit" id="arena-submit">إرسال طلب الانضمام</button><p class="arena-note">بعد الضغط انتظر حتى دقيقة ولا تغلق الصفحة؛ ستظهر رسالة «وصل طلبك بنجاح». تأكد من تعبئة كل الحقول وتفعيل مربع الموافقة. إن لم يعمل الإرسال، راسلنا مباشرة على <a href="mailto:quran.roots@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%A7%D9%86%D8%B6%D9%85%D8%A7%D9%85%20%D8%B3%D8%A7%D8%AD%D8%A9%20%D8%A7%D9%84%D8%AD%D9%88%D8%A7%D8%B1">quran.roots@gmail.com</a> بموضوع «طلب انضمام ساحة الحوار».</p><script>document.querySelector('.arena-form').addEventListener('submit',function(){var b=document.getElementById('arena-submit');b.disabled=true;b.textContent='جارٍ الإرسال… انتظر من فضلك';});</script>
 <p id="arena-form-note" class="arena-note">يصل الطلب إلى بريد الموقع quran.roots@gmail.com فقط عبر خدمة FormSubmit التي تنقل البريد؛ لا يُنشر طلبك ولا اسمك في أي قائمة عامة. لا ترسل كلمات مرور أو وثائق أو بيانات حساسة.</p>
 </form>
 </section>
