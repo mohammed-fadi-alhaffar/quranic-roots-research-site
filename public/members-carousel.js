@@ -5,7 +5,7 @@
   'use strict';
   var list = document.getElementById('members-public-list');
   if (!list) return;
-  var feed = document.getElementById('members-public-feed');  var isEn = false;  try { isEn = localStorage.getItem('lang') === 'en' || /[?&]lang=en\b/.test(location.search); } catch (e) {}
+  var feed = document.getElementById('members-public-feed');  var isEn = false;  try { var q = location.search.match(/[?&]lang=([a-z]+)/); isEn = q ? q[1] === 'en' : localStorage.getItem('lang') === 'en'; } catch (e) {}
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
