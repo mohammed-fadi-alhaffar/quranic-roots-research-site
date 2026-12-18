@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   var FORM_ENDPOINT = 'https://formsubmit.co/8c275967c12ba9d380f6a86345b89500';
+  var NAMES = ['لين', 'إيهاب عمر', 'إيهاب', 'أبو مهند', 'فوزان', 'محمد فادي الحفار'];
 
   function injectStyle() {
     if (document.getElementById('sahati-members-style')) return;
@@ -13,37 +14,90 @@
     style.id = 'sahati-members-style';
     style.textContent =
       '.sahati,.sahati *{box-sizing:border-box}' +
-      '.sahati{max-width:min(760px,100%)!important}' +
-      '.members{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.8rem!important;width:100%;max-width:100%;overflow:visible!important;margin-inline:auto}' +
-      '.member{min-width:0!important;width:100%!important;max-width:100%!important;overflow:hidden}' +
-      '.member img{object-fit:cover}' +
       '.sahati-photo-note{margin:.6rem auto 1rem;padding:.7rem .9rem;border:1px solid #d8bd7a;border-radius:14px;background:#fff8e6;color:#4c3d12;line-height:1.9;text-align:center}' +
       '#sahati-photo-status{margin:.6rem auto;line-height:1.9;text-align:center}' +
-      '@media(max-width:640px){.sahati{padding-inline:.75rem!important}' +
-      '.members{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.65rem!important}' +
-      '.member{padding:.8rem .45rem!important}' +
-      '.member img,.member .initials{width:min(120px,34vw)!important;height:min(120px,34vw)!important}' +
-      '.member .actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}' +
-      '.member .actions button,.member .actions a{width:100%!important;min-width:0!important;padding-inline:.25rem!important}}' +
-      '@media(max-width:340px){.members{grid-template-columns:minmax(0,1fr)!important}}';
+      '.sahati-member-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;margin:0 auto}';
     document.head.appendChild(style);
   }
 
   function simplifyPresence() {
-    document.querySelectorAll('p').forEach(function (p) {
-      if (p.textContent.indexOf('خادم حضور') !== -1) {
-        p.textContent = '🟢 أنت هنا الآن. حضور البقية يظهر عند دخولهم البث المباشر.';
+    document.querySelectorAll('p,div').forEach(function (el) {
+      if (el.children.length === 0 && el.textContent.indexOf('خادم حضور') !== -1) {
+        el.textContent = '🟢 أنت هنا الآن. حضور البقية يظهر عند دخولهم البث المباشر.';
       }
     });
   }
 
+  function nameLeaves() {
+    return Array.prototype.slice.call(document.querySelectorAll('div,span,p,strong'))
+      .filter(function (el) {
+        return el.children.length === 0 && NAMES.indexOf(el.textContent.trim()) !== -1;
+      });
+  }
+
+  function cardFor(leaf, leaves) {
+    var card = leaf.parentNode;
+    while (card && card.parentNode && card.parentNode !== document.body) {
+      var parent = card.parentNode;
+      var others = leaves.filter(function (other) {
+        return other !== leaf && parent.contains(other);
+      });
+      if (others.length) break;
+      card = parent;
+    }
+    return card;
+  }
+
+  function compactCards() {
+    var leaves = nameLeaves();
+    var cards = [];
+    leaves.forEach(function (leaf) {
+      var card = cardFor(leaf, leaves);
+      if (card && cards.indexOf(card) === -1) {
+        card.setAttribute('data-sahati-member-name', leaf.textContent.trim());
+        cards.push(card);
+      }
+    });
+    return cards;
+  }
+
+  function membersBox() {
+    var cards = compactCards();
+    return cards.length ? cards[0].parentNode : null;
+  }
+
+  function layoutCards() {
+    var box = membersBox();
+    if (!box) return;
+    box.style.setProperty('display', 'grid', 'important');
+    box.style.setProperty('grid-template-columns',
+      window.innerWidth <= 640 ? 'repeat(2,minmax(0,1fr))' : 'repeat(3,minmax(0,1fr))', 'important');
+    box.style.setProperty('gap', '.8rem', 'important');
+    box.style.setProperty('width', '100%', 'important');
+    box.style.setProperty('max-width', '100%', 'important');
+    box.style.setProperty('overflow', 'visible', 'important');
+    box.style.setProperty('box-sizing', 'border-box', 'important');
+    if (box.parentNode) {
+      box.parentNode.style.setProperty('overflow-x', 'visible', 'important');
+      box.parentNode.style.setProperty('max-width', '100%', 'important');
+    }
+    compactCards().forEach(function (card) {
+      card.style.setProperty('min-width', '0', 'important');
+      card.style.setProperty('width', 'auto', 'important');
+      card.style.setProperty('max-width', '100%', 'important');
+      card.style.setProperty('box-sizing', 'border-box', 'important');
+    });
+    var note = document.querySelector('.sahati-photo-note');
+    if (note && box.parentNode) box.parentNode.insertBefore(note, box);
+  }
+
   function addPhotoNote() {
-    var members = membersBox();
-    if (!members || document.querySelector('.sahati-photo-note')) return;
+    var box = membersBox();
+    if (!box || document.querySelector('.sahati-photo-note')) return;
     var note = document.createElement('p');
     note.className = 'sahati-photo-note';
     note.textContent = '📷 صورتك تظهر لك فوراً، وتصل نسخة منها إلى محمد ونورا للمراجعة؛ بعد اعتمادها تظهر في بطاقتك عند الجميع على كل الأجهزة. حتى الاعتماد يظهر الحرف الأول من الاسم.';
-    members.parentNode.insertBefore(note, members);
+    box.parentNode.insertBefore(note, box);
   }
 
   function ownName() {
@@ -53,94 +107,80 @@
     } catch (e) { return ''; }
   }
 
-  function cardName(card) {
-    var h = card.querySelector('h2,h3');
-    return h ? h.textContent.trim() : '';
-  }
-
-  function matches(card, member) {
-    var name = cardName(card);
+  function cardMatches(card, member) {
+    var name = card.getAttribute('data-sahati-member-name') || '';
     return name === member.name || name.indexOf(member.name + ' ') === 0 ||
-      member.name.indexOf(name + ' ') === 0;
+      member.name.indexOf(name + ' ') === 0 ||
+      (card.textContent || '').indexOf(member.name) !== -1;
   }
 
   function applyApprovedPhoto(card, member) {
     if (!member.photo) return;
     var img = card.querySelector('img');
-    var isOwn = ownName() && matches(card, { name: ownName() });
+    var isOwn = ownName() && cardMatches(card, { name: ownName() });
     if (img && isOwn && /^data:/.test(img.getAttribute('src') || '')) return;
-    if (img) {
-      img.src = member.photo;
-      img.alt = 'صورة ' + member.name;
-      return;
-    }
+    if (img) { img.src = member.photo; img.alt = 'صورة ' + member.name; return; }
     var photo = document.createElement('img');
     photo.src = member.photo;
     photo.alt = 'صورة ' + member.name;
     photo.loading = 'lazy';
-    var initials = card.querySelector('.initials,.avatar,.member-initials');
-    if (initials) initials.replaceWith(photo);
+    photo.className = 'sahati-member-photo';
+    var leaves = Array.prototype.slice.call(card.querySelectorAll('div,span,p,strong'))
+      .filter(function (el) { return el.children.length === 0; });
+    var initial = leaves.filter(function (el) {
+      return el.textContent.trim().length <= 3 &&
+        NAMES.indexOf(el.textContent.trim()) === -1;
+    })[0];
+    if (initial) initial.replaceWith(photo);
     else card.insertBefore(photo, card.firstChild);
   }
 
-  function createCard(member) {
-    var card = document.createElement('article');
-    card.className = 'member';
-    card.setAttribute('data-member-slug', member.slug || '');
+  function createCard(member, box) {
+    var card = document.createElement('div');
+    card.setAttribute('data-sahati-member-name', member.name);
+    card.style.cssText = 'border:1px solid #d8bd7a;border-radius:18px;padding:1rem .5rem;text-align:center;background:rgba(255,255,255,.55);min-width:0;box-sizing:border-box';
     if (member.photo) {
       var img = document.createElement('img');
-      img.src = member.photo;
-      img.alt = 'صورة ' + member.name;
-      img.loading = 'lazy';
+      img.src = member.photo; img.alt = 'صورة ' + member.name;
+      img.className = 'sahati-member-photo';
       card.appendChild(img);
     } else {
-      var initials = document.createElement('div');
-      initials.className = 'initials';
-      initials.textContent = member.initials || member.name.charAt(0);
-      initials.setAttribute('aria-label', member.name);
-      card.appendChild(initials);
+      var initial = document.createElement('div');
+      initial.textContent = member.initials || member.name.charAt(0);
+      initial.style.cssText = 'width:72px;height:72px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:#14532d;color:#f5d67b;font-size:1.8rem;font-weight:700';
+      card.appendChild(initial);
     }
-    var h = document.createElement('h2');
-    h.textContent = member.name;
-    card.appendChild(h);
-    if (member.role) {
-      var role = document.createElement('p');
-      role.textContent = member.role;
-      card.appendChild(role);
-    }
-    if (member.bio) {
-      var bio = document.createElement('p');
-      bio.textContent = member.bio;
-      card.appendChild(bio);
-    }
-    var presence = document.createElement('p');
+    var name = document.createElement('div');
+    name.textContent = member.name;
+    name.style.cssText = 'font-weight:800;margin-top:.5rem';
+    card.appendChild(name);
+    var role = document.createElement('div');
+    role.textContent = member.role || 'عضو معتمد';
+    card.appendChild(role);
+    var presence = document.createElement('div');
     presence.textContent = '⚪ الحضور يظهر في البث المباشر';
     card.appendChild(presence);
-    return card;
+    box.insertBefore(card, box.firstChild);
   }
 
   function loadApprovedMembers() {
-    var container = membersBox();
-    if (!container) return;
-    fetch('members-feed.json?v=20261218a', { cache: 'no-store' })
+    var box = membersBox();
+    if (!box) return;
+    fetch('members-feed.json?v=20261218c', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         var members = (data && data.members) || [];
         var missing = [];
         members.forEach(function (member) {
           if (!member.name) return;
-          var cards = memberCards(container);
-          var card = cards.filter(function (c) { return matches(c, member); })[0];
-          if (card) {
-            card.setAttribute('data-member-slug', member.slug || '');
-            applyApprovedPhoto(card, member);
-          } else {
-            missing.push(member);
-          }
+          var cards = compactCards().filter(function (c) { return cardMatches(c, member); });
+          var articles = Array.prototype.slice.call(document.querySelectorAll('article.member'))
+            .filter(function (c) { return (c.textContent || '').indexOf(member.name) !== -1; });
+          cards.concat(articles).forEach(function (card) { applyApprovedPhoto(card, member); });
+          if (!cards.length) missing.push(member);
         });
-        missing.reverse().forEach(function (member) {
-          container.insertBefore(createCard(member), container.firstChild);
-        });
+        missing.reverse().forEach(function (member) { createCard(member, box); });
+        layoutCards();
       })
       .catch(function () { /* تبقى البطاقات والحروف كما هي عند تعذر التحميل */ });
   }
@@ -152,7 +192,7 @@
       status.id = 'sahati-photo-status';
       status.setAttribute('role', 'status');
       var input = document.getElementById('photo-input');
-      var anchor = input && input.parentNode ? input.parentNode : document.querySelector('.members');
+      var anchor = input && input.parentNode ? input.parentNode : membersBox();
       if (anchor) anchor.appendChild(status);
     }
     status.textContent = text;
@@ -170,9 +210,8 @@
           canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           URL.revokeObjectURL(url);
-          if (canvas.toBlob) {
-            canvas.toBlob(function (blob) { resolve(blob || file); }, 'image/jpeg', 0.85);
-          } else resolve(file);
+          if (canvas.toBlob) canvas.toBlob(function (blob) { resolve(blob || file); }, 'image/jpeg', 0.85);
+          else resolve(file);
         } catch (e) { URL.revokeObjectURL(url); resolve(file); }
       };
       img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
@@ -208,10 +247,13 @@
     });
   }
 
-  function memberCards(box){return Array.prototype.slice.call(box?box.children:[]).filter(function(c){return c.querySelector&&c.querySelector('h2,h3');});} function membersBox(){var names=['لين','إيهاب','أبو مهند','فوزان','محمد'];var found=null;document.querySelectorAll('h2,h3').forEach(function(h){var t=h.textContent.trim();if(!found&&names.some(function(n){return t===n||t.indexOf(n+' ')===0;})){var c=h.closest('article,li,div');if(c&&c.parentNode)found=c.parentNode;}});var m=document.querySelector('.members');return m||found;} function layoutCards(){var box=membersBox();if(!box)return;box.style.setProperty('display','grid','important');box.style.setProperty('grid-template-columns',window.innerWidth<=640?'repeat(2,minmax(0,1fr))':'repeat(3,minmax(0,1fr))','important');box.style.setProperty('gap','.8rem','important');box.style.setProperty('width','100%','important');box.style.setProperty('max-width','100%','important');box.style.setProperty('overflow','visible','important');box.style.setProperty('box-sizing','border-box','important');if(box.parentNode){box.parentNode.style.setProperty('overflow-x','visible','important');box.parentNode.style.setProperty('max-width','100%','important');}memberCards(box).forEach(function(c){c.style.setProperty('min-width','0','important');c.style.setProperty('width','auto','important');c.style.setProperty('max-width','100%','important');c.style.setProperty('box-sizing','border-box','important');});var note=document.querySelector('.sahati-photo-note');if(note&&box.parentNode)box.parentNode.insertBefore(note,box);} function init() { layoutCards(); window.addEventListener('resize',layoutCards); setTimeout(layoutCards,900);
+  function init() {
     injectStyle();
     simplifyPresence();
     addPhotoNote();
+    layoutCards();
+    window.addEventListener('resize', layoutCards);
+    setTimeout(function () { simplifyPresence(); addPhotoNote(); layoutCards(); }, 900);
     loadApprovedMembers();
     watchPhotoInput();
   }
