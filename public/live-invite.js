@@ -1,5 +1,5 @@
 /* دعوة الأعضاء إلى البث المباشر في ساحتي + مقياس صوت المضيف.
-   القناة الفورية: MQTT عبر WebSocket، لأن ntfy.sh يمنع النشر من صفحات ويب أخرى (403/CORS) فكان الإرسال يفشل صامتاً؛ يبقى اشتراك ntfy احتياطاً للاستقبال فقط.
+   القناة الفورية الدائمة: Firebase Realtime Database الخاصة بالموقع (نشر REST + اشتراك SSE)، بلا مفاتيح تجريبية ولا وسطاء عامة. كان الإرسال يفشل صامتاً؛ النشر ينتظر تأكيد قاعدة البيانات، والاستقبال ببث SSE مع استرجاع دوري حتى لا يضيع تأكيد الوصول.
    إصلاح 2026-12-18: المطابقة بمعرّف العضو الثابت (slug) لا بالاسم المعروض حرفياً.
    «إيهاب عمر» و«إيهاب عيسى» و«ايهاب عيسى» و«إيهاب» كلها عضو واحد معرّفه ehab،
    لأن الاسم المسجّل في ساحتي قد يختلف عن اسم واتساب أو عن قائمة المضيف.
@@ -19,8 +19,8 @@ var DEFS = [
   { id: 'abu-mohannad', label: 'أبو مهند', aliases: ['أبو مهند', 'ابو مهند', 'abu-mohannad'] },
   { id: 'fawzan', label: 'فوزان', aliases: ['فوزان', 'فوران', 'fawzan'] }
 ];
-var TOPIC = 'sahati-live-invite-7Pm2Nv9Rt5Wy3';
-var BASE = 'https://ntfy.sh/' + TOPIC;
+var DB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app'; var LIVE_PATH = 'sahatiLive';
+var seenMsg = {}, esMsg = null, esPresence = null, replayTimer = 0, cleanupAt = 0;
 var seen = {}, presence = {}, accepted = {}, statusEl = {}, dotEl = {};
 var acked = {}, ackTimers = {};
 var panel = null, meter = null, micStream = null, micCtx = null, micRaf = 0;
@@ -85,14 +85,7 @@ function myId() {
 }
 function myDisplayName() { return sessionGet('sahatiInviteName') || myName() || labelFor(myId()); }
 function isHost() { return myId() === HOST_ID; }
-/* قناة النشر الفعلية: MQTT عبر WebSocket على وسيط عام، لأن ntfy.sh يمنع النشر من صفحات ويب أخرى (403/CORS) فيصل الاشتراك ولا يخرج الإرسال. يبقى اشتراك ntfy احتياطاً للاستقبال فقط. */ var BROKERS = ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt']; var mqttWs = null, mqttReady = false, mqttBroker = 0, mqttBuf = new Uint8Array(0), mqttPingTimer = null, mqttPacketId = 1; function mqttEncLen(n) { var out = []; do { var b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; out.push(b); } while (n > 0); return out; } function mqttStr(s) { var e = new TextEncoder().encode(s); return [e.length >> 8, e.length & 255].concat(Array.from(e)); } function mqttPacket(type, body) { return new Uint8Array([type].concat(mqttEncLen(body.length)).concat(body)); } function mqttSend(bytes) { if (mqttWs && mqttWs.readyState === 1) mqttWs.send(bytes); } function mqttPublish(obj) { return new Promise(function (resolve, reject) { if (!mqttReady) { reject(new Error('قناة الدعوات غير متصلة بعد — انتظر المؤشر الأخضر')); return; } try { var payload = Array.from(new TextEncoder().encode(JSON.stringify(obj))); mqttSend(mqttPacket(obj.t === 'invite' ? 0x31 : 0x30, mqttStr(TOPIC).concat(payload))); resolve(true); } catch (e) { reject(e); } }); } function mqttHandlePacket(type, body) { var kind = type >> 4; if (kind === 2) { mqttPacketId++; mqttSend(mqttPacket(0x82, [mqttPacketId >> 8, mqttPacketId & 255].concat(mqttStr(TOPIC)).concat([0]))); } else if (kind === 9) { mqttReady = true; pnReady = true; connOpen = true; refreshIndicator(); pingPresence(true); } else if (kind === 3) { var tlen = (body[0] << 8) | body[1]; var start = 2 + tlen; var qos = (type >> 1) & 3; if (qos > 0) start += 2; try { onMessage(JSON.parse(new TextDecoder().decode(body.slice(start)))); } catch (e) {} } } function mqttOnData(data) { var chunk = new Uint8Array(data); var buf = new Uint8Array(mqttBuf.length + chunk.length); buf.set(mqttBuf); buf.set(chunk, mqttBuf.length); mqttBuf = buf; while (mqttBuf.length >= 2) { var mult = 1, len = 0, idx = 1, digit; do { if (idx >= mqttBuf.length) return; digit = mqttBuf[idx++]; len += (digit & 127) * mult; mult *= 128; } while (digit & 128); if (mqttBuf.length < idx + len) return; var type = mqttBuf[0]; var body = mqttBuf.slice(idx, idx + len); mqttBuf = mqttBuf.slice(idx + len); mqttHandlePacket(type, body); } } function mqttConnect() { try { mqttWs = new WebSocket(BROKERS[mqttBroker % BROKERS.length], ['mqtt']); } catch (e) { mqttBroker++; setTimeout(mqttConnect, 3000); return; } mqttWs.binaryType = 'arraybuffer'; var mqttDeadline = setTimeout(function () { if (!mqttReady) { try { mqttWs.close(); } catch (e) {} } }, 7000); mqttWs.addEventListener('close', function () { clearTimeout(mqttDeadline); }); mqttWs.onopen = function () { var cid = 'sahati-' + (myId() || 'guest') + '-' + Math.random().toString(36).slice(2, 10); var body = mqttStr('MQTT').concat([4, 2, 0, 60]).concat(mqttStr(cid)); mqttSend(mqttPacket(0x10, body)); if (mqttPingTimer) clearInterval(mqttPingTimer); mqttPingTimer = setInterval(function () { mqttSend(new Uint8Array([0xc0, 0])); }, 25000); }; mqttWs.onmessage = function (ev) { mqttOnData(ev.data); }; mqttWs.onerror = function () { try { mqttWs.close(); } catch (e) {} }; mqttWs.onclose = function () { var wasReady = mqttReady; mqttReady = false; connOpen = pnReady; refreshIndicator(); if (mqttPingTimer) clearInterval(mqttPingTimer); if (!wasReady) mqttBroker++; setTimeout(mqttConnect, 3000); }; } function publish(obj) {
-  obj.ts = Date.now();
-  return pubnubPublish(obj).catch(function () { return mqttPublish(obj); }).then(function (r) {
-    if (r !== true) throw new Error('قناة الدعوات');
-    return r;
-  });
-}
-/* قناة HTTPS فورية احتياطية/أساسية عند حجب WebSocket: PubNub بمفاتيح تجريبية عامة مؤقتاً حتى يُنشر عامل Cloudflare الخاص أو مفاتيح PubNub خاصة. النشر والاشتراك الطويل عبر HTTPS ويعملان من GitHub Pages. */ var pnUuid = 'sahati-' + Math.random().toString(36).slice(2, 12), pnReady = false; function pubnubPublish(obj) { var url = 'https://ps.pndsn.com/publish/demo/demo/0/' + TOPIC + '/0/' + encodeURIComponent(JSON.stringify(obj)) + '?uuid=' + pnUuid + '&store=0'; return fetch(url).then(function (r) { if (!r.ok) throw new Error('قناة الدعوات ' + r.status); return true; }); } function pubnubSubscribe(tt, tr) { var url = 'https://ps.pndsn.com/v2/subscribe/demo/' + TOPIC + '/0?tt=' + (tt || 0) + '&tr=' + (tr || 0) + '&uuid=' + pnUuid; fetch(url).then(function (r) { if (!r.ok) throw new Error('subscribe ' + r.status); return r.json(); }).then(function (data) { pnReady = true; connOpen = true; refreshIndicator(); pingPresence(true); var nextTt = data && data.t ? data.t.t : tt; var nextTr = data && data.t ? data.t.r : tr; if (data && data.m) data.m.forEach(function (m) { if (m && m.d) onMessage(m.d); }); setTimeout(function () { pubnubSubscribe(nextTt, nextTr); }, 50); }).catch(function () { setTimeout(function () { pubnubSubscribe(tt, tr); }, 4000); }); } function publishQuiet(obj) { return publish(obj).catch(function () {}); }
+/* قناة النشر الفعلية: MQTT عبر WebSocket على وسيط عام، لأن ntfy.sh يمنع النشر من صفحات ويب أخرى (403/CORS) فيصل الاشتراك ولا يخرج الإرسال. يبقى اشتراك ntfy احتياطاً للاستقبال فقط. */ /* قناة النشر والاشتراك: Firebase Realtime Database الخاصة بالموقع. */ function dbUrl(p) { return DB + '/' + LIVE_PATH + '/' + p + '.json'; } function msgKey(o) { return String(o.id || '').replace(/[^A-Za-z0-9_-]/g, '') + '-' + o.t; } function deliverMsg(m) { if (!m || !m.t) return; var age = Date.now() - (m.ts || 0); if (m.t === 'presence' || m.t === 'ping') { if (age > 45000) return; } else if (age > 300000) return; var key = msgKey(m) + '-' + (m.fromId || ''); if (seenMsg[key]) return; seenMsg[key] = 1; onMessage(m); } function handleDbEvent(e) { try { var d = JSON.parse(e.data); if (!d || !d.data) return; if (d.path && d.path !== '/') { if (d.data.t) deliverMsg(d.data); } else { Object.keys(d.data).forEach(function (k) { deliverMsg(d.data[k]); }); } } catch (err) {} } function publish(obj) { obj.ts = Date.now(); if (!obj.id) obj.id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); var isPresence = obj.t === 'presence' || obj.t === 'ping'; var path = isPresence ? 'presence/' + encodeURIComponent(obj.fromId || 'unknown') : 'messages/' + msgKey(obj); seenMsg[msgKey(obj) + '-' + (obj.fromId || '')] = 1; return fetch(dbUrl(path), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) }).then(function (r) { if (!r.ok) throw new Error('live channel ' + r.status); connOpen = true; refreshIndicator(); return true; }); } function publishQuiet(obj) { return publish(obj).catch(function () {}); }
 function el(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; }
 function btn(text, bg, fn) { var b = el('button', 'background:' + bg + ';color:#fff;border:0;border-radius:999px;padding:.7rem 1.3rem;font:inherit;font-weight:900;cursor:pointer;margin:.25rem', text); b.type = 'button'; b.onclick = fn; return b; }
 function toast(text) { var t = el('div', 'position:fixed;bottom:1rem;inset-inline:1rem;z-index:99999;background:#123;color:#fff;padding:1rem;border-radius:14px;font-weight:900;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.35)', text); document.body.appendChild(t); setTimeout(function () { t.remove(); }, 6000); }
@@ -332,31 +325,7 @@ function onMessage(msg) {
     toast('❌ رفض ' + (msg.from || labelFor(fromId)) + ' الدعوة');
   }
 }
-function subscribe() {
-  try {
-    pubnubSubscribe(0, 0); mqttConnect(); var es = new EventSource(BASE + '/sse');
-    es.onopen = function () { refreshIndicator(); };
-    es.onerror = function () { refreshIndicator(); };
-    es.onmessage = function (e) { try { var outer = JSON.parse(e.data); if (outer.message) onMessage(JSON.parse(outer.message)); } catch (err) {} };
-  } catch (e) { connOpen = false; refreshIndicator(); }
-}
-/* إن فُتحت ساحتي بعد إرسال الدعوة بقليل، نسترجع دعوات آخر ٥ دقائق من ذاكرة ntfy */
-function replayMissed() {
-  try {
-    fetch(BASE + '/json?poll=1&since=5m').then(function (r) { return r.text(); }).then(function (txt) {
-      txt.split(String.fromCharCode(10)).forEach(function (line) {
-        if (!line.trim()) return;
-        try {
-          var outer = JSON.parse(line);
-          if (!outer.message) return;
-          var msg = JSON.parse(outer.message);
-          if (msg.t === 'invite') onMessage(msg);
-        } catch (e) {}
-      });
-    }).catch(function () {});
-  } catch (e) {}
-}
-applyUrlIdentity();
+function cleanupOld() { if (Date.now() - cleanupAt < 300000) return; cleanupAt = Date.now(); fetch(dbUrl('messages') + '?orderBy=%22ts%22&endAt=' + (Date.now() - 600000) + '&limitToFirst=50').then(function (r) { return r.ok ? r.json() : null; }).then(function (data) { if (!data) return; Object.keys(data).forEach(function (k) { fetch(dbUrl('messages/' + k), { method: 'DELETE' }).catch(function () {}); }); }).catch(function () {}); } function replayMissed() { fetch(dbUrl('messages') + '?orderBy=%22ts%22&startAt=' + (Date.now() - 300000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) { if (!data) return; Object.keys(data).sort(function (a, b) { return (data[a].ts || 0) - (data[b].ts || 0); }).forEach(function (k) { deliverMsg(data[k]); }); }).catch(function () {}); cleanupOld(); } function subscribe() { try { esMsg = new EventSource(dbUrl('messages')); esPresence = new EventSource(dbUrl('presence')); [esMsg, esPresence].forEach(function (es) { es.addEventListener('put', handleDbEvent); es.addEventListener('patch', handleDbEvent); es.onopen = function () { connOpen = true; refreshIndicator(); }; es.onerror = function () { connOpen = false; refreshIndicator(); }; }); } catch (e) { connOpen = false; refreshIndicator(); } replayMissed(); if (!replayTimer) replayTimer = setInterval(replayMissed, 5000); } applyUrlIdentity();
 refreshIndicator();
 subscribe();
 replayMissed();
