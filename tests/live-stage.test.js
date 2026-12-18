@@ -18,7 +18,7 @@ assert(!director.includes('showdirector'), 'director is not a performer');
 assert(!director.includes('autostart'), 'director does not autostart media');
 assert(live.includes('live-host-photo'), 'host photo stays behind the transparent scene');
 assert(live.includes('mohammed-fadi-alhaffar.jpg'), 'host photo file is used');
-assert(live.includes('live-push-frame'), 'camera push frame is visible on stage');
+assert(live.includes('live-push-frame') && live.includes('opacity:0;pointer-events:none'), 'camera push overlay is hidden on stage');
 assert(!live.includes('getUserMedia'), 'parent page must never compete for the camera');
 assert(live.includes('activateQueuedGuest'), 'director must activate queued guest');
 assert(live.includes('window.liveAdmitGuest = admitGuest'), 'admit must be exposed');
