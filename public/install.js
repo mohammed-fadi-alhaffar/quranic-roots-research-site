@@ -563,7 +563,7 @@ function isMember(){
  return false;
 }
 function add(){
- if(!isMember()||document.getElementById('my-page-link'))return;
+ if(!isMember()||document.getElementById("my-page-link")||document.querySelector('.nav-links a[href="sahati.html"]'))return;
  var donate=null;
  document.querySelectorAll('nav a[href*="donate.html"]').forEach(function(a){
   if(!donate&&!a.classList.contains('top-donate'))donate=a;
