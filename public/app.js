@@ -9097,7 +9097,7 @@ function safSectionHtml(k){return famHtml("أسرة صف — الأمر الكو
 // قيد قرار الباحث: قرب/قريب/قربان (في أسرة رب)، قرية/قرى، قرون/قرن،
 // قرين، قردة، قرح، قرض (في أسرة رض)، قرطاس/قراطيس، قريش، فقر/فقراء،
 // وقر، قروء، فاقرة، نقر، مقرنين، عبقري.
-function versesWithForms(forms){const set=new Set(forms);if(typeof QURAN_DATA==="undefined")return[];return QURAN_DATA.filter(v=>v[2].split(/\s+/).some(w=>set.has(stripWord(w)))).map(v=>({surah:SURAH_NAMES[v[0]]||"",surah_number:v[0],ayah:v[1],text:v[2]}));}
+function versesWithForms(forms){const set=new Set(forms);if(typeof QURAN_DATA==="undefined")return[];const strip=w=>w.replace(/[\u064B-\u0652\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي");return QURAN_DATA.filter(v=>v[2].split(/\s+/).some(w=>set.has(strip(w)))).map(v=>({surah:(typeof SURAH_NAMES!=="undefined"&&SURAH_NAMES[v[0]-1])||"",surah_number:v[0],ayah:v[1],text:v[2]}));}
 const QAR_LISTS=[
  {key:"iqrar",heading:"آيات اقر والإقرار",verses:VERSES_IQRAR,count:"الآيات: 18 آية موثّقة — 20 مرة. منها اقر باسم ربك في العلق 1 و3."},
  {key:"qarar",heading:"آيات القرار والمستقر وقرة عين",verses:VERSES_QARAR,count:"الآيات: 29 آية موثّقة — 29 مرة."},
