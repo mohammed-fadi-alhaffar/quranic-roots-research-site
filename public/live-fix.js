@@ -202,3 +202,24 @@ if(!layout()){
  var iv=setInterval(function(){tries++;if(layout()||tries>20)clearInterval(iv);},300);
 }
 })();
+/* 2026-12-18g: الكتابة والبث في الأعلى فعلاً، المنشورات أسفل، بلا وميض */
+(function(){
+if(window.__sahatiLayoutG)return;window.__sahatiLayoutG=1;
+function move(){
+ var main=document.querySelector('main.sahati')||document.querySelector('main');
+ if(!main)return false;
+ var actions=main.querySelector('.actions');
+ var write=document.getElementById('write-panel');
+ var live=document.getElementById('live-panel');
+ if(!actions||!write)return false;
+ var anchor=main.querySelector('.lead')||main.querySelector('h1');
+ var ref=anchor?anchor.nextSibling:main.firstChild;
+ [actions,write,live].forEach(function(el){if(el)main.insertBefore(el,ref);});
+ write.classList.add('open');
+ return true;
+}
+if(!move()){
+ var tries=0;
+ var iv=setInterval(function(){tries++;if(move()||tries>20)clearInterval(iv);},300);
+}
+})();
