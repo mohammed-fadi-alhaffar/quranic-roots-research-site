@@ -61,11 +61,11 @@
     var st = document.createElement('style');
     st.id = 'members-carousel-style';
     st.textContent = [
-      '.mc{position:relative}',
+      '.mc{position:relative}.mc *{box-sizing:border-box}',
       '.mc-viewport{overflow:hidden;border-radius:18px;background:#fff;color:#17301f;border:1px solid rgba(212,175,55,.35)}',
       '.mc-viewport:focus{outline:2px solid #d4af37;outline-offset:2px}',
       '.mc-track{display:flex;transition:transform .55s ease;will-change:transform}',
-      '.mc-slide{flex:0 0 100%;min-width:0}',
+      '.mc-slide{flex:0 0 100%;width:100%;min-width:0;margin:0;padding:0}',
       '.mc-imglink{display:block;position:relative;aspect-ratio:16/9;max-height:300px;overflow:hidden;background:linear-gradient(135deg,#14532d,#052e22 60%,#7c5a10)}',
       '.mc-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.2rem}',
       '.mc-imglink img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}',
