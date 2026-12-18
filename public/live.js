@@ -25,6 +25,12 @@
   var guestsEl = null;
   var chatLogEl = null;
   var micBtn = null;
+  var frontCamBtn = null;
+  var backCamBtn = null;
+  var facingMode = 'user';
+  var pushName = '';
+  var pushStreamId = '';
+  var pushQueued = false;
 
   function myName() {
     try { return localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || ''; }
@@ -69,6 +75,7 @@
     /* المضيف يسمع الضيوف من إطار director، فلا يكرر الصوت هنا. */
     if (streamId === HOST_STREAM) src += '&noaudio';
     if (videoOff()) src += '&novideo&audioonly';
+    else src += '&facing=' + facingMode;
     return src;
   }
   /* scene=0 يضيف تلقائياً المضيف وكل ضيف مقبول؛ لا تقييد ببث المضيف وحده. */ function sceneSrc() {
@@ -112,6 +119,9 @@
   }
 
   function addPush(stage, name, streamId, queued) {
+    pushName = name;
+    pushStreamId = streamId;
+    pushQueued = !!queued;
     /* إطار الكاميرا مرئي دائماً على الشاشة (صورة داخل صورة):
        إخفاؤه أو تصغيره إلى بكسل واحد يمنع كروم أندرويد من فتح
        الكاميرا رغم منح الإذن. */
@@ -135,7 +145,15 @@
     row.style.cssText = 'text-align:center;margin:.4rem 0';
     if (role !== 'viewer') {
       micBtn = btn('🎙️ الميكروفون يعمل', '#0b6e4f', toggleMic);
-      row.appendChild(micBtn); { var flipBtn = btn('🔄 تبديل الكاميرا (أمامية/خلفية)', '#1565c0', flipCamera); flipBtn.disabled = false; flipBtn.style.opacity = '1'; flipBtn.style.pointerEvents = 'auto'; flipBtn.style.cursor = 'pointer'; flipBtn.style.position = 'relative'; flipBtn.style.zIndex = '5'; flipBtn.id = 'live-flip-camera-btn'; row.appendChild(flipBtn); }
+      row.appendChild(micBtn); {
+      frontCamBtn = btn('📷 كاميرا أمامية', '#0b6e4f', function () { setFacingMode('user'); });
+      frontCamBtn.id = 'live-front-camera-btn';
+      row.appendChild(frontCamBtn);
+      backCamBtn = btn('📷 كاميرا خلفية', '#555', function () { setFacingMode('environment'); });
+      backCamBtn.id = 'live-back-camera-btn';
+      row.appendChild(backCamBtn);
+      updateFacingButtons();
+    }
     }
     row.appendChild(btn('إنهاء', '#b00020', endLive));
     box.appendChild(row);
@@ -184,7 +202,36 @@
     chatLogEl.scrollTop = chatLogEl.scrollHeight;
   }
 
-  var camIndex = 0; function flipCamera() { camIndex = camIndex === 1 ? 0 : 1; post(pushFrame, { flip: true }); post(pushFrame, { changeVideoDevice: camIndex }); var b = document.getElementById('live-flip-camera-btn'); if (b) b.disabled = false; } function toggleMic() {
+  function updateFacingButtons() {
+    [[frontCamBtn, 'user'], [backCamBtn, 'environment']].forEach(function (pair) {
+      var b = pair[0];
+      if (!b) return;
+      var active = facingMode === pair[1];
+      b.disabled = false;
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      b.style.background = active ? '#0b6e4f' : '#555';
+      b.style.boxShadow = active ? 'inset 0 0 0 3px #e8c766' : 'none';
+      b.style.opacity = active ? '1' : '.75';
+      b.style.pointerEvents = 'auto';
+      b.style.cursor = 'pointer';
+      b.style.position = 'relative';
+      b.style.zIndex = '5';
+    });
+  }
+  function setFacingMode(mode) {
+    if (mode !== 'user' && mode !== 'environment') return;
+    facingMode = mode;
+    updateFacingButtons();
+    if (!pushFrame || videoOff()) return;
+    setStatus(mode === 'user' ? 'جارٍ فتح الكاميرا الأمامية…' : 'جارٍ فتح الكاميرا الخلفية…');
+    pushFrame.onload = function () {
+      if (micOn) return;
+      [800, 2000].forEach(function (delay) {
+        setTimeout(function () { if (pushFrame && !micOn) post(pushFrame, { mic: false }); }, delay);
+      });
+    };
+    pushFrame.src = pushSrc(pushName, pushStreamId, pushQueued);
+  } function toggleMic() {
     micOn = !micOn;
     post(pushFrame, { mic: micOn });
     if (micBtn) {
