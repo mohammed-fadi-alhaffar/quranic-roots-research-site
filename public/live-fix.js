@@ -147,7 +147,7 @@ function fix(){
  }
  if(ov.parentElement!==r)r.insertBefore(ov,h?h.nextSibling:r.firstChild);
  ov.style.cssText='order:-2;margin:.6rem auto;width:100%;max-width:520px;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#fff8e6;border:3px solid #c9a227';
- ov.style.display=on?'none':'block';
+ ov.dataset.owner='e';ov.style.display=on?'none':'block';
  if(video)video.style.order='-2';
  var seen={};
  r.querySelectorAll('button').forEach(function(b){
@@ -161,7 +161,7 @@ function fix(){
   if(el.tagName==='BUTTON'&&t.indexOf('اسمح للكاميرا')>-1){
    var p=el.parentElement;
    /* لا تُخفى أي حاوية: إخفاؤها كان يخفي المسرح كله */
-   el.style.display='';
+   el.style.display='none';/* يبقى مخفياً كما في k، وإلا تناوب الإظهار والإخفاء كل نصف ثانية */
   }
  });
  if(!scrolled&&h){scrolled=true;setTimeout(function(){h.scrollIntoView({block:'start'});},250);}
@@ -260,11 +260,11 @@ if(!ov){
 ov=document.createElement('div');ov.id='live-host-photo-top';
 ov.innerHTML='<img src="mohammed-fadi-alhaffar.jpg" alt="محمد فادي الحفار" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block"><div style="position:absolute;left:0;right:0;bottom:0;padding:.6rem;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-weight:900;text-align:center">محمد فادي الحفار — المضيف</div>';
 }
-if(ov.parentElement!==p)p.insertBefore(ov,p.firstChild);
-ov.style.cssText='order:-2;position:relative;width:100%;height:min(52vh,520px);min-height:280px;overflow:hidden;border-radius:18px;background:#06281c;margin:.5rem 0';
+if(ov.dataset.owner!=='e'&&ov.parentElement!==p)p.insertBefore(ov,p.firstChild);
+if(ov.dataset.owner!=='e')ov.style.cssText='order:-2;position:relative;width:100%;height:min(52vh,520px);min-height:280px;overflow:hidden;border-radius:18px;background:#06281c;margin:.5rem 0';
 var live=false;
 p.querySelectorAll('video').forEach(function(v){if(v.videoWidth>0)live=true;});
-ov.style.display=live?'none':'block';
+if(ov.dataset.owner!=='e')ov.style.display=live?'none':'block';
 p.querySelectorAll('iframe').forEach(function(f){
 var s=(f.getAttribute('src')||'')+' '+((f.dataset&&f.dataset.src)||'');
 if(s.indexOf('scene=')>-1){
@@ -323,7 +323,7 @@ function go(){
   if(txt(b).indexOf('اسمح للكاميرا')>-1){
    var p=b.parentElement;
    while(p&&p!==document.body&&p.children.length<4&&txt(p).indexOf('دعوة الأعضاء')===-1)p=p.parentElement;
-   if(p&&p!==document.body&&txt(p).indexOf('دعوة الأعضاء')===-1)p.style.display='none';else b.style.display='none';
+   b.style.display='none';/* الزر وحده لا حاويته: إخفاء الحاوية كان يخفي المسرح ويومض مع إظهاره دورياً */
   }
  });
  document.querySelectorAll('div,p,span').forEach(function(el){
