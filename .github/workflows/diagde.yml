@@ -9,17 +9,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-      - name: Build SEO and fix lang detection
+          node-version: '22'
+      - name: Build SEO and hreflang
         run: |
           python3 - <<'PY'
           import re
           s=open('public/i18n.js',encoding='utf-8').read()
-          print('DETECT_CTX',[s[max(0,m.start()-300):m.start()+700] for m in re.finditer('detectLang|currentLang|langNames',s)][:4])
-          print('LANG_LISTS',re.findall(r'\[[^\]]{0,80}he[^\]]{0,40}\]',s))
+          print('HE_CTX',[s[max(0,m.start()-250):m.start()+450] for m in list(re.finditer(r"he",s))[-6:]])
           idx=open('public/index.html',encoding='utf-8').read()
-          print('HREFLANG',re.findall(r'<link[^>]*hreflang[^>]*>',idx))
-          print('DE_BUTTON',re.findall(r'data-lang="de"[^<]*<',idx))
+          links='<link rel="alternate" hreflang="ar" href="https://quranic-roots-research.com/"><link rel="alternate" hreflang="en" href="https://quranic-roots-research.com/en.html"><link rel="alternate" hreflang="it" href="https://quranic-roots-research.com/it.html"><link rel="alternate" hreflang="ru" href="https://quranic-roots-research.com/ru.html"><link rel="alternate" hreflang="he" href="https://quranic-roots-research.com/he.html"><link rel="alternate" hreflang="de" href="https://quranic-roots-research.com/de.html">'
+          open('public/index.html','w',encoding='utf-8').write(idx.replace('</head>',links+'</head>',1)) if 'hreflang="de"' not in idx else print('hreflang exists')
           PY
           npm run build
           npm test
