@@ -35,7 +35,7 @@
   --laqab2: #7b1fa2;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; } input[type="date"], input[type="time"], input[type="datetime-local"] { direction: ltr !important; unicode-bidi: isolate; text-align: left; } input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-edit, input[type="datetime-local"]::-webkit-datetime-edit { direction: ltr; unicode-bidi: isolate; }
 body {
   margin: 0;
   font-family: "Noto Naskh Arabic", "Amiri", system-ui, serif;
