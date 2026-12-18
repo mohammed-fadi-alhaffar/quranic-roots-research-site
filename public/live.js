@@ -119,8 +119,7 @@
 
   function startLive(r, mode) { if (mode) setLiveMode(mode);
     role = r === 'guest' ? 'guest' : 'host';
-    var box = document.getElementById('live-room');
-    if (!box) return;
+    var box = document.getElementById('live-room'); if (!box) { box = document.createElement('div'); box.id = 'live-room'; var anchor = document.getElementById('live-start-btn'); if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling); else (document.querySelector('main') || document.body).appendChild(box); } box.scrollIntoView({ behavior: 'smooth' });
     if (poll) clearInterval(poll);
     stopSelf();
     admitted = {}; guestMic = {}; micOn = true; lastGuestList = {}; audioStage = null;
