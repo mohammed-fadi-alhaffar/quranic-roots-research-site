@@ -1,6 +1,6 @@
 /* البث المباشر — بنية بسيطة واحدة:
    المضيف/الضيف: إطار push مرئي على الشاشة يفتح الكاميرا بنفسه
-   (&webcam&autostart&quality=2&nomirror)، وإطار scene لعرض المسرح،
+   (&webcam&autostart&quality=2&cover&nomirror)، وإطار scene لعرض المسرح،
    وإطار director مخفي بلا كاميرا لإدارة قائمة الانتظار فقط.
    لا تفتح الصفحة الأم الكاميرا أبداً، فلا تنافس بين مستهلكَين
    للكاميرا على أندرويد، ولا حيل خارجية تعدّل المسرح أو الصورة. */
@@ -69,7 +69,7 @@
   /* روابط VDO: كل إطار له وظيفة واحدة فقط. &nomirror يلغي انعكاس المعاينة الافتراضي فيظهر النص صحيحاً لا معكوساً. */
   function pushSrc(name, streamId, queued) {
     var src = VDO + '?room=' + ROOM + '&push=' + streamId +
-      '&password=' + PASS + '&webcam&autostart&quality=2&nomirror&mutespeaker=0' +
+      '&password=' + PASS + '&webcam&autostart&quality=2&cover&nomirror&mutespeaker=0' +
       '&label=' + encodeURIComponent(name);
     if (queued) src += '&queue';
     /* المضيف يسمع الضيف من المشهد غير المكتوم، فلا يكرر الصوت هنا؛ والضيف يسمع المضيف من push غير المكتوم وميكروفونه مفتوح. */
@@ -80,7 +80,7 @@
   }
   /* scene=0 يضيف تلقائياً المضيف وكل ضيف مقبول؛ لا تقييد ببث المضيف وحده. */ function sceneSrc() {
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
-      '&cleanoutput&transparent&nomirror&mutespeaker=0';
+      '&cleanoutput&transparent&slots=6&rows=2,2,2&cover&aligntop&holdercolor=%23000000&nomirror&mutespeaker=0';
     /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
     if (role === 'guest') src += '&noaudio';  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
     return src;
@@ -98,8 +98,8 @@
 
     var stage = document.createElement('div');
     stage.id = 'live-stage';
-    stage.style.cssText = 'position:relative;width:100%;aspect-ratio:16/9;min-height:260px;' +
-      'background:linear-gradient(145deg,#06281c,#0b6e4f);border-radius:16px;overflow:hidden';
+    stage.style.cssText = 'position:relative;width:min(100%,480px);aspect-ratio:9/16;max-height:calc(100dvh - 24px);margin:0 auto;direction:ltr;background:#000;border-radius:16px;overflow:hidden'; var fsStyle = document.createElement('style'); fsStyle.textContent = '#live-stage:fullscreen{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0}'; stage.appendChild(fsStyle); var grid = document.createElement('div'); grid.id = 'live-grid'; grid.setAttribute('aria-hidden', 'true'); grid.style.cssText = 'position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);background:#000;z-index:0'; for (var slotIndex = 0; slotIndex < 6; slotIndex++) { var cell = document.createElement('span'); cell.style.cssText = 'display:flex;align-items:center;justify-content:center;color:#3f3f46;font-size:2rem;border:1px solid rgba(255,255,255,.14);box-sizing:border-box'; if (slotIndex > 1) cell.textContent = '＋'; grid.appendChild(cell); } stage.appendChild(grid);
+      /* TikTok layout: black 9/16 stage, 2x3 grid, host+guest in the top two slots, four empty slots below. */
 
     /* صورة المضيف خلفية دائمة خلف المسرح الشفاف: تظهر قبل فتح
        الكاميرا وفي الوضع الصوتي، ولا يغطيها لون أخضر فارغ. */
@@ -107,8 +107,8 @@
     photo.id = 'live-host-photo';
     photo.src = 'mohammed-fadi-alhaffar.jpg';
     photo.alt = HOST;
-    photo.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;' +
-      'object-fit:cover;opacity:.45;z-index:1';
+    photo.style.cssText = 'position:absolute;top:0;left:0;width:50%;height:33.333%;' +
+      'object-fit:cover;opacity:1;z-index:1';
     stage.appendChild(photo);
 
     sceneFrame = frame('live-scene-frame', sceneSrc(), 'مسرح البث',
@@ -126,9 +126,9 @@
        إخفاؤه أو تصغيره إلى بكسل واحد يمنع كروم أندرويد من فتح
        الكاميرا رغم منح الإذن. */
     pushFrame = frame('live-push-frame', pushSrc(name, streamId, queued), 'كاميرتي',
-      'position:absolute;inset-inline-end:10px;bottom:10px;width:min(34%,220px);' +
-      'aspect-ratio:4/3;border:2px solid #e8c766;border-radius:12px;background:#000;z-index:3');
-    stage.appendChild(pushFrame);
+      'position:absolute;top:0;left:' + (role === 'guest' ? '50%' : '0') + ';width:50%;height:33.333%;' +
+      'border:0;background:#000;z-index:3');
+    stage.appendChild(pushFrame); var ownLeft = role === 'guest' ? '50%' : '0'; var tap = document.createElement('button'); tap.type = 'button'; tap.id = 'live-own-tap'; tap.setAttribute('aria-label', 'تكبير صورتي ملء الشاشة'); tap.setAttribute('aria-expanded', 'false'); tap.style.cssText = 'position:absolute;top:0;left:' + ownLeft + ';width:50%;height:33.333%;z-index:4;background:transparent;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent'; var hint = document.createElement('span'); hint.textContent = '⛶ اضغط صورتك للتكبير'; hint.style.cssText = 'position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.75rem;font-weight:800;padding:.25rem .7rem;border-radius:999px;white-space:nowrap;pointer-events:none'; tap.appendChild(hint); var expanded = false; function setExpanded(next) { expanded = next; tap.setAttribute('aria-expanded', expanded ? 'true' : 'false'); hint.textContent = expanded ? '⛶ اضغط للتصغير' : '⛶ اضغط صورتك للتكبير'; pushFrame.style.left = expanded ? '0' : ownLeft; pushFrame.style.width = expanded ? '100%' : '50%'; pushFrame.style.height = expanded ? '100%' : '33.333%'; pushFrame.style.zIndex = expanded ? '8' : '3'; tap.style.left = expanded ? '0' : ownLeft; tap.style.width = expanded ? '100%' : '50%'; tap.style.height = expanded ? '100%' : '33.333%'; } tap.onclick = function () { var next = !expanded; setExpanded(next); if (next && stage.requestFullscreen) { var request = stage.requestFullscreen(); if (request && request.catch) request.catch(function () {}); } else if (!next && document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen(); } }; document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && expanded && stage.isConnected) setExpanded(false); }); stage.appendChild(tap);
   }
 
   function addDirector(box) {
@@ -285,7 +285,7 @@
     if (role === 'host') {
       setStatus(hostOnStage
         ? '🔴 أنت على المسرح الآن. اقبل الضيوف من القائمة أسفل المسرح.'
-        : 'جارٍ فتح الكاميرا… إن ظهر طلب إذن فاسمح به، وإن ظهر زر داخل إطار الكاميرا الصغير فالمسه.');
+        : 'جارٍ فتح الكاميرا… إن ظهر طلب إذن فاسمح به، واضغط صورتك في الخانة العلوية لتكبيرها ملء الشاشة.');
     }
     renderGuests(list);
   }
@@ -322,7 +322,7 @@
       }
       var streamId = 'guest' + Math.random().toString(36).slice(2, 10);
       addPush(stage, name, streamId, true);
-      setStatus('أنت في قائمة الانتظار؛ سيقبلك المضيف على المسرح. كاميرتك ظاهرة في الإطار الصغير.');
+      setStatus('أنت في قائمة الانتظار؛ سيقبلك المضيف على المسرح. صورتك في الخانة العلوية، واضغطها لتكبيرها ملء الشاشة.');
     } else {
       setStatus('أنت تشاهد المسرح.');
     }
@@ -330,7 +330,7 @@
     stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  function endLive(silent) {
+  function endLive(silent) { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
     if (poll) clearInterval(poll);
     poll = null;
     [pushFrame, sceneFrame, directorFrame].forEach(function (f) {
