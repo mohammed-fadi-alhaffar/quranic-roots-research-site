@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var FORM_ENDPOINT = 'https://formsubmit.co/8c275967c12ba9d380f6a86345b89500';
-  var NAMES = ['لين', 'إيهاب عمر', 'إيهاب', 'أبو مهند', 'فوزان', 'محمد فادي الحفار'];
+  var NAMES = ['لين', 'إيهاب عمر', 'إيهاب عيسى', 'ايهاب عيسى', 'إيهاب', 'ايهاب', 'أبو مهند', 'فوزان', 'محمد فادي الحفار'];
 
   function injectStyle() {
     if (document.getElementById('sahati-members-style')) return;
