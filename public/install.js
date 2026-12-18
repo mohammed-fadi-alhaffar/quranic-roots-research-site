@@ -152,7 +152,7 @@
       '<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5" r="2.6"/>' +
       '<circle cx="17.5" cy="19" r="2.6"/>' +
       '<path d="M8.3 10.8 15.2 6.4M8.3 13.2l6.9 4.4"/></svg>';
-    items.forEach(function (item) {
+    window.openWhatsAppAppFirst = function (pageUrl) { var enc = encodeURIComponent(pageUrl); var opened = false; function onVis() { if (document.hidden) opened = true; } document.addEventListener('visibilitychange', onVis); window.location.href = 'whatsapp://send?text=' + enc; setTimeout(function () { document.removeEventListener('visibilitychange', onVis); if (!opened && !document.hidden) window.open('https://wa.me/?text=' + enc, '_blank', 'noopener'); }, 1600); };     window.shareTikTokPromo = function (videoUrl, title, text, pageUrl) { var caption = text + ' ' + pageUrl; function fallback() { var a = document.createElement('a'); a.href = videoUrl; a.download = videoUrl.split('/').pop(); document.body.appendChild(a); a.click(); a.remove(); if (navigator.clipboard) navigator.clipboard.writeText(caption).catch(function () {}); alert('نُزّل الفيديو ونُسخ النص والرابط. افتح TikTok وارفع الفيديو من هاتفك ثم الصق النص.'); } if (!navigator.share) { fallback(); return; } fetch(videoUrl).then(function (r) { return r.blob(); }).then(function (blob) { var file = new File([blob], videoUrl.split('/').pop(), { type: blob.type || 'video/mp4' }); if (navigator.canShare && !navigator.canShare({ files: [file] })) { fallback(); return; } return navigator.share({ files: [file], title: title, text: caption }); }).catch(function (e) { if (!e || e.name !== 'AbortError') fallback(); }); };     items.forEach(function (item) {
       if (item.querySelector(".share-row")) return;
       var titleEl = item.querySelector(".post-name, .poem-title, summary");
       var title = titleEl ? titleEl.textContent.trim().replace(/\s+/g, " ") : document.title;
@@ -179,10 +179,10 @@
         a.href = pair[1];
         a.target = "_blank";
         a.rel = "noopener";
-        a.textContent = pair[0];
+        a.textContent = pair[0]; if (pair[0] === labels.whatsapp) a.addEventListener("click", function (e) { e.preventDefault(); window.openWhatsAppAppFirst(url); });
         menu.appendChild(a);
       });
-      var copy = document.createElement("button");
+      var tiktok = document.createElement("button"); tiktok.type = "button"; tiktok.textContent = "TikTok"; tiktok.addEventListener("click", function () { window.shareTikTokPromo("videos/video-promo-manhaj-2026-12-17-v2.mp4", title, text, url); }); menu.appendChild(tiktok);       var copy = document.createElement("button");
       copy.type = "button";
       copy.textContent = labels.copy;
       copy.addEventListener("click", function () {
@@ -246,9 +246,9 @@
       if (navigator.share) {
         navigator.share({ url: url }).catch(function () {});
       } else {
-        var whatsappUrl = shareWhatsAppUrl("");
-          var opened = window.open(whatsappUrl, "_blank", "noopener");
-          if (!opened) { window.location.href = whatsappUrl; }
+        if (window.openWhatsAppAppFirst) { window.openWhatsAppAppFirst(url); } else { window.open(shareWhatsAppUrl(""), "_blank", "noopener"); }
+          /* واتساب: التطبيق أولاً ثم wa.me عند الحاجة */
+          /* تم */
         // عند غياب المشاركة الأصلية يفتح واتساب بالرابط وحده.
       }
     });
