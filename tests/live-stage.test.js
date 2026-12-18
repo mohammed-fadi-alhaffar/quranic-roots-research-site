@@ -1,0 +1,17 @@
+const fs = require('fs');
+const assert = require('assert');
+const live = fs.readFileSync('public/live.js', 'utf8');
+const invite = fs.readFileSync('public/live-invite.js', 'utf8');
+const sahati = fs.readFileSync('public/sahati.html', 'utf8');
+assert(live.includes("activateQueuedGuest"), 'director must activate queued guest');
+assert(live.includes('window.liveAdmitGuest = admitGuest'), 'admit must be exposed');
+assert(!live.includes("(anyAdmitted && !anyActiveAdmitted()) ? 'hidden'"), 'stage must not stay hidden');
+assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen picker');
+assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
+assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
+assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
+assert(live.includes('now - selfFrozenSince > 5000'), 'camera restart only after frozen >5s');
+assert(live.includes('now - selfBadSince <= 5000'), 'brief mute must not flash cover');
+assert(live.includes('now - selfLastRestartAt >= 15000'), 'camera restart throttled');
+assert(sahati.includes('live.js?v=20261218l') && sahati.includes('live-invite.js?v=20261218l'), 'cache version bumped');
+console.log('live stage tests passed');
