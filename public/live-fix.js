@@ -286,3 +286,31 @@ else{seen[k]=1;if(b.style.display==='none')b.style.display='';}
 }
 setInterval(go,600);go();
 })();
+/* 2026-12-18j: الكتابة والبث قبل بطاقة العضو والأعضاء، المنشورات أسفل */
+(function(){
+if(window.__sahatiLayoutJ)return;window.__sahatiLayoutJ=1;
+function txt(e){return e?String(e.textContent||'').replace(/\s+/g,' ').trim():'';}
+function move(){
+ var write=document.getElementById('write-panel');
+ var live=document.getElementById('live-panel');
+ var actions=document.querySelector('.actions');
+ if(!write)return false;
+ var card=null;
+ document.querySelectorAll('button').forEach(function(b){
+  if(!card&&txt(b).indexOf('غيّر صورتك')>-1){
+   var n=b;
+   while(n.parentElement&&n.parentElement!==document.body&&txt(n.parentElement).indexOf('منشورات الأعضاء')===-1)n=n.parentElement;
+   card=n;
+  }
+ });
+ if(!card||!card.parentElement)return false;
+ var parent=card.parentElement;
+ [actions,write,live].forEach(function(el){if(el)parent.insertBefore(el,card);});
+ write.classList.add('open');
+ return true;
+}
+if(!move()){
+ var tries=0;
+ var iv=setInterval(function(){tries++;if(move()||tries>25)clearInterval(iv);},300);
+}
+})();
