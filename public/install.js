@@ -5,6 +5,17 @@
       navigator.serviceWorker.register("sw.js").catch(function () {});
     });
   }
+  // قائمة ☰: عند فتحها من أي موضع تمرير، ارجع لأعلى الصفحة حتى تظهر القائمة أمام المستخدم فورًا (الإغلاق يبقى كما هو)
+  function bindMenuScrollTop() {
+    var toggle = document.getElementById("nav-menu-toggle");
+    if (!toggle || toggle.dataset.scrollTopBound) return;
+    toggle.dataset.scrollTopBound = "1";
+    toggle.addEventListener("change", function () {
+      if (toggle.checked) window.scrollTo(0, 0);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindMenuScrollTop);
+  else bindMenuScrollTop();
   var deferred = null;
   var triggers = [];
   function showTriggers() {
