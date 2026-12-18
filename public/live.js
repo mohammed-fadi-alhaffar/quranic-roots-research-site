@@ -135,7 +135,7 @@
     row.style.cssText = 'text-align:center;margin:.4rem 0';
     if (role !== 'viewer') {
       micBtn = btn('🎙️ الميكروفون يعمل', '#0b6e4f', toggleMic);
-      row.appendChild(micBtn);
+      row.appendChild(micBtn); if (!videoOff()) { var flipBtn = btn('🔄 تبديل الكاميرا (أمامية/خلفية)', '#555', flipCamera); flipBtn.id = 'live-flip-camera-btn'; row.appendChild(flipBtn); }
     }
     row.appendChild(btn('إنهاء', '#b00020', endLive));
     box.appendChild(row);
@@ -184,7 +184,7 @@
     chatLogEl.scrollTop = chatLogEl.scrollHeight;
   }
 
-  function toggleMic() {
+  function flipCamera() { post(pushFrame, { flip: true }); } function toggleMic() {
     micOn = !micOn;
     post(pushFrame, { mic: micOn });
     if (micBtn) {
