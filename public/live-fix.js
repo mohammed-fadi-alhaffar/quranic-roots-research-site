@@ -1,102 +1,114 @@
-/* 2026-12-18: فتح فوري بصورة المضيف، بلا خلفية سوداء، ومنع تكرار إيهاب */
+/* 2026-12-18d: المسرح ظاهر أعلى اللوحة، صورة المضيف فوق مشهد VDO (المشهد بديل عند فشل الصورة)، ومجموعة أزرار واحدة. لا تُخفى أي حاوية أبداً. */
 (function(){
-var guestOn=false;
+if(window.__liveFixStageTop)return;
+window.__liveFixStageTop=1;
+var started=false;
+function txt(el){return String((el&&el.textContent)||'').replace(/\s+/g,' ').trim();}
 function norm(s){return String(s||'').replace(/\s+/g,' ').trim().replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');}
 function isIhab(s){var k=norm(s);return k==='ايهاب'||k.indexOf('ايهاب عمر')===0||k.indexOf('ايهاب عيسي')===0;}
-function dedupe(){
- if(!document.body)return;
- var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
- while((n=w.nextNode())){if(n.nodeValue&&(n.nodeValue.indexOf('إيهاب')>-1||n.nodeValue.indexOf('ايهاب')>-1)){var v=n.nodeValue.replace(/\s*\([^)]*(?:إيهاب|ايهاب)[^)]*\)/g,'');if(v!==n.nodeValue)n.nodeValue=v;}}
- ['.members-row','#members-grid','.members-grid','#members','#live-invite-panel','.invite-list'].forEach(function(sel){
-  document.querySelectorAll(sel).forEach(function(box){var seen=false;
-   Array.prototype.slice.call(box.children).forEach(function(c){if(isIhab(c.textContent)){if(seen)c.remove();else seen=true;}});
+function dedupeMembers(){
+  ['.members-row','#members-grid','.members-grid','#members','#live-invite-panel','.invite-list'].forEach(function(sel){
+    document.querySelectorAll(sel).forEach(function(box){var seen=false;
+      Array.prototype.slice.call(box.children).forEach(function(c){if(isIhab(c.textContent)){if(seen)c.remove();else seen=true;}});
+    });
   });
- });
 }
-function photoBox(frames){
- var ov=document.getElementById('live-waiting-photo');
- if(!ov){ov=document.createElement('div');ov.id='live-waiting-photo';
-  ov.style.cssText='margin:.6rem auto;max-width:520px;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#fff8e6;border:3px solid #c9a227';
-  var img=document.createElement('img');img.alt='محمد فادي الحفار';img.src='mohammed-fadi-alhaffar.jpg';
-  img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';ov.appendChild(img);
-  frames[0].parentNode.insertBefore(ov,frames[0]);}
- return ov;
+function buttonKey(t){
+  if(t.indexOf('دعوة الأعضاء')>-1)return 'invite';
+  if(t.indexOf('صوتك واصل')>-1||t.indexOf('صوتك فقط')>-1)return 'mic';
+  if(t.indexOf('أبدأ البث')>-1||t.indexOf('ابدأ البث')>-1)return 'start';
+  if(t.indexOf('كتم الصوت')>-1||t.indexOf('إلغاء الكتم')>-1)return 'mute';
+  if(t.indexOf('إغلاق البث')>-1)return 'close';
+  if(t.indexOf('تسجيل')>-1)return 'rec';
+  return '';
 }
-function hideFrame(f){f.style.cssText='position:absolute;left:-9999px;top:0;width:320px;height:240px;opacity:0.01;border:0;background:#fff8e6';}
-function showStage(f){f.style.cssText='position:static;width:100%;height:56vw;max-height:420px;opacity:1;border:0;border-radius:16px;background:#fff8e6;display:block';}
 function fix(){
- dedupe();
- var panel=document.getElementById('live-panel');if(!panel)return;
- panel.style.background='#fff8e6';
- var frames=panel.querySelectorAll('iframe');
- if(!frames.length)return;
- panel.querySelectorAll('p,label').forEach(function(el){el.style.display='none';});
- var note=document.getElementById('live-note');if(note)note.style.display='none';
- var self=panel.querySelector('video');
- var selfOn=!!(self&&self.style.display!=='none'&&self.videoWidth>0);
- var ov=photoBox(frames);
- if(selfOn||guestOn){ov.style.display='none';
-  frames.forEach(function(f,i){if(i===frames.length-1&&frames.length>1)showStage(f);else hideFrame(f);});
- }else{ov.style.display='block';frames.forEach(hideFrame);}
+  dedupeMembers();
+  var panel=document.getElementById('live-panel');
+  if(!panel)return;
+  var old=document.getElementById('live-waiting-photo');
+  if(old)old.remove();
+  var frames=Array.prototype.slice.call(panel.querySelectorAll('iframe'));
+  var stage=null;
+  frames.forEach(function(f){
+    var s=(f.getAttribute('src')||'')+' '+((f.dataset&&f.dataset.src)||'');
+    if(s.indexOf('scene=')>-1||f.title==='المسرح')stage=f;
+  });
+  if(!stage&&frames.length>1)stage=frames[frames.length-1];
+  if(stage&&stage.parentElement){
+    var wrap=stage.parentElement;
+    var n=wrap;
+    while(n&&n!==panel){n.style.visibility='visible';n.style.opacity='1';if(n.style.display==='none')n.style.display='';n=n.parentElement;}
+    panel.style.display='flex';
+    panel.style.flexDirection='column';
+    var h=panel.querySelector('h2');
+    if(h)h.style.order='-2';
+    var box=wrap;
+    while(box&&box.parentElement!==panel)box=box.parentElement;
+    if(box){box.style.order='-1';box.style.display='flex';box.style.flexDirection='column';box.style.width='100%';box.style.visibility='visible';box.style.opacity='1';}
+    wrap.style.order='-1';
+    wrap.style.position='relative';
+    wrap.style.display='block';
+    wrap.style.width='100%';
+    wrap.style.height='min(70vh,720px)';
+    wrap.style.minHeight='320px';
+    wrap.style.visibility='visible';
+    wrap.style.opacity='1';
+    wrap.style.overflow='hidden';
+    stage.style.display='block';
+    stage.style.visibility='visible';
+    stage.style.opacity='1';
+    stage.style.position='absolute';
+    stage.style.left='0';
+    stage.style.top='0';
+    stage.style.width='100%';
+    stage.style.height='100%';
+    stage.style.zIndex='2';
+    stage.style.border='0';
+    /* غطاء البدء يبقى ظاهراً فوق الصورة حتى يبدأ البث */
+    Array.prototype.slice.call(wrap.children).forEach(function(c){
+      if(c!==stage&&c.id!=='live-host-photo'&&/أبدأ البث|ابدأ البث|أشاهد وأطلب|أستمع وأطلب/.test(txt(c))){
+        if(!started){c.style.display='';c.style.visibility='visible';c.style.opacity='1';}
+      }
+    });
+    var ov=document.getElementById('live-host-photo');
+    if(!ov){
+      ov=document.createElement('div');
+      ov.id='live-host-photo';
+      var img=document.createElement('img');
+      img.src='mohammed-fadi-alhaffar.jpg';
+      img.alt='محمد فادي الحفار';
+      img.style.cssText='width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block';
+      img.onerror=function(){ov.style.display='none';};
+      ov.appendChild(img);
+      var cap=document.createElement('div');
+      cap.textContent='محمد فادي الحفار — المضيف';
+      cap.style.cssText='position:absolute;left:0;right:0;bottom:0;padding:.6rem;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-weight:900;text-align:center';
+      ov.appendChild(cap);
+    }
+    if(ov.parentElement!==wrap)wrap.appendChild(ov);
+    ov.style.cssText='position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;background:#06281c';
+    var liveVideo=false;
+    panel.querySelectorAll('video').forEach(function(v){if(v.videoWidth>0&&v.style.display!=='none')liveVideo=true;});
+    ov.style.display=(started||liveVideo||window.liveMode==='audio')?'none':'block';
+  }
+  /* مجموعة أزرار واحدة: يُخفى الزر المكرر نفسه فقط، لا حاويته أبداً */
+  var seen={};
+  panel.querySelectorAll('button').forEach(function(b){
+    var k=buttonKey(txt(b));
+    if(!k)return;
+    if(seen[k]){b.style.display='none';}
+    else{seen[k]=true;if(b.style.display==='none')b.style.display='';}
+  });
 }
 document.addEventListener('click',function(e){
- var t=e.target.closest?e.target.closest('button,a'):null;if(!t)return;
- var txt=(t.textContent||'').trim();
- if(/قبول|إدخال|ادخال/.test(txt))guestOn=true;
- if(txt.indexOf('بث مباشر مرئي')>-1&&txt.indexOf('أبدأ')===-1){
-  setTimeout(function(){
-   var host=document.getElementById('live-start-btn');
-   var guest=document.getElementById('live-guest-btn');
-   var btn=(host&&host.style.display!=='none')?host:guest;
-   var panel=document.getElementById('live-panel');
-   if(btn&&panel&&!panel.querySelector('iframe'))btn.click();
-   fix();
-  },350);
- }
- setTimeout(fix,700);
+  var b=e.target.closest?e.target.closest('button'):null;
+  if(!b)return;
+  var t=txt(b);
+  if(/أبدأ البث|ابدأ البث|أشاهد وأطلب|أستمع وأطلب|قبول|إدخال|ادخال/.test(t))started=true;
+  if(t.indexOf('إغلاق البث')>-1)started=false;
+  setTimeout(fix,300);
 },true);
-setInterval(fix,1000);
+setInterval(fix,600);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 })();
-/* إخفاء الغطاء الداكن والأزرار المكررة أثناء الانتظار */
-setInterval(function(){
- var panel=document.getElementById('live-panel');
- if(!panel||!panel.querySelector('iframe'))return;
- panel.querySelectorAll('button').forEach(function(b){
-  var t=(b.textContent||'').trim();
-  if(t.indexOf('اسمح للكاميرا')>-1){var p=b.parentElement;while(p&&p!==panel&&p.children.length<4)p=p.parentElement;if(p&&p!==panel)p.style.display='none';}
-  if(t==='🔴 أبدأ البث'||t==='📨 دعوة الأعضاء'||t==='🎙️ صوتك فقط')b.style.display='none';
- });
- panel.querySelectorAll('div,p,span').forEach(function(el){
-  if(el.children.length===0&&(el.textContent||'').trim()==='لا طلبات بعد.')el.style.display='none';
- });
-},800);
-/* تنظيف عام: منطقة البث الحالية بلا غطاء داكن ولا أزرار مكررة */
-setInterval(function(){
- var stage=document.querySelector('iframe[title="المسرح"],iframe[title="البث المباشر"]');
- if(!stage)return;
- document.querySelectorAll('button').forEach(function(b){
-  var t=(b.textContent||'').trim();
-  if(t.indexOf('اسمح للكاميرا')>-1){var p=b.parentElement;while(p&&p!==document.body&&p.children.length<4)p=p.parentElement;if(p&&p!==document.body)p.style.display='none';}
-  if(t.indexOf('أبدأ البث')>-1||t==='📨 دعوة الأعضاء'||t==='🎙️ صوتك فقط')b.style.display='none';
- });
- document.querySelectorAll('div,p,span').forEach(function(el){
-  if(el.children.length===0&&(el.textContent||'').trim()==='لا طلبات بعد.')el.style.display='none';
- });
-},800);
-/* صورة المضيف أثناء الانتظار في منطقة البث الحالية */
-setInterval(function(){
- var stage=document.querySelector('iframe[title="المسرح"],iframe[title="البث المباشر"]');
- if(!stage)return;
- var video=document.querySelector('video');
- var on=!!(video&&video.videoWidth>0&&video.style.display!=='none');
- var ov=document.getElementById('live-waiting-photo');
- if(on){if(ov)ov.style.display='none';return;}
- if(!ov){ov=document.createElement('div');ov.id='live-waiting-photo';
-  ov.style.cssText='margin:.6rem auto;max-width:520px;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#fff8e6;border:3px solid #c9a227';
-  var img=document.createElement('img');img.alt='محمد فادي الحفار';img.src='mohammed-fadi-alhaffar.jpg';
-  img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';ov.appendChild(img);
-  var host=stage.parentElement;while(host&&host!==document.body&&!host.querySelector('h2,h3'))host=host.parentElement;
-  if(host&&host!==document.body)host.appendChild(ov);else stage.parentNode.insertBefore(ov,stage);}
- ov.style.display='block';
-},800);
