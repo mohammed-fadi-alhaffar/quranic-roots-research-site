@@ -143,7 +143,7 @@ def main():
             kept.append(post)
         else:
             rest.append(post)
-    for post in rest: post["homepage"] = False if post.get("memberSlug") == "mohammed-fadi-alhaffar" else post.get("homepage", False); post.pop("homepageOrder", None) if post.get("memberSlug") == "mohammed-fadi-alhaffar" else None    kept.sort(key=lambda p: p.get("homepageOrder", 99))
+    for post in rest: post["homepage"] = False if post.get("memberSlug") == "mohammed-fadi-alhaffar" else post.get("homepage", False); post.pop("homepageOrder", None) if post.get("memberSlug") == "mohammed-fadi-alhaffar" else None; kept.sort(key=lambda p: p.get("homepageOrder", 99))
     if len(kept) != 3:
         raise SystemExit(f"توقعنا 3 بطاقات أولى محفوظة، وجدنا {len(kept)}")
 
