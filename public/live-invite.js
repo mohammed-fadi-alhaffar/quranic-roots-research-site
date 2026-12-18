@@ -16,7 +16,7 @@ var HOST_ID = 'mohammed-fadi-alhaffar';
 var DEFS = [
   { id: 'lain', label: 'لين', aliases: ['لين', 'lain'] },
   { id: 'ehab', label: 'إيهاب عمر', aliases: ['إيهاب عمر', 'إيهاب عيسى', 'ايهاب عيسى', 'ايهاب عمر', 'إيهاب', 'ايهاب', 'ehab'] },
-  { id: 'abu-mohannad', label: 'أبو مهند', aliases: ['أبو مهند', 'ابو مهند', 'abu-mohannad'] },
+  { id: 'abu-mohannad', label: 'أبو مهند', aliases: ['أبو مهند', 'ابو مهند', 'أبومهند', 'ابومهند', 'مهند', 'abu-mohannad', 'abu mohannad', 'abu muhannad', 'abu mohanad', 'mohannad', 'muhannad'] },
   { id: 'fawzan', label: 'فوزان', aliases: ['فوزان', 'فوران', 'fawzan'] }
 ];
 var DB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app'; var LIVE_PATH = 'sahatiLive';
@@ -28,7 +28,7 @@ var connOpen = false, connEl = null, lastPing = 0, lastMyId = '';
 function normName(s) {
   return String(s || '').trim().replace(/\s+/g, ' ')
     .replace(/[\u064b-\u065f\u0670\u0640]/g, '')
-    .replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
+    .replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[-_./]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 function idForName(name) {
   if (!name) return '';
@@ -37,14 +37,14 @@ function idForName(name) {
   for (i = 0; i < DEFS.length; i++) if (raw === DEFS[i].id) return DEFS[i].id;
   var n = normName(name);
   if (!n) return '';
-  if (n === normName(HOST) || n === 'محمد فادي' || n.indexOf('الحفار') > -1) return HOST_ID;
+  if (n === normName(HOST) || n === 'محمد فادي') return HOST_ID;
   for (i = 0; i < DEFS.length; i++) {
     for (j = 0; j < DEFS[i].aliases.length; j++) {
       if (normName(DEFS[i].aliases[j]) === n) return DEFS[i].id;
     }
   }
   if (n.indexOf('ايهاب') === 0) return 'ehab';
-  if (n.indexOf('ابو مهند') === 0) return 'abu-mohannad';
+  var compact = n.replace(/\s+/g, ''); if (n.indexOf('ابو مهند') === 0 || n.indexOf('بو مهند') === 0 || compact.indexOf('ابومهند') === 0 || compact.indexOf('abumohannad') === 0 || compact.indexOf('abumuhannad') === 0 || compact.indexOf('abumohanad') === 0 || n === 'مهند' || n === 'mohannad' || n === 'muhannad') return 'abu-mohannad'; if (n.indexOf('الحفار') > -1) return HOST_ID;
   return '';
 }
 function labelFor(id) {
@@ -73,9 +73,9 @@ function applyUrlIdentity() {
   } catch (e) {}
 }
 function myId() {
-  var s = sessionGet('sahatiInviteMemberId');
+  var byName = idForName(myName()); if (byName && byName !== HOST_ID) { try { localStorage.setItem('sahatiMemberId', byName); } catch (e) {} return byName; } var s = sessionGet('sahatiInviteMemberId');
   if (s && (s === HOST_ID || defFor(s))) return s;
-  var byName = idForName(myName());
+  /* byName محسوب قبل هوية الجلسة */
   if (byName) { try { if (localStorage.getItem('sahatiMemberId') !== byName) localStorage.setItem('sahatiMemberId', byName); } catch (e) {} return byName; }
   try {
     var stored = localStorage.getItem('sahatiMemberId') || '';
@@ -118,7 +118,7 @@ function pingPresence(force) {
   var now = Date.now();
   if (now - lastPing < (force ? 5000 : 20000)) return;
   lastPing = now;
-  publishQuiet({ t: 'presence', from: myDisplayName(), fromId: id });
+  publishQuiet({ t: 'presence', from: myDisplayName(), fromId: id }); } document.addEventListener('visibilitychange', function () { if (!document.hidden) pingPresence(true); }); window.addEventListener('focus', function () { pingPresence(true); }); function pingPresenceAgain() {
 }
 /* مقياس صوت المضيف: مستوى فقط، بلا تشغيل صوته على نفسه (لا صدى) */
 function stopMeter() { cancelAnimationFrame(micRaf); if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); }); if (micCtx) micCtx.close().catch(function () {}); micStream = null; micCtx = null; if (meter) { meter.remove(); meter = null; } }
@@ -158,7 +158,7 @@ function startMeter() {
 }
 /* لوحة دعوة الأعضاء (للمضيف) — الحالة والحضور بمعرّف العضو لا باسمه المعروض */
 function setStatus(key, text) { var id = defFor(key) ? key : idForName(key); if (statusEl[id]) statusEl[id].textContent = text; }
-function presenceFresh(id) { return !!(presence[id] && Date.now() - presence[id] < 45000); }
+function presenceFresh(id) { return !!(presence[id] && Date.now() - presence[id] < 90000); }
 function refreshDots() {
   DEFS.forEach(function (def) {
     if (dotEl[def.id]) dotEl[def.id].textContent = presenceFresh(def.id) ? '🟢 حاضر الآن في ساحتي' : '⚪ لم يظهر حضوره بعد — يجب أن يفتح ساحتي الآن ويبقى فيها';
@@ -259,11 +259,11 @@ window.addEventListener('message', function (e) {
   if (!d || !d.guestList || !isHost()) return;
   Object.keys(d.guestList).forEach(function (slot) {
     var g = d.guestList[slot];
-    if (g && g.label && (accepted[g.label] || accepted[idForName(g.label)]) && !g.active && !g.activated && !g.onStage) {
+    if (g && g.label && (accepted[g.label] || accepted[idForName(g.label)])) { if (window.liveAdmitGuest) window.liveAdmitGuest(slot);
       var frames = document.querySelectorAll('#live-room iframe');
       for (var i = 0; i < frames.length; i++) {
         if ((frames[i].src || '').indexOf('director') > -1 && frames[i].contentWindow) {
-          frames[i].contentWindow.postMessage({ activate: true, target: slot }, '*');
+          frames[i].contentWindow.postMessage({ function: 'activateQueuedGuest', value: g.streamID || slot }, '*');
           setStatus(idForName(g.label) || g.label, '✅ قبل ودخل بجانبك في الفيديو');
         }
       }
