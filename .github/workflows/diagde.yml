@@ -7,12 +7,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Maps
+      - name: Keys
         run: |
           python3 - <<'PY'
           import re
-          files=['public/index.html','public/arena.html','public/sahati.html','public/promo.html','public/i18n.js']
-          pats=[r'W=\{',r'T=\{',r'A=\{',r'he:\{',r'he:\[',r"'he'",r'langNames',r'detectLang',r'applyLang',r'share-card',r'five',r'promo-card',r'card']
-          [print('===',f,p,[m.start() for m in re.finditer(p,open(f,encoding='utf-8').read())][:10]) for f in files for p in pats]
-          [print('CTX',f,m.start(),open(f,encoding='utf-8').read()[max(0,m.start()-120):m.start()+500].replace(chr(10),' ')) for f in files for m in list(re.finditer(r'he[:=]',open(f,encoding='utf-8').read()))[:4]]
+          idx=open('public/index.html',encoding='utf-8').read()
+          print('INDEX_KEYS',re.findall(r'data-i18n="([^"]+)"',idx))
+          print('INDEX_PH',re.findall(r'data-i18n-ph="([^"]+)"',idx))
+          s=open('public/i18n.js',encoding='utf-8').read()
+          en=s[s.find('"en":'):s.find('"it":')]
+          print('EN_KEYS',re.findall(r'"([a-z0-9_]+)":',en))
+          print('ARENA_A_KEYS',re.findall(r'"([^"]+)":',open('public/arena.html',encoding='utf-8').read()[23382:26000]))
           PY
