@@ -326,7 +326,7 @@
     }
     if (guestBtn) guestBtn.addEventListener('click', function () { startLive('guest'); });
     /* زر المضيف له وحده، وزر الضيف لغيره. */
-    var isHost = myName() === HOST;
+    var isHost = myName().indexOf('محمد فادي') === 0;
     if (hostBtn) hostBtn.style.display = isHost ? '' : 'none';
     if (guestBtn) guestBtn.style.display = isHost ? 'none' : '';
     document.querySelectorAll('input[name="live-camera"]').forEach(function (radio) {
