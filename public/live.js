@@ -30,7 +30,7 @@
   var facingMode = 'user';
   var pushName = '';
   var pushStreamId = '';
-  var pushQueued = false;
+  var pushQueued = false;  var hostingOpen = false;  var layoutBtn = null;  var gridEl = null;  var photoEl = null;  var layoutListening = false;
 
   function myName() {
     try { return localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || ''; }
@@ -80,7 +80,7 @@
   }
   /* مشهد الضيف يجلب بث المضيف صراحة بـ autoadd ويظهره بـ showall؛ scene=0 وحده لم يكن يظهر المضيف للضيف رغم سماعه. */ function sceneSrc() {
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
-      '&cleanoutput&transparent&rows=1,2&cover&portrait&holdercolor=transparent&rounded=0&margin=0&nomirror&mutespeaker=0' +     '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}'));
+      '&cleanoutput&transparent' + (hostingOpen ? '&slots=6&rows=3' : '&rows=1,2') +      '&cover&portrait&holdercolor=transparent&rounded=0&margin=0&nomirror&mutespeaker=0' +     '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}'));
     /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
     if (role === 'guest') src += '&noaudio&showall&autoadd=' + HOST_STREAM;  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
     return src;
@@ -89,7 +89,7 @@
     return VDO + '?director=' + ROOM + '&password=' + PASS + '&cleanoutput';
   }
 
-  function buildStage(box) {
+  /* Intro: host alone fills the whole 9/16 stage. «افتح الاستضافة» shrinks the host into the first of six small boxes (slots=6, rows=3) with five empty + boxes in front for guests; «كبر الصورة» returns to the full stage. Layout is synced via live/layout so viewers and guests see the same stage as the host. */   function updateLayoutBtn() { if (layoutBtn) layoutBtn.textContent = hostingOpen ? '⛶ كبر الصورة' : '👥 افتح الاستضافة'; }   function applyLayout(reloadScene) {     if (gridEl) gridEl.style.display = hostingOpen ? 'grid' : 'none';     if (photoEl) { photoEl.style.width = hostingOpen ? '50%' : '100%'; photoEl.style.height = hostingOpen ? '33.333%' : '100%'; }     updateLayoutBtn();     if (reloadScene && sceneFrame) sceneFrame.src = sceneSrc();   }   function setHostingOpen(open, publish) {     var changed = hostingOpen !== !!open;     hostingOpen = !!open;     applyLayout(changed);     if (publish && typeof db !== 'undefined') { try { db.ref('live/layout').set({ hostingOpen: hostingOpen, at: Date.now() }); } catch (e) {} }   }   function listenLayout() {     if (layoutListening || typeof db === 'undefined') return;     layoutListening = true;     try { db.ref('live/layout').on('value', function (snap) { var v = snap.val(); setHostingOpen(!!(v && v.hostingOpen), false); }); } catch (e) {}   }   function buildStage(box) {
     box.innerHTML = '';
     statusEl = document.createElement('p');
     statusEl.id = 'live-status';
@@ -98,8 +98,8 @@
 
     var stage = document.createElement('div');
     stage.id = 'live-stage';
-    stage.style.cssText = 'position:relative;width:min(100%,480px,calc((100dvh - 24px)*9/16));aspect-ratio:9/16;max-height:calc(100dvh - 24px);box-sizing:border-box;margin:0 auto;direction:ltr;background:#000;border-radius:16px;overflow:hidden'; var fsStyle = document.createElement('style'); fsStyle.textContent = '#live-stage:fullscreen{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0}'; stage.appendChild(fsStyle);
-      /* Single 9/16 stage: the host video fills the whole stage exactly (object-fit:cover); no grid and no empty + slots. A second admitted guest stacks below via rows=1,2. */
+    stage.style.cssText = 'position:relative;width:min(100%,480px,calc((100dvh - 24px)*9/16));aspect-ratio:9/16;max-height:calc(100dvh - 24px);box-sizing:border-box;margin:0 auto;direction:ltr;background:#000;border-radius:16px;overflow:hidden'; var fsStyle = document.createElement('style'); fsStyle.textContent = '#live-stage:fullscreen{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0}'; stage.appendChild(fsStyle);     gridEl = document.createElement('div'); gridEl.id = 'live-grid'; gridEl.setAttribute('aria-hidden', 'true');     gridEl.style.cssText = 'position:absolute;inset:0;display:none;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);background:#000;z-index:0';     for (var slotIndex = 0; slotIndex < 6; slotIndex++) { var cell = document.createElement('span'); cell.style.cssText = 'display:flex;align-items:center;justify-content:center;color:#52525b;font-size:2rem;font-weight:300;border:1px solid rgba(255,255,255,.16);box-sizing:border-box;background:#000'; if (slotIndex > 0) cell.textContent = '+'; gridEl.appendChild(cell); }     stage.appendChild(gridEl);
+      /* Full stage by default; six-slot hosting grid appears only after «افتح الاستضافة». */
 
     /* صورة المضيف خلفية دائمة خلف المسرح الشفاف: تظهر قبل فتح
        الكاميرا وفي الوضع الصوتي، ولا يغطيها لون أخضر فارغ. */
@@ -109,12 +109,12 @@
     photo.alt = HOST;
     photo.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;' +
       'object-fit:cover;object-position:center;opacity:1;z-index:1';
-    stage.appendChild(photo);
+    photoEl = photo; stage.appendChild(photo);
 
     sceneFrame = frame('live-scene-frame', sceneSrc(), 'مسرح البث',
       'position:absolute;inset:0;width:100%;height:100%;display:block;border:0;overflow:hidden;background:transparent;z-index:2');
     stage.appendChild(sceneFrame);
-    box.appendChild(stage);
+    box.appendChild(stage); listenLayout(); applyLayout(false);
     return stage;
   }
 
@@ -144,7 +144,7 @@
     var row = document.createElement('div');
     row.id = 'live-controls'; row.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4rem;margin:.55rem auto;max-width:480px;padding:0 .4rem';
     if (role !== 'viewer') {
-      micBtn = btn('🎙️ الميكروفون', '#0b6e4f', toggleMic); micBtn.title = 'كتم الميكروفون أو تشغيله';
+      layoutBtn = btn(hostingOpen ? '⛶ كبر الصورة' : '👥 افتح الاستضافة', '#7c2d12', function () { setHostingOpen(!hostingOpen, true); });       layoutBtn.id = 'live-layout-btn'; layoutBtn.title = 'فتح الاستضافة بست خانات أو تكبير الصورة إلى المسرح الكامل';       if (role === 'host') row.appendChild(layoutBtn);       micBtn = btn('🎙️ الميكروفون', '#0b6e4f', toggleMic); micBtn.title = 'كتم الميكروفون أو تشغيله';
       row.appendChild(micBtn); {
       frontCamBtn = btn('📷 أمامية', '#0b6e4f', function () { setFacingMode('user'); });
       frontCamBtn.id = 'live-front-camera-btn'; frontCamBtn.disabled = false; frontCamBtn.title = 'الكاميرا الأمامية'; frontCamBtn.setAttribute('aria-label', 'الكاميرا الأمامية');
@@ -302,7 +302,7 @@
     if (mode) setLiveMode(mode);
     if (role === nextRole && sceneFrame) return;
     endLive(true);
-    role = nextRole || 'viewer';
+    role = nextRole || 'viewer';    if (role === 'host') setHostingOpen(false, true);
     micOn = true;
     admitted = {};
     guestMic = {};
@@ -330,7 +330,7 @@
     stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  function endLive(silent) { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+  function endLive(silent) {    if (role === 'host') setHostingOpen(false, true); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
     if (poll) clearInterval(poll);
     poll = null;
     [pushFrame, sceneFrame, directorFrame].forEach(function (f) {
@@ -338,7 +338,7 @@
       if (f && f.parentNode) f.parentNode.removeChild(f);
     });
     pushFrame = sceneFrame = directorFrame = null;
-    statusEl = guestsEl = chatLogEl = micBtn = null;
+    statusEl = guestsEl = chatLogEl = micBtn = layoutBtn = gridEl = photoEl = null;
     admitted = {};
     guestMic = {};
     var wasRole = role;
@@ -371,7 +371,7 @@
       guestBtn.style.cssText = hostBtn.getAttribute('style') || '';
       hostBtn.parentNode.insertBefore(guestBtn, hostBtn.nextSibling);
     }
-    if (guestBtn) guestBtn.addEventListener('click', function () { startLive('guest'); });
+    listenLayout(); applyLayout(false);    if (guestBtn) guestBtn.addEventListener('click', function () { if (!hostingOpen) { window.alert('الاستضافة لم تُفتح بعد؛ انتظر حتى يفتحها المضيف.'); return; } startLive('guest'); });
     /* زر المضيف له وحده، وزر الضيف لغيره. */
     var isHost = myName().indexOf('محمد فادي') === 0;
     if (hostBtn) hostBtn.style.display = isHost ? '' : 'none';
