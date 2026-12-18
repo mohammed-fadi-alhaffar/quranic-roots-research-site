@@ -1,0 +1,38 @@
+name: Live invite channel probe (curl)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - public/live-invite.js
+      - .github/workflows/live-probe.yml
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      DB: https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive
+    steps:
+      - name: Publish probe and read it back with curl
+        run: |
+          set -euo pipefail
+          TS=$(date +%s%3N)
+          ID="probe-${GITHUB_RUN_ID}"
+          echo "presence before:"
+          curl -fsS "$DB/presence.json"; echo
+          echo "publish probe $ID:"
+          curl -fsS -X PUT "$DB/messages/${ID}-probe.json" \
+            -H 'Content-Type: application/json' \
+            -d "{\"t\":\"probe\",\"id\":\"$ID\",\"from\":\"curl\",\"fromId\":\"curl\",\"to\":\"probe\",\"toId\":\"probe\",\"ts\":$TS}"
+          echo
+          echo "read back:"
+          curl -fsS "$DB/messages/${ID}-probe.json" | tee /tmp/probe.json; echo
+          grep -q '"t":"probe"' /tmp/probe.json
+          grep -q "$ID" /tmp/probe.json
+          echo "presence write/read:"
+          curl -fsS -X PUT "$DB/presence/curl.json" \
+            -H 'Content-Type: application/json' \
+            -d "{\"t\":\"presence\",\"from\":\"curl\",\"fromId\":\"curl\",\"ts\":$TS}"
+          echo
+          curl -fsS "$DB/presence/curl.json"; echo
+          echo "LIVE CHANNEL PROBE OK $ID"
