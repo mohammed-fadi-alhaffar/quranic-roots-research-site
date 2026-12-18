@@ -100,20 +100,18 @@ main{max-width:900px;margin:0 auto;padding:1rem}
 </footer>
 <script>
 var SITE_LINK='https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/';
-function sharePromo(btn){
-  var title=btn.getAttribute('data-title')||document.title;
-  var text=btn.getAttribute('data-text')||'';
-  var msg=btn.closest('.promo-card').querySelector('.share-msg');
-  if(navigator.share){
-    navigator.share({title:title,text:text,url:SITE_LINK}).catch(function(){});
-  }else if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(title+String.fromCharCode(10)+text+String.fromCharCode(10)+SITE_LINK).then(function(){
-      msg.textContent='✓ نُسخ نص الدعاية مع رابط الموقع، الصقه حيث تريد مشاركته.';
-    },function(){msg.textContent=SITE_LINK;});
-  }else{
-    msg.textContent=SITE_LINK;
+function openWhatsAppPreview(){
+  var whatsappUrl='https://wa.me/?text='+encodeURIComponent(SITE_LINK);
+  var opened=window.open(whatsappUrl,'_blank','noopener');
+  if(!opened){window.location.href=whatsappUrl;}
   }
-}
+    function sharePromo(btn){openWhatsAppPreview();}
+  function sharePromoOther(){
+    if(navigator.share){
+      navigator.share({url:SITE_LINK}).catch(function(err){if(!err||err.name!=='AbortError'){openWhatsAppPreview();}});
+    }else{openWhatsAppPreview();}
+  }
+  (function(){var labels={ar:['📣 شارك الدعاية في واتساب','مشاركة عبر تطبيقات أخرى'],en:['📣 Share the invitation on WhatsApp','Share via other apps'],it:["📣 Condividi l'invito su WhatsApp",'Condividi con altre app'],he:['📣 שתפו את ההזמנה בוואטסאפ','שיתוף באפליקציות אחרות'],ru:['📣 Поделиться приглашением в WhatsApp','Поделиться через другие приложения']};document.querySelectorAll('.promo-card').forEach(function(card){var lang=card.id.replace('promo-','');var btn=card.querySelector('.promo-btn.gold');if(!btn||!labels[lang])return;btn.textContent=labels[lang][0];var other=document.createElement('button');other.type='button';other.className='promo-btn';other.textContent=labels[lang][1];other.addEventListener('click',sharePromoOther);btn.insertAdjacentElement('afterend',other);});})();
 </script>
 </body>
 </html>
