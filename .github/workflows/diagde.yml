@@ -1,0 +1,22 @@
+name: diag-de
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect i18n structures
+        run: |
+          python3 - <<'PY'
+          import re
+          for f in ['public/index.html','public/arena.html','public/sahati.html','public/promo.html','public/i18n.js','public/en.html']:
+              s=open(f,encoding='utf-8').read()
+              print('===FILE',f,len(s))
+              for kw in ['welcome','Welcome','video-promo-manhaj-he','langNames','detectLang','five languages','share-card','data-lang','const T=','W={','const W']:
+                  for m in list(re.finditer(re.escape(kw),s))[:2]:
+                      a=max(0,m.start()-200); b=min(len(s),m.end()+1200)
+                      print('---',kw,m.start())
+                      print(s[a:b].replace(chr(10),' ')[:1500])
+          PY
