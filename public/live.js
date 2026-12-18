@@ -61,7 +61,7 @@
     b.type = 'button';
     b.textContent = text;
     b.style.cssText = 'background:' + bg + ';color:#fff;border:0;border-radius:999px;' +
-      'padding:.7rem 1.3rem;font:inherit;font-weight:800;cursor:pointer;margin:.25rem';
+      'padding:.45rem .8rem;font:inherit;font-size:.85rem;line-height:1.2;font-weight:800;cursor:pointer;margin:0;min-height:2.35rem;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;white-space:nowrap';
     b.onclick = fn;
     return b;
   }
@@ -122,13 +122,13 @@
     pushName = name;
     pushStreamId = streamId;
     pushQueued = !!queued;
-    /* إطار الكاميرا مرئي دائماً على الشاشة (صورة داخل صورة):
-       إخفاؤه أو تصغيره إلى بكسل واحد يمنع كروم أندرويد من فتح
-       الكاميرا رغم منح الإذن. */
+    /* إطار الدفع مخفي بصرياً (opacity:0) حتى لا يظهر صندوق صغير فوق المشهد:
+       يبقى بحجم خانته الكامل ومرسوماً حتى يفتح كروم أندرويد
+       الكاميرا، والصورة الظاهرة تأتي من المشهد نفسه. */
     pushFrame = frame('live-push-frame', pushSrc(name, streamId, queued), 'كاميرتي',
       'position:absolute;top:0;left:' + (role === 'guest' ? '50%' : '0') + ';width:50%;height:33.333%;' +
-      'border:0;background:#000;z-index:3');
-    stage.appendChild(pushFrame); var ownLeft = role === 'guest' ? '50%' : '0'; var tap = document.createElement('button'); tap.type = 'button'; tap.id = 'live-own-tap'; tap.setAttribute('aria-label', 'تكبير صورتي ملء الشاشة'); tap.setAttribute('aria-expanded', 'false'); tap.style.cssText = 'position:absolute;top:0;left:' + ownLeft + ';width:50%;height:33.333%;z-index:4;background:transparent;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent'; var hint = document.createElement('span'); hint.textContent = '⛶ اضغط صورتك للتكبير'; hint.style.cssText = 'position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.75rem;font-weight:800;padding:.25rem .7rem;border-radius:999px;white-space:nowrap;pointer-events:none'; tap.appendChild(hint); var expanded = false; function setExpanded(next) { expanded = next; tap.setAttribute('aria-expanded', expanded ? 'true' : 'false'); hint.textContent = expanded ? '⛶ اضغط للتصغير' : '⛶ اضغط صورتك للتكبير'; pushFrame.style.left = expanded ? '0' : ownLeft; pushFrame.style.width = expanded ? '100%' : '50%'; pushFrame.style.height = expanded ? '100%' : '33.333%'; pushFrame.style.zIndex = expanded ? '8' : '3'; tap.style.left = expanded ? '0' : ownLeft; tap.style.width = expanded ? '100%' : '50%'; tap.style.height = expanded ? '100%' : '33.333%'; } tap.onclick = function () { var next = !expanded; setExpanded(next); if (next && stage.requestFullscreen) { var request = stage.requestFullscreen(); if (request && request.catch) request.catch(function () {}); } else if (!next && document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen(); } }; document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && expanded && stage.isConnected) setExpanded(false); }); stage.appendChild(tap);
+      'border:0;background:transparent;z-index:3;opacity:0;pointer-events:none');
+    pushFrame.setAttribute('aria-hidden', 'true'); pushFrame.tabIndex = -1; stage.appendChild(pushFrame); var ownLeft = role === 'guest' ? '50%' : '0'; var tap = document.createElement('button'); tap.type = 'button'; tap.id = 'live-own-tap'; tap.setAttribute('aria-label', 'تكبير صورتي ملء الشاشة'); tap.setAttribute('aria-expanded', 'false'); tap.style.cssText = 'display:none;position:absolute;top:0;left:' + ownLeft + ';width:50%;height:33.333%;z-index:4;background:transparent;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent'; var hint = document.createElement('span'); hint.textContent = '⛶ اضغط صورتك للتكبير'; hint.style.cssText = 'position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.75rem;font-weight:800;padding:.25rem .7rem;border-radius:999px;white-space:nowrap;pointer-events:none'; tap.appendChild(hint); var expanded = false; function setExpanded(next) { expanded = next; tap.setAttribute('aria-expanded', expanded ? 'true' : 'false'); hint.textContent = expanded ? '⛶ اضغط للتصغير' : '⛶ اضغط صورتك للتكبير'; pushFrame.style.left = expanded ? '0' : ownLeft; pushFrame.style.width = expanded ? '100%' : '50%'; pushFrame.style.height = expanded ? '100%' : '33.333%'; pushFrame.style.zIndex = expanded ? '8' : '3'; tap.style.left = expanded ? '0' : ownLeft; tap.style.width = expanded ? '100%' : '50%'; tap.style.height = expanded ? '100%' : '33.333%'; } tap.onclick = function () { var next = !expanded; setExpanded(next); if (next && stage.requestFullscreen) { var request = stage.requestFullscreen(); if (request && request.catch) request.catch(function () {}); } else if (!next && document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen(); } }; document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && expanded && stage.isConnected) setExpanded(false); }); stage.appendChild(tap);
   }
 
   function addDirector(box) {
@@ -142,20 +142,20 @@
 
   function addControls(box) {
     var row = document.createElement('div');
-    row.style.cssText = 'text-align:center;margin:.4rem 0';
+    row.id = 'live-controls'; row.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4rem;margin:.55rem auto;max-width:480px;padding:0 .4rem';
     if (role !== 'viewer') {
-      micBtn = btn('🎙️ الميكروفون يعمل', '#0b6e4f', toggleMic);
+      micBtn = btn('🎙️ الميكروفون', '#0b6e4f', toggleMic); micBtn.title = 'كتم الميكروفون أو تشغيله';
       row.appendChild(micBtn); {
-      frontCamBtn = btn('📷 كاميرا أمامية', '#0b6e4f', function () { setFacingMode('user'); });
-      frontCamBtn.id = 'live-front-camera-btn';
+      frontCamBtn = btn('📷 أمامية', '#0b6e4f', function () { setFacingMode('user'); });
+      frontCamBtn.id = 'live-front-camera-btn'; frontCamBtn.disabled = false; frontCamBtn.title = 'الكاميرا الأمامية'; frontCamBtn.setAttribute('aria-label', 'الكاميرا الأمامية');
       row.appendChild(frontCamBtn);
-      backCamBtn = btn('📷 كاميرا خلفية', '#555', function () { setFacingMode('environment'); });
-      backCamBtn.id = 'live-back-camera-btn';
+      backCamBtn = btn('📷 خلفية', '#2f5d50', function () { setFacingMode('environment'); });
+      backCamBtn.id = 'live-back-camera-btn'; backCamBtn.disabled = false; backCamBtn.title = 'الكاميرا الخلفية'; backCamBtn.setAttribute('aria-label', 'الكاميرا الخلفية');
       row.appendChild(backCamBtn);
       updateFacingButtons();
     }
     }
-    row.appendChild(btn('إنهاء', '#b00020', endLive));
+    row.appendChild(btn('⏹️ إنهاء', '#b00020', endLive));
     box.appendChild(row);
 
     if (role === 'host') {
@@ -207,11 +207,11 @@
       var b = pair[0];
       if (!b) return;
       var active = facingMode === pair[1];
-      b.disabled = false;
+      b.disabled = false; b.removeAttribute('disabled');
       b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      b.style.background = active ? '#0b6e4f' : '#555';
+      b.style.background = active ? '#0b6e4f' : '#2f5d50';
       b.style.boxShadow = active ? 'inset 0 0 0 3px #e8c766' : 'none';
-      b.style.opacity = active ? '1' : '.75';
+      b.style.opacity = '1';
       b.style.pointerEvents = 'auto';
       b.style.cursor = 'pointer';
       b.style.position = 'relative';
