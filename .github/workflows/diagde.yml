@@ -7,16 +7,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect i18n structures
+      - name: Inspect segments
         run: |
           python3 - <<'PY'
           import re
-          for f in ['public/index.html','public/arena.html','public/sahati.html','public/promo.html','public/i18n.js','public/en.html']:
-              s=open(f,encoding='utf-8').read()
-              print('===FILE',f,len(s))
-              for kw in ['welcome','Welcome','video-promo-manhaj-he','langNames','detectLang','five languages','share-card','data-lang','const T=','W={','const W']:
-                  for m in list(re.finditer(re.escape(kw),s))[:2]:
-                      a=max(0,m.start()-200); b=min(len(s),m.end()+1200)
-                      print('---',kw,m.start())
-                      print(s[a:b].replace(chr(10),' ')[:1500])
+          def seg(f,a,b):
+              s=open(f,encoding='utf-8').read(); print('===',f,a,b); print(s[a:b])
+          seg('public/i18n.js',len(open('public/i18n.js',encoding='utf-8').read())-3500,999999)
+          seg('public/index.html',17000,26000)
+          seg('public/arena.html',13000,23000)
+          seg('public/sahati.html',11000,21000)
+          seg('public/promo.html',0,12000)
+          print('===ENHTML'); print(open('public/en.html',encoding='utf-8').read())
           PY
