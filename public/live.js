@@ -71,15 +71,15 @@
     if (videoOff()) src += '&novideo&audioonly';
     return src;
   }
-  function sceneSrc() {
+  /* scene=0 يضيف تلقائياً المضيف وكل ضيف مقبول؛ لا تقييد ببث المضيف وحده. */ function sceneSrc() {
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
-      '&cleanoutput&transparent&autoadd=' + HOST_STREAM + '&nomirror';
+      '&cleanoutput&transparent&nomirror';
     /* من على المسرح لا يسمع نفسه من المشهد؛ المشاهد وحده يسمع منه. */
     if (role !== 'viewer') src += '&noaudio';
     return src;
   }
-  function directorSrc() {
-    return VDO + '?director=' + ROOM + '&password=' + PASS + '&queue&cleanoutput';
+  /* بلا queue هنا: وجودها على المخرج والضيف معاً وضع فرز يمنع التفعيل البسيط؛ queue على دفع الضيف وحده. */ function directorSrc() {
+    return VDO + '?director=' + ROOM + '&password=' + PASS + '&cleanoutput';
   }
 
   function buildStage(box) {
@@ -195,8 +195,8 @@
 
   function admitGuest(slot) {
     admitted[slot] = true;
-    post(directorFrame, { activateQueuedGuest: slot, scene: 0 });
-    post(directorFrame, { function: 'activateQueuedGuest', target: slot });
+    post(directorFrame, { action: 'activateQueuedGuest', target: slot });
+    post(directorFrame, { function: 'activateQueuedGuest', target: slot }); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); }, 2500); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); }, 6000);
     requestGuestList();
   }
   function toggleGuestMic(slot) {
