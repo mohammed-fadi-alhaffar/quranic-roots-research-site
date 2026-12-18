@@ -332,3 +332,24 @@ function go(){
 }
 setInterval(go,600);go();
 })();
+/* 2026-12-18l: تثبيت التخطيط ومنع الاهتزاز والتكبير والتصغير */
+(function(){
+if(window.__sahatiStableL)return;window.__sahatiStableL=1;
+var st=document.createElement('style');
+st.id='sahati-stable-l';
+st.textContent=[
+'html{scrollbar-gutter:stable;overflow-y:scroll;overflow-x:hidden}',
+'body{overflow-x:hidden;width:100%}',
+'*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}',
+'img,video,iframe{max-width:100%}',
+'#live-host-photo-top{height:340px!important;max-height:340px!important;aspect-ratio:auto!important;width:100%!important}',
+'#live-panel iframe[title="المسرح"]{height:340px!important;max-height:340px!important}',
+'article img{width:100%;aspect-ratio:16/10;object-fit:cover;height:auto}',
+'.member img{width:96px;height:96px;object-fit:cover}',
+'#members{min-height:220px;contain:layout style}',
+'#posts{contain:layout style}',
+'textarea{resize:none}',
+'.panel{contain:layout style}'
+].join('');
+document.head.appendChild(st);
+})();
