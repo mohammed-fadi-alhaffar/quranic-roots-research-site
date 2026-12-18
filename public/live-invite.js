@@ -1,5 +1,5 @@
 /* دعوة الأعضاء إلى البث المباشر في ساحتي + مقياس صوت المضيف.
-   القناة الفورية: مرحّل ntfy العام (لا خادم خاص منشور بعد؛ arena-worker غير منشور).
+   القناة الفورية: MQTT عبر WebSocket، لأن ntfy.sh يمنع النشر من صفحات ويب أخرى (403/CORS) فكان الإرسال يفشل صامتاً؛ يبقى اشتراك ntfy احتياطاً للاستقبال فقط.
    إصلاح 2026-12-18: المطابقة بمعرّف العضو الثابت (slug) لا بالاسم المعروض حرفياً.
    «إيهاب عمر» و«إيهاب عيسى» و«ايهاب عيسى» و«إيهاب» كلها عضو واحد معرّفه ehab،
    لأن الاسم المسجّل في ساحتي قد يختلف عن اسم واتساب أو عن قائمة المضيف.
@@ -85,10 +85,10 @@ function myId() {
 }
 function myDisplayName() { return sessionGet('sahatiInviteName') || myName() || labelFor(myId()); }
 function isHost() { return myId() === HOST_ID; }
-function publish(obj) {
+/* قناة النشر الفعلية: MQTT عبر WebSocket على وسيط عام، لأن ntfy.sh يمنع النشر من صفحات ويب أخرى (403/CORS) فيصل الاشتراك ولا يخرج الإرسال. يبقى اشتراك ntfy احتياطاً للاستقبال فقط. */ var BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt']; var mqttWs = null, mqttReady = false, mqttBroker = 0, mqttBuf = new Uint8Array(0), mqttPingTimer = null, mqttPacketId = 1; function mqttEncLen(n) { var out = []; do { var b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; out.push(b); } while (n > 0); return out; } function mqttStr(s) { var e = new TextEncoder().encode(s); return [e.length >> 8, e.length & 255].concat(Array.from(e)); } function mqttPacket(type, body) { return new Uint8Array([type].concat(mqttEncLen(body.length)).concat(body)); } function mqttSend(bytes) { if (mqttWs && mqttWs.readyState === 1) mqttWs.send(bytes); } function mqttPublish(obj) { return new Promise(function (resolve, reject) { if (!mqttReady) { reject(new Error('قناة الدعوات غير متصلة بعد — انتظر المؤشر الأخضر')); return; } try { var payload = Array.from(new TextEncoder().encode(JSON.stringify(obj))); mqttSend(mqttPacket(obj.t === 'invite' ? 0x31 : 0x30, mqttStr(TOPIC).concat(payload))); resolve(true); } catch (e) { reject(e); } }); } function mqttHandlePacket(type, body) { var kind = type >> 4; if (kind === 2) { mqttPacketId++; mqttSend(mqttPacket(0x82, [mqttPacketId >> 8, mqttPacketId & 255].concat(mqttStr(TOPIC)).concat([0]))); } else if (kind === 9) { mqttReady = true; connOpen = true; refreshIndicator(); pingPresence(true); } else if (kind === 3) { var tlen = (body[0] << 8) | body[1]; var start = 2 + tlen; var qos = (type >> 1) & 3; if (qos > 0) start += 2; try { onMessage(JSON.parse(new TextDecoder().decode(body.slice(start)))); } catch (e) {} } } function mqttOnData(data) { var chunk = new Uint8Array(data); var buf = new Uint8Array(mqttBuf.length + chunk.length); buf.set(mqttBuf); buf.set(chunk, mqttBuf.length); mqttBuf = buf; while (mqttBuf.length >= 2) { var mult = 1, len = 0, idx = 1, digit; do { if (idx >= mqttBuf.length) return; digit = mqttBuf[idx++]; len += (digit & 127) * mult; mult *= 128; } while (digit & 128); if (mqttBuf.length < idx + len) return; var type = mqttBuf[0]; var body = mqttBuf.slice(idx, idx + len); mqttBuf = mqttBuf.slice(idx + len); mqttHandlePacket(type, body); } } function mqttConnect() { try { mqttWs = new WebSocket(BROKERS[mqttBroker % BROKERS.length], ['mqtt']); } catch (e) { mqttBroker++; setTimeout(mqttConnect, 3000); return; } mqttWs.binaryType = 'arraybuffer'; mqttWs.onopen = function () { var cid = 'sahati-' + (myId() || 'guest') + '-' + Math.random().toString(36).slice(2, 10); var body = mqttStr('MQTT').concat([4, 2, 0, 60]).concat(mqttStr(cid)); mqttSend(mqttPacket(0x10, body)); if (mqttPingTimer) clearInterval(mqttPingTimer); mqttPingTimer = setInterval(function () { mqttSend(new Uint8Array([0xc0, 0])); }, 25000); }; mqttWs.onmessage = function (ev) { mqttOnData(ev.data); }; mqttWs.onerror = function () { try { mqttWs.close(); } catch (e) {} }; mqttWs.onclose = function () { var wasReady = mqttReady; mqttReady = false; connOpen = false; refreshIndicator(); if (mqttPingTimer) clearInterval(mqttPingTimer); if (!wasReady) mqttBroker++; setTimeout(mqttConnect, 3000); }; } function publish(obj) {
   obj.ts = Date.now();
-  return fetch(BASE, { method: 'POST', body: JSON.stringify(obj) }).then(function (r) {
-    if (!r.ok) throw new Error('ntfy ' + r.status);
+  return mqttPublish(obj).then(function (r) {
+    if (r !== true) throw new Error('قناة الدعوات');
     return r;
   });
 }
@@ -100,20 +100,20 @@ function toast(text) { var t = el('div', 'position:fixed;bottom:1rem;inset-inlin
 function refreshIndicator() {
   if (!document.body) return;
   if (!connEl || !document.body.contains(connEl)) {
-    connEl = el('div', 'position:fixed;top:.6rem;left:50%;transform:translateX(-50%);z-index:99997;background:#fef3c7;color:#123;border:2px solid #123;border-radius:999px;padding:.45rem .95rem;font-weight:900;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:94vw;text-align:center');
+    connEl = el('div', 'position:fixed;top:.5rem;inset-inline-start:.5rem;z-index:99997;background:#fef3c7;color:#123;border:1px solid #123;border-radius:999px;padding:.28rem .65rem;font-weight:800;font-size:.78rem;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.22);max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none');
     connEl.id = 'invite-conn-status';
     connEl.setAttribute('role', 'status');
     document.body.appendChild(connEl);
   }
   var id = myId(), text, bg;
   if (!id) {
-    text = '⚠️ اسمك الحالي «' + (myName() || 'غير مسجّل') + '» غير معروف لقناة الدعوات — سجّل باسمك المعتمد (مثال إيهاب: «إيهاب عمر» أو «إيهاب عيسى») أو افتح ساحتي مع ?member=ehab';
+    text = '⚠️ اسمك الحالي «' + (myName() || 'غير مسجّل') + '» غير معروف للدعوات — عدّل اسمك إلى اسمك المعتمد';
     bg = '#fef3c7';
   } else if (connOpen) {
-    text = '🟢 أنت متصل لاستقبال الدعوات — ' + myDisplayName() + ' (' + id + ')';
+    text = '🟢 أنت متصل لاستقبال الدعوات';
     bg = '#dcfce7';
   } else {
-    text = '⏳ جارٍ الاتصال بقناة الدعوات… — ' + myDisplayName() + ' (' + id + ')';
+    text = '⏳ جارٍ الاتصال بالدعوات…';
     bg = '#fef3c7';
   }
   if (connEl.textContent !== text) connEl.textContent = text;
@@ -187,7 +187,7 @@ function invite(nameOrId) {
       setStatus(id, '⚠️ بانتظار: لم يصل تأكيد وصول بعد. تأكد أن ' + def.label + ' فتح «ساحتي» الآن وظهر له «🟢 أنت متصل لاستقبال الدعوات» وبقيت الصفحة مفتوحة، ثم ادعُه مجدداً.');
     }, 12000);
   }).catch(function () {
-    setStatus(id, '🔴 فشل إرسال الدعوة — تحقق من اتصالك بالإنترنت وحاول مجدداً.');
+    setStatus(id, '🔴 فشل إرسال الدعوة — انتظر المؤشر الأخضر ثم حاول مجدداً.');
   });
 }
 function buildPanel() {
@@ -252,7 +252,7 @@ function showInvite(msg) {
   card.appendChild(el('div', 'font-size:2.6rem', '📩'));
   card.appendChild(el('h3', 'margin:.5rem 0;font-size:1.35rem', 'فادي يريد مشاركتك، هل ترغب بالمشاركة؟'));
   card.appendChild(el('p', 'font-weight:600;color:#444', 'ستدخل معه في فيديو واحد لتتحدثا معاً في بث ساحتي.'));
-  card.appendChild(el('p', 'font-weight:800;color:#15803d', '✅ الدعوة وصلت إليك — أنت مسجّل هنا باسم: ' + myDisplayName() + ' (' + myId() + ')'));
+  card.appendChild(el('p', 'font-weight:800;color:#15803d', '✅ الدعوة وصلت إليك — أنت مسجّل هنا باسم: ' + myDisplayName()));
   var row = el('div', 'display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap');
   row.appendChild(btn('نعم، أشارك', '#1b8a3c', function () { overlay.remove(); answerInvite(msg, true); }));
   row.appendChild(btn('لا', '#b91c1c', function () { overlay.remove(); answerInvite(msg, false); }));
@@ -334,9 +334,9 @@ function onMessage(msg) {
 }
 function subscribe() {
   try {
-    var es = new EventSource(BASE + '/sse');
-    es.onopen = function () { connOpen = true; refreshIndicator(); pingPresence(true); };
-    es.onerror = function () { connOpen = false; refreshIndicator(); };
+    mqttConnect(); var es = new EventSource(BASE + '/sse');
+    es.onopen = function () { refreshIndicator(); };
+    es.onerror = function () { refreshIndicator(); };
     es.onmessage = function (e) { try { var outer = JSON.parse(e.data); if (outer.message) onMessage(JSON.parse(outer.message)); } catch (err) {} };
   } catch (e) { connOpen = false; refreshIndicator(); }
 }
