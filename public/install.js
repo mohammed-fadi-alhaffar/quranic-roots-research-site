@@ -577,3 +577,20 @@ function add(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
 setTimeout(add,800);
 })();
+// صفحتي الشخصية دائماً في القائمة قبل تبرع (الأعضاء يصلون لصفحتهم مباشرة)
+(function(){
+function add(){
+ if(document.getElementById('my-page-link'))return;
+ var donate=null;
+ document.querySelectorAll('nav a[href*="donate.html"]').forEach(function(a){
+  if(!donate&&!a.classList.contains('top-donate'))donate=a;
+ });
+ if(!donate)return;
+ var a=document.createElement('a');
+ a.id='my-page-link';a.href='sahati.html';a.textContent='👤 صفحتي الشخصية';
+ a.className=donate.className;
+ donate.parentNode.insertBefore(a,donate);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
+setTimeout(add,800);
+})();
