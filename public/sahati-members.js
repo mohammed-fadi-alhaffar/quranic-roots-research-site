@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var FORM_ENDPOINT = 'https://formsubmit.co/8c275967c12ba9d380f6a86345b89500';
-  var NAMES = ['لين', 'إيهاب عمر', 'إيهاب عيسى', 'ايهاب عيسى', 'إيهاب', 'ايهاب', 'أبو مهند', 'فوزان', 'محمد فادي الحفار'];
+  var NAMES = ['لين', 'إيهاب عمر', 'إيهاب عيسى', 'ايهاب عيسى', 'إيهاب', 'ايهاب', 'أبو مهند', 'فوزان', 'محمد فادي الحفار'];   /* هوية واحدة لإيهاب مهما اختلفت صيغة الاسم المحفوظة على جهازه */   function canonMember(name) {     var k = String(name || '').trim().replace(/\s+/g, ' ').replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي');     return ['ايهاب', 'ايهاب عمر', 'ايهاب عيسي', 'ايهاب عمر عيسي', 'ايهاب عيسي عمر'].indexOf(k) > -1 ? 'إيهاب عمر' : String(name || '').trim();   }   function cardHasPhoto(card) {     var img = card.querySelector('img');     return !!(img && (img.getAttribute('src') || '').trim());   }
 
   function injectStyle() {
     if (document.getElementById('sahati-members-style')) return;
@@ -54,8 +54,8 @@
     leaves.forEach(function (leaf) {
       var card = cardFor(leaf, leaves);
       if (card && cards.indexOf(card) === -1) {
-        card.setAttribute('data-sahati-member-name', leaf.textContent.trim());
-        cards.push(card);
+        var canon = canonMember(leaf.textContent); leaf.textContent = canon; card.setAttribute('data-sahati-member-name', canon); var existing = null; cards.forEach(function (c) { if (c.getAttribute('data-sahati-member-name') === canon) existing = c; }); if (existing && cardHasPhoto(card) && !cardHasPhoto(existing)) { existing.style.setProperty('display', 'none', 'important'); card.style.removeProperty('display'); cards[cards.indexOf(existing)] = card; } else if (existing) { card.style.setProperty('display', 'none', 'important'); } else cards.push(card);
+        /* الإضافة تتم بعد فحص التكرار أعلاه */
       }
     });
     return cards;
@@ -109,7 +109,7 @@
 
   function cardMatches(card, member) {
     var name = card.getAttribute('data-sahati-member-name') || '';
-    return name === member.name || name.indexOf(member.name + ' ') === 0 ||
+    return canonMember(name) === canonMember(member.name) || name === member.name || name.indexOf(member.name + ' ') === 0 ||
       member.name.indexOf(name + ' ') === 0 ||
       (card.textContent || '').indexOf(member.name) !== -1;
   }
@@ -151,7 +151,7 @@
       card.appendChild(initial);
     }
     var name = document.createElement('div');
-    name.textContent = member.name;
+    name.textContent = canonMember(member.name);
     name.style.cssText = 'font-weight:800;margin-top:.5rem';
     card.appendChild(name);
     var role = document.createElement('div');
