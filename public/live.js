@@ -3,8 +3,8 @@
   var ROOM = 'sahatiArena8Kq4Zx7Pm2Nv9Rt5Wy3Hb6';
   var PASS = 'L9pQ4xZ7mK2vN8rT5wY3bH6sD1fG';
   var HOST = 'محمد فادي الحفار';
-  var ctrl = null, stage = null, poll = null;
-  var admitted = {}, guestMic = {}, micOn = true;
+  var ctrl = null, stage = null, poll = null, selfVideo = null, selfStream = null, cover = null, retryBtn = null, ctrlSrc = '';
+  var admitted = {}, guestMic = {}, micOn = true, role = '';
 
   function myName() {
     try { return localStorage.getItem('arenaName') || localStorage.getItem('sahatiName') || ''; }
@@ -22,23 +22,60 @@
     return b;
   }
   function send(msg) { if (ctrl && ctrl.contentWindow) ctrl.contentWindow.postMessage(msg, '*'); }
-  function frame(src, title, hidden) {
+  function frame(src, title, z) {
     var f = document.createElement('iframe');
     f.title = title; f.src = src;
     f.allow = 'camera; microphone; autoplay; fullscreen';
     f.setAttribute('allowfullscreen', '');
-    f.style.cssText = hidden
-      ? 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0'
-      : 'width:100%;height:70vh;min-height:480px;border:0;border-radius:16px;background:#06281c';
+    f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#06281c;z-index:' + z;
     return f;
+  }
+  function stopSelf() {
+    if (selfStream) selfStream.getTracks().forEach(function (t) { t.stop(); });
+    selfStream = null;
+    if (selfVideo) selfVideo.srcObject = null;
   }
   function endLive() {
     send({ hangup: true });
     if (stage && stage.contentWindow) stage.contentWindow.postMessage({ hangup: true }, '*');
     if (poll) clearInterval(poll);
     poll = null; ctrl = null; stage = null; admitted = {};
+    stopSelf();
     var box = document.getElementById('live-room');
     if (box) box.innerHTML = '<p style="text-align:center;font-weight:800">انتهى البث. يمكنك البدء من جديد متى شئت.</p>';
+  }
+  function layoutSelf() {
+    if (!selfVideo) return;
+    var anyAdmitted = Object.keys(admitted).some(function (s) { return admitted[s]; });
+    if (role === 'guest' || anyAdmitted) {
+      selfVideo.style.cssText = 'position:absolute;left:12px;bottom:12px;width:34%;height:26%;object-fit:cover;border-radius:12px;border:2px solid #c9a227;transform:scaleX(-1);z-index:6;background:#000';
+    } else {
+      selfVideo.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);z-index:6;background:#000';
+    }
+    if (cover) cover.style.display = anyAdmitted ? 'none' : '';
+  }
+  function startSelf() {
+    if (videoOff() || !selfVideo) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (cover) cover.textContent = 'المتصفح لا يتيح الكاميرا هنا. جرّب متصفحًا آخر على هاتفك.';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+      .then(function (stream) {
+        selfStream = stream;
+        selfVideo.srcObject = stream;
+        selfVideo.play();
+        if (cover) cover.style.display = 'none';
+        if (retryBtn) retryBtn.style.display = 'none';
+        layoutSelf();
+      })
+      .catch(function () {
+        if (cover) {
+          cover.style.display = '';
+          cover.textContent = 'لم تصل الكاميرا بعد. اضغط الزر واسمح للكاميرا والميكروفون.';
+        }
+        if (retryBtn) retryBtn.style.display = '';
+      });
   }
   function renderGuests(list) {
     var box = document.getElementById('live-guests');
@@ -63,6 +100,7 @@
         admitted[slot] ? '#8a6d1f' : '#1a7f4b', function () {
           admitted[slot] = !admitted[slot];
           send({ activate: !!admitted[slot], target: slot });
+          layoutSelf();
           renderGuests(list);
         }));
       row.appendChild(btn(guestMic[slot] === false ? 'فتح صوت الضيف' : 'كتم صوت الضيف', '#444', function () {
@@ -78,10 +116,11 @@
   });
 
   function startLive(r) {
-    var role = r === 'guest' ? 'guest' : 'host';
+    role = r === 'guest' ? 'guest' : 'host';
     var box = document.getElementById('live-room');
     if (!box) return;
     if (poll) clearInterval(poll);
+    stopSelf();
     admitted = {}; guestMic = {}; micOn = true;
     var nm = myName() || (role === 'host' ? HOST : 'عضو ساحتي');
     var off = videoOff() ? '&novideo' : '';
@@ -89,18 +128,54 @@
     var status = document.createElement('p');
     status.style.cssText = 'text-align:center;font-weight:800;line-height:1.9';
     status.textContent = role === 'host'
-      ? 'أنت على المسرح الآن. اسمح للكاميرا إن طلب المتصفح، وانتظر طلبات الأعضاء هنا.'
-      : 'أنت تشاهد البث الآن. اسمح للكاميرا إن طلب المتصفح، وسيظهر طلبك عند المضيف ليدخلك إلى المسرح.';
+      ? 'أنت على المسرح الآن. اسمح للكاميرا والميكروفون إن طلب المتصفح — وقد يطلبهما مرتين — وانتظر طلبات الأعضاء هنا.'
+      : 'أنت تشاهد البث الآن. اسمح للكاميرا والميكروفون إن طلب المتصفح — وقد يطلبهما مرتين — وسيظهر طلبك عند المضيف ليدخلك إلى المسرح.';
     box.appendChild(status);
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;width:100%;height:70vh;min-height:480px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#0b6b3a,#06281c)';
+    box.appendChild(wrap);
     if (role === 'host') {
-      ctrl = frame('https://vdo.ninja/?director=' + ROOM + '&password=' + PASS +
+      ctrlSrc = 'https://vdo.ninja/?director=' + ROOM + '&password=' + PASS +
         '&showdirector&queue&webcam&autostart&label=' + encodeURIComponent(nm) +
-        '&cleandirector&hidesolo&hidemenu&chatbutton=0' + off, 'البث المباشر', true);
-      box.appendChild(ctrl);
+        '&cleandirector&cleanoutput&hidesolo&hidemenu&chatbutton=0' + off;
+      ctrl = frame(ctrlSrc, 'البث المباشر', 1);
+      wrap.appendChild(ctrl);
       stage = frame('https://vdo.ninja/?room=' + ROOM + '&password=' + PASS +
         '&scene=0&noaudio&cleanoutput&hidesolo&hidemenu&chatbutton=0&label=' +
-        encodeURIComponent(nm), 'المسرح', false);
-      box.appendChild(stage);
+        encodeURIComponent(nm), 'المسرح', 2);
+      wrap.appendChild(stage);
+      cover = document.createElement('div');
+      cover.style.cssText = 'position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem;color:#f7f1da;font-weight:900;font-size:1.3rem;line-height:2;background:linear-gradient(180deg,#0b6b3a,#06281c)';
+      cover.textContent = 'اسمح للكاميرا والميكروفون، وستظهر صورتك هنا فورًا.';
+      wrap.appendChild(cover);
+    } else {
+      ctrlSrc = 'https://vdo.ninja/?room=' + ROOM + '&password=' + PASS +
+        '&screen&webcam&autostart&label=' + encodeURIComponent(nm) +
+        '&cleanoutput&hidesolo&hidemenu&chatbutton=0' + off;
+      ctrl = frame(ctrlSrc, 'البث المباشر', 1);
+      wrap.appendChild(ctrl);
+      stage = null; cover = null;
+    }
+    selfVideo = document.createElement('video');
+    selfVideo.muted = true;
+    selfVideo.autoplay = true;
+    selfVideo.playsInline = true;
+    selfVideo.setAttribute('playsinline', '');
+    wrap.appendChild(selfVideo);
+    retryBtn = btn('اسمح للكاميرا وحاول مرة أخرى', '#c9a227', function () {
+      startSelf();
+      if (ctrl && ctrlSrc) ctrl.src = ctrlSrc;
+    });
+    retryBtn.style.position = 'absolute';
+    retryBtn.style.zIndex = '7';
+    retryBtn.style.left = '50%';
+    retryBtn.style.top = '62%';
+    retryBtn.style.transform = 'translateX(-50%)';
+    retryBtn.style.display = 'none';
+    wrap.appendChild(retryBtn);
+    layoutSelf();
+    startSelf();
+    if (role === 'host') {
       var guests = document.createElement('div');
       guests.id = 'live-guests';
       guests.style.cssText = 'text-align:center;margin-top:1rem;font-weight:700';
@@ -108,12 +183,6 @@
       box.appendChild(guests);
       poll = setInterval(function () { send({ getGuestList: true }); }, 2500);
       setTimeout(function () { send({ getGuestList: true }); }, 3000);
-    } else {
-      ctrl = frame('https://vdo.ninja/?room=' + ROOM + '&password=' + PASS +
-        '&screen&webcam&autostart&label=' + encodeURIComponent(nm) +
-        '&cleanoutput&hidesolo&hidemenu&chatbutton=0' + off, 'البث المباشر', false);
-      box.appendChild(ctrl);
-      stage = null;
     }
     var controls = document.createElement('div');
     controls.style.cssText = 'text-align:center;margin-top:.6rem';
@@ -134,10 +203,15 @@
   }
   window.startLive = startLive;
 
+  var setupTries = 0;
   function setup() {
     var panel = document.getElementById('live-panel');
     var hostBtn = document.getElementById('live-start-btn');
-    if (!panel || !hostBtn || document.getElementById('live-guest-btn')) return;
+    if (!panel || !hostBtn) {
+      if (setupTries++ < 20) setTimeout(setup, 500);
+      return;
+    }
+    if (document.getElementById('live-guest-btn')) return;
     var p = panel.querySelector('p');
     if (p) p.textContent = 'اضغط الزر وستظهر صورتك هنا داخل ساحتي. يشاهد الأعضاء البث ويطلبون الانضمام، وتُدخل من تشاء إلى المسرح بجانبك.';
     hostBtn.textContent = '🔴 أبدأ البث';
