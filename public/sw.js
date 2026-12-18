@@ -1,8 +1,8 @@
 // المنهج الكوني القرآني — عامل خدمة بسيط: الشبكة أولاً حتى لا يقدّم المحتوى أبداً
 // صفحة ساحتي وسكريبتات البثّ: شبكة أولاً دائماً مع تجاوز كاش HTTP (no-store)،
 // حتى يصل أحدث إصدار فوراً رغم أي نسخة قديمة محفوظة في الهاتف.
-var CACHE = "manhaj-v63";
-var FRESH = /(?:^|\/)(?:sahati\.html|live\.js|live-invite\.js)$/;
+var CACHE = "manhaj-v64";
+var FRESH = /(?:^|\/)(?:sahati\.html|member\.html|live\.js|live-invite\.js)$/;
 self.addEventListener("install", function (e) { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
