@@ -69,10 +69,10 @@
   /* روابط VDO: كل إطار له وظيفة واحدة فقط. &nomirror يلغي انعكاس المعاينة الافتراضي فيظهر النص صحيحاً لا معكوساً. */
   function pushSrc(name, streamId, queued) {
     var src = VDO + '?room=' + ROOM + '&push=' + streamId +
-      '&password=' + PASS + '&webcam&autostart&quality=2&nomirror' +
+      '&password=' + PASS + '&webcam&autostart&quality=2&nomirror&mutespeaker=0' +
       '&label=' + encodeURIComponent(name);
     if (queued) src += '&queue';
-    /* المضيف يسمع الضيوف من إطار director، فلا يكرر الصوت هنا. */
+    /* المضيف يسمع الضيف من المشهد غير المكتوم، فلا يكرر الصوت هنا؛ والضيف يسمع المضيف من push غير المكتوم وميكروفونه مفتوح. */
     if (streamId === HOST_STREAM) src += '&noaudio';
     if (videoOff()) src += '&novideo&audioonly';
     else src += '&facing=' + facingMode;
@@ -80,9 +80,9 @@
   }
   /* scene=0 يضيف تلقائياً المضيف وكل ضيف مقبول؛ لا تقييد ببث المضيف وحده. */ function sceneSrc() {
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
-      '&cleanoutput&transparent&nomirror';
-    /* من على المسرح لا يسمع نفسه من المشهد؛ المشاهد وحده يسمع منه. */
-    if (role !== 'viewer') src += '&noaudio';
+      '&cleanoutput&transparent&nomirror&mutespeaker=0';
+    /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
+    if (role === 'guest') src += '&noaudio';  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
     return src;
   }
   /* بلا queue هنا: وجودها على المخرج والضيف معاً وضع فرز يمنع التفعيل البسيط؛ queue على دفع الضيف وحده. */ function directorSrc() {
@@ -241,9 +241,9 @@
   }
 
   function admitGuest(slot) {
-    admitted[slot] = true;
+    admitted[slot] = true; guestMic[slot] = true;
     post(directorFrame, { action: 'activateQueuedGuest', target: slot });
-    post(directorFrame, { function: 'activateQueuedGuest', target: slot }); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); }, 2500); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); }, 6000);
+    post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { mic: guestMic[slot] !== false, target: slot }); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { mic: guestMic[slot] !== false, target: slot }); }, 2500); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { mic: guestMic[slot] !== false, target: slot }); }, 6000);
     requestGuestList();
   }
   function toggleGuestMic(slot) {
