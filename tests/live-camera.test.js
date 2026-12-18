@@ -8,7 +8,7 @@ const push = live.slice(live.indexOf('function addPush'), live.indexOf('function
 assert.strictEqual((live.match(/getUserMedia/g) || []).length, 0, 'no parent-page camera request');
 assert(live.includes('&webcam&autostart&quality=2&nomirror'), 'push preview is not mirrored, so text reads correctly');
 assert(!live.includes('&mirror'), 'no mirroring parameter');
-assert(live.includes("&autoadd=' + HOST_STREAM + '&nomirror'"), 'scene is not mirrored either');
+assert(live.includes('&transparent&nomirror'), 'scene is not mirrored either'); assert(!live.includes('&autoadd='), 'scene auto-adds admitted guests, not host only'); assert(!director.includes('&queue'), 'director without queue for simple activation');
 assert(live.includes('&push='), 'camera publishes through push');
 assert(!director.includes('webcam'), 'director frame opens no camera');
 assert(push.includes('live-push-frame'), 'push frame is mounted on the stage');
