@@ -22,13 +22,13 @@ NOW = datetime.now(ZoneInfo("Europe/Rome")).isoformat(timespec="seconds")
 
 # ترتيب البطاقات 4..10: مقالات وقصائد متناوبة، كلها بصور حقيقية.
 SELECTION = [
-    ("article", 284),
-    ("poem", "انتهكي"),
+    ("poem", "جنتي شفتاها"),
     ("article", 283),
+    ("poem", "ربتي عشتار"),
     ("poem", "سدرة المنتهى"),
-    ("article", 281),
+    ("poem", "بشرى"),
     ("poem", "رسالة أمل"),
-    ("article", 280),
+    ("poem", "فيك الله توحدا"),
 ]
 
 
@@ -143,7 +143,7 @@ def main():
             kept.append(post)
         else:
             rest.append(post)
-    kept.sort(key=lambda p: p.get("homepageOrder", 99))
+    for post in rest: post["homepage"] = False if post.get("memberSlug") == "mohammed-fadi-alhaffar" else post.get("homepage", False); post.pop("homepageOrder", None) if post.get("memberSlug") == "mohammed-fadi-alhaffar" else None    kept.sort(key=lambda p: p.get("homepageOrder", 99))
     if len(kept) != 3:
         raise SystemExit(f"توقعنا 3 بطاقات أولى محفوظة، وجدنا {len(kept)}")
 
