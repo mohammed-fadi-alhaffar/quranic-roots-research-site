@@ -1181,7 +1181,7 @@
 
   function currentLang() {
     try {
-      var saved = localStorage.getItem("lang");
+      var q = new URLSearchParams(location.search).get("lang"); if (q === "ar" || q === "en" || q === "it" || q === "ru" || q === "he") { try { localStorage.setItem("lang", q); } catch (e) {} return q; } var saved = localStorage.getItem("lang");
       if (saved === "ar" || saved === "en" || saved === "it" || saved === "ru" || saved === "he") return saved;
     } catch (e) {}
     return detectLang();
