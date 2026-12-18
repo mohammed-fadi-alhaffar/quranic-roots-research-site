@@ -12,7 +12,7 @@ var BASE = 'https://ntfy.sh/' + TOPIC;
 var seen = {}, presence = {}, accepted = {}, statusEl = {}, dotEl = {};
 var panel = null, meter = null, micStream = null, micCtx = null, micRaf = 0;
 function myName() { try { return localStorage.getItem('arenaName') || localStorage.getItem('sahatiName') || ''; } catch (e) { return ''; } }
-function isHost() { var n = myName(); return !n || n === HOST; }
+function isHost() { var n = myName(); return !n || n === HOST || n.indexOf('فادي') > -1 || n.indexOf('الحفار') > -1; }
 function publish(obj) { obj.ts = Date.now(); return fetch(BASE, { method: 'POST', body: JSON.stringify(obj) }).catch(function () {}); }
 function el(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; }
 function btn(text, bg, fn) { var b = el('button', 'background:' + bg + ';color:#fff;border:0;border-radius:999px;padding:.7rem 1.3rem;font:inherit;font-weight:900;cursor:pointer;margin:.25rem', text); b.type = 'button'; b.onclick = fn; return b; }
