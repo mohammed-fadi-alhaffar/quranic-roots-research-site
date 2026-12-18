@@ -16,4 +16,4 @@ assert(push.includes('width:min(34%,220px)'), 'push frame stays visible, never 1
 assert(live.includes("f.allow = 'camera; microphone; autoplay; fullscreen'"), 'iframes may use camera and mic');
 assert(live.includes('&novideo&audioonly'), 'audio mode publishes without video');
 assert(live.includes('&queue'), 'guests wait in the director queue');
-console.log('live-camera ok');
+assert(live.includes('live-flip-camera-btn'), 'flip button exists'); assert(live.includes('flipBtn.disabled = false'), 'flip button always enabled'); assert(!live.includes('if (!videoOff()) { var flipBtn'), 'flip button not gated by video mode'); assert(live.includes('changeVideoDevice: camIndex'), 'flip sends changeVideoDevice to push frame'); console.log('live-camera ok');
