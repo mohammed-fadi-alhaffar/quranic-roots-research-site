@@ -15,7 +15,7 @@
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindMenuScrollTop);
-  else bindMenuScrollTop();
+  else bindMenuScrollTop(); function fixDateTimeInputs() { document.querySelectorAll('input[type="date"],input[type="time"],input[type="datetime-local"]').forEach(function (i) { i.dir = 'ltr'; i.lang = 'en-GB'; }); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixDateTimeInputs); else fixDateTimeInputs();
   var deferred = null;
   var triggers = [];
   function showTriggers() {
