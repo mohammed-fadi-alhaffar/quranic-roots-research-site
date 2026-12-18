@@ -88,9 +88,9 @@ def base(post_id, title, text, image, link, at):
 
 
 def article_card(articles, number):
-    for art in articles:
-        title = str(art.get("title", ""))
-        if re.search(r"[(\"«]" + str(number) + r"[)\"»]", title):
+    for idx, art in enumerate(articles):
+        title = str(art.get("title", "")).translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
+        if re.search(r"(?<!\d)" + str(number) + r"(?!\d)", title):
             m = re.search(r'<img[^>]+src="([^"]+)"', art.get("content", ""))
             if not m:
                 raise SystemExit(f"المقال {number} بلا صورة: {title}")
@@ -98,7 +98,7 @@ def article_card(articles, number):
             if "T" not in at:
                 at += "T12:00:00+01:00"
             return base(f"art-{number}", title, plain(art.get("content", ""), 320),
-                        bigger(html.unescape(m.group(1))), f"maqalat.html#post-{number}", at)
+                        bigger(html.unescape(m.group(1))), f"maqalat.html#post-{idx + 1}", at)
     raise SystemExit(f"لم يوجد المقال رقم {number}")
 
 
