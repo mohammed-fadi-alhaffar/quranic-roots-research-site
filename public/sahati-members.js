@@ -23,7 +23,7 @@
   function simplifyPresence() {
     document.querySelectorAll('p,div').forEach(function (el) {
       if (el.children.length === 0 && el.textContent.indexOf('خادم حضور') !== -1) {
-        el.textContent = '🟢 أنت هنا الآن. حضور البقية يظهر عند دخولهم البث المباشر.';
+        el.textContent = 'حضور الأعضاء يظهر هنا مباشرة من نفس قناة Firebase في لوحة الدعوات: 🟢 متصل الآن، ⚪ غير متصل الآن. اضغط بطاقة أي عضو لفتح صفحته.';
       }
     });
   }
@@ -54,7 +54,7 @@
     leaves.forEach(function (leaf) {
       var card = cardFor(leaf, leaves);
       if (card && cards.indexOf(card) === -1) {
-        var canon = canonMember(leaf.textContent); leaf.textContent = canon; card.setAttribute('data-sahati-member-name', canon); var existing = null; cards.forEach(function (c) { if (c.getAttribute('data-sahati-member-name') === canon) existing = c; }); if (existing && cardHasPhoto(card) && !cardHasPhoto(existing)) { existing.style.setProperty('display', 'none', 'important'); card.style.removeProperty('display'); cards[cards.indexOf(existing)] = card; } else if (existing) { card.style.setProperty('display', 'none', 'important'); } else cards.push(card);
+        var canon = canonMember(leaf.textContent); leaf.textContent = canon; card.setAttribute('data-sahati-member-name', canon); if (SLUGS[canon]) card.setAttribute('data-member-id', SLUGS[canon]); var existing = null; cards.forEach(function (c) { if (c.getAttribute('data-sahati-member-name') === canon) existing = c; }); if (existing && cardHasPhoto(card) && !cardHasPhoto(existing)) { existing.style.setProperty('display', 'none', 'important'); card.style.removeProperty('display'); cards[cards.indexOf(existing)] = card; } else if (existing) { card.style.setProperty('display', 'none', 'important'); } else cards.push(card);
         /* الإضافة تتم بعد فحص التكرار أعلاه */
       }
     });
@@ -137,7 +137,7 @@
 
   function createCard(member, box) {
     var card = document.createElement('div');
-    card.setAttribute('data-sahati-member-name', member.name);
+    card.setAttribute('data-sahati-member-name', canonMember(member.name)); if (member.slug || SLUGS[canonMember(member.name)]) card.setAttribute('data-member-id', member.slug || SLUGS[canonMember(member.name)]);
     card.style.cssText = 'border:1px solid #d8bd7a;border-radius:18px;padding:1rem .5rem;text-align:center;background:rgba(255,255,255,.55);min-width:0;box-sizing:border-box';
     if (member.photo) {
       var img = document.createElement('img');
@@ -158,7 +158,7 @@
     role.textContent = member.role || 'عضو معتمد';
     card.appendChild(role);
     var presence = document.createElement('div');
-    presence.textContent = '⚪ الحضور يظهر في البث المباشر';
+    presence.className = 'sahati-presence-dot'; presence.textContent = window.SahatiPresence && window.SahatiPresence.isOnline(member.slug || member.name) ? '🟢 متصل الآن' : '⚪ غير متصل الآن';
     card.appendChild(presence);
     linkifyCard(card, member); box.insertBefore(card, box.firstChild);
   }
