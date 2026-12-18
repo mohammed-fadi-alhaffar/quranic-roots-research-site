@@ -16,7 +16,7 @@
       '.sahati,.sahati *{box-sizing:border-box}' +
       '.sahati-photo-note{margin:.6rem auto 1rem;padding:.7rem .9rem;border:1px solid #d8bd7a;border-radius:14px;background:#fff8e6;color:#4c3d12;line-height:1.9;text-align:center}' +
       '#sahati-photo-status{margin:.6rem auto;line-height:1.9;text-align:center}' +
-      '.sahati-member-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;margin:0 auto}';
+      '.sahati-member-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;margin:0 auto}' + '.sahati-members-box{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.8rem!important;width:100%!important;max-width:100%!important;overflow:visible!important;box-sizing:border-box!important}' + '.sahati-members-box>*{min-width:0!important;width:auto!important;max-width:100%!important;box-sizing:border-box!important}' + '@media(max-width:640px){.sahati-members-box{grid-template-columns:repeat(2,minmax(0,1fr))!important}}';
     document.head.appendChild(style);
   }
 
@@ -69,7 +69,7 @@
   function layoutCards() {
     var box = membersBox();
     if (!box) return;
-    box.style.setProperty('display', 'grid', 'important');
+    box.classList.add('sahati-members-box'); box.style.setProperty('display', 'grid', 'important');
     box.style.setProperty('grid-template-columns',
       window.innerWidth <= 640 ? 'repeat(2,minmax(0,1fr))' : 'repeat(3,minmax(0,1fr))', 'important');
     box.style.setProperty('gap', '.8rem', 'important');
@@ -253,7 +253,7 @@
     addPhotoNote();
     layoutCards();
     window.addEventListener('resize', layoutCards);
-    setTimeout(function () { simplifyPresence(); addPhotoNote(); layoutCards(); }, 900);
+    setInterval(function () { simplifyPresence(); addPhotoNote(); layoutCards(); }, 800);
     loadApprovedMembers();
     watchPhotoInput();
   }
