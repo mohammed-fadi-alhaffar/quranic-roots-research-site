@@ -40,7 +40,7 @@
 </main>
 <footer data-i18n-html="footer_simple">الإحصاء القرآني — بحث علمي رائد في خدمة القرآن الكريم — محمد فادي الحفار<br>© جميع الحقوق محفوظة لمحمد فادي الحفار 2026 — <a href="privacy.html">سياسة الخصوصية وحقوق الملكية</a> — <a href="https://www.facebook.com/mohammed.fadi.alhaffar3">تابع الباحث على فيسبوك</a></footer>
 <script src="quran-data.js"></script>
-<script src="app.js?v=17"></script><script>try{const s0=w=>w.replace(/\u0670/g,"ا").replace(/[\u064B-\u065F\u06D6-\u06ED\u08F0-\u08F2\u0640]/g,"").replace(/[ٱإأآ]/g,"ا").replace(/ى/g,"ي").replace(/ی/g,"ي");const fixQ=(id,forms)=>{const set=new Set(forms.map(s0));const sec=QAR_LISTS.find(x=>x.id===id);if(sec)sec.verses=QURAN_DATA.filter(v=>v[2].split(/\s+/).some(w=>set.has(s0(w)))).map(v=>({s:SURAH_NAMES[v[0]-1],n:v[1],t:v[2]}));};fixQ("qarin",["قرين","القرين","قرينه","قرينا","قرناء"]);fixQ("qurun",["قرون","القرون","قرونا","وقرونا"]);}catch(e){}</script>
+<script src="app.js?v=17"></script><script>try{const s0=w=>w.replace(/\u0670/g,"ا").replace(/[\u064B-\u065F\u06D6-\u06ED\u08F0-\u08F2\u0640]/g,"").replace(/[ٱإأآ]/g,"ا").replace(/ى/g,"ي").replace(/ی/g,"ي");const fixQ=(id,forms)=>{const set=new Set(forms.map(s0));const sec=QAR_LISTS.find(x=>x.key===id);if(sec)sec.verses=QURAN_DATA.filter(v=>v[2].split(/\s+/).some(w=>set.has(s0(w)))).map(v=>({s:SURAH_NAMES[v[0]-1],n:v[1],t:v[2]}));};fixQ("qarin",["قرين","القرين","قرينه","قرينا","قرناء"]);fixQ("qurun",["قرون","القرون","قرونا","وقرونا"]);}catch(e){}</script>
 <script src="i18n.js?v=16"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="install.js"></script>
