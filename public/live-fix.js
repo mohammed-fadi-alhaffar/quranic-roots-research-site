@@ -112,3 +112,60 @@ document.addEventListener('click',function(e){
 setInterval(fix,600);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 })();
+/* 2026-12-18e: منطقة البث الفعلية — صورة المضيف في الأعلى، أزرار واحدة، بلا نصوص انتظار */
+(function(){
+if(window.__liveFixE)return;window.__liveFixE=1;
+var scrolled=false;
+function txt(e){return e?String(e.textContent||'').replace(/\s+/g,' ').trim():'';}
+function region(){
+ var end=null;
+ document.querySelectorAll('button').forEach(function(b){if(!end&&txt(b).indexOf('إنهاء البث')>-1)end=b;});
+ var stage=document.querySelector('iframe[title="المسرح"],iframe[title="البث المباشر"]');
+ var el=end||stage;if(!el)return null;
+ var n=el;
+ while(n&&n!==document.body){
+  var h=n.querySelector?n.querySelector('h2,h3'):null;
+  if(h&&/بث مباشر|مباشر الآن/.test(txt(h)))return n;
+  n=n.parentElement;
+ }
+ return el.closest?el.closest('section,div'):null;
+}
+function fix(){
+ var r=region();
+ if(!r){scrolled=false;return;}
+ r.style.display='flex';r.style.flexDirection='column';
+ var h=r.querySelector('h2,h3');
+ if(h)h.style.order='-3';
+ var video=r.querySelector('video');
+ var on=!!(video&&video.videoWidth>0&&video.style.display!=='none');
+ var ov=document.getElementById('live-host-photo-top');
+ if(!ov){
+  ov=document.createElement('div');ov.id='live-host-photo-top';
+  var img=document.createElement('img');img.alt='محمد فادي الحفار';img.src='mohammed-fadi-alhaffar.jpg';
+  img.style.cssText='width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block';
+  ov.appendChild(img);
+ }
+ if(ov.parentElement!==r)r.insertBefore(ov,h?h.nextSibling:r.firstChild);
+ ov.style.cssText='order:-2;margin:.6rem auto;width:100%;max-width:520px;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#fff8e6;border:3px solid #c9a227';
+ ov.style.display=on?'none':'block';
+ if(video)video.style.order='-2';
+ var seen={};
+ r.querySelectorAll('button').forEach(function(b){
+  var k=txt(b);
+  if(!k||/قبول|رفض|حذف/.test(k))return;
+  if(seen[k])b.style.display='none';else seen[k]=true;
+ });
+ r.querySelectorAll('div,p,span,button').forEach(function(el){
+  var t=txt(el);
+  if(el.children.length===0&&(t.indexOf('لا طلبات بعد')===0||t.indexOf('صورتك في طريقها')>-1))el.style.display='none';
+  if(el.tagName==='BUTTON'&&t.indexOf('اسمح للكاميرا')>-1){
+   var p=el.parentElement;
+   while(p&&p!==r&&p.children.length<4)p=p.parentElement;
+   if(p&&p!==r)p.style.display='none';else el.style.display='none';
+  }
+ });
+ if(!scrolled&&h){scrolled=true;setTimeout(function(){h.scrollIntoView({block:'start'});},250);}
+}
+setInterval(fix,500);
+fix();
+})();
