@@ -1,0 +1,211 @@
+/* منشورات الأعضاء في الصفحة الرئيسية: بطاقات متحركة بالصور داخل صندوق الأعضاء.
+   الاختيار اليومي: أحدث منشور محدّث لكل عضو، وتُستكمل البطاقات إلى ثلاث
+   بمنشورات حقيقية بصورها عند قلة الأعضاء حتى تكون الحركة واضحة. */
+(function () {
+  'use strict';
+  var list = document.getElementById('members-public-list');
+  if (!list) return;
+  var feed = document.getElementById('members-public-feed');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function safeUrl(u) {
+    if (!u) return '';
+    u = String(u).trim();
+    if (/^https:\/\//i.test(u)) return u;
+    if (/^[a-z0-9_\-.\/]+(\?[a-z0-9_\-=&%]+)?(#[a-z0-9_\-]+)?$/i.test(u)) return u;
+    return '';
+  }
+  function timeOf(v) { var t = Date.parse(v || ''); return isNaN(t) ? 0 : t; }
+  function dateAr(p) {
+    var t = timeOf(p.at);
+    if (!t) return '';
+    try { return new Date(t).toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    catch (e) { return ''; }
+  }
+  function memberPage(p) {
+    var slug = p.memberSlug || p.slug || '';
+    return slug ? 'member.html?member=' + encodeURIComponent(slug) : 'member.html';
+  }
+
+  function selectPosts(posts) {
+    var approved = posts.filter(function (p) { return p && (!p.status || p.status === 'approved'); });
+    var byRecency = approved.slice().sort(function (a, b) {
+      return (timeOf(b.at) - timeOf(a.at)) || (timeOf(b.updatedAt) - timeOf(a.updatedAt));
+    });
+    var seen = {}, selected = [];
+    byRecency.forEach(function (p) {
+      var key = p.memberSlug || p.slug || p.name || '';
+      if (!seen[key]) { seen[key] = 1; selected.push(p); }
+    });
+    if (selected.length < 3) {
+      var fill = approved.filter(function (p) { return selected.indexOf(p) < 0; }).sort(function (a, b) {
+        return ((b.image ? 1 : 0) - (a.image ? 1 : 0)) ||
+          ((a.homepageOrder || 999) - (b.homepageOrder || 999)) ||
+          (timeOf(b.at) - timeOf(a.at));
+      });
+      while (selected.length < 3 && fill.length) selected.push(fill.shift());
+    }
+    selected = selected.slice(0, 10);
+    selected.sort(function (a, b) {
+      return ((a.homepageOrder || 999) - (b.homepageOrder || 999)) || (timeOf(b.at) - timeOf(a.at));
+    });
+    return selected;
+  }
+
+  function injectStyle() {
+    if (document.getElementById('members-carousel-style')) return;
+    var st = document.createElement('style');
+    st.id = 'members-carousel-style';
+    st.textContent = [
+      '.mc{position:relative}',
+      '.mc-viewport{overflow:hidden;border-radius:18px;background:rgba(0,0,0,.22);border:1px solid rgba(212,175,55,.35)}',
+      '.mc-viewport:focus{outline:2px solid #d4af37;outline-offset:2px}',
+      '.mc-track{display:flex;transition:transform .55s ease;will-change:transform}',
+      '.mc-slide{flex:0 0 100%;min-width:0}',
+      '.mc-imglink{display:block;position:relative;aspect-ratio:16/9;max-height:300px;overflow:hidden;background:linear-gradient(135deg,#14532d,#052e22 60%,#7c5a10)}',
+      '.mc-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.2rem}',
+      '.mc-imglink img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}',
+      '.mc-body{padding:14px 16px 16px}',
+      '.mc-title{margin:0 0 6px;font-size:1.35rem;line-height:1.55}',
+      '.mc-title a{color:inherit;text-decoration:none}',
+      '.mc-excerpt{margin:0 0 12px;opacity:.88;line-height:1.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
+      '.mc-member{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
+      '.mc-member a{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:700}',
+      '.mc-member img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid rgba(212,175,55,.7)}',
+      '.mc-date{opacity:.75;font-size:.9rem}',
+      '.mc-read{margin-inline-start:auto;color:#d4af37;font-weight:700;text-decoration:none}',
+      '.mc-arrow{position:absolute;top:34%;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(212,175,55,.65);background:rgba(3,32,24,.72);color:#f5d76e;font-size:1.7rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}',
+      '.mc-prev{inset-inline-start:10px}.mc-next{inset-inline-end:10px}',
+      '.mc-controls{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 4px 2px}',
+      '.mc-dot{width:10px;height:10px;border-radius:99px;border:0;padding:0;background:rgba(255,255,255,.35);cursor:pointer;transition:all .3s}',
+      '.mc-dot.on{width:26px;background:#d4af37}',
+      '.mc-count{opacity:.8;font-size:.9rem;min-width:44px;text-align:center}',
+      '.mc-pause{border:1px solid rgba(212,175,55,.5);background:transparent;color:inherit;border-radius:99px;width:34px;height:34px;cursor:pointer}',
+      '@media (prefers-reduced-motion:reduce){.mc-track{transition:none}}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function card(p) {
+    var img = safeUrl(p.image), link = safeUrl(p.link) || memberPage(p);
+    var photo = safeUrl(p.authorPhoto || p.photo), name = p.name || p.author || 'عضو';
+    var title = p.title || p.text || 'منشور عضو';
+    return '<article class="mc-slide" aria-roledescription="بطاقة منشور">' +
+      '<a class="mc-imglink" href="' + esc(link) + '" aria-label="' + esc(title) + '">' +
+        '<span class="mc-ph" aria-hidden="true">🌿</span>' +
+        (img ? '<img src="' + esc(img) + '" alt="' + esc(p.imageAlt || title) + '" loading="lazy">' : '') +
+      '</a>' +
+      '<div class="mc-body">' +
+        '<h3 class="mc-title"><a href="' + esc(link) + '">' + esc(title) + '</a></h3>' +
+        (p.excerpt ? '<p class="mc-excerpt">' + esc(p.excerpt) + '</p>' : '') +
+        '<div class="mc-member">' +
+          '<a href="' + esc(memberPage(p)) + '" title="ساحة ' + esc(name) + '">' +
+            (photo ? '<img src="' + esc(photo) + '" alt="' + esc(name) + '" loading="lazy">' : '') +
+            '<span>' + esc(name) + '</span></a>' +
+          (dateAr(p) ? '<span class="mc-date">' + esc(dateAr(p)) + '</span>' : '') +
+          '<a class="mc-read" href="' + esc(link) + '">اقرأ المنشور ←</a>' +
+        '</div>' +
+      '</div></article>';
+  }
+
+  function render(posts) {
+    if (!posts.length) return;
+    injectStyle();
+    var dots = posts.map(function (_, i) {
+      return '<button type="button" class="mc-dot' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" aria-label="المنشور ' + (i + 1) + '"></button>';
+    }).join('');
+    list.innerHTML =
+      '<div class="mc" dir="rtl">' +
+        '<div class="mc-viewport" tabindex="0" role="region" aria-roledescription="عارض منشورات" aria-label="منشورات الأعضاء المتحركة">' +
+          '<div class="mc-track">' + posts.map(card).join('') + '</div>' +
+        '</div>' +
+        (posts.length > 1 ?
+          '<button type="button" class="mc-arrow mc-prev" aria-label="المنشور السابق">›</button>' +
+          '<button type="button" class="mc-arrow mc-next" aria-label="المنشور التالي">‹</button>' +
+          '<div class="mc-controls">' + dots +
+            '<span class="mc-count" aria-live="polite"></span>' +
+            '<button type="button" class="mc-pause" aria-label="إيقاف الحركة التلقائية">⏸</button>' +
+          '</div>' : '') +
+      '</div>';
+
+    var track = list.querySelector('.mc-track');
+    var viewport = list.querySelector('.mc-viewport');
+    var count = list.querySelector('.mc-count');
+    var dotEls = list.querySelectorAll('.mc-dot');
+    var index = 0, paused = false, userPaused = false, justSwiped = false;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    list.querySelectorAll('.mc-imglink img,.mc-member img').forEach(function (im) {
+      im.addEventListener('error', function () { im.remove(); });
+    });
+
+    function num(n) { try { return n.toLocaleString('ar-EG'); } catch (e) { return String(n); } }
+    function go(i) {
+      index = (i + posts.length) % posts.length;
+      /* اتجاه RTL: البطاقة التالية على اليسار، لذا الإزاحة موجبة */
+      track.style.transform = 'translateX(' + (index * 100) + '%)';
+      dotEls.forEach(function (d, j) { d.classList.toggle('on', j === index); });
+      if (count) count.textContent = num(index + 1) + ' / ' + num(posts.length);
+    }
+    function next() { go(index + 1); }
+    function prev() { go(index - 1); }
+    go(0);
+
+    var prevBtn = list.querySelector('.mc-prev'), nextBtn = list.querySelector('.mc-next');
+    if (prevBtn) prevBtn.addEventListener('click', prev);
+    if (nextBtn) nextBtn.addEventListener('click', next);
+    dotEls.forEach(function (d) { d.addEventListener('click', function () { go(+d.getAttribute('data-i')); }); });
+
+    var pauseBtn = list.querySelector('.mc-pause');
+    if (pauseBtn) pauseBtn.addEventListener('click', function () {
+      userPaused = !userPaused;
+      pauseBtn.textContent = userPaused ? '▶' : '⏸';
+      pauseBtn.setAttribute('aria-label', userPaused ? 'تشغيل الحركة التلقائية' : 'إيقاف الحركة التلقائية');
+    });
+
+    viewport.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); next(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); prev(); }
+    });
+    ['pointerenter', 'focusin'].forEach(function (ev) { list.addEventListener(ev, function () { paused = true; }); });
+    ['pointerleave', 'focusout'].forEach(function (ev) { list.addEventListener(ev, function () { paused = false; }); });
+
+    var sx = 0, sy = 0;
+    viewport.addEventListener('touchstart', function (e) {
+      var t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; paused = true;
+    }, { passive: true });
+    viewport.addEventListener('touchend', function (e) {
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        justSwiped = true;
+        if (dx < 0) next(); else prev();
+        setTimeout(function () { justSwiped = false; }, 350);
+      }
+      setTimeout(function () { paused = false; }, 2500);
+    }, { passive: true });
+    viewport.addEventListener('click', function (e) {
+      if (justSwiped) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+
+    if (posts.length > 1 && !reduced) {
+      setInterval(function () {
+        if (paused || userPaused || document.hidden) return;
+        if (feed && feed.hidden) return;
+        if (!list.offsetParent) return;
+        next();
+      }, 4500);
+    }
+  }
+
+  fetch('members-feed.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var posts = Array.isArray(d) ? d : (d.posts || []);
+      render(selectPosts(posts));
+    })
+    .catch(function () { /* تبقى البطاقات الثابتة الاحتياطية في الصفحة */ });
+})();
