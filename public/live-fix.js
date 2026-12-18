@@ -353,3 +353,10 @@ st.textContent=[
 ].join('');
 document.head.appendChild(st);
 })();
+/* 2026-12-18m: ارتفاع ثابت للمسرح بلا vh حتى لا يكبر ويصغر مع شريط عنوان الجوال */
+(function(){
+if(window.__sahatiStableM)return;window.__sahatiStableM=1;
+var st=document.createElement('style');
+st.textContent='#live-panel>div{height:auto!important;min-height:0!important;max-height:none!important}#live-host-photo,#live-host-photo-top{height:340px!important;min-height:340px!important;max-height:340px!important}';
+document.head.appendChild(st);
+})();
