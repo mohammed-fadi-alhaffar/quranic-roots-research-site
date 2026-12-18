@@ -1,6 +1,6 @@
 /* منشورات الأعضاء في الصفحة الرئيسية: بطاقات متحركة بالصور داخل صندوق الأعضاء.
-   الاختيار اليومي: أحدث منشور محدّث لكل عضو، وتُستكمل البطاقات إلى ثلاث
-   بمنشورات حقيقية بصورها عند قلة الأعضاء حتى تكون الحركة واضحة. */
+   الاختيار اليومي: أحدث منشور محدّث لكل عضو، وتُستكمل البطاقات إلى عشر
+   بمنشورات محمد الحقيقية بصورها، وكل منشور عضو معتمد يأخذ مكاناً من منشوراته حتى تكون الحركة واضحة. */
 (function () {
   'use strict';
   var list = document.getElementById('members-public-list');
@@ -41,13 +41,13 @@
       var key = p.memberSlug || p.slug || p.name || '';
       if (!seen[key]) { seen[key] = 1; selected.push(p); }
     });
-    if (selected.length < 3) {
+    if (selected.length < 10) {
       var fill = approved.filter(function (p) { return selected.indexOf(p) < 0; }).sort(function (a, b) {
         return ((b.image ? 1 : 0) - (a.image ? 1 : 0)) ||
           ((a.homepageOrder || 999) - (b.homepageOrder || 999)) ||
           (timeOf(b.at) - timeOf(a.at));
       });
-      while (selected.length < 3 && fill.length) selected.push(fill.shift());
+      while (selected.length < 10 && fill.length) selected.push(fill.shift());
     }
     selected = selected.slice(0, 10);
     selected.sort(function (a, b) {
@@ -61,7 +61,7 @@
     var st = document.createElement('style');
     st.id = 'members-carousel-style';
     st.textContent = [
-      '.mc{position:relative}.mc *{box-sizing:border-box}',
+      '.mc{position:relative;container-type:inline-size}.mc *{box-sizing:border-box}',
       '.mc-viewport{overflow:hidden;border-radius:18px;background:#fff;color:#17301f;border:1px solid rgba(212,175,55,.35)}',
       '.mc-viewport:focus{outline:2px solid #d4af37;outline-offset:2px}',
       '.mc-track{display:flex;transition:transform .55s ease;will-change:transform}',
@@ -78,7 +78,7 @@
       '.mc-member img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid rgba(212,175,55,.7)}',
       '.mc-date{opacity:.75;font-size:.9rem}',
       '.mc-read{margin-inline-start:auto;color:#0b6b3a;font-weight:700;text-decoration:none}',
-      '.mc-arrow{position:absolute;top:34%;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(212,175,55,.65);background:rgba(3,32,24,.72);color:#f5d76e;font-size:1.7rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}',
+      '.mc-arrow{position:absolute;top:110px;top:calc(28.125cqw - 22px);z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(212,175,55,.65);background:rgba(3,32,24,.72);color:#f5d76e;font-size:1.7rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}',
       '.mc-prev{right:10px;left:auto}.mc-next{left:10px;right:auto}',
       '.mc-controls{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 4px 2px}',
       '.mc-dot{width:10px;height:10px;border-radius:99px;border:0;padding:0;background:rgba(6,78,42,.28);cursor:pointer;transition:all .3s}',
