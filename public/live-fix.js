@@ -169,3 +169,36 @@ function fix(){
 setInterval(fix,500);
 fix();
 })();
+/* 2026-12-18f: ترتيب كفيسبوك وإصلاح الوميض — كتابة وبث أولاً، المنشورات أسفل */
+(function(){
+if(window.__sahatiLayoutF)return;window.__sahatiLayoutF=1;
+var st=document.createElement('style');
+st.textContent='main{display:flex;flex-direction:column}main>*{animation:none!important;transition:none!important}img{backface-visibility:hidden}';
+document.head.appendChild(st);
+function txt(e){return e?String(e.textContent||'').replace(/\s+/g,' ').trim():'';}
+function childOf(main,el){var n=el;while(n&&n.parentElement!==main)n=n.parentElement;return n;}
+function layout(){
+ var main=document.querySelector('main');if(!main)return false;
+ var orders=[[/انشر منشور/,1],[/البث المباشر والترحيب|بث مباشر مرئي/,2],[/منشورات الأعضاء/,3],[/^الأعضاء$/,4],[/دعواتي وبطاقات الدعوة/,5]];
+ var found=0;
+ main.querySelectorAll('h1,h2,h3').forEach(function(h){
+  var t=txt(h);
+  if(t==='ساحة الحوار'){var c0=childOf(main,h);if(c0)c0.style.order='0';return;}
+  orders.forEach(function(pair){
+   if(pair[0].test(t)){var c=childOf(main,h);if(c){c.style.order=String(pair[1]);found++;}}
+  });
+ });
+ document.querySelectorAll('button').forEach(function(b){
+  var t=txt(b);
+  if(t.indexOf('أرفق صورة')>-1||t.indexOf('أرفق فيديو')>-1){
+   b.style.flex='1 1 45%';b.style.minHeight='52px';b.style.fontSize='1.05rem';
+   if(b.parentElement){b.parentElement.style.display='flex';b.parentElement.style.flexWrap='wrap';b.parentElement.style.gap='.5rem';}
+  }
+ });
+ return found>=3;
+}
+if(!layout()){
+ var tries=0;
+ var iv=setInterval(function(){tries++;if(layout()||tries>20)clearInterval(iv);},300);
+}
+})();
