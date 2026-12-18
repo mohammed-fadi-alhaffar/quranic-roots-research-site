@@ -75,13 +75,13 @@ jobs:
         run: npm run build
 
       - name: نشر الموقع الثابت إلى Cloudflare Pages
-        uses: cloudflare/pages-action@v1
+        uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          projectName: ${{ env.CLOUDFLARE_PROJECT_NAME }}
-          directory: public
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: pages deploy public --project-name=${{ env.CLOUDFLARE_PROJECT_NAME }} --branch=main
+          # مجلد public مضمّن في أمر النشر أعلاه
+          # لا يحتاج wrangler-action إلى رمز GitHub هنا
 
       - name: نشر واجهة البحث إلى Cloudflare Workers
         uses: cloudflare/wrangler-action@v3
