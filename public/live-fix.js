@@ -84,3 +84,19 @@ setInterval(function(){
   if(el.children.length===0&&(el.textContent||'').trim()==='لا طلبات بعد.')el.style.display='none';
  });
 },800);
+/* صورة المضيف أثناء الانتظار في منطقة البث الحالية */
+setInterval(function(){
+ var stage=document.querySelector('iframe[title="المسرح"],iframe[title="البث المباشر"]');
+ if(!stage)return;
+ var video=document.querySelector('video');
+ var on=!!(video&&video.videoWidth>0&&video.style.display!=='none');
+ var ov=document.getElementById('live-waiting-photo');
+ if(on){if(ov)ov.style.display='none';return;}
+ if(!ov){ov=document.createElement('div');ov.id='live-waiting-photo';
+  ov.style.cssText='margin:.6rem auto;max-width:520px;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#fff8e6;border:3px solid #c9a227';
+  var img=document.createElement('img');img.alt='محمد فادي الحفار';img.src='mohammed-fadi-alhaffar.jpg';
+  img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';ov.appendChild(img);
+  var host=stage.parentElement;while(host&&host!==document.body&&!host.querySelector('h2,h3'))host=host.parentElement;
+  if(host&&host!==document.body)host.appendChild(ov);else stage.parentNode.insertBefore(ov,stage);}
+ ov.style.display='block';
+},800);
