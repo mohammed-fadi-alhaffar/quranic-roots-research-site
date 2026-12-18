@@ -244,3 +244,45 @@ if(!move()){
  var iv=setInterval(function(){tries++;if(move()||tries>20)clearInterval(iv);},300);
 }
 })();
+
+/* 2026-12-18i: صورة المضيف أعلى لوحة البث قبل البدء، المسرح ظاهر، أزرار واحدة */
+(function(){
+if(window.__liveStageTopI)return;window.__liveStageTopI=1;
+function t(e){return String((e&&e.textContent)||'').replace(/\s+/g,' ').trim();}
+function go(){
+var p=document.getElementById('live-panel');
+if(!p)return;
+if(!p.classList.contains('open')&&p.style.display!=='block'&&p.style.display!=='flex')return;
+p.style.display='flex';p.style.flexDirection='column';
+var h=p.querySelector('h2');if(h)h.style.order='-3';
+var ov=document.getElementById('live-host-photo-top');
+if(!ov){
+ov=document.createElement('div');ov.id='live-host-photo-top';
+ov.innerHTML='<img src="mohammed-fadi-alhaffar.jpg" alt="محمد فادي الحفار" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block"><div style="position:absolute;left:0;right:0;bottom:0;padding:.6rem;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-weight:900;text-align:center">محمد فادي الحفار — المضيف</div>';
+}
+if(ov.parentElement!==p)p.insertBefore(ov,p.firstChild);
+ov.style.cssText='order:-2;position:relative;width:100%;height:min(52vh,520px);min-height:280px;overflow:hidden;border-radius:18px;background:#06281c;margin:.5rem 0';
+var live=false;
+p.querySelectorAll('video').forEach(function(v){if(v.videoWidth>0)live=true;});
+ov.style.display=live?'none':'block';
+p.querySelectorAll('iframe').forEach(function(f){
+var s=(f.getAttribute('src')||'')+' '+((f.dataset&&f.dataset.src)||'');
+if(s.indexOf('scene=')>-1){
+f.style.display='block';f.style.visibility='visible';f.style.opacity='1';
+var w=f.parentElement;
+while(w&&w!==p){if(w.style.display==='none')w.style.display='';w.style.visibility='visible';w.style.opacity='1';w=w.parentElement;}
+}
+});
+var seen={};
+p.querySelectorAll('button').forEach(function(b){
+var x=t(b),k='';
+if(x.indexOf('دعوة الأعضاء')>-1)k='invite';
+else if(x.indexOf('صوتك واصل')>-1||x.indexOf('صوتك فقط')>-1)k='mic';
+else if(x.indexOf('أبدأ البث')>-1||x.indexOf('ابدأ البث')>-1)k='start';
+if(!k)return;
+if(seen[k])b.style.display='none';
+else{seen[k]=1;if(b.style.display==='none')b.style.display='';}
+});
+}
+setInterval(go,600);go();
+})();
