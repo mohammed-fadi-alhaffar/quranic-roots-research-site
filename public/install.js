@@ -1,4 +1,4 @@
-// تثبيت الموقع على شاشة الهاتف بكبسة واحدة
+/* تثبيت الموقع على شاشة الهاتف بكبسة واحدة */ try { var ql = new URLSearchParams(location.search).get("lang"); if (["ar", "en", "it", "ru", "he"].indexOf(ql) >= 0) localStorage.setItem("lang", ql); } catch (e) {}
 (function () {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
