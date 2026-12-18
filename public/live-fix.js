@@ -121,7 +121,7 @@ function region(){
  var end=null;
  document.querySelectorAll('button').forEach(function(b){if(!end&&txt(b).indexOf('إنهاء البث')>-1)end=b;});
  var stage=document.querySelector('iframe[title="المسرح"],iframe[title="البث المباشر"]');
- var el=end||stage;if(!el)return null;
+ var el=end||stage;if(!el){document.querySelectorAll('button').forEach(function(b){if(!el&&/أبدأ البث|ابدأ البث|دعوة الأعضاء/.test(txt(b)))el=b;});}if(!el)return null;
  var n=el;
  while(n&&n!==document.body){
   var h=n.querySelector?n.querySelector('h2,h3'):null;
@@ -160,8 +160,8 @@ function fix(){
   if(el.children.length===0&&(t.indexOf('لا طلبات بعد')===0||t.indexOf('صورتك في طريقها')>-1))el.style.display='none';
   if(el.tagName==='BUTTON'&&t.indexOf('اسمح للكاميرا')>-1){
    var p=el.parentElement;
-   while(p&&p!==r&&p.children.length<4)p=p.parentElement;
-   if(p&&p!==r)p.style.display='none';else el.style.display='none';
+   /* لا تُخفى أي حاوية: إخفاؤها كان يخفي المسرح كله */
+   el.style.display='';
   }
  });
  if(!scrolled&&h){scrolled=true;setTimeout(function(){h.scrollIntoView({block:'start'});},250);}
