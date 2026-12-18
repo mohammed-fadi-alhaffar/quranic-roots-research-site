@@ -8,22 +8,22 @@
   var FORM_ENDPOINT = 'https://formsubmit.co/8c275967c12ba9d380f6a86345b89500';
   var NAMES = ['لين', 'إيهاب عمر', 'إيهاب عيسى', 'ايهاب عيسى', 'إيهاب', 'ايهاب', 'أبو مهند', 'فوزان', 'محمد فادي الحفار'];   /* هوية واحدة لإيهاب مهما اختلفت صيغة الاسم المحفوظة على جهازه */   function canonMember(name) {     var k = String(name || '').trim().replace(/\s+/g, ' ').replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي');     return ['ايهاب', 'ايهاب عمر', 'ايهاب عيسي', 'ايهاب عمر عيسي', 'ايهاب عيسي عمر'].indexOf(k) > -1 ? 'إيهاب عمر' : String(name || '').trim();   }   function cardHasPhoto(card) {     var img = card.querySelector('img');     return !!(img && (img.getAttribute('src') || '').trim());   }
 
-  function injectStyle() {
+  var SLUGS = {'محمد فادي الحفار':'mohammed-fadi-alhaffar','لين':'lain','إيهاب':'ehab','ايهاب':'ehab','إيهاب عمر':'ehab','إيهاب عيسى':'ehab','ايهاب عيسى':'ehab','أبو مهند':'abu-mohannad','فوزان':'fawzan'}; function memberHref(slug) { return 'member.html?member=' + encodeURIComponent(slug); } function wrapMemberLink(el, slug, label) { if (!el || !el.parentNode) return; var parent = el.parentNode; if (parent.tagName === 'A' && parent.classList.contains('member-page-link')) { parent.href = memberHref(slug); return; } if (el.tagName === 'A') { el.href = memberHref(slug); el.classList.add('member-page-link'); return; } var a = document.createElement('a'); a.className = 'member-page-link'; a.href = memberHref(slug); if (label) a.setAttribute('aria-label', label); a.style.cssText = 'display:block;text-align:center;margin:0 auto;color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent'; parent.insertBefore(a, el); a.appendChild(el); } function linkifyCard(card, member) { if (!card || !member || !member.slug) return; var text = card.textContent || ''; if (!card.classList.contains('member') && !/حضور|غير معروف|أنت هنا|متصل الآن/.test(text)) return; card.setAttribute('data-member-slug', member.slug); var label = 'فتح ساحة ' + (member.name || 'العضو') + ' العامة'; var pic = card.querySelector('img,.initials,[data-member-initial],.sahati-member-photo'); if (!pic) { var leaves = card.querySelectorAll('div,span,strong,b'); for (var i = 0; i < leaves.length; i++) { var t = (leaves[i].textContent || '').trim(); if (leaves[i].children.length === 0 && t.length >= 1 && t.length <= 2 && NAMES.indexOf(t) < 0 && !leaves[i].closest('button')) { pic = leaves[i]; break; } } } if (pic && !pic.closest('button')) wrapMemberLink(pic, member.slug, label); var heads = card.querySelectorAll('h2,h3,div,span,p,strong,b,a'); for (var j = 0; j < heads.length; j++) { var ht = (heads[j].textContent || '').trim(); if ((NAMES.indexOf(ht) >= 0 || ht === member.name) && !heads[j].querySelector('div,span,p,strong,b,a')) { if (heads[j].tagName === 'A') { heads[j].href = memberHref(member.slug); heads[j].classList.add('member-page-link'); } else if (heads[j].children.length === 0) { wrapMemberLink(heads[j], member.slug, label); } else { var a2 = document.createElement('a'); a2.className = 'member-page-link'; a2.href = memberHref(member.slug); a2.setAttribute('aria-label', label); a2.style.cssText = 'color:inherit;text-decoration:none;cursor:pointer'; while (heads[j].firstChild) a2.appendChild(heads[j].firstChild); heads[j].appendChild(a2); } break; } } } function linkifyKnownCards() { var leaves = nameLeaves(); leaves.forEach(function (leaf) { var name = (leaf.textContent || '').trim(); var slug = SLUGS[name]; if (!slug) return; var card = cardFor(leaf, leaves); if (card) linkifyCard(card, { name: name, slug: slug }); }); } function injectStyle() {
     if (document.getElementById('sahati-members-style')) return;
     var style = document.createElement('style');
     style.id = 'sahati-members-style';
     style.textContent =
-      '.sahati,.sahati *{box-sizing:border-box}' +
+      '.sahati,.sahati *{box-sizing:border-box}' + '.member-page-link{color:inherit;text-decoration:none;cursor:pointer}.member-page-link:hover{text-decoration:underline}' +
       '.sahati-photo-note{margin:.6rem auto 1rem;padding:.7rem .9rem;border:1px solid #d8bd7a;border-radius:14px;background:#fff8e6;color:#4c3d12;line-height:1.9;text-align:center}' +
       '#sahati-photo-status{margin:.6rem auto;line-height:1.9;text-align:center}' +
-      '.sahati-member-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;margin:0 auto}' + '.sahati-members-box{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.8rem!important;width:100%!important;max-width:100%!important;overflow:visible!important;box-sizing:border-box!important}' + '.sahati-members-box>*{min-width:0!important;width:auto!important;max-width:100%!important;box-sizing:border-box!important}' + '@media(max-width:640px){.sahati-members-box{grid-template-columns:repeat(2,minmax(0,1fr))!important}}';
+      '.sahati-member-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;margin:0 auto}' + '.sahati-members-box{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.8rem!important;width:100%!important;max-width:100%!important;overflow:visible!important;box-sizing:border-box!important}' + '.sahati-members-box>*{min-width:0!important;width:auto!important;max-width:100%!important;box-sizing:border-box!important}' + '@media(max-width:640px){.sahati-members-box{grid-template-columns:repeat(2,minmax(0,1fr))!important}}' + '.sahati-members-box>*{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;text-align:center!important;gap:.35rem!important;overflow:hidden!important}' + '.sahati-members-box .member-page-link{display:block!important;margin:0 auto!important;text-align:center!important;max-width:100%!important}' + '.sahati-members-box img,.sahati-members-box .ini,.sahati-members-box .initials,.sahati-members-box .member-avatar,.sahati-members-box .sahati-member-photo{display:flex!important;align-items:center!important;justify-content:center!important;margin:0 auto!important;float:none!important;position:static!important;flex:0 0 auto!important}' + '.sahati-members-box b,.sahati-members-box strong{display:block!important;text-align:center!important;margin:.2rem auto 0!important;max-width:100%!important;overflow-wrap:break-word!important}' + '.sahati-members-box .sahati-presence-dot{display:block!important;text-align:center!important;margin:.15rem auto 0!important}';
     document.head.appendChild(style);
   }
 
   function simplifyPresence() {
     document.querySelectorAll('p,div').forEach(function (el) {
       if (el.children.length === 0 && el.textContent.indexOf('خادم حضور') !== -1) {
-        el.textContent = '🟢 أنت هنا الآن. حضور البقية يظهر عند دخولهم البث المباشر.';
+        el.textContent = 'حضور الأعضاء يظهر هنا مباشرة من نفس قناة Firebase في لوحة الدعوات: 🟢 متصل الآن، ⚪ غير متصل الآن. اضغط بطاقة أي عضو لفتح صفحته.';
       }
     });
   }
@@ -54,7 +54,7 @@
     leaves.forEach(function (leaf) {
       var card = cardFor(leaf, leaves);
       if (card && cards.indexOf(card) === -1) {
-        var canon = canonMember(leaf.textContent); leaf.textContent = canon; card.setAttribute('data-sahati-member-name', canon); var existing = null; cards.forEach(function (c) { if (c.getAttribute('data-sahati-member-name') === canon) existing = c; }); if (existing && cardHasPhoto(card) && !cardHasPhoto(existing)) { existing.style.setProperty('display', 'none', 'important'); card.style.removeProperty('display'); cards[cards.indexOf(existing)] = card; } else if (existing) { card.style.setProperty('display', 'none', 'important'); } else cards.push(card);
+        var canon = canonMember(leaf.textContent); leaf.textContent = canon; card.setAttribute('data-sahati-member-name', canon); if (SLUGS[canon]) card.setAttribute('data-member-id', SLUGS[canon]); var existing = null; cards.forEach(function (c) { if (c.getAttribute('data-sahati-member-name') === canon) existing = c; }); if (existing && cardHasPhoto(card) && !cardHasPhoto(existing)) { existing.style.setProperty('display', 'none', 'important'); card.style.removeProperty('display'); cards[cards.indexOf(existing)] = card; } else if (existing) { card.style.setProperty('display', 'none', 'important'); } else cards.push(card);
         /* الإضافة تتم بعد فحص التكرار أعلاه */
       }
     });
@@ -87,7 +87,7 @@
       card.style.setProperty('max-width', '100%', 'important');
       card.style.setProperty('box-sizing', 'border-box', 'important');
     });
-    var note = document.querySelector('.sahati-photo-note');
+    compactCards().forEach(function (card) { var seen = null; Array.prototype.slice.call(card.querySelectorAll('span,small,div,p')).forEach(function (el) { if (el.children.length) return; var t = el.textContent.trim(); if (/حضوره غير معروف|أنت هنا|متصل الآن|غير متصل/.test(t)) { if (seen) { el.remove(); } else { seen = el; el.classList.add('sahati-presence-dot'); } } }); }); var note = document.querySelector('.sahati-photo-note');
     if (note && box.parentNode) box.parentNode.insertBefore(note, box);
   }
 
@@ -137,7 +137,7 @@
 
   function createCard(member, box) {
     var card = document.createElement('div');
-    card.setAttribute('data-sahati-member-name', member.name);
+    card.setAttribute('data-sahati-member-name', canonMember(member.name)); if (member.slug || SLUGS[canonMember(member.name)]) card.setAttribute('data-member-id', member.slug || SLUGS[canonMember(member.name)]);
     card.style.cssText = 'border:1px solid #d8bd7a;border-radius:18px;padding:1rem .5rem;text-align:center;background:rgba(255,255,255,.55);min-width:0;box-sizing:border-box';
     if (member.photo) {
       var img = document.createElement('img');
@@ -158,9 +158,9 @@
     role.textContent = member.role || 'عضو معتمد';
     card.appendChild(role);
     var presence = document.createElement('div');
-    presence.textContent = '⚪ الحضور يظهر في البث المباشر';
+    presence.className = 'sahati-presence-dot'; presence.textContent = window.SahatiPresence && window.SahatiPresence.isOnline(member.slug || member.name) ? '🟢 متصل الآن' : '⚪ غير متصل الآن';
     card.appendChild(presence);
-    box.insertBefore(card, box.firstChild);
+    linkifyCard(card, member); box.insertBefore(card, box.firstChild);
   }
 
   function loadApprovedMembers() {
@@ -176,10 +176,10 @@
           var cards = compactCards().filter(function (c) { return cardMatches(c, member); });
           var articles = Array.prototype.slice.call(document.querySelectorAll('article.member'))
             .filter(function (c) { return (c.textContent || '').indexOf(member.name) !== -1; });
-          cards.concat(articles).forEach(function (card) { applyApprovedPhoto(card, member); });
+          cards.concat(articles).forEach(function (card) { applyApprovedPhoto(card, member); linkifyCard(card, member); });
           if (!cards.length) missing.push(member);
         });
-        missing.reverse().forEach(function (member) { createCard(member, box); });
+        missing.reverse().forEach(function (member) { createCard(member, box); }); linkifyKnownCards();
         layoutCards();
       })
       .catch(function () { /* تبقى البطاقات والحروف كما هي عند تعذر التحميل */ });
@@ -252,8 +252,8 @@
     simplifyPresence();
     addPhotoNote();
     layoutCards();
-    window.addEventListener('resize', layoutCards);
-    setInterval(function () { simplifyPresence(); addPhotoNote(); layoutCards(); }, 800);
+    linkifyKnownCards(); window.addEventListener('resize', layoutCards);
+    setInterval(function () { simplifyPresence(); addPhotoNote(); layoutCards(); linkifyKnownCards(); }, 800);
     loadApprovedMembers();
     watchPhotoInput();
   }

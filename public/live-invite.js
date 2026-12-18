@@ -114,7 +114,7 @@ function refreshIndicator() {
 }
 function pingPresence(force) {
   var id = myId();
-  if (!id || id === HOST_ID) return;
+  if (!id) return; /* المضيف ينشر حضوره أيضاً، وإلا رآه الأعضاء غير متصل دائماً */
   var now = Date.now();
   if (now - lastPing < (force ? 5000 : 20000)) return;
   lastPing = now;
@@ -159,12 +159,11 @@ function startMeter() {
 /* لوحة دعوة الأعضاء (للمضيف) — الحالة والحضور بمعرّف العضو لا باسمه المعروض */
 function setStatus(key, text) { var id = defFor(key) ? key : idForName(key); if (statusEl[id]) statusEl[id].textContent = text; }
 function presenceFresh(id) { return !!(presence[id] && Date.now() - presence[id] < 90000); }
-function refreshDots() {
+/* شبكة الأعضاء تقرأ نفس قناة حضور Firebase التي تقرأها لوحة الدعوات: لا حالة ثابتة. */  function onlineIds() { return [HOST_ID].concat(DEFS.map(function (d) { return d.id; })).filter(function (id) { return id === myId() || presenceFresh(id); }); }  function isOnline(nameOrId) { var id = (defFor(nameOrId) || nameOrId === HOST_ID) ? nameOrId : idForName(nameOrId); return !!id && (id === myId() || presenceFresh(id)); }  function cardMemberId(card) { var id = card.getAttribute('data-member-id') || ''; if (/^[a-z0-9-]+$/i.test(id)) return id; var name = card.getAttribute('data-sahati-member-name') || ((card.querySelector('b,strong') || {}).textContent || ''); return idForName(name); }  function makeCardClickable(card, id) { if (card.dataset.presenceClickable) return; card.dataset.presenceClickable = '1'; card.style.cursor = 'pointer'; card.setAttribute('role', 'link'); card.setAttribute('tabindex', '0'); card.setAttribute('title', 'فتح صفحة ' + labelFor(id)); var go = function () { location.href = 'member.html?member=' + encodeURIComponent(id); }; card.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a,button')) return; go(); }); card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }  function refreshGridPresence() { var seenCard = {}, me = myId(); Array.prototype.slice.call(document.querySelectorAll('.member-chip,[data-sahati-member-name]')).forEach(function (card) { var id = cardMemberId(card); if (!id) return; if (seenCard[id]) { var keep = seenCard[id]; if (!keep.querySelector('img') && card.querySelector('img')) { keep.remove(); seenCard[id] = card; } else { card.remove(); return; } } else seenCard[id] = card; card.setAttribute('data-member-id', id); var online = id === me || presenceFresh(id); var dot = null; Array.prototype.slice.call(card.querySelectorAll('span,small,div,p')).forEach(function (el) { if (el.children.length) return; var t = el.textContent.trim(); if (el.classList.contains('sahati-presence-dot') || /حضوره غير معروف|أنت هنا|متصل الآن|غير متصل/.test(t)) { if (dot) { el.remove(); } else { dot = el; } } }); if (dot) { dot.classList.add('sahati-presence-dot'); dot.style.cssText += ';display:block;text-align:center;margin:.15rem auto 0'; } if (!dot) { dot = document.createElement('small'); card.appendChild(dot); } dot.classList.add('sahati-presence-dot'); var text = id === me ? '🟢 أنت هنا الآن' : (online ? '🟢 متصل الآن' : '⚪ غير متصل الآن'); if (dot.textContent !== text) dot.textContent = text; card.setAttribute('data-presence', online ? 'online' : 'offline'); makeCardClickable(card, id); }); }  function emitPresence() { try { window.dispatchEvent(new CustomEvent('sahati-presence', { detail: { online: onlineIds(), me: myId() } })); } catch (e) {} }  function refreshDots() {
   DEFS.forEach(function (def) {
     if (dotEl[def.id]) dotEl[def.id].textContent = presenceFresh(def.id) ? '🟢 حاضر الآن في ساحتي' : '⚪ لم يظهر حضوره بعد — يجب أن يفتح ساحتي الآن ويبقى فيها';
   });
-}
-function invite(nameOrId) {
+refreshGridPresence(); emitPresence(); } function invite(nameOrId) {
   var id = defFor(nameOrId) ? nameOrId : idForName(nameOrId);
   var def = defFor(id);
   if (!def) { toast('عضو غير معروف لقناة الدعوات: ' + nameOrId); return; }
@@ -296,9 +295,9 @@ function onMessage(msg) {
   var fromId = msg.fromId || idForName(msg.from);
   var toId = msg.toId || idForName(msg.to);
   if (msg.t === 'ping') {
-    if (me && me !== HOST_ID) pingPresence(true);
+    if (me && me !== fromId) pingPresence(true); /* المضيف يرد أيضاً فيظهر متصلاً عند الأعضاء */
   } else if (msg.t === 'presence' && fromId) {
-    presence[fromId] = Date.now(); refreshDots();
+    presence[fromId] = Math.min(Date.now(), msg.ts || Date.now()); refreshDots();
   } else if (msg.t === 'invite') {
     var mine = (toId && me && toId === me) || (!toId && msg.to && msg.to === myName());
     if (!mine || fromId === me) return;
@@ -341,5 +340,5 @@ setInterval(function () {
 }, 3000);
 window.addEventListener('storage', function () { refreshIndicator(); placeButtons(); pingPresence(false); });
 new MutationObserver(placeButtons).observe(document.documentElement, { childList: true, subtree: true });
-window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS };
+window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, refresh: refreshDots }; window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS, isOnline: isOnline, onlineIds: onlineIds };
 })();

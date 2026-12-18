@@ -2,7 +2,7 @@ const fs = require('fs');
 const assert = require('assert');
 const live = fs.readFileSync('public/live.js', 'utf8');
 const invite = fs.readFileSync('public/live-invite.js', 'utf8');
-const sahati = fs.readFileSync('public/sahati.html', 'utf8');
+const sahati = fs.readFileSync('public/sahati.html', 'utf8'); const members = fs.readFileSync('public/sahati-members.js', 'utf8');
 assert(live.includes("activateQueuedGuest"), 'director must activate queued guest');
 assert(live.includes('window.liveAdmitGuest = admitGuest'), 'admit must be exposed');
 assert(!live.includes("(anyAdmitted && !anyActiveAdmitted()) ? 'hidden'"), 'stage must not stay hidden');
@@ -13,5 +13,5 @@ assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.i
 assert(live.includes('now - selfFrozenSince > 5000'), 'camera restart only after frozen >5s');
 assert(live.includes('now - selfBadSince <= 5000'), 'brief mute must not flash cover');
 assert(live.includes('now - selfLastRestartAt >= 15000'), 'camera restart throttled');
-assert(sahati.includes('live.js?v=20261218q') && sahati.includes('live-invite.js?v=20261218n'), 'cache version bumped');
-assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');assert(live.includes('width: { ideal: 640 }, height: { ideal: 480 }'),'host preview constraints lowered to 640x480'); assert(live.includes('Promise.race([tryAt(0)'),'getUserMedia must race a timeout'); assert(live.includes('getUserMedia pending >3s'),'pending preview abandoned after 3s for VDO scene'); assert(live.includes('diag=1'),'diag box only with diag=1'); assert(live.includes('!selfAbandoned && !selfRestarting'),'no auto restart fighting VDO after abandon'); console.log('live stage tests passed');
+assert(sahati.includes('live.js?v=20261218q') && sahati.includes('live-invite.js?v=20261218o'), 'cache version bumped');
+assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch'); assert(invite.includes('if (!id) return; /* المضيف ينشر حضوره أيضاً'), 'host must publish presence so members see him online'); assert(invite.includes('refreshGridPresence') && invite.includes('sahati-presence-dot') && invite.includes('window.SahatiPresence'), 'members grid dots must read the invite-panel presence channel'); assert(invite.includes('seenCard[id]') && invite.includes('makeCardClickable') && invite.includes("member.html?member=' + encodeURIComponent(id)"), 'grid must dedupe by member id and cards must be clickable'); assert(members.includes('SahatiPresence.isOnline') && members.includes('data-member-id'), 'created member cards must carry presence id and live status'); assert(sahati.includes('sahati-members.js?v=20261218i'), 'members cache version bumped');assert(live.includes('width: { ideal: 640 }, height: { ideal: 480 }'),'host preview constraints lowered to 640x480'); assert(live.includes('Promise.race([tryAt(0)'),'getUserMedia must race a timeout'); assert(live.includes('getUserMedia pending >3s'),'pending preview abandoned after 3s for VDO scene'); assert(live.includes('diag=1'),'diag box only with diag=1'); assert(live.includes('!selfAbandoned && !selfRestarting'),'no auto restart fighting VDO after abandon'); console.log('live stage tests passed');
