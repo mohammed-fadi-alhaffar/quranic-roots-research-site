@@ -158,7 +158,7 @@
       var menu = document.createElement("div");
       menu.className = "share-menu";
       var links = [
-        ["واتساب", "https://wa.me/?text=" + enc(url)],
+        ["واتساب", "https://wa.me/?text=" + enc(url + "?wa=1")],
         ["تيليغرام", "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(text)],
         ["فيسبوك", "https://www.facebook.com/sharer/sharer.php?u=" + enc(url)],
         ["إكس", "https://twitter.com/intent/tweet?text=" + enc(text) + "&url=" + enc(url)]
@@ -235,7 +235,7 @@
       if (navigator.share) {
         navigator.share({ url: url }).catch(function () {});
       } else {
-        var whatsappUrl = "https://wa.me/?text=" + encodeURIComponent(url);
+        var whatsappUrl = "https://wa.me/?text=" + encodeURIComponent(url + "?wa=1");
           var opened = window.open(whatsappUrl, "_blank", "noopener");
           if (!opened) { window.location.href = whatsappUrl; }
         // عند غياب المشاركة الأصلية يفتح واتساب بالرابط وحده.
