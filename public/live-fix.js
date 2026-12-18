@@ -58,3 +58,16 @@ document.addEventListener('click',function(e){
 setInterval(fix,1000);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 })();
+/* إخفاء الغطاء الداكن والأزرار المكررة أثناء الانتظار */
+setInterval(function(){
+ var panel=document.getElementById('live-panel');
+ if(!panel||!panel.querySelector('iframe'))return;
+ panel.querySelectorAll('button').forEach(function(b){
+  var t=(b.textContent||'').trim();
+  if(t.indexOf('اسمح للكاميرا')>-1){var p=b.parentElement;while(p&&p!==panel&&p.children.length<4)p=p.parentElement;if(p&&p!==panel)p.style.display='none';}
+  if(t==='🔴 أبدأ البث'||t==='📨 دعوة الأعضاء'||t==='🎙️ صوتك فقط')b.style.display='none';
+ });
+ panel.querySelectorAll('div,p,span').forEach(function(el){
+  if(el.children.length===0&&(el.textContent||'').trim()==='لا طلبات بعد.')el.style.display='none';
+ });
+},800);
