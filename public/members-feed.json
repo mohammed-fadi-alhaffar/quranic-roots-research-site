@@ -8,10 +8,10 @@
       "name": "محمد فادي الحفار",
       "photo": "mohammed-fadi-alhaffar.jpg",
       "role": "الباحث وصاحب الموقع",
-      "page": "member.html?member=mohammed-fadi-alhaffar"
+      "page": "member.html?member=mohammed-fadi-alhaffar", "initials": "م", "photoStatus": "approved"}, {"slug": "lain", "name": "لين", "initials": "ل", "photo": "", "photoStatus": "awaiting-approved-photo", "role": "عضوة معتمدة", "bio": "عضوة في ساحة الموقع."}, {"slug": "ehab", "name": "إيهاب", "initials": "إ", "photo": "", "photoStatus": "awaiting-approved-photo", "role": "عضو معتمد", "bio": "عضو في ساحة الموقع."}, {"slug": "abu-mohannad", "name": "أبو مهند", "initials": "أ", "photo": "", "photoStatus": "awaiting-approved-photo", "role": "عضو معتمد", "bio": "عضو في ساحة الموقع."}, {"slug": "fawzan", "name": "فوزان", "initials": "ف", "photo": "", "photoStatus": "awaiting-approved-photo", "role": "عضو نشط", "bio": "عضو في ساحة الموقع."
     }
   ],
-  "posts": [
+  "photoModeration": {"path": "عندما يختار العضو صورته في ساحتي تظهر له فوراً على جهازه، وتُرسل نسخة منها بالبريد إلى محمد ونورا للمراجعة. بعد الاعتماد تُحفظ الصورة في الموقع ويُكتب رابطها في حقل photo الخاص بالعضو هنا، فتظهر في بطاقته على كل الأجهزة. قبل الاعتماد يظهر الحرف الأول من اسمه.", "photoField": "members[].photo", "fallback": "initials"}, "posts": [
     {
       "id": "art-286",
       "memberSlug": "mohammed-fadi-alhaffar",
