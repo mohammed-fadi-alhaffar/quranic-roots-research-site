@@ -158,7 +158,7 @@
       var menu = document.createElement("div");
       menu.className = "share-menu";
       var links = [
-        ["واتساب", "https://wa.me/?text=" + enc(text + "\n" + url)],
+        ["واتساب", "https://wa.me/?text=" + enc(url)],
         ["تيليغرام", "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(text)],
         ["فيسبوك", "https://www.facebook.com/sharer/sharer.php?u=" + enc(url)],
         ["إكس", "https://twitter.com/intent/tweet?text=" + enc(text) + "&url=" + enc(url)]
@@ -193,7 +193,7 @@
       menu.appendChild(copy);
       btn.addEventListener("click", function () {
         if (navigator.share) {
-          navigator.share({ title: title, text: text, url: url })
+          navigator.share({ url: url })
             .catch(function (err) {
               if (err && err.name !== "AbortError") menu.classList.toggle("open");
             });
@@ -231,14 +231,14 @@
       '<path d="M8.3 10.8 15.2 6.4M8.3 13.2l6.9 4.4"/></svg>';
     btn.addEventListener("click", function () {
       var url = location.origin + location.pathname.replace(/[^/]*$/, "");
-      var text = "المنهج الكوني القرآني — محمد فادي الحفار";
+      // الرابط وحده دون نص قبله حتى يبني واتساب بطاقة المعاينة من Open Graph.
       if (navigator.share) {
-        navigator.share({ title: text, text: text, url: url }).catch(function () {});
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () {
-          btn.title = "تم نسخ الرابط ✓";
-          setTimeout(function () { btn.title = "مشاركة الموقع"; }, 2000);
-        }).catch(function () {});
+        navigator.share({ url: url }).catch(function () {});
+      } else {
+        var whatsappUrl = "https://wa.me/?text=" + encodeURIComponent(url);
+          var opened = window.open(whatsappUrl, "_blank", "noopener");
+          if (!opened) { window.location.href = whatsappUrl; }
+        // عند غياب المشاركة الأصلية يفتح واتساب بالرابط وحده.
       }
     });
     var donate = bar.querySelector(".top-donate");
