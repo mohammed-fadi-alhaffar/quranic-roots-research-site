@@ -29,7 +29,7 @@
   }
 
   function nameLeaves() {
-    return Array.prototype.slice.call(document.querySelectorAll('div,span,p,strong,b,a,button,h2,h3'))
+    return Array.prototype.slice.call(document.querySelectorAll('div,span,p,strong,b,a,button'))
       .filter(function (el) {
         var t = el.textContent.trim(); return NAMES.indexOf(t) !== -1 && !Array.prototype.slice.call(el.querySelectorAll('*')).some(function (c) { return c.textContent.trim() === t; });
       });
@@ -63,7 +63,7 @@
 
   function membersBox() {
     var cards = compactCards();
-    return cards.length ? cards[0].parentNode : null;
+    var best = null, bestCount = 0; cards.forEach(function (c) { var p = c.parentNode; var n = cards.filter(function (x) { return x.parentNode === p; }).length; if (n > bestCount) { bestCount = n; best = p; } }); return bestCount >= 3 ? best : null;
   }
 
   function layoutCards() {
