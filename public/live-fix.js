@@ -223,3 +223,24 @@ if(!move()){
  var iv=setInterval(function(){tries++;if(move()||tries>20)clearInterval(iv);},300);
 }
 })();
+/* 2026-12-18h: نقل صحيح داخل section.sahati */
+(function(){
+if(window.__sahatiLayoutH)return;window.__sahatiLayoutH=1;
+function move(){
+ var sec=document.querySelector('section.sahati')||document.querySelector('main');
+ if(!sec)return false;
+ var actions=document.querySelector('.actions');
+ var write=document.getElementById('write-panel');
+ var live=document.getElementById('live-panel');
+ if(!write)return false;
+ var anchor=sec.querySelector('.lead')||sec.querySelector('h1');
+ var ref=anchor?anchor.nextSibling:sec.firstChild;
+ [actions,write,live].forEach(function(el){if(el)sec.insertBefore(el,ref);});
+ write.classList.add('open');
+ return true;
+}
+if(!move()){
+ var tries=0;
+ var iv=setInterval(function(){tries++;if(move()||tries>20)clearInterval(iv);},300);
+}
+})();
