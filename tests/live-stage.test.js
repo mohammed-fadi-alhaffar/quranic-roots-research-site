@@ -28,4 +28,4 @@ assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'ab
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
 assert(/live\.js\?v=20261218[a-z]/.test(sahati) && /live-invite\.js\?v=20261218[a-z]/.test(sahati), 'cache version bumped');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
-console.log('live-stage ok');
+assert(scene.includes('&mutespeaker=0'), 'scene speaker unmuted so host hears guest'); assert(scene.includes("if (role === 'guest') src += '&noaudio'"), 'only guest scene muted, guest hears host via push'); assert(!scene.includes("role !== 'viewer'"), 'host scene must not be muted'); assert(scene.includes("&excludeaudio=' + HOST_STREAM"), 'host does not hear own voice from scene'); assert(live.includes('&nomirror&mutespeaker=0'), 'guest push speaker unmuted'); assert(live.includes('guestMic[slot] = true'), 'admitted guest mic starts open'); assert(live.includes('{ mic: guestMic[slot] !== false, target: slot }'), 'director unmutes guest mic on admit, never mutes it'); console.log('live-stage ok');
