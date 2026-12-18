@@ -314,3 +314,21 @@ if(!move()){
  var iv=setInterval(function(){tries++;if(move()||tries>25)clearInterval(iv);},300);
 }
 })();
+/* 2026-12-18k: بلا غطاء أسود ولا نص انتظار بعد بدء البث */
+(function(){
+if(window.__liveFixK)return;window.__liveFixK=1;
+function txt(e){return e?String(e.textContent||'').replace(/\s+/g,' ').trim():'';}
+function go(){
+ document.querySelectorAll('button').forEach(function(b){
+  if(txt(b).indexOf('اسمح للكاميرا')>-1){
+   var p=b.parentElement;
+   while(p&&p!==document.body&&p.children.length<4&&txt(p).indexOf('دعوة الأعضاء')===-1)p=p.parentElement;
+   if(p&&p!==document.body&&txt(p).indexOf('دعوة الأعضاء')===-1)p.style.display='none';else b.style.display='none';
+  }
+ });
+ document.querySelectorAll('div,p,span').forEach(function(el){
+  if(el.children.length===0&&(txt(el).indexOf('صورتك في طريقها')>-1||txt(el).indexOf('لا طلبات بعد')===0))el.style.display='none';
+ });
+}
+setInterval(go,600);go();
+})();
