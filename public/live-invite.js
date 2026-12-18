@@ -200,12 +200,12 @@ function openPanel() {
 }
 function addHostButtons(container, after) {
   if (!isHost() || !container || container.querySelector('.live-invite-btn')) return;
-  var b = btn('📩 دعوة الأعضاء', '#b45309', openPanel); b.className = 'live-invite-btn';
-  var m = btn('🎙️ صوتك واصل؟', '#7c3aed', startMeter); m.className = 'live-mic-btn';
-  if (after && after.parentNode === container) { after.after(m); after.after(b); } else { container.appendChild(b); container.appendChild(m); }
+  var b = btn('📩', '#b45309', openPanel); b.className = 'live-invite-btn'; b.title = 'دعوة الأعضاء'; b.setAttribute('aria-label', 'دعوة الأعضاء'); b.style.padding = '.45rem .6rem'; b.style.fontSize = '.85rem'; b.style.margin = '0';
+  var m = btn('🎙️', '#7c3aed', startMeter); m.className = 'live-mic-btn'; m.title = 'صوتك واصل؟'; m.setAttribute('aria-label', 'صوتك واصل؟'); m.style.padding = '.45rem .6rem'; m.style.fontSize = '.85rem'; m.style.margin = '0';
+  if (after && after.parentNode === container) { after.after(m); after.after(b); } else if (container.id === 'live-controls' && container.lastChild) { container.insertBefore(b, container.lastChild); container.insertBefore(m, container.lastChild); } else { container.appendChild(b); container.appendChild(m); }
 }
 function placeButtons() {
-  var startBtn = document.getElementById('live-start-btn');
+  var controls = document.getElementById('live-controls'); if (controls) { document.querySelectorAll('.live-invite-btn,.live-mic-btn').forEach(function (x) { if (!controls.contains(x)) x.remove(); }); addHostButtons(controls, null); return; } var startBtn = document.getElementById('live-start-btn');
   if (startBtn) addHostButtons(startBtn.parentNode, startBtn);
   var guests = document.getElementById('live-guests');
   if (guests) addHostButtons(guests.parentNode, guests);
