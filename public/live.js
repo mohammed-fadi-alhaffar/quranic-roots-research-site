@@ -7,7 +7,7 @@
   var admitted = {}, guestMic = {}, micOn = true, role = '';  var liveMode = 'visual', audioStage = null, lastGuestList = {};
 
   function myName() {
-    try { return localStorage.getItem('arenaName') || localStorage.getItem('sahatiName') || ''; }
+    try { return localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || ''; }
     catch (e) { return ''; }
   }
   function videoOff() {
