@@ -47,10 +47,11 @@
   function layoutSelf() {
     if (!selfVideo) return;
     var anyAdmitted = Object.keys(admitted).some(function (s) { return admitted[s]; });
+    var disp = selfStream ? 'block' : 'none';
     if (role === 'guest' || anyAdmitted) {
-      selfVideo.style.cssText = 'position:absolute;left:12px;bottom:12px;width:34%;height:26%;object-fit:cover;border-radius:12px;border:2px solid #c9a227;transform:scaleX(-1);z-index:6;background:#000';
+      selfVideo.style.cssText = 'display:' + disp + ';position:absolute;left:12px;bottom:12px;width:34%;height:26%;object-fit:cover;border-radius:12px;border:2px solid #c9a227;transform:scaleX(-1);z-index:6;background:transparent';
     } else {
-      selfVideo.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);z-index:6;background:#000';
+      selfVideo.style.cssText = 'display:' + disp + ';position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);z-index:6;background:transparent';
     }
     if (cover) cover.style.display = anyAdmitted ? 'none' : '';
   }
@@ -75,6 +76,7 @@
           cover.textContent = 'لم تصل الكاميرا بعد. اضغط الزر واسمح للكاميرا والميكروفون.';
         }
         if (retryBtn) retryBtn.style.display = '';
+        layoutSelf();
       });
   }
   function renderGuests(list) {
