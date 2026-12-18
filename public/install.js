@@ -594,3 +594,20 @@ function add(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
 setTimeout(add,800);
 })();
+// نقل صفحتي إلى قبل تبرع وتسميتها صفحتي الشخصية
+(function(){
+function move(){
+ var donate=null, mine=null;
+ document.querySelectorAll('nav a').forEach(function(a){
+  var t=String(a.textContent||'').trim();
+  if(!donate&&/donate\.html/.test(a.getAttribute('href')||'')&&!a.classList.contains('top-donate'))donate=a;
+  if(!mine&&(t==='👤 صفحتي'||t==='صفحتي'||t==='👤 صفحتي الشخصية'||a.id==='my-page-link'))mine=a;
+ });
+ if(!donate)return;
+ if(!mine){mine=document.createElement('a');mine.id='my-page-link';mine.href='sahati.html';mine.className=donate.className;}
+ mine.textContent='👤 صفحتي الشخصية';
+ donate.parentNode.insertBefore(mine,donate);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',move);else move();
+setTimeout(move,800);
+})();
