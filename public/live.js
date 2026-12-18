@@ -254,7 +254,7 @@
 
   function renderGuests(list) {
     if (!guestsEl) return;
-    guestsEl.innerHTML = '';
+    var wasOpen = !!(guestsEl.querySelector('details') && guestsEl.querySelector('details').open); guestsEl.innerHTML = ''; var drop = document.createElement('details'); drop.open = wasOpen; drop.style.cssText = 'margin:.4rem auto;max-width:640px;text-align:right'; var summary = document.createElement('summary'); summary.style.cssText = 'cursor:pointer;font-weight:800;padding:.45rem .7rem;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc'; summary.textContent = '⏳ قائمة الانتظار'; drop.appendChild(summary); var dropBody = document.createElement('div'); dropBody.style.cssText = 'padding:.3rem .6rem'; drop.appendChild(dropBody); guestsEl.appendChild(drop); var waitingCount = 0;
     var slots = Object.keys(list || {});
     slots.forEach(function (slot) {
       var g = list[slot] || {};
@@ -268,9 +268,9 @@
       if (!onStage) row.appendChild(btn('قبول على المسرح', '#0b6e4f', function () { admitGuest(slot); }));
       else row.appendChild(btn(guestMic[slot] === false ? 'فتح ميكروفونه' : 'كتم ميكروفونه', '#555',
         function () { toggleGuestMic(slot); }));
-      guestsEl.appendChild(row);
+      if (!onStage) waitingCount++; dropBody.appendChild(row);
     });
-    if (!guestsEl.children.length) guestsEl.textContent = 'لا ضيوف في الانتظار بعد.';
+    summary.textContent = '⏳ قائمة الانتظار (' + waitingCount + ')'; if (!dropBody.children.length) dropBody.textContent = 'لا ضيوف في الانتظار بعد.';
   }
 
   function onGuestList(list) {
