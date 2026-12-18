@@ -11,7 +11,7 @@ var TOPIC = 'sahati-live-invite-7Pm2Nv9Rt5Wy3';
 var BASE = 'https://ntfy.sh/' + TOPIC;
 var seen = {}, presence = {}, accepted = {}, statusEl = {}, dotEl = {};
 var panel = null, meter = null, micStream = null, micCtx = null, micRaf = 0;
-function myName() { try { return localStorage.getItem('arenaName') || localStorage.getItem('sahatiName') || ''; } catch (e) { return ''; } }
+function myName() { try { return localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || ''; } catch (e) { return ''; } }
 function isHost() { var n = myName(); return !n || n === HOST || n.indexOf('فادي') > -1 || n.indexOf('الحفار') > -1; }
 function publish(obj) { obj.ts = Date.now(); return fetch(BASE, { method: 'POST', body: JSON.stringify(obj) }).catch(function () {}); }
 function el(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; }
