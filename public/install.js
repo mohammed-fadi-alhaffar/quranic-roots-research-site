@@ -550,3 +550,30 @@ if(!hit) { var a = document.querySelectorAll("[id^='post-']"); for (var j = 0; j
     document.documentElement.classList.add("dark");
   }
 })();
+// صفحتي الشخصية في قائمة الهامبرغر للأعضاء، قبل تبرع
+(function(){
+function isMember(){
+ try{
+  if(/sahati\.html/.test(location.pathname))return true;
+  for(var i=0;i<localStorage.length;i++){
+   var k=localStorage.key(i)||'';
+   if(/sahati|member|identity|profile|arena/i.test(k)&&localStorage.getItem(k))return true;
+  }
+ }catch(e){}
+ return false;
+}
+function add(){
+ if(!isMember()||document.getElementById('my-page-link'))return;
+ var donate=null;
+ document.querySelectorAll('nav a[href*="donate.html"]').forEach(function(a){
+  if(!donate&&!a.classList.contains('top-donate'))donate=a;
+ });
+ if(!donate)return;
+ var a=document.createElement('a');
+ a.id='my-page-link';a.href='sahati.html';a.textContent='👤 صفحتي الشخصية';
+ a.className=donate.className;
+ donate.parentNode.insertBefore(a,donate);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
+setTimeout(add,800);
+})();
