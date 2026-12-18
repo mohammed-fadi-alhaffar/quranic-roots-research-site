@@ -38,7 +38,7 @@
   }
 
   function addPhotoNote() {
-    var members = document.querySelector('.members');
+    var members = membersBox();
     if (!members || document.querySelector('.sahati-photo-note')) return;
     var note = document.createElement('p');
     note.className = 'sahati-photo-note';
@@ -120,7 +120,7 @@
   }
 
   function loadApprovedMembers() {
-    var container = document.querySelector('.members');
+    var container = membersBox();
     if (!container) return;
     fetch('members-feed.json?v=20261218a', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -129,7 +129,7 @@
         var missing = [];
         members.forEach(function (member) {
           if (!member.name) return;
-          var cards = Array.prototype.slice.call(container.querySelectorAll('.member'));
+          var cards = memberCards(container);
           var card = cards.filter(function (c) { return matches(c, member); })[0];
           if (card) {
             card.setAttribute('data-member-slug', member.slug || '');
@@ -208,7 +208,7 @@
     });
   }
 
-  function init() {
+  function memberCards(box){return Array.prototype.slice.call(box?box.children:[]).filter(function(c){return c.querySelector&&c.querySelector('h2,h3');});} function membersBox(){var names=['لين','إيهاب','أبو مهند','فوزان','محمد'];var found=null;document.querySelectorAll('h2,h3').forEach(function(h){var t=h.textContent.trim();if(!found&&names.some(function(n){return t===n||t.indexOf(n+' ')===0;})){var c=h.closest('article,li,div');if(c&&c.parentNode)found=c.parentNode;}});return found||document.querySelector('.members');} function layoutCards(){var box=membersBox();if(!box)return;box.style.setProperty('display','grid','important');box.style.setProperty('grid-template-columns',window.innerWidth<=640?'repeat(2,minmax(0,1fr))':'repeat(3,minmax(0,1fr))','important');box.style.setProperty('gap','.8rem','important');box.style.setProperty('width','100%','important');box.style.setProperty('max-width','100%','important');box.style.setProperty('overflow','visible','important');box.style.setProperty('box-sizing','border-box','important');if(box.parentNode){box.parentNode.style.setProperty('overflow-x','visible','important');box.parentNode.style.setProperty('max-width','100%','important');}memberCards(box).forEach(function(c){c.style.setProperty('min-width','0','important');c.style.setProperty('width','auto','important');c.style.setProperty('max-width','100%','important');c.style.setProperty('box-sizing','border-box','important');});var note=document.querySelector('.sahati-photo-note');if(note&&box.parentNode)box.parentNode.insertBefore(note,box);} function init() { layoutCards(); window.addEventListener('resize',layoutCards); setTimeout(layoutCards,900);
     injectStyle();
     simplifyPresence();
     addPhotoNote();
