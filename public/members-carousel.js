@@ -5,7 +5,7 @@
   'use strict';
   var list = document.getElementById('members-public-list');
   if (!list) return;
-  var feed = document.getElementById('members-public-feed');
+  var feed = document.getElementById('members-public-feed');  var isEn = false;  try { isEn = localStorage.getItem('lang') === 'en' || /[?&]lang=en\b/.test(location.search); } catch (e) {}
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -23,7 +23,7 @@
   function dateAr(p) {
     var t = timeOf(p.at);
     if (!t) return '';
-    try { return new Date(t).toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    try { return new Date(t).toLocaleDateString(isEn ? 'en-GB' : 'ar', { day: 'numeric', month: 'long', year: 'numeric' }); }
     catch (e) { return ''; }
   }
   function memberPage(p) {
@@ -92,22 +92,22 @@
 
   function card(p) {
     var video = videoOf(p), img = safeUrl(posterOf(p)), link = safeUrl(p.link) || video || memberPage(p);
-    var photo = safeUrl(p.authorPhoto || p.photo), name = p.name || p.author || 'عضو';
-    var title = p.title || p.text || 'منشور عضو';
-    return '<article class="mc-slide" aria-roledescription="بطاقة منشور">' +
+    var photo = safeUrl(p.authorPhoto || p.photo), name = p.name || p.author || (isEn ? 'Member' : 'عضو');
+    var title = p.title || p.text || (isEn ? 'Member post' : 'منشور عضو');
+    return '<article class="mc-slide" aria-roledescription="'+(isEn?'Post card':'بطاقة منشور')+'">' +
       '<a class="mc-imglink" href="' + esc(link) + '" aria-label="' + esc(title) + '">' +
         '<span class="mc-ph" aria-hidden="true">🌿</span>' +
-        (img ? '<img src="' + esc(img) + '" alt="' + esc(p.videoPosterAlt || p.imageAlt || (video ? 'صورة مصغرة لفيديو المنشور: ' + title : title)) + '" loading="lazy">' + (video ? '<span class="mc-video-badge">▶ فيديو</span>' : '') : '') +
+        (img ? '<img src="' + esc(img) + '" alt="' + esc(p.videoPosterAlt || p.imageAlt || (video ? (isEn ? 'Post video thumbnail: ' : 'صورة مصغرة لفيديو المنشور: ') + title : title)) + '" loading="lazy">' + (video ? '<span class="mc-video-badge">▶ ' + (isEn ? 'Video' : 'فيديو') + '</span>' : '') : '') +
       '</a>' +
       '<div class="mc-body">' +
         '<h3 class="mc-title"><a href="' + esc(link) + '">' + esc(title) + '</a></h3>' +
         (p.excerpt ? '<p class="mc-excerpt">' + esc(p.excerpt) + '</p>' : '') +
         '<div class="mc-member">' +
-          '<a href="' + esc(memberPage(p)) + '" title="ساحة ' + esc(name) + '">' +
+          '<a href="' + esc(memberPage(p)) + '" title="' + (isEn ? 'Space of ' : 'ساحة ') + esc(name) + '">' +
             (photo ? '<img src="' + esc(photo) + '" alt="' + esc(name) + '" loading="lazy">' : '') +
             '<span>' + esc(name) + '</span></a>' +
           (dateAr(p) ? '<span class="mc-date">' + esc(dateAr(p)) + '</span>' : '') +
-          '<a class="mc-read" href="' + esc(link) + '">' + (video ? 'شاهد الفيديو ▶' : 'اقرأ المنشور ←') + '</a>' +
+          '<a class="mc-read" href="' + esc(link) + '">' + (video ? (isEn ? 'Watch the video ▶' : 'شاهد الفيديو ▶') : (isEn ? 'Read the post →' : 'اقرأ المنشور ←')) + '</a>' +
         '</div>' +
       '</div></article>';
   }
@@ -116,19 +116,19 @@
     if (!posts.length) return;
     injectStyle();
     var dots = posts.map(function (_, i) {
-      return '<button type="button" class="mc-dot' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" aria-label="المنشور ' + (i + 1) + '"></button>';
+      return '<button type="button" class="mc-dot' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" aria-label="'+(isEn?'Post ':'المنشور ') + (i + 1) + '"></button>';
     }).join('');
     list.innerHTML =
       '<div class="mc" dir="rtl">' +
-        '<div class="mc-viewport" tabindex="0" role="region" aria-roledescription="عارض منشورات" aria-label="منشورات الأعضاء المتحركة">' +
+        '<div class="mc-viewport" tabindex="0" role="region" aria-roledescription="'+(isEn?'Post viewer':'عارض منشورات')+'" aria-label="'+(isEn?'Members’ posts carousel':'منشورات الأعضاء المتحركة')+'">' +
           '<div class="mc-track">' + (posts.length > 1 ? cloneCard(posts[posts.length - 1]) + posts.map(card).join('') + cloneCard(posts[0]) : posts.map(card).join('')) + '</div>' +
         '</div>' +
         (posts.length > 1 ?
-          '<button type="button" class="mc-arrow mc-prev" aria-label="المنشور السابق">›</button>' +
-          '<button type="button" class="mc-arrow mc-next" aria-label="المنشور التالي">‹</button>' +
+          '<button type="button" class="mc-arrow mc-prev" aria-label="'+(isEn?'Previous post':'المنشور السابق')+'">›</button>' +
+          '<button type="button" class="mc-arrow mc-next" aria-label="'+(isEn?'Next post':'المنشور التالي')+'">‹</button>' +
           '<div class="mc-controls">' + dots +
             '<span class="mc-count" aria-live="polite"></span>' +
-            '<button type="button" class="mc-pause" aria-label="إيقاف الحركة التلقائية">⏸</button>' +
+            '<button type="button" class="mc-pause" aria-label="'+(isEn?'Pause auto motion':'إيقاف الحركة التلقائية')+'">⏸</button>' +
           '</div>' : '') +
       '</div>';
 
@@ -143,7 +143,7 @@
       im.addEventListener('error', function () { im.remove(); });
     });
 
-    function num(n) { try { return n.toLocaleString('ar-EG'); } catch (e) { return String(n); } }
+    function num(n) { try { return n.toLocaleString(isEn?'en-GB':'ar-EG'); } catch (e) { return String(n); } }
     function paintPos(animate) { if (!animate) track.style.transition = 'none'; track.style.transform = 'translateX(' + (pos * 100) + '%)'; if (!animate) { void track.offsetWidth; track.style.transition = ''; } } function normalizePos() { if (posts.length > 1 && (pos === 0 || pos === posts.length + 1)) { pos = index + 1; paintPos(false); } } function go(i) {
       normalizePos(); var target = ((i % posts.length) + posts.length) % posts.length; if (posts.length > 1 && index === posts.length - 1 && target === 0) { index = 0; pos = posts.length + 1; } else if (posts.length > 1 && index === 0 && target === posts.length - 1) { index = target; pos = 0; } else { index = target; pos = posts.length > 1 ? index + 1 : index; }
       /* اتجاه RTL: البطاقة التالية على اليسار، لذا الإزاحة موجبة */
@@ -164,7 +164,7 @@
     if (pauseBtn) pauseBtn.addEventListener('click', function () {
       userPaused = !userPaused;
       pauseBtn.textContent = userPaused ? '▶' : '⏸';
-      pauseBtn.setAttribute('aria-label', userPaused ? 'تشغيل الحركة التلقائية' : 'إيقاف الحركة التلقائية');
+      pauseBtn.setAttribute('aria-label', userPaused ? (isEn ? 'Resume auto motion' : 'تشغيل الحركة التلقائية') : (isEn ? 'Pause auto motion' : 'إيقاف الحركة التلقائية'));
     });
 
     viewport.addEventListener('keydown', function (e) {
