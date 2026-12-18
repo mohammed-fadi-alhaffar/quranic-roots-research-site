@@ -1,1 +1,67 @@
-[{"name":"محمد فادي الحفار","authorPhoto":"mohammed-fadi-alhaffar.jpg","at":"2026-12-14T12:00:00+01:00","text":"286 — آيات الله: المعنى الجذري والعددية والوظيفة","link":"maqalat.html#art-286"},{"name":"محمد فادي الحفار","authorPhoto":"mohammed-fadi-alhaffar.jpg","at":"2026-12-14T11:00:00+01:00","text":"285 — معنى اسم الله ورد على من يظنه اختصاراً للذات الإلهية","link":"maqalat.html#art-285"}]
+{
+  "version": 2,
+  "updatedAt": "2026-12-18T12:45:00+01:00",
+  "selectionNote": "الصفحة الرئيسية تعرض أحدث منشور محدّث لكل عضو، وتُستكمل البطاقات المتحركة إلى ثلاث بطاقات بصور حقيقية عند قلة الأعضاء. تُحدّث هذه القائمة يومياً بعد اعتماد المنشورات.",
+  "members": [
+    {
+      "slug": "mohammed-fadi-alhaffar",
+      "name": "محمد فادي الحفار",
+      "photo": "mohammed-fadi-alhaffar.jpg",
+      "role": "الباحث وصاحب الموقع",
+      "page": "member.html?member=mohammed-fadi-alhaffar"
+    }
+  ],
+  "posts": [
+    {
+      "id": "art-286",
+      "memberSlug": "mohammed-fadi-alhaffar",
+      "name": "محمد فادي الحفار",
+      "authorPhoto": "mohammed-fadi-alhaffar.jpg",
+      "title": "286 — آيات الله: المعنى الجذري والعددية والوظيفة",
+      "text": "286 — آيات الله: المعنى الجذري والعددية والوظيفة",
+      "excerpt": "من الطبيعة والحيوان إلى المعنى الجذري والعددية والوظيفة — قراءة في آيات الله.",
+      "image": "images/ayat-allah.jpg",
+      "imageAlt": "صورة من الطبيعة والحيوان لمنشور آيات الله",
+      "link": "maqalat.html#art-286",
+      "at": "2026-12-14T12:00:00+01:00",
+      "updatedAt": "2026-12-18T12:45:00+01:00",
+      "status": "approved",
+      "homepage": true,
+      "homepageOrder": 1
+    },
+    {
+      "id": "art-285",
+      "memberSlug": "mohammed-fadi-alhaffar",
+      "name": "محمد فادي الحفار",
+      "authorPhoto": "mohammed-fadi-alhaffar.jpg",
+      "title": "285 — معنى اسم الله ورد على من يظنه اختصاراً للذات الإلهية",
+      "text": "285 — معنى اسم الله ورد على من يظنه اختصاراً للذات الإلهية",
+      "excerpt": "ردّ على من يظن اسم الله اختصاراً للذات الإلهية، ببيان معناه الجذري.",
+      "image": "images/ism-allah.jpg",
+      "imageAlt": "صورة منشور معنى اسم الله",
+      "link": "maqalat.html#art-285",
+      "at": "2026-12-14T11:00:00+01:00",
+      "updatedAt": "2026-12-18T12:45:00+01:00",
+      "status": "approved",
+      "homepage": true,
+      "homepageOrder": 2
+    },
+    {
+      "id": "poem-2",
+      "memberSlug": "mohammed-fadi-alhaffar",
+      "name": "محمد فادي الحفار",
+      "authorPhoto": "mohammed-fadi-alhaffar.jpg",
+      "title": "حب لا يغيب — من قصائد محمد",
+      "text": "حب لا يغيب — من قصائد محمد فادي الحفار",
+      "excerpt": "قصيدة من قصائد محمد فادي الحفار، بصورتها الحقيقية من صفحة القصائد في الموقع.",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjfvX_V8weLLuWWS8vpZ8QOcNjjA29Xdf6A4gNj1B5kDA7Sbl6H_2eEKokS3UkCZ62bM4Xx-Yr3UfdmccXB6nitg-z3OZC3A-I7KQLemLpErfsWKli7ojclcwaEzXnOVjfnbxTaF7p7xSg/s1600/image_237.jpg",
+      "imageAlt": "صورة قصيدة حب لا يغيب",
+      "link": "qasaid.html#poem-2",
+      "at": "2020-12-11T12:00:00+01:00",
+      "updatedAt": "2026-12-18T12:45:00+01:00",
+      "status": "approved",
+      "homepage": true,
+      "homepageOrder": 3
+    }
+  ]
+}
