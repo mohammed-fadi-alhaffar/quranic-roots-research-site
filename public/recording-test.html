@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>اختبار تسجيل الحلقة</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#06281c;color:#fff;margin:0;padding:1.2rem;line-height:1.9}
+main{max-width:38rem;margin:2rem auto;background:#0b3d2a;border:2px solid #e8c766;border-radius:1.2rem;padding:1.4rem}
+button{display:block;width:100%;margin:.7rem 0;padding:1rem;border:0;border-radius:999px;background:#1a7f4b;color:#fff;font:inherit;font-weight:900;cursor:pointer}
+button#mic{background:#b00020}
+#result{background:#fff;color:#123;border-radius:1rem;padding:1rem;font-weight:700}
+a{color:#e8c766;font-weight:900}
+</style>
+</head>
+<body>
+<main>
+<h1>🎙️ اختبار تسجيل الحلقة</h1>
+<p>هذه الصفحة تتحقق أن ملف التسجيل نفسه فيه صوت مسموع، باستخدام مسار التسجيل والحفظ نفسه في البث.</p>
+<button id="synthetic" type="button">▶️ اختبار صوت اصطناعي (٣ ثوانٍ)</button>
+<button id="mic" type="button">🎤 اختبار الميكروفون (٥ ثوانٍ — تكلّم)</button>
+<p id="result" role="status">اضغط أحد الزرين. بعد انتهاء التسجيل ستظهر بطاقة الحفظ أسفل الشاشة؛ جرّب زر «✕ إغلاق»، أو احفظ ولاحظ اختفاءها تلقائيًا.</p>
+<p><a href="sahati.html">العودة إلى ساحتي</a></p>
+</main>
+<script src="live.js?v=20261218h"></script>
+<script>
+(function () {
+  'use strict';
+  var result = document.getElementById('result');
+  if (!/[?&]rec-test=1(?:&|$)/.test(location.search)) { location.replace(location.pathname + '?rec-test=1'); return; }
+  function analyse(tries) {
+    var a = document.querySelector('a[download]');
+    if (!a) { if (tries < 75) setTimeout(function () { analyse(tries + 1); }, 400); return; }
+    var href = a.href, name = a.download;
+    result.textContent = 'انتهى التسجيل (' + name + '). جارٍ فحص الصوت داخل الملف…';
+    fetch(href).then(function (r) { return r.blob(); }).then(function (blob) {
+      var info = 'الملف: ' + name + ' — النوع: ' + (blob.type || 'غير معروف') + ' — الحجم: ' + (blob.size / 1048576).toFixed(2) + ' MB. ';
+      return blob.arrayBuffer().then(function (buf) {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        var ctx = new Ctx();
+        return ctx.decodeAudioData(buf).then(function (audio) {
+          var data = audio.getChannelData(0), sum = 0, peak = 0, i, v;
+          for (i = 0; i < data.length; i++) { v = data[i]; sum += v * v; if (Math.abs(v) > peak) peak = Math.abs(v); }
+          var rms = Math.sqrt(sum / Math.max(1, data.length));
+          result.textContent = (rms > 0.005 ? '✅ نجح الاختبار: الصوت موجود داخل الملف. ' : '⚠️ الصوت داخل الملف ضعيف جدًا أو صامت. ') + info + 'المدة: ' + audio.duration.toFixed(1) + ' ثانية — مستوى الصوت RMS: ' + rms.toFixed(4) + ' — الذروة: ' + peak.toFixed(3) + '. الآن جرّب «✕ إغلاق» في بطاقة الحفظ، أو احفظ الملف ولاحظ اختفاء البطاقة تلقائيًا.';
+        });
+      }).catch(function () { result.textContent = info + 'تعذّر فكّ الصوت تلقائيًا في هذا المتصفح؛ احفظ الملف وشغّله للتحقق، وجرّب «✕ إغلاق» في بطاقة الحفظ.'; });
+    }).catch(function () { result.textContent = 'تعذّر قراءة ملف التسجيل للفحص. احفظه من البطاقة وشغّله للتحقق.'; });
+  }
+  function run(fn, label, wait) {
+    var old = document.querySelector('a[download]');
+    if (old && old.parentNode) { var close = old.parentNode.querySelector('button'); if (close) close.click(); }
+    result.textContent = label;
+    if (typeof fn !== 'function') { result.textContent = 'لم يُحمّل كود التسجيل بعد. حدّث الصفحة وحاول مرة أخرى.'; return; }
+    fn();
+    setTimeout(function () { analyse(0); }, wait);
+  }
+  document.getElementById('synthetic').onclick = function () { run(window.liveRecordingTest, 'جارٍ تسجيل نغمة اصطناعية ٣ ثوانٍ…', 4500); };
+  document.getElementById('mic').onclick = function () { run(window.liveRecordingMicTest, 'جارٍ تسجيل الميكروفون ٥ ثوانٍ — تكلّم الآن…', 7000); };
+})();
+</script>
+</body>
+</html>
