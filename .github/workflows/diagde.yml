@@ -7,13 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Keys
+      - name: Maps
         run: |
           python3 - <<'PY'
           import re
-          files=['public/index.html','public/arena.html','public/sahati.html','public/promo.html']
-          [print('===',f,len(open(f,encoding='utf-8').read())) for f in files]
-          [print(f,'scripts',[(m.start(),m.end()) for m in re.finditer(r'<script',open(f,encoding='utf-8').read())]) for f in files]
-          [print(f,'Tpos',open(f,encoding='utf-8').read().find('const T='),'Wpos',open(f,encoding='utf-8').read().find('const W=')) for f in files]
-          [print(f,'tail',open(f,encoding='utf-8').read()[-2500:]) for f in files]
+          files=['public/index.html','public/arena.html','public/sahati.html','public/promo.html','public/i18n.js']
+          pats=[r'W=\{',r'T=\{',r'A=\{',r'he:\{',r'he:\[',r"'he'",r'langNames',r'detectLang',r'applyLang',r'share-card',r'five',r'promo-card',r'card']
+          [print('===',f,p,[m.start() for m in re.finditer(p,open(f,encoding='utf-8').read())][:10]) for f in files for p in pats]
+          [print('CTX',f,m.start(),open(f,encoding='utf-8').read()[max(0,m.start()-120):m.start()+500].replace(chr(10),' ')) for f in files for m in list(re.finditer(r'he[:=]',open(f,encoding='utf-8').read()))[:4]]
           PY
