@@ -112,7 +112,7 @@
       '</div></article>';
   }
 
-  function cloneCard(p) { return card(p).replace('mc-slide', 'mc-slide mc-clone" aria-hidden="true').replace(/<a /g, '<a tabindex="-1" '); } function render(posts) {
+  function cloneCard(p) { return card(p).replace('mc-slide', 'mc-slide mc-clone" aria-hidden="true').replace(/<a /g, '<a tabindex="-1" ').replace('loading="lazy"', 'loading="eager"'); } function render(posts) {
     if (!posts.length) return;
     injectStyle();
     var dots = posts.map(function (_, i) {
