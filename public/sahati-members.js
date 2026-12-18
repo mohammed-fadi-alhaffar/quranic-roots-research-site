@@ -5,7 +5,7 @@
    الحرف الاول من اسمه. */
 (function () {
   'use strict';
-  var FORM_ENDPOINT = 'https://formsubmit.co/8c2759671f31e8ffcccefa04f4b24d7e';
+  var FORM_ENDPOINT = 'https://formsubmit.co/8c275967c12ba9d380f6a86345b89500';
 
   function injectStyle() {
     if (document.getElementById('sahati-members-style')) return;
