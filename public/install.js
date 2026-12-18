@@ -145,23 +145,23 @@
       if (item.querySelector(".share-row")) return;
       var titleEl = item.querySelector(".post-name, .poem-title, summary");
       var title = titleEl ? titleEl.textContent.trim().replace(/\s+/g, " ") : document.title;
-      var url = location.origin + location.pathname + "#" + item.id;
-      var text = title + " — محمد فادي الحفار";
+      var url = sharePageUrl("#" + item.id); var labels = shareLabels();
+      var text = title + " — " + labels.author;
       var enc = encodeURIComponent;
       var row = document.createElement("div");
       row.className = "share-row";
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "share-btn";
-      btn.setAttribute("aria-label", "مشاركة: " + title);
-      btn.innerHTML = icon + "<span>مشاركة</span>";
+      btn.setAttribute("aria-label", labels.share + ": " + title);
+      btn.innerHTML = icon + "<span>" + labels.share + "</span>";
       var menu = document.createElement("div");
       menu.className = "share-menu";
       var links = [
-        ["واتساب", "https://wa.me/?text=" + enc(url + "?wa=1")],
-        ["تيليغرام", "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(text)],
-        ["فيسبوك", "https://www.facebook.com/sharer/sharer.php?u=" + enc(url)],
-        ["إكس", "https://twitter.com/intent/tweet?text=" + enc(text) + "&url=" + enc(url)]
+        [labels.whatsapp, shareWhatsAppUrl("#" + item.id)],
+        [labels.telegram, "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(text)],
+        [labels.facebook, "https://www.facebook.com/sharer/sharer.php?u=" + enc(url)],
+        [labels.x, "https://twitter.com/intent/tweet?text=" + enc(text) + "&url=" + enc(url)]
       ];
       links.forEach(function (pair) {
         var a = document.createElement("a");
@@ -173,11 +173,11 @@
       });
       var copy = document.createElement("button");
       copy.type = "button";
-      copy.textContent = "نسخ الرابط";
+      copy.textContent = labels.copy;
       copy.addEventListener("click", function () {
         function done() {
-          copy.textContent = "تم النسخ ✓";
-          setTimeout(function () { copy.textContent = "نسخ الرابط"; }, 2000);
+          copy.textContent = labels.copied;
+          setTimeout(function () { copy.textContent = labels.copy; }, 2000);
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(url).then(done).catch(function () {});
@@ -221,8 +221,8 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "top-icon site-share-btn";
-    btn.setAttribute("aria-label", "مشاركة الموقع");
-    btn.title = "مشاركة الموقع";
+    btn.setAttribute("aria-label", shareLabels().shareSite);
+    btn.title = shareLabels().shareSite;
     btn.innerHTML =
       '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" ' +
       'stroke-width="2.2" stroke-linecap="round" aria-hidden="true">' +
@@ -230,12 +230,12 @@
       '<circle cx="17.5" cy="19" r="2.6"/>' +
       '<path d="M8.3 10.8 15.2 6.4M8.3 13.2l6.9 4.4"/></svg>';
     btn.addEventListener("click", function () {
-      var url = location.origin + location.pathname.replace(/[^/]*$/, "");
+      var url = sharePageUrl("");
       // الرابط وحده دون نص قبله حتى يبني واتساب بطاقة المعاينة من Open Graph.
       if (navigator.share) {
         navigator.share({ url: url }).catch(function () {});
       } else {
-        var whatsappUrl = "https://wa.me/?text=" + encodeURIComponent(url + "?wa=1");
+        var whatsappUrl = shareWhatsAppUrl("");
           var opened = window.open(whatsappUrl, "_blank", "noopener");
           if (!opened) { window.location.href = whatsappUrl; }
         // عند غياب المشاركة الأصلية يفتح واتساب بالرابط وحده.
