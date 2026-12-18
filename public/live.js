@@ -78,11 +78,11 @@
     else src += '&facing=' + facingMode;
     return src;
   }
-  /* scene=0 يضيف تلقائياً المضيف وكل ضيف مقبول؛ لا تقييد ببث المضيف وحده. */ function sceneSrc() {
+  /* مشهد الضيف يجلب بث المضيف صراحة بـ autoadd ويظهره بـ showall؛ scene=0 وحده لم يكن يظهر المضيف للضيف رغم سماعه. */ function sceneSrc() {
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
       '&cleanoutput&transparent&slots=6&rows=2,2,2&cover&aligntop&holdercolor=%23000000&nomirror&mutespeaker=0';
     /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
-    if (role === 'guest') src += '&noaudio';  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
+    if (role === 'guest') src += '&noaudio&showall&autoadd=' + HOST_STREAM;  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
     return src;
   }
   /* بلا queue هنا: وجودها على المخرج والضيف معاً وضع فرز يمنع التفعيل البسيط؛ queue على دفع الضيف وحده. */ function directorSrc() {
