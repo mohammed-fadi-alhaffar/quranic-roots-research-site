@@ -93,5 +93,5 @@
     .catch(function(){app.innerHTML='<p class="empty">تعذّر تحميل المنشورات الآن. <a href="index.html">عودة إلى الرئيسية</a></p>';});
 })();
 </script>
-</body>
+<script>(function(){var n='';try{n=(localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'').trim()}catch(e){}var ok=['لين','إيهاب عمر','ايهاب عمر','أبو مهند','ابو مهند','فوزان','محمد فادي الحفار','محمد'].indexOf(n)>-1;try{ok=ok||localStorage.getItem('arenaMember')==='1'}catch(e){}if(!ok)return;var d=document.createElement('div');d.id='sahati-live';d.style.cssText='display:block!important;text-align:center;margin:1rem auto;max-width:860px;padding:0 16px';d.innerHTML='<a href="sahati.html#sahati-live" style="display:inline-block;background:#c62828;color:#fff;border-radius:999px;padding:.95rem 2rem;font-weight:900;text-decoration:none;margin:.3rem">🎥 بث مرئي</a><a href="sahati.html#sahati-live" style="display:inline-block;background:#1565c0;color:#fff;border-radius:999px;padding:.95rem 2rem;font-weight:900;text-decoration:none;margin:.3rem">🎧 بث صوتي</a>';var m=document.querySelector('main');if(m&&m.parentNode)m.parentNode.insertBefore(d,m);else document.body.appendChild(d)})();</script></body>
 </html>
