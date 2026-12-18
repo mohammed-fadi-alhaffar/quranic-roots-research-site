@@ -7,16 +7,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect segments
+      - name: Keys
         run: |
           python3 - <<'PY'
           import re
-          def seg(f,a,b):
-              s=open(f,encoding='utf-8').read(); print('===',f,a,b); print(s[a:b])
-          seg('public/i18n.js',len(open('public/i18n.js',encoding='utf-8').read())-3500,999999)
-          seg('public/index.html',17000,26000)
-          seg('public/arena.html',13000,23000)
-          seg('public/sahati.html',11000,21000)
-          seg('public/promo.html',0,12000)
-          print('===ENHTML'); print(open('public/en.html',encoding='utf-8').read())
+          files=['public/index.html','public/arena.html','public/sahati.html','public/promo.html']
+          [print('===',f,len(open(f,encoding='utf-8').read())) for f in files]
+          [print(f,'scripts',[(m.start(),m.end()) for m in re.finditer(r'<script',open(f,encoding='utf-8').read())]) for f in files]
+          [print(f,'Tpos',open(f,encoding='utf-8').read().find('const T='),'Wpos',open(f,encoding='utf-8').read().find('const W=')) for f in files]
+          [print(f,'tail',open(f,encoding='utf-8').read()[-2500:]) for f in files]
           PY
