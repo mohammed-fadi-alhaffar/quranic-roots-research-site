@@ -31,8 +31,8 @@
     return slug ? 'member.html?member=' + encodeURIComponent(slug) : 'member.html';
   }
 
-  function selectPosts(posts) {
-    var approved = posts.filter(function (p) { return p && (!p.status || p.status === 'approved') && p.image && p.type !== 'video' && !/ytimg|youtube/.test(p.image); });
+  function posterOf(p) { return p ? (p.videoPoster || p.poster || p.image || '') : ''; } function videoOf(p) { return p ? safeUrl(p.video) : ''; } function selectPosts(posts) {
+    var approved = posts.filter(function (p) { var poster = posterOf(p); return p && (!p.status || p.status === 'approved') && poster && !/ytimg|youtube/.test(poster); });
     var byRecency = approved.slice().sort(function (a, b) {
       return (timeOf(b.at) - timeOf(a.at)) || (timeOf(b.updatedAt) - timeOf(a.updatedAt));
     });
@@ -43,7 +43,7 @@
     });
     if (selected.length < 10) {
       var fill = approved.filter(function (p) { return selected.indexOf(p) < 0; }).sort(function (a, b) {
-        return ((b.image ? 1 : 0) - (a.image ? 1 : 0)) ||
+        return ((posterOf(b) ? 1 : 0) - (posterOf(a) ? 1 : 0)) ||
           ((a.homepageOrder || 999) - (b.homepageOrder || 999)) ||
           (timeOf(b.at) - timeOf(a.at));
       });
@@ -68,7 +68,7 @@
       '.mc-slide{flex:0 0 100%;width:100%;min-width:0;margin:0;padding:0}',
       '.mc-imglink{display:block;position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;background:linear-gradient(135deg,#14532d,#052e22 60%,#7c5a10)}',
       '.mc-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.2rem}',
-      '.mc-imglink img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}',
+      '.mc-imglink img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}', '.mc-video-badge{position:absolute;inset-inline-start:12px;bottom:12px;z-index:2;background:rgba(3,32,24,.85);color:#fff8e6;border:1px solid rgba(212,175,55,.85);border-radius:999px;padding:6px 12px;font-weight:800;line-height:1.4}',
       '.mc-body{padding:14px 16px 16px}',
       '.mc-title{margin:0 0 6px;color:#064e2a;font-size:1.35rem;line-height:1.55}',
       '.mc-title a{color:inherit;text-decoration:none}',
@@ -91,13 +91,13 @@
   }
 
   function card(p) {
-    var img = safeUrl(p.image), link = safeUrl(p.link) || memberPage(p);
+    var video = videoOf(p), img = safeUrl(posterOf(p)), link = safeUrl(p.link) || video || memberPage(p);
     var photo = safeUrl(p.authorPhoto || p.photo), name = p.name || p.author || 'عضو';
     var title = p.title || p.text || 'منشور عضو';
     return '<article class="mc-slide" aria-roledescription="بطاقة منشور">' +
       '<a class="mc-imglink" href="' + esc(link) + '" aria-label="' + esc(title) + '">' +
         '<span class="mc-ph" aria-hidden="true">🌿</span>' +
-        (img ? '<img src="' + esc(img) + '" alt="' + esc(p.imageAlt || title) + '" loading="lazy">' : '') +
+        (img ? '<img src="' + esc(img) + '" alt="' + esc(p.videoPosterAlt || p.imageAlt || (video ? 'صورة مصغرة لفيديو المنشور: ' + title : title)) + '" loading="lazy">' + (video ? '<span class="mc-video-badge">▶ فيديو</span>' : '') : '') +
       '</a>' +
       '<div class="mc-body">' +
         '<h3 class="mc-title"><a href="' + esc(link) + '">' + esc(title) + '</a></h3>' +
@@ -107,7 +107,7 @@
             (photo ? '<img src="' + esc(photo) + '" alt="' + esc(name) + '" loading="lazy">' : '') +
             '<span>' + esc(name) + '</span></a>' +
           (dateAr(p) ? '<span class="mc-date">' + esc(dateAr(p)) + '</span>' : '') +
-          '<a class="mc-read" href="' + esc(link) + '">اقرأ المنشور ←</a>' +
+          '<a class="mc-read" href="' + esc(link) + '">' + (video ? 'شاهد الفيديو ▶' : 'اقرأ المنشور ←') + '</a>' +
         '</div>' +
       '</div></article>';
   }
