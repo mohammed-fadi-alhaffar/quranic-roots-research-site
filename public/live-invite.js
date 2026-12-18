@@ -76,7 +76,7 @@ function myId() {
   var s = sessionGet('sahatiInviteMemberId');
   if (s && (s === HOST_ID || defFor(s))) return s;
   var byName = idForName(myName());
-  if (byName) { try { localStorage.setItem('sahatiMemberId', byName); } catch (e) {} return byName; }
+  if (byName) { try { if (localStorage.getItem('sahatiMemberId') !== byName) localStorage.setItem('sahatiMemberId', byName); } catch (e) {} return byName; }
   try {
     var stored = localStorage.getItem('sahatiMemberId') || '';
     if (stored && (stored === HOST_ID || defFor(stored))) return stored;
@@ -123,7 +123,7 @@ function pingPresence(force) {
   var id = myId();
   if (!id || id === HOST_ID) return;
   var now = Date.now();
-  if (!force && now - lastPing < 15000) return;
+  if (now - lastPing < (force ? 5000 : 20000)) return;
   lastPing = now;
   publishQuiet({ t: 'presence', from: myDisplayName(), fromId: id });
 }
@@ -370,7 +370,7 @@ setInterval(function () {
   var id = myId();
   if (id !== lastMyId) { lastMyId = id; pingPresence(true); } else pingPresence(false);
 }, 3000);
-window.addEventListener('storage', function () { refreshIndicator(); placeButtons(); pingPresence(true); });
+window.addEventListener('storage', function () { refreshIndicator(); placeButtons(); pingPresence(false); });
 new MutationObserver(placeButtons).observe(document.documentElement, { childList: true, subtree: true });
 window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS };
 })();
