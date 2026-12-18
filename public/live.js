@@ -1,6 +1,6 @@
 /* البث المباشر — بنية بسيطة واحدة:
    المضيف/الضيف: إطار push مرئي على الشاشة يفتح الكاميرا بنفسه
-   (&webcam&autostart&quality=2)، وإطار scene لعرض المسرح،
+   (&webcam&autostart&quality=2&nomirror)، وإطار scene لعرض المسرح،
    وإطار director مخفي بلا كاميرا لإدارة قائمة الانتظار فقط.
    لا تفتح الصفحة الأم الكاميرا أبداً، فلا تنافس بين مستهلكَين
    للكاميرا على أندرويد، ولا حيل خارجية تعدّل المسرح أو الصورة. */
@@ -60,10 +60,10 @@
     return b;
   }
 
-  /* روابط VDO: كل إطار له وظيفة واحدة فقط. */
+  /* روابط VDO: كل إطار له وظيفة واحدة فقط. &nomirror يلغي انعكاس المعاينة الافتراضي فيظهر النص صحيحاً لا معكوساً. */
   function pushSrc(name, streamId, queued) {
     var src = VDO + '?room=' + ROOM + '&push=' + streamId +
-      '&password=' + PASS + '&webcam&autostart&quality=2' +
+      '&password=' + PASS + '&webcam&autostart&quality=2&nomirror' +
       '&label=' + encodeURIComponent(name);
     if (queued) src += '&queue';
     /* المضيف يسمع الضيوف من إطار director، فلا يكرر الصوت هنا. */
@@ -73,7 +73,7 @@
   }
   function sceneSrc() {
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
-      '&cleanoutput&transparent&autoadd=' + HOST_STREAM;
+      '&cleanoutput&transparent&autoadd=' + HOST_STREAM + '&nomirror';
     /* من على المسرح لا يسمع نفسه من المشهد؛ المشاهد وحده يسمع منه. */
     if (role !== 'viewer') src += '&noaudio';
     return src;
