@@ -29,7 +29,7 @@ if (!/^https:\/\/[A-Za-z0-9.-]+(\/[A-Za-z0-9._~-]+)*$/.test(siteUrl)) {
   process.exit(1);
 }
 
-const pages = ["", "search.html", "ask.html", "root.html?root=ربي", "root.html?root=ضد", "researcher.html", "about.html", "donate.html", "manhaj.html", "jadwal.html", "maqalat.html", "qasaid.html", "videos.html", "stats.html", "privacy.html", "arena.html"];
+const pages = ["", "search.html", "ask.html", "root.html?root=ربي", "root.html?root=ضد", "researcher.html", "about.html", "donate.html", "manhaj.html", "jadwal.html", "maqalat.html", "qasaid.html", "videos.html", "stats.html", "privacy.html", "arena.html","de.html"];
 const sitemap =
   `<?xml version="1.0" encoding="UTF-8"?>\n` +
   `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
