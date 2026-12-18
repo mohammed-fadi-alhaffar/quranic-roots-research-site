@@ -9097,15 +9097,18 @@ function safSectionHtml(k){return famHtml("أسرة صف — الأمر الكو
 // قيد قرار الباحث: قرب/قريب/قربان (في أسرة رب)، قرية/قرى، قرون/قرن،
 // قرين، قردة، قرح، قرض (في أسرة رض)، قرطاس/قراطيس، قريش، فقر/فقراء،
 // وقر، قروء، فاقرة، نقر، مقرنين، عبقري.
+function versesWithForms(forms){const set=new Set(forms);if(typeof QURAN_DATA==="undefined")return[];return QURAN_DATA.filter(v=>v[2].split(/\s+/).some(w=>set.has(stripWord(w)))).map(v=>({surah:SURAH_NAMES[v[0]]||"",surah_number:v[0],ayah:v[1],text:v[2]}));}
 const QAR_LISTS=[
  {key:"iqrar",heading:"آيات اقر والإقرار",verses:VERSES_IQRAR,count:"الآيات: 18 آية موثّقة — 20 مرة. منها اقر باسم ربك في العلق 1 و3."},
  {key:"qarar",heading:"آيات القرار والمستقر وقرة عين",verses:VERSES_QARAR,count:"الآيات: 29 آية موثّقة — 29 مرة."},
  {key:"quran",heading:"آيات القران — الإقرار المؤكد",verses:VERSES_QURAN,count:"الآيات: 69 آية موثّقة — 70 مرة."},
  {key:"qarn",heading:"آيات وقرن في بيوتكن",verses:VERSES_QARN,count:"الآيات: 1 آية موثّقة — 1 مرة. الأحزاب 33."},
+{key:"qarin",heading:"آيات قرين والقرين وقرينه وقرناء",verses:versesWithForms(["قرين","القرين","قرينه","قرينا","قرناء"]),count:"قر أحمر، وين وما بعد النون أخضر."},
+{key:"qurun",heading:"آيات قرون والقرون وقرونا",verses:versesWithForms(["قرون","القرون","قرونا","وقرونا"]),count:"قر أحمر، وون وما بعد النون أخضر."},
  {key:"aqr",heading:"آيات عاقر وعقروا — دخول حرف عين",enter:"ع",verses:VERSES_AQR,count:"الآيات: 8 آية موثّقة — 8 مرة."},
  {key:"saqar",heading:"آيات سقر — دخول حرف سين",enter:"س",verses:VERSES_SAQAR,count:"الآيات: 4 آية موثّقة — 4 مرة."},
  {key:"baqara",heading:"آيات بقرة والبقر وبقرات — دخول حرف باء",enter:"ب",verses:VERSES_BAQARA,count:"الآيات: 9 آية موثّقة — 9 مرة."}];
-const QAR_WORDS={"قر":"all","قار":"all","قور":"all","قير":"all","اقرأ":"iqrar","اقرا":"iqrar","اقر":"iqrar","إقرار":"iqrar","اقرار":"iqrar","الاقرار":"iqrar","يقرءون":"iqrar","قرأت":"iqrar","قرات":"iqrar","قرار":"qarar","القرار":"qarar","مستقر":"qarar","المستقر":"qarar","استقر":"qarar","قرة":"qarar","قرآن":"quran","قران":"quran","القرآن":"quran","القران":"quran","قرن":"qarn","وقرن":"qarn","عقر":"aqr","عاقر":"aqr","عقروا":"aqr","سقر":"saqar","بقرة":"baqara","البقرة":"baqara","بقر":"baqara","البقر":"baqara","بقرات":"baqara"};
+const QAR_WORDS={"قر":"all","قار":"all","قور":"all","قير":"all","اقرأ":"iqrar","اقرا":"iqrar","اقر":"iqrar","إقرار":"iqrar","اقرار":"iqrar","الاقرار":"iqrar","يقرءون":"iqrar","قرأت":"iqrar","قرات":"iqrar","قرار":"qarar","القرار":"qarar","مستقر":"qarar","المستقر":"qarar","استقر":"qarar","قرة":"qarar","قرآن":"quran","قران":"quran","القرآن":"quran","القران":"quran","قرن":"qarn","وقرن":"qarn","قرين":"qarin","القرين":"qarin","قرينه":"qarin","قرناء":"qarin","قرون":"qurun","القرون":"qurun","قرونا":"qurun","وقرونا":"qurun","اقررنا":"iqrar","أقررنا":"iqrar","اقرينا":"iqrar","أقرينا":"iqrar","عقر":"aqr","عاقر":"aqr","عقروا":"aqr","سقر":"saqar","بقرة":"baqara","البقرة":"baqara","بقر":"baqara","البقر":"baqara","بقرات":"baqara"};
 function qarSectionHtml(k){return famHtml("أسرة قر — الأمر الكوني قر","الأمر الكوني قر عملية القرار والإقرار، وميزانه قار وقور وقير. اقر باسم ربك إقرار بسمو ربك، والقران الإقرار المؤكد، وعقر ما له قرار، وسقر استمرارية القرار، وبقرة موضوع الإقرار لا الحيوان.",k==="all"?QAR_LISTS:QAR_LISTS.filter(l=>l.key===k),["ق","ر"],"qar");}
 
 // أسرة بح (تعليم الباحث 2026-12-12): الأمر بح، وميزانه باح وبوح وبيح،
@@ -12468,6 +12471,10 @@ const COLOR_PATTERNS = [
 // وحروف رب فقط عند البحث عن رب وأسرته، وداخل أقسام رب يتلون فقط
 // قسم حرف الحركة المعروض (في قسم حرب لا تتلون ضرب، وفي قسم ضرب لا تتلون شرب).
 // لذلك كل نمط موسوم بأسرته (fam) وقسمه (sec)، ولا يُستعمل إلا نمط الأسرة المطلوبة.
+// تعليم 2026-12-18 أسرة قر: قر أحمر، والهمزة/الألف/الياء/الواو + النون وما بعدها أخضر (قران، قرين، قرون، أقررنا، أقرينا). عقر قسم مستقل لدخول العين أولاً.
+const QAR_NOON_COLS={"قرين":["imp","imp","move","move"],"القرين":["","","imp","imp","move","move"],"قرينه":["imp","imp","move","move","move"],"قرينا":["imp","imp","move","move","move"],"قرناء":["imp","imp","move","move","move"],"قرون":["imp","imp","move","move"],"القرون":["","","imp","imp","move","move"],"قرونا":["imp","imp","move","move","move"],"وقرونا":["","imp","imp","move","move","move"],"والقرءان":["","","","imp","imp","move","move","move"],"بالقرءان":["","","","imp","imp","move","move","move"],"القرءان":["","","imp","imp","move","move","move"],"وقرءانه":["","imp","imp","move","move","move","move"],"وقرءانا":["","imp","imp","move","move","move","move"],"وقرءان":["","imp","imp","move","move","move"],"بقرءان":["","imp","imp","move","move","move"],"لقرءان":["","imp","imp","move","move","move"],"قرءانه":["imp","imp","move","move","move","move"],"قرءانا":["imp","imp","move","move","move","move"],"قرءان":["imp","imp","move","move","move"],"اقررنا":["","imp","imp","move","move","move"]};
+for(const p of COLOR_PATTERNS){if(p.fam==="qar"&&QAR_NOON_COLS[p.pat])p.cols=QAR_NOON_COLS[p.pat];}
+COLOR_PATTERNS.push({pat:"قرانه",fam:"qar",cols:["imp","imp","move","move","move"]},{pat:"قرانا",fam:"qar",cols:["imp","imp","move","move","move"]},{pat:"قران",fam:"qar",cols:["imp","imp","move","move"]},{pat:"اقرينا",fam:"qar",cols:["","imp","imp","move","move","move"]});
 function colorVerse(text, fam, sec) {
   text = displayText(text);
   const patterns = COLOR_PATTERNS.filter(p => p.fam === fam && (!sec || p.sec === sec));
@@ -12487,6 +12494,7 @@ function colorVerse(text, fam, sec) {
         i += p.pat.length; matched = true; break;
       }
     }
+    if (!matched && fam === "qar" && !sec && (i === 0 || base[i-1] === " ")) { const m = base.slice(i).match(/^(ال|وال|بال|فال|لل|و|ف|ب|ل)?قر([ءاأإآايو]+ن[^\s]*)/); if (m) { const pre = (m[1] || "").length; colors[i+pre] = "imp"; colors[i+pre+1] = "imp"; for (let j = i+pre+2; j < i+m[0].length; j++) colors[j] = "move"; i += m[0].length; matched = true; } }
     if (!matched) i++;
   }
   // كلمات اللقب (إبراهيم، العنكبوت، جبريل، جهنم) تظهر داخل مستطيل صغير
