@@ -381,3 +381,10 @@ setInterval(function(){
  document.documentElement.classList.toggle('cam-on',on);
 },700);
 })();
+/* 2026-12-18o: خلفية كريمية بلا منطقة داكنة وصورة واحدة في الأعلى */
+(function(){
+if(window.__liveFixO)return;window.__liveFixO=1;
+var st=document.createElement('style');
+st.textContent='#live-panel,#live-panel>div{background:#fff8e6!important}#live-host-photo{display:none!important}';
+document.head.appendChild(st);
+})();
