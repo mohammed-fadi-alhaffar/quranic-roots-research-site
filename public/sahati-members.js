@@ -29,9 +29,9 @@
   }
 
   function nameLeaves() {
-    return Array.prototype.slice.call(document.querySelectorAll('div,span,p,strong'))
+    return Array.prototype.slice.call(document.querySelectorAll('div,span,p,strong,b,a,button,h2,h3'))
       .filter(function (el) {
-        return el.children.length === 0 && NAMES.indexOf(el.textContent.trim()) !== -1;
+        var t = el.textContent.trim(); return NAMES.indexOf(t) !== -1 && !Array.prototype.slice.call(el.querySelectorAll('*')).some(function (c) { return c.textContent.trim() === t; });
       });
   }
 
