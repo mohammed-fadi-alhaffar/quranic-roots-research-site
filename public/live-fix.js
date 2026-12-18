@@ -71,3 +71,16 @@ setInterval(function(){
   if(el.children.length===0&&(el.textContent||'').trim()==='لا طلبات بعد.')el.style.display='none';
  });
 },800);
+/* تنظيف عام: منطقة البث الحالية بلا غطاء داكن ولا أزرار مكررة */
+setInterval(function(){
+ var stage=document.querySelector('iframe[title="المسرح"],iframe[title="البث المباشر"]');
+ if(!stage)return;
+ document.querySelectorAll('button').forEach(function(b){
+  var t=(b.textContent||'').trim();
+  if(t.indexOf('اسمح للكاميرا')>-1){var p=b.parentElement;while(p&&p!==document.body&&p.children.length<4)p=p.parentElement;if(p&&p!==document.body)p.style.display='none';}
+  if(t.indexOf('أبدأ البث')>-1||t==='📨 دعوة الأعضاء'||t==='🎙️ صوتك فقط')b.style.display='none';
+ });
+ document.querySelectorAll('div,p,span').forEach(function(el){
+  if(el.children.length===0&&(el.textContent||'').trim()==='لا طلبات بعد.')el.style.display='none';
+ });
+},800);
