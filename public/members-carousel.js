@@ -79,7 +79,7 @@
       '.mc-date{opacity:.75;font-size:.9rem}',
       '.mc-read{margin-inline-start:auto;color:#0b6b3a;font-weight:700;text-decoration:none}',
       '.mc-arrow{position:absolute;top:34%;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(212,175,55,.65);background:rgba(3,32,24,.72);color:#f5d76e;font-size:1.7rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}',
-      '.mc-prev{inset-inline-start:10px}.mc-next{inset-inline-end:10px}',
+      '.mc-prev{right:10px;left:auto}.mc-next{left:10px;right:auto}',
       '.mc-controls{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 4px 2px}',
       '.mc-dot{width:10px;height:10px;border-radius:99px;border:0;padding:0;background:rgba(6,78,42,.28);cursor:pointer;transition:all .3s}',
       '.mc-dot.on{width:26px;background:#d4af37}',
