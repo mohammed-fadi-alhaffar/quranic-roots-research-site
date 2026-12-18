@@ -4,7 +4,7 @@
   var PASS = 'L9pQ4xZ7mK2vN8rT5wY3bH6sD1fG';
   var HOST = 'محمد فادي الحفار';
   var ctrl = null, stage = null, poll = null, selfVideo = null, selfStream = null, cover = null, retryBtn = null, ctrlSrc = '';
-  var admitted = {}, guestMic = {}, micOn = true, role = '';
+  var admitted = {}, guestMic = {}, micOn = true, role = '';  var liveMode = 'visual', audioStage = null, lastGuestList = {};
 
   function myName() {
     try { return localStorage.getItem('arenaName') || localStorage.getItem('sahatiName') || ''; }
@@ -12,9 +12,9 @@
   }
   function videoOff() {
     var c = document.querySelector('input[name="live-camera"]:checked');
-    return !!(c && c.value === 'off');
+    return liveMode === 'audio' || !!(c && c.value === 'off');
   }
-  function btn(text, bg, fn) {
+  function initials(name) { var p = String(name || 'عضو').trim().split(/\s+/); return ((p[0] || 'ع').charAt(0) + ' ' + ((p[1] || '').charAt(0) || '')).trim(); }   function photoFor(name) { if (name === HOST) return 'mohammed-fadi-alhaffar.jpg'; if (name && name === myName()) { try { return localStorage.getItem('sahatiPhoto') || ''; } catch (e) {} } return ''; }   function avatar(name, label, size) { var wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:.45rem;color:#fff;font-weight:900;text-align:center'; var c = document.createElement('div'); c.style.cssText = 'width:' + size + 'px;height:' + size + 'px;border-radius:50%;border:4px solid #e8c766;background:linear-gradient(145deg,#1a7f4b,#064e2a);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:' + Math.round(size / 3) + 'px;box-shadow:0 10px 28px rgba(0,0,0,.35)'; var ph = photoFor(name); if (ph) { var img = document.createElement('img'); img.src = ph; img.alt = name; img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block'; img.onerror = function () { img.remove(); c.textContent = initials(name); }; c.appendChild(img); } else c.textContent = initials(name); var t = document.createElement('div'); t.textContent = label || name; t.style.cssText = 'max-width:190px;line-height:1.5;text-shadow:0 2px 8px rgba(0,0,0,.45)'; wrap.appendChild(c); wrap.appendChild(t); return wrap; }   function renderAudioStage() { if (!audioStage || liveMode !== 'audio') return; audioStage.innerHTML = ''; var title = document.createElement('div'); title.textContent = '🎙️ بث مباشر صوتي — الكاميرا مغلقة'; title.style.cssText = 'font-size:1.35rem;font-weight:900;color:#e8c766;text-align:center'; audioStage.appendChild(title); audioStage.appendChild(avatar(HOST, HOST + ' — المضيف', 150)); var row = document.createElement('div'); row.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:1rem;width:100%'; var names = []; Object.keys(lastGuestList || {}).forEach(function (slot) { var g = lastGuestList[slot]; if (!g || !g.label || g.label === HOST) return; var active = admitted[slot] || g.active === true || g.activated === true || g.onStage === true; if (active && names.indexOf(g.label) < 0) names.push(g.label); }); if (role === 'guest') { var me = myName() || 'عضو ساحتي'; if (names.indexOf(me) < 0) names.unshift(me); } if (!names.length) { var wait = document.createElement('div'); wait.textContent = role === 'host' ? 'بانتظار طلبات الانضمام الصوتي…' : 'بانتظار قبول المضيف…'; wait.style.cssText = 'font-weight:800;color:#f7f1da;text-align:center'; row.appendChild(wait); } names.forEach(function (n) { row.appendChild(avatar(n, role === 'guest' && n === (myName() || 'عضو ساحتي') ? n + ' — أنت' : n, 104)); }); audioStage.appendChild(row); }   function applyModeLabels() { var panel = document.getElementById('live-panel'); if (!panel) return; var audio = liveMode === 'audio'; var h = panel.querySelector('h2'); if (h) h.textContent = audio ? '🎙️ بث مباشر صوتي' : '🔴 بث مباشر مرئي'; var p = panel.querySelector('p'); if (p) p.textContent = audio ? 'اضغط الزر لبدء بث صوتي داخل ساحتي، والكاميرا مغلقة. يسمع الأعضاء ويطلبون الانضمام صوتياً، وتدخل من تقبله إلى المسرح.' : 'اضغط الزر وستظهر صورتك هنا داخل ساحتي. يشاهد الأعضاء البث ويطلبون الانضمام، وتدخل من تقبله إلى المسرح.'; var hostBtn = document.getElementById('live-start-btn'); if (hostBtn) hostBtn.textContent = audio ? '🎙️ أبدأ البث الصوتي' : '🔴 أبدأ البث المرئي'; var guestBtn = document.getElementById('live-guest-btn'); if (guestBtn) guestBtn.textContent = audio ? '🎙️ أستمع وأطلب الانضمام صوتياً' : 'أشاهد وأطلب الانضمام إلى البث'; }   function setLiveMode(mode) { liveMode = mode === 'audio' ? 'audio' : 'visual'; window.liveMode = liveMode; applyModeLabels(); }   function btn(text, bg, fn) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = text;
     b.style.cssText = 'background:' + bg + ';color:#fff;border:0;border-radius:999px;padding:.8rem 1.4rem;font:inherit;font-weight:900;cursor:pointer;margin:.3rem';
@@ -39,12 +39,12 @@
     send({ hangup: true });
     if (stage && stage.contentWindow) stage.contentWindow.postMessage({ hangup: true }, '*');
     if (poll) clearInterval(poll);
-    poll = null; ctrl = null; stage = null; admitted = {};
+    poll = null; ctrl = null; stage = null; admitted = {}; lastGuestList = {}; audioStage = null;
     stopSelf();
     var box = document.getElementById('live-room');
     if (box) box.innerHTML = '<p style="text-align:center;font-weight:800">انتهى البث. يمكنك البدء من جديد متى شئت.</p>';
   }
-  function layoutSelf() {
+  function layoutSelf() { if (liveMode === 'audio') { if (selfVideo) selfVideo.style.display = 'none'; if (cover) cover.style.display = 'none'; renderAudioStage(); return; }
     if (!selfVideo) return;
     var anyAdmitted = Object.keys(admitted).some(function (s) { return admitted[s]; });
     var disp = selfStream ? 'block' : 'none';
@@ -79,7 +79,7 @@
         layoutSelf();
       });
   }
-  function renderGuests(list) {
+  function renderGuests(list) { lastGuestList = list || {}; renderAudioStage();
     var box = document.getElementById('live-guests');
     if (!box) return;
     box.innerHTML = '';
@@ -117,25 +117,25 @@
     if (e.data && e.data.guestList) renderGuests(e.data.guestList);
   });
 
-  function startLive(r) {
+  function startLive(r, mode) { if (mode) setLiveMode(mode);
     role = r === 'guest' ? 'guest' : 'host';
     var box = document.getElementById('live-room');
     if (!box) return;
     if (poll) clearInterval(poll);
     stopSelf();
-    admitted = {}; guestMic = {}; micOn = true;
+    admitted = {}; guestMic = {}; micOn = true; lastGuestList = {}; audioStage = null;
     var nm = myName() || (role === 'host' ? HOST : 'عضو ساحتي');
-    var off = videoOff() ? '&novideo' : '';
+    var off = videoOff() ? '&novideo&audioonly' : '';
     box.innerHTML = '';
     var status = document.createElement('p');
     status.style.cssText = 'text-align:center;font-weight:800;line-height:1.9';
     status.textContent = role === 'host'
       ? 'أنت على المسرح الآن. اسمح للكاميرا والميكروفون إن طلب المتصفح — وقد يطلبهما مرتين — وانتظر طلبات الأعضاء هنا.'
       : 'أنت تشاهد البث الآن. اسمح للكاميرا والميكروفون إن طلب المتصفح — وقد يطلبهما مرتين — وسيظهر طلبك عند المضيف ليدخلك إلى المسرح.';
-    box.appendChild(status);
+    box.appendChild(status); if (liveMode === 'audio') status.textContent = role === 'host' ? 'أنت في بث صوتي الآن والكاميرا مغلقة. اسمح للميكروفون إن طلب المتصفح، وانتظر طلبات الانضمام أسفل الشاشة.' : 'أنت تستمع إلى البث الصوتي الآن والكاميرا مغلقة. اسمح للميكروفون إن طلب المتصفح، وسيظهر طلبك عند المضيف.';
     var wrap = document.createElement('div');
     wrap.style.cssText = 'position:relative;width:100%;height:70vh;min-height:480px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#0b6b3a,#06281c)';
-    box.appendChild(wrap);
+    box.appendChild(wrap); if (liveMode === 'audio') { audioStage = document.createElement('div'); audioStage.style.cssText = 'position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1.1rem;padding:1.2rem;box-sizing:border-box;overflow:auto;background:radial-gradient(circle at 50% 18%,#176b43 0,#0b3d2a 52%,#06281c 100%);color:#fff'; wrap.appendChild(audioStage); renderAudioStage(); }
     if (role === 'host') {
       ctrlSrc = 'https://vdo.ninja/?director=' + ROOM + '&password=' + PASS +
         '&showdirector&queue&webcam&autostart&label=' + encodeURIComponent(nm) +
@@ -186,7 +186,7 @@
       poll = setInterval(function () { send({ getGuestList: true }); }, 2500);
       setTimeout(function () { send({ getGuestList: true }); }, 3000);
     }
-    var controls = document.createElement('div');
+    if (role === 'guest' && liveMode === 'audio' && !poll) { poll = setInterval(function () { send({ getGuestList: true }); }, 2500); setTimeout(function () { send({ getGuestList: true }); }, 3000); } var controls = document.createElement('div');
     controls.style.cssText = 'text-align:center;margin-top:.6rem';
     var micBtn = btn('كتم صوتي', '#444', function () {
       micOn = !micOn;
@@ -199,11 +199,11 @@
     var note = document.getElementById('live-note');
     if (note) {
       note.hidden = false;
-      note.textContent = 'إن طلب المتصفح إذن الكاميرا أو الميكروفون فاسمح له، وستظهر صورتك هنا داخل ساحتي.';
+      note.textContent = liveMode === 'audio' ? 'الكاميرا مغلقة في هذا البث. إن طلب المتصفح إذن الميكروفون فاسمح له، وستظهر صورتك أو أحرف اسمك في دائرة هنا داخل ساحتي.' : 'إن طلب المتصفح إذن الكاميرا أو الميكروفون فاسمح له، وستظهر صورتك هنا داخل ساحتي.';
     }
     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
-  window.startLive = startLive;
+  window.startLive = startLive; window.setLiveMode = setLiveMode;
 
   var setupTries = 0;
   function setup() {
@@ -217,8 +217,8 @@
     var p = panel.querySelector('p');
     if (p) p.textContent = 'اضغط الزر وستظهر صورتك هنا داخل ساحتي. يشاهد الأعضاء البث ويطلبون الانضمام، وتُدخل من تشاء إلى المسرح بجانبك.';
     hostBtn.textContent = '🔴 أبدأ البث';
-    hostBtn.onclick = function () { startLive('host'); };
-    var guestBtn = btn('أشاهد وأطلب الانضمام إلى البث', '#1a7f4b', function () { startLive('guest'); });
+    hostBtn.onclick = function () { startLive('host', liveMode); };
+    var guestBtn = btn('أشاهد وأطلب الانضمام إلى البث', '#1a7f4b', function () { startLive('guest', liveMode); });
     guestBtn.id = 'live-guest-btn';
     guestBtn.style.display = 'block';
     guestBtn.style.width = '100%';
@@ -226,7 +226,7 @@
     hostBtn.parentNode.insertBefore(guestBtn, hostBtn.nextSibling);
     var nm = myName();
     if (nm === HOST) guestBtn.style.display = 'none';
-    else if (nm) hostBtn.style.display = 'none';
+    else if (nm) hostBtn.style.display = 'none'; if (window.liveMode) liveMode = window.liveMode === 'audio' ? 'audio' : 'visual'; applyModeLabels();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
   else setup();
