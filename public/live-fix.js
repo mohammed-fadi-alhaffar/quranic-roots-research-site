@@ -360,3 +360,24 @@ var st=document.createElement('style');
 st.textContent='#live-panel>div{height:auto!important;min-height:0!important;max-height:none!important}#live-host-photo,#live-host-photo-top{height:340px!important;min-height:340px!important;max-height:340px!important}';
 document.head.appendChild(st);
 })();
+/* 2026-12-18n: لا شاشة سوداء أبداً — صورة المضيف حتى تعمل الكاميرا أو يدخل ضيف */
+(function(){
+if(window.__liveFixN)return;window.__liveFixN=1;
+var st=document.createElement('style');
+st.textContent=[
+'iframe[title="المسرح"],iframe[title="البث المباشر"]{opacity:0!important;position:absolute!important;left:-9999px!important;top:0!important;width:320px!important;height:240px!important;pointer-events:none!important}',
+'html.guest-on iframe[title="المسرح"]{opacity:1!important;position:static!important;width:100%!important;height:340px!important;pointer-events:auto!important}',
+'#live-host-photo-top,#live-host-photo{display:block!important;height:340px!important;min-height:340px!important;max-height:340px!important;width:100%!important;background:#fff8e6!important}',
+'html.cam-on #live-host-photo-top,html.cam-on #live-host-photo{display:none!important}'
+].join('');
+document.head.appendChild(st);
+document.addEventListener('click',function(e){
+ var b=e.target.closest?e.target.closest('button'):null;
+ if(b&&/قبول|إدخال|ادخال/.test(b.textContent||''))document.documentElement.classList.add('guest-on');
+},true);
+setInterval(function(){
+ var on=false;
+ document.querySelectorAll('video').forEach(function(v){if(v.videoWidth>0&&v.style.display!=='none')on=true;});
+ document.documentElement.classList.toggle('cam-on',on);
+},700);
+})();
