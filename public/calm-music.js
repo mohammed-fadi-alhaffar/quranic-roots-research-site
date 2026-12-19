@@ -38,9 +38,9 @@
     box = document.createElement("div");
     box.id = "calm-music-player";
     box.style.cssText =
-      "position:fixed;inset-inline-end:12px;bottom:12px;z-index:9999;pointer-events:none;" +
+      "position:fixed;inset-inline-end:12px;bottom:12px;z-index:9999;pointer-events:none;opacity:0;transition:opacity .6s ease;" +
       "width:220px;background:rgba(10,20,15,.92);border:1px solid " +
-      "rgba(201,162,39,.6);border-radius:12px;padding:6px;" +
+      "rgba(201,162,39,.6);border-radius:12px;padding:6px;overflow:hidden;" +
       "box-shadow:0 8px 28px rgba(0,0,0,.4)";
     frame = document.createElement("iframe");
     frame.width = "208";
@@ -48,7 +48,7 @@
     frame.title = "كل عام وانت بخير حبيبي (محمد فادي الحفار) — TALA AL";
     frame.allow = "autoplay; encrypted-media; picture-in-picture";
     frame.setAttribute("allowfullscreen", "");
-    frame.style.cssText = "border:0;border-radius:8px;display:block;pointer-events:none";
+    frame.style.cssText = "border:0;display:block;pointer-events:none;width:254px;height:143px;margin:-13px -23px;max-width:none";
     // Created inside the click handler so autoplay with sound is allowed.
     frame.src = "https://www.youtube.com/embed/" + VIDEO_ID +
       "?autoplay=1&loop=1&playlist=" + VIDEO_ID +
@@ -68,13 +68,13 @@
       "display:block;color:#f6e3b4;font-size:12px;line-height:1.5;" +
       "text-align:center;text-decoration:none;padding-top:4px";
     box.appendChild(credit);
-    document.body.appendChild(box);
+    document.body.appendChild(box); setTimeout(function () { if (box && playing) box.style.opacity = "1"; }, 3000);
   }
 
   function start() {
     playing = true;
     if (!box) { buildBox(); return; }
-    box.style.display = "block";
+    box.style.display = "block"; box.style.opacity = "0"; setTimeout(function () { if (box && playing) box.style.opacity = "1"; }, 3000);
     command("setVolume", [35]); command("playVideo");
     command("playVideo");
   }
@@ -82,7 +82,7 @@
   function stop() {
     playing = false;
     command("pauseVideo");
-    if (box) box.style.display = "none";
+    if (box) { box.style.display = "none"; box.style.opacity = "0"; }
   }
 
   function addButton() {
