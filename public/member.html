@@ -84,7 +84,7 @@
         .sort(function(a,b){return (timeOf(b.at)-timeOf(a.at))||(timeOf(b.updatedAt)-timeOf(a.updatedAt));});
       document.title='ساحة '+member.name+' — منشورات الأعضاء | المنهج الكوني القرآني';
       var photo=safeUrl(member.photo); if(!photo){try{var ownName=(localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'').trim(); var ownId=localStorage.getItem('sahatiMemberId')||''; if(ownId===slug||ownName===member.name) photo=localStorage.getItem('sahatiPhoto')||'';}catch(e){}}
-      app.innerHTML='<div class="member-head">'+(photo?'<img src="'+esc(photo)+'" alt="'+esc(member.name)+'">':'')+
+      app.innerHTML='<div class="member-head">'+(photo?'<img src="'+esc(photo)+'" alt="'+esc(member.name)+'">' : '<div style="width:88px;height:88px;border-radius:50%;background:#14532d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;flex:0 0 auto">' + esc(member.name.charAt(0)) + '</div>')+
         '<div><h1>ساحة '+esc(member.name)+'</h1>'+(member.role?'<p class="role">'+esc(member.role)+'</p>':'')+'</div></div>'+
         '<p class="note">القراءة للجميع، والمشاركة للأعضاء المعتمدين (VIP) فقط عبر <a href="sahati.html">ساحتي</a>.</p>'+
         (mine.length?'<div class="grid">'+mine.map(postCard).join('')+'</div>':'<p class="empty">لا منشورات معتمدة بعد في ساحة هذا العضو.</p>');
