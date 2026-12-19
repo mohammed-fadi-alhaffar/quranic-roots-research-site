@@ -1,10 +1,10 @@
 // Calm music toggle: small circle with a gold musical note, sitting
 // with the other header circles (search/globe/sun).
-// Off by default, no autoplay, nothing is downloaded until pressed.
-// The music is a real recorded ney performance, not synthesized:
-// "Ankara-110-Amin - Ney" by aliaref, CC0 1.0 (public domain),
-// https://freesound.org/people/aliaref/sounds/580759/
-// Light file (~334 KB, ~17 s) played on a loop at low volume.
+// Off by default, no autoplay, nothing loads until pressed.
+// Music: "محمد فادي الحفار رجل السلام" by TALA AL on YouTube
+// (https://www.youtube.com/watch?v=x6nNjQjDCYY), played through the
+// official YouTube embed in a small visible player, on a loop at
+// low volume. Credit: TALA AL.
 // The label is localized in all site languages (aria-label/title).
 (function () {
   "use strict";
@@ -24,43 +24,83 @@
     de: { on: "Ruhige Musik", off: "Musik stoppen" }
   };
   var label = LABELS[L] || LABELS.ar;
+  var VIDEO_ID = "x6nNjQjDCYY";
+  var player = null, box = null, playing = false, apiLoading = false;
 
-  var SRC = "https://cdn.freesound.org/previews/580/580759_13091829-hq.mp3";
-  var TARGET_VOLUME = 0.35;
-  var audio = null, fadeTimer = null, playing = false;
+  function buildBox() {
+    box = document.createElement("div");
+    box.id = "calm-music-player";
+    box.style.cssText =
+      "position:fixed;inset-inline-end:12px;bottom:12px;z-index:9999;" +
+      "width:220px;background:rgba(10,20,15,.92);border:1px solid " +
+      "rgba(201,162,39,.6);border-radius:12px;padding:6px;" +
+      "box-shadow:0 8px 28px rgba(0,0,0,.4)";
+    var holder = document.createElement("div");
+    holder.id = "calm-music-frame";
+    box.appendChild(holder);
+    var credit = document.createElement("a");
+    credit.href = "https://www.youtube.com/watch?v=" + VIDEO_ID;
+    credit.target = "_blank";
+    credit.rel = "noopener";
+    credit.textContent = "♪ محمد فادي الحفار رجل السلام — TALA AL";
+    credit.style.cssText =
+      "display:block;color:#f6e3b4;font-size:12px;line-height:1.5;" +
+      "text-align:center;text-decoration:none;padding-top:4px";
+    box.appendChild(credit);
+    box.style.display = "none";
+    document.body.appendChild(box);
+  }
 
-  function fadeTo(target, done) {
-    if (fadeTimer) clearInterval(fadeTimer);
-    fadeTimer = setInterval(function () {
-      var diff = target - audio.volume;
-      if (Math.abs(diff) < 0.02) {
-        audio.volume = target;
-        clearInterval(fadeTimer);
-        fadeTimer = null;
-        if (done) done();
-      } else {
-        audio.volume += diff * 0.12;
+  function createPlayer() {
+    player = new window.YT.Player("calm-music-frame", {
+      width: "208",
+      height: "117",
+      videoId: VIDEO_ID,
+      playerVars: {
+        autoplay: 1, loop: 1, playlist: VIDEO_ID,
+        controls: 1, rel: 0, playsinline: 1
+      },
+      events: {
+        onReady: function (event) {
+          event.target.setVolume(35);
+          if (playing) event.target.playVideo();
+        },
+        onStateChange: function (event) {
+          if (event.data === window.YT.PlayerState.ENDED && playing) {
+            event.target.seekTo(0);
+            event.target.playVideo();
+          }
+        }
       }
-    }, 60);
+    });
   }
 
   function start() {
-    if (!audio) {
-      audio = new Audio(SRC);
-      audio.loop = true;
-      audio.preload = "auto";
-    }
-    audio.volume = 0;
-    var promise = audio.play();
-    if (promise && promise.catch) promise.catch(function () {});
     playing = true;
-    fadeTo(TARGET_VOLUME);
+    if (!box) buildBox();
+    box.style.display = "block";
+    if (player && player.playVideo) {
+      player.setVolume(35);
+      player.playVideo();
+      return;
+    }
+    if (window.YT && window.YT.Player) { createPlayer(); return; }
+    if (apiLoading) return;
+    apiLoading = true;
+    var previous = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      if (previous) previous();
+      createPlayer();
+    };
+    var script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(script);
   }
 
   function stop() {
     playing = false;
-    if (!audio) return;
-    fadeTo(0, function () { if (!playing) audio.pause(); });
+    if (player && player.pauseVideo) player.pauseVideo();
+    if (box) box.style.display = "none";
   }
 
   function addButton() {
@@ -80,20 +120,20 @@
     btn.type = "button";
     btn.className = "top-icon calm-music-circle";
     btn.setAttribute("aria-pressed", "false");
-    btn.setAttribute("aria-label", label.on);
-    btn.setAttribute("title", label.on);
+    btn.setAttribute("aria-label", label.on + " — TALA AL");
+    btn.setAttribute("title", label.on + " — محمد فادي الحفار رجل السلام — TALA AL");
     btn.textContent = "♪";
     btn.addEventListener("click", function () {
       if (playing) {
         stop();
         btn.setAttribute("aria-pressed", "false");
-        btn.setAttribute("aria-label", label.on);
-        btn.setAttribute("title", label.on);
+        btn.setAttribute("aria-label", label.on + " — TALA AL");
+        btn.setAttribute("title", label.on + " — محمد فادي الحفار رجل السلام — TALA AL");
       } else {
         start();
         btn.setAttribute("aria-pressed", "true");
-        btn.setAttribute("aria-label", label.off);
-        btn.setAttribute("title", label.off);
+        btn.setAttribute("aria-label", label.off + " — TALA AL");
+        btn.setAttribute("title", label.off + " — محمد فادي الحفار رجل السلام — TALA AL");
       }
     });
     var icons = document.querySelector(".topbar .top-icons");
