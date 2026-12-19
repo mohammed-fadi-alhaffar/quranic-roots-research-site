@@ -728,7 +728,7 @@ html.dark .arena-cta-title,html.dark .arena-title{color:#b7f0c9}
 html[dir="ltr"] .arena-cta .arena-cta-sub,html[dir="ltr"] .arena-cta .arena-cta-text{text-align:left;direction:ltr}
 #members-online-box{text-align:right!important;direction:rtl}
 html[dir="ltr"] #members-online-box{text-align:left!important;direction:ltr}
-#members-box-top,.members-online-box>span:first-child{display:block;text-align:center!important;font-size:1.05rem!important}
+#members-box-top,#members-online-box>span:first-child,#members-online-box>span:first-of-type{display:block;text-align:center!important;font-size:1.05rem!important}
 #members-box-rotator{display:block;text-align:right!important;direction:rtl}
 html[dir="ltr"] #members-box-rotator{text-align:left!important;direction:ltr}
 #members-box-rotator strong,#members-box-rotator b,#members-box-rotator>*:first-child{display:block;text-align:center}
