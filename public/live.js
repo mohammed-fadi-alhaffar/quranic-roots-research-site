@@ -80,9 +80,9 @@
   }
   /* مشهد الضيف يجلب بث المضيف صراحة بـ autoadd ويظهره بـ showall؛ scene=0 وحده لم يكن يظهر المضيف للضيف رغم سماعه. */ function sceneSrc() {
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
-      '&cleanoutput&transparent' + (hostingOpen ? '&slots=6&rows=3' : '&slots=1&rows=1') +      '&cover&portrait&holdercolor=transparent&rounded=0&margin=0&nomirror&mutespeaker=0' +     '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}'));
+      '&cleanoutput&transparent' + (hostingOpen ? '&slots=6&rows=3' : (role === 'guest' ? '&slots=2&rows=2' : '&slots=1&rows=1')) +      '&cover&portrait&holdercolor=transparent&rounded=0&margin=0&nomirror&mutespeaker=0' +     '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}'));
     /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
-    if (role === 'guest') src += '&noaudio&showall&autoadd=' + HOST_STREAM;  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
+    if (role === 'guest') src += '&noaudio&view=' + HOST_STREAM + (pushStreamId ? ',' + pushStreamId : '') + '&showall&autoadd=' + HOST_STREAM + (pushStreamId ? ',' + pushStreamId : '');  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
     return src;
   }
   /* بلا queue هنا: وجودها على المخرج والضيف معاً وضع فرز يمنع التفعيل البسيط؛ queue على دفع الضيف وحده. */ function directorSrc() {
@@ -320,7 +320,7 @@
         name = (window.prompt('ما اسمك الذي سيظهر للمضيف؟') || 'ضيف').trim() || 'ضيف';
         try { localStorage.setItem('sahatiName', name); } catch (e) {}
       }
-      var streamId = 'guest' + Math.random().toString(36).slice(2, 10);
+      var streamId = pushStreamId;
       addPush(stage, name, streamId, true);
       setStatus('أنت في قائمة الانتظار؛ سيقبلك المضيف على المسرح. ستظهر صورتك على المسرح عند قبولك.');
     } else {
@@ -341,7 +341,7 @@
     statusEl = guestsEl = chatLogEl = micBtn = layoutBtn = gridEl = photoEl = null;
     admitted = {};
     guestMic = {};
-    var wasRole = role;
+    var wasRole = role; var endBox = document.getElementById('live-room'); if (endBox) endBox.removeAttribute('style');
     role = '';
     if (!silent && wasRole) {
       var box = document.getElementById('live-room');
