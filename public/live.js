@@ -80,7 +80,7 @@
   }
   /* مشهد الضيف يجلب بث المضيف صراحة بـ autoadd ويظهره بـ showall؛ scene=0 وحده لم يكن يظهر المضيف للضيف رغم سماعه. */ function sceneSrc() {
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
-      '&cleanoutput&transparent' + (hostingOpen ? '&slots=6&rows=3' : '&rows=1,2') +      '&cover&portrait&holdercolor=transparent&rounded=0&margin=0&nomirror&mutespeaker=0' +     '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}'));
+      '&cleanoutput&transparent' + (hostingOpen ? '&slots=6&rows=3' : '&slots=1&rows=1') +      '&cover&portrait&holdercolor=transparent&rounded=0&margin=0&nomirror&mutespeaker=0' +     '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}'));
     /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
     if (role === 'guest') src += '&noaudio&showall&autoadd=' + HOST_STREAM;  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
     return src;
