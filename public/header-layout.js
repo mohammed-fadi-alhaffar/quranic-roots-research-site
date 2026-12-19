@@ -25,7 +25,7 @@
     ".topbar .top-icons{order:3;flex:1 1 auto;justify-content:center;margin-inline:0}" +
     ".topbar .refresh-wrap{order:4;flex:0 0 auto;margin-inline-start:0}" +
     ".topbar .top-donate{order:5}" +
-    "@media (max-width:900px){.topbar .menu-pill{width:6.2rem;height:2.15rem}}";
+    "@media (max-width:900px){.topbar .menu-pill{width:6.2rem;height:2.15rem;flex:0 1 6.2rem;min-width:0}" +     ".topbar .top-icons{flex:1 1 0;min-width:0}" +     ".topbar .refresh-wrap{flex:0 1 6.2rem;min-width:0}" +     ".topbar .refresh-btn{width:100%;min-width:0}}" +     "@media (max-width:420px){.topbar .menu-pill{flex-basis:5.4rem;font-size:.9rem}" +     ".topbar .refresh-wrap{flex-basis:5.4rem}" +     ".topbar .top-icons{gap:.2rem}.topbar .top-icon{width:2rem;height:2rem;flex:0 0 auto}}";
 
   function findMenu(icons) {
     var el = icons.querySelector('label[for="nav-menu-toggle"], .menu-btn, [data-menu]');
