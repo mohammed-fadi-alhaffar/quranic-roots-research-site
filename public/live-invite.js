@@ -13,7 +13,7 @@
 'use strict';
 var HOST = 'محمد فادي الحفار';
 var HOST_ID = 'mohammed-fadi-alhaffar';
-var DEFS = [
+var DEFS = [ { id: HOST_ID, label: HOST, aliases: [HOST, 'محمد فادي', 'محمد', HOST_ID] },
   { id: 'lain', label: 'لين', aliases: ['لين', 'lain'] },
   { id: 'ehab', label: 'إيهاب عمر', aliases: ['إيهاب عمر', 'إيهاب عيسى', 'ايهاب عيسى', 'ايهاب عمر', 'إيهاب', 'ايهاب', 'ehab'] },
   { id: 'abu-mohannad', label: 'أبو مهند', aliases: ['أبو مهند', 'ابو مهند', 'أبومهند', 'ابومهند', 'مهند', 'abu-mohannad', 'abu mohannad', 'abu muhannad', 'abu mohanad', 'mohannad', 'muhannad'] },
@@ -149,7 +149,7 @@ function startMeter() {
 function setStatus(key, text) { var id = defFor(key) ? key : idForName(key); if (statusEl[id]) statusEl[id].textContent = text; }
 function presenceFresh(id) { return !!(presence[id] && Date.now() - presence[id] < 90000); }
 /* شبكة الأعضاء تقرأ نفس قناة حضور Firebase التي تقرأها لوحة الدعوات: لا حالة ثابتة. */  function onlineIds() { return [HOST_ID].concat(DEFS.map(function (d) { return d.id; })).filter(function (id) { return id === myId() || presenceFresh(id); }); }  function isOnline(nameOrId) { var id = (defFor(nameOrId) || nameOrId === HOST_ID) ? nameOrId : idForName(nameOrId); return !!id && (id === myId() || presenceFresh(id)); }  function cardMemberId(card) { var id = card.getAttribute('data-member-id') || ''; if (/^[a-z0-9-]+$/i.test(id)) return id; var name = card.getAttribute('data-sahati-member-name') || ((card.querySelector('b,strong') || {}).textContent || ''); return idForName(name); }  function makeCardClickable(card, id) { if (card.dataset.presenceClickable) return; card.dataset.presenceClickable = '1'; card.style.cursor = 'pointer'; card.setAttribute('role', 'link'); card.setAttribute('tabindex', '0'); card.setAttribute('title', 'فتح صفحة ' + labelFor(id)); var go = function () { location.href = 'member.html?member=' + encodeURIComponent(id); }; card.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a,button')) return; go(); }); card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }  function refreshGridPresence() { var seenCard = {}, me = myId(); Array.prototype.slice.call(document.querySelectorAll('.member-chip,[data-sahati-member-name]')).forEach(function (card) { var id = cardMemberId(card); if (!id) return; if (seenCard[id]) { var keep = seenCard[id]; if (!keep.querySelector('img') && card.querySelector('img')) { keep.remove(); seenCard[id] = card; } else { card.remove(); return; } } else seenCard[id] = card; card.setAttribute('data-member-id', id); var online = id === me || presenceFresh(id); var dot = null; Array.prototype.slice.call(card.querySelectorAll('span,small,div,p')).forEach(function (el) { if (el.children.length) return; var t = el.textContent.trim(); if (el.classList.contains('sahati-presence-dot') || /حضوره غير معروف|أنت هنا|متصل الآن|غير متصل/.test(t)) { if (dot) { el.remove(); } else { dot = el; } } }); if (dot) { dot.classList.add('sahati-presence-dot'); dot.style.cssText += ';display:block;text-align:center;margin:.15rem auto 0'; } if (!dot) { dot = document.createElement('small'); card.appendChild(dot); } dot.classList.add('sahati-presence-dot'); var text = id === me ? '🟢 أنت هنا الآن' : (online ? '🟢 متصل الآن' : '⚪ غير متصل الآن'); if (dot.textContent !== text) dot.textContent = text; card.setAttribute('data-presence', online ? 'online' : 'offline'); makeCardClickable(card, id); }); }  function emitPresence() { try { window.dispatchEvent(new CustomEvent('sahati-presence', { detail: { online: onlineIds(), me: myId() } })); } catch (e) {} }  function refreshDots() {
-  DEFS.forEach(function (def) {
+  DEFS.forEach(function (def) { if (def.id === myId()) return; if (!isHost() && def.id !== HOST_ID) return;
     if (dotEl[def.id]) dotEl[def.id].textContent = presenceFresh(def.id) ? '🟢 حاضر الآن في ساحتي' : '⚪ لم يظهر حضوره بعد — يجب أن يفتح ساحتي الآن ويبقى فيها';
   });
 refreshGridPresence(); emitPresence(); } function invite(nameOrId) {
@@ -159,7 +159,7 @@ refreshGridPresence(); emitPresence(); } function invite(nameOrId) {
   var inviteId = 'inv' + Date.now() + Math.floor(Math.random() * 1e6);
   delete acked[id];
   setStatus(id, '📨 جارٍ إرسال الدعوة إلى ' + def.label + '…');
-  publish({ t: 'invite', id: inviteId, to: def.label, toId: id, from: myDisplayName() || HOST, fromId: HOST_ID, mode: window.__liveMode || 'visual' }).then(function () {
+  publish({ t: 'invite', id: inviteId, to: def.label, toId: id, from: myDisplayName() || HOST, fromId: myId() || HOST_ID, mode: window.__liveMode || 'visual' }).then(function () {
     if (acked[id] === inviteId) return;
     setStatus(id, '📨 أُرسلت الدعوة إلى ' + def.label + ' — بانتظار تأكيد الوصول…');
     if (ackTimers[id]) clearTimeout(ackTimers[id]);
@@ -177,7 +177,7 @@ function buildPanel() {
   panel.id = 'live-invite-panel';
   panel.appendChild(el('h3', 'margin:.2rem 0', '📩 دعوة الأعضاء إلى البث'));
   panel.appendChild(el('div', 'font-size:.9rem;color:#475569;font-weight:700;margin-bottom:.5rem', 'الحضور يظهر فقط إذا فتح العضو «ساحتي» وبقيت الصفحة مفتوحة وظهر له «🟢 أنت متصل لاستقبال الدعوات». بعد الإرسال انتظر «✅ الدعوة وصلت»؛ إن بقيت «⚠️ بانتظار» فالدعوة لم تصل جهازه بعد.'));
-  DEFS.forEach(function (def) {
+  DEFS.forEach(function (def) { if (def.id === myId()) return; if (!isHost() && def.id !== HOST_ID) return;
     var row = el('div', 'display:flex;align-items:center;gap:.5rem;justify-content:space-between;border-top:1px solid #e5e7eb;padding:.55rem 0;text-align:start');
     var info = el('div', 'flex:1');
     info.appendChild(el('div', 'font-weight:900', def.label + (def.id === 'ehab' ? ' (إيهاب عيسى / ايهاب عيسى أيضاً — نفس العضو)' : '')));
@@ -196,10 +196,10 @@ function buildPanel() {
 function openPanel() {
   buildPanel().style.display = 'block';
   refreshDots();
-  publishQuiet({ t: 'ping', from: myDisplayName() || HOST, fromId: HOST_ID });
+  publishQuiet({ t: 'ping', from: myDisplayName() || HOST, fromId: myId() || HOST_ID });
 }
 function addHostButtons(container, after) {
-  if (!isHost() || !container || container.querySelector('.live-invite-btn')) return;
+  if (!container || container.querySelector('.live-invite-btn')) return;
   var b = btn('📩', '#b45309', openPanel); b.className = 'live-invite-btn'; b.title = 'دعوة الأعضاء'; b.setAttribute('aria-label', 'دعوة الأعضاء'); b.style.padding = '.45rem .6rem'; b.style.fontSize = '.85rem'; b.style.margin = '0';
   var m = btn('🎙️', '#7c3aed', startMeter); m.className = 'live-mic-btn'; m.title = 'صوتك واصل؟'; m.setAttribute('aria-label', 'صوتك واصل؟'); m.style.padding = '.45rem .6rem'; m.style.fontSize = '.85rem'; m.style.margin = '0';
   if (after && after.parentNode === container) { after.after(m); after.after(b); } else if (container.id === 'live-controls' && container.lastChild) { container.insertBefore(b, container.lastChild); container.insertBefore(m, container.lastChild); } else { container.appendChild(b); container.appendChild(m); }
@@ -244,7 +244,7 @@ function showInvite(msg) {
    اسم الضيف في الفيديو قد يكون أي صورة من الاسم، فنطابق بالمعرّف أيضاً */
 window.addEventListener('message', function (e) {
   var d = e.data;
-  if (!d || !d.guestList || !isHost()) return;
+  if (!d || !d.guestList) return;
   Object.keys(d.guestList).forEach(function (slot) {
     var g = d.guestList[slot];
     if (g && g.label && (accepted[g.label] || accepted[idForName(g.label)])) { if (window.liveAdmitGuest) window.liveAdmitGuest(slot);
