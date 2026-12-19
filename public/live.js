@@ -105,8 +105,8 @@
        الكاميرا وفي الوضع الصوتي، ولا يغطيها لون أخضر فارغ. */
     var photo = document.createElement('img');
     photo.id = 'live-host-photo';
-    photo.src = 'mohammed-fadi-alhaffar.jpg';
-    photo.alt = HOST;
+    var ownPhoto = ''; try { ownPhoto = localStorage.getItem('sahatiPhoto') || ''; } catch (e) {} if (!ownPhoto) { var profileImg = document.querySelector('.member img'); if (profileImg) ownPhoto = profileImg.getAttribute('src') || ''; } var isMohammed = myName().indexOf('محمد فادي') === 0; if (!isMohammed && ownPhoto.indexOf('mohammed-fadi-alhaffar.jpg') > -1) ownPhoto = ''; photo.src = role === 'host' ? (ownPhoto || (isMohammed ? 'mohammed-fadi-alhaffar.jpg' : '')) : 'mohammed-fadi-alhaffar.jpg'; if (!photo.getAttribute('src')) photo.style.display = 'none';
+    photo.alt = role === 'host' ? (myName() || HOST) : HOST;
     photo.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;' +
       'object-fit:cover;object-position:center;opacity:1;z-index:1';
     photoEl = photo; stage.appendChild(photo);
@@ -311,7 +311,7 @@
     if (role === 'guest') pushStreamId = 'guest-' + Math.random().toString(36).slice(2, 10); var stage = buildStage(box);
 
     if (role === 'host') {
-      addPush(stage, HOST, HOST_STREAM, false);
+      addPush(stage, myName() || HOST, HOST_STREAM, false);
       addDirector(box);
       setStatus('جارٍ فتح الكاميرا…');
     } else if (role === 'guest') {
@@ -374,8 +374,8 @@
     listenLayout(); applyLayout(false);    if (guestBtn) guestBtn.addEventListener('click', function () { if (!hostingOpen) { window.alert('الاستضافة لم تُفتح بعد؛ انتظر حتى يفتحها المضيف.'); return; } startLive('guest'); });
     /* زر المضيف له وحده، وزر الضيف لغيره. */
     var isHost = myName().indexOf('محمد فادي') === 0;
-    if (hostBtn) hostBtn.style.display = isHost ? '' : 'none';
-    if (guestBtn) guestBtn.style.display = isHost ? 'none' : '';
+    if (hostBtn) hostBtn.style.display = '';
+    if (guestBtn) guestBtn.style.display = 'none';
     document.querySelectorAll('input[name="live-camera"]').forEach(function (radio) {
       radio.addEventListener('change', function () {
         setLiveMode(radio.value === 'off' ? 'audio' : 'visual');
