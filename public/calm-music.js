@@ -1,7 +1,8 @@
 // Calm music toggle: small circle with a gold musical note, sitting
 // with the other header circles (search/globe/sun).
-// Off by default, no autoplay: a soft ambient loop (WebAudio, no audio
-// file to download) starts only when the visitor presses the button.
+// Off by default, no autoplay. Pressing it plays a light, breathy
+// flute/ney loop at low volume (WebAudio, no audio file to download):
+// one soft note at a time, with rests between phrases.
 // The label is localized in all site languages (aria-label/title).
 (function () {
   "use strict";
@@ -22,34 +23,71 @@
   };
   var label = LABELS[L] || LABELS.ar;
 
-  var ctx = null, master = null, timer = null, playing = false, chordIndex = 0;
-  // Slow, light pad chords: Am9 - Fmaj7 - Cmaj7 - G6 (frequencies in Hz).
-  var CHORDS = [
-    [220.00, 261.63, 329.63, 493.88],
-    [174.61, 220.00, 261.63, 329.63],
-    [130.81, 164.81, 196.00, 246.94],
-    [196.00, 246.94, 293.66, 329.63]
+  var ctx = null, master = null, timer = null, playing = false, step = 0;
+  var noiseBuffer = null;
+  // Sparse ney-like phrase: [frequency Hz, seconds]. Long soft tones
+  // around D4-A4 with a rest after each note; the phrase loops.
+  var PHRASE = [
+    [293.66, 3.4], [349.23, 2.8], [392.00, 3.6], [440.00, 4.4],
+    [392.00, 2.8], [349.23, 3.2], [329.63, 2.6], [293.66, 5.0]
   ];
 
-  function playChord() {
+  function breath(now, freq, dur) {
+    if (!noiseBuffer) {
+      noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      var data = noiseBuffer.getChannelData(0);
+      for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    src.loop = true;
+    var band = ctx.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.value = freq * 2;
+    band.Q.value = 1.2;
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.012, now + 0.8);
+    gain.gain.setValueAtTime(0.012, now + Math.max(0.8, dur - 1));
+    gain.gain.linearRampToValueAtTime(0, now + dur);
+    src.connect(band).connect(gain).connect(master);
+    src.start(now);
+    src.stop(now + dur + 0.1);
+  }
+
+  function playNote() {
     if (!playing || !ctx) return;
-    var now = ctx.currentTime;
-    var notes = CHORDS[chordIndex % CHORDS.length];
-    chordIndex++;
-    notes.forEach(function (freq, i) {
+    var note = PHRASE[step % PHRASE.length];
+    step++;
+    var freq = note[0], dur = note[1], now = ctx.currentTime;
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.32, now + 0.7);
+    gain.gain.setValueAtTime(0.32, now + Math.max(0.7, dur - 1.1));
+    gain.gain.linearRampToValueAtTime(0, now + dur);
+    gain.connect(master);
+    [[1, 1], [2, 0.12], [3, 0.03]].forEach(function (part) {
       var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.type = i === 0 ? "triangle" : "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(0.16 / notes.length, now + 3);
-      gain.gain.setValueAtTime(0.16 / notes.length, now + 6);
-      gain.gain.linearRampToValueAtTime(0, now + 10);
-      osc.connect(gain).connect(master);
+      var partGain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq * part[0];
+      partGain.gain.value = part[1];
+      osc.connect(partGain).connect(gain);
       osc.start(now);
-      osc.stop(now + 10.2);
+      osc.stop(now + dur + 0.1);
+      if (part[0] === 1) {
+        var vib = ctx.createOscillator();
+        var vibGain = ctx.createGain();
+        vib.frequency.value = 4.8;
+        vibGain.gain.setValueAtTime(0, now);
+        vibGain.gain.linearRampToValueAtTime(freq * 0.004, now + 1.6);
+        vib.connect(vibGain).connect(osc.frequency);
+        vib.start(now);
+        vib.stop(now + dur + 0.1);
+      }
     });
-    timer = setTimeout(playChord, 7000);
+    breath(now, freq, dur);
+    timer = setTimeout(playNote, (dur + 0.9) * 1000);
   }
 
   function start() {
@@ -59,7 +97,7 @@
       ctx = new AC();
       var filter = ctx.createBiquadFilter();
       filter.type = "lowpass";
-      filter.frequency.value = 900;
+      filter.frequency.value = 1400;
       master = ctx.createGain();
       master.gain.value = 0;
       master.connect(filter).connect(ctx.destination);
@@ -68,8 +106,8 @@
     playing = true;
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
-    master.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 1.5);
-    playChord();
+    master.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 2);
+    playNote();
   }
 
   function stop() {
@@ -90,10 +128,10 @@
       var style = document.createElement("style");
       style.id = "calm-music-style";
       style.textContent =
-        ".calm-music-circle{color:var(--gold-dark,#a87f14);font-size:1.2rem;" +
+        ".calm-music-circle{color:#9a6b00;font-size:1.2rem;font-weight:900;" +
         "line-height:1;padding:0}" +
         ".calm-music-circle[aria-pressed='true']{" +
-        "background:var(--gold-light,#f7ead0)}";
+        "background:#f6e3b4;color:#7a5200}";
       document.head.appendChild(style);
     }
     var btn = document.createElement("button");
