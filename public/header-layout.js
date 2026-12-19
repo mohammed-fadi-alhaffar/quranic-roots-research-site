@@ -62,7 +62,7 @@
     var refresh = icons.querySelector(".refresh-wrap");
     if (refresh) topbar.appendChild(refresh);
     var donate = icons.querySelector(".top-donate");
-    if (donate) topbar.appendChild(donate); var box = document.getElementById("members-online-box"); function paintBox() { box = document.getElementById("members-online-box"); if (!box) return; box.style.setProperty("background", "#14532d", "important"); box.style.setProperty("color", "#eef6ec", "important"); box.style.setProperty("border-color", "#2e7d5b", "important"); } paintBox(); setInterval(paintBox, 800);
+    if (donate) topbar.appendChild(donate); var box = document.getElementById("members-online-box"); function paintBox() { setTimeout(function(){try{var b=document.getElementById("members-online-box");if(!b)return;var n=b.nextElementSibling;for(var i=0;i<4&&n;i++){var cs=getComputedStyle(n);if(cs.backgroundColor&&cs.backgroundColor!=="rgba(0, 0, 0, 0)"&&cs.backgroundColor!=="transparent"){b.style.setProperty("background-color",cs.backgroundColor,"important");b.style.setProperty("background-image",cs.backgroundImage,"important");break;}n=n.nextElementSibling;}}catch(e){}},0); box = document.getElementById("members-online-box"); if (!box) return; box.style.setProperty("background", "#14532d", "important"); box.style.setProperty("color", "#eef6ec", "important"); box.style.setProperty("border-color", "#2e7d5b", "important"); } paintBox(); setInterval(paintBox, 800);
   }
 
   if (document.readyState === "loading") {
