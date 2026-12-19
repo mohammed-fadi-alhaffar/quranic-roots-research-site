@@ -38,7 +38,7 @@
     box = document.createElement("div");
     box.id = "calm-music-player";
     box.style.cssText =
-      "position:fixed;inset-inline-end:12px;bottom:12px;z-index:9999;" +
+      "position:fixed;inset-inline-end:12px;bottom:12px;z-index:9999;pointer-events:none;" +
       "width:220px;background:rgba(10,20,15,.92);border:1px solid " +
       "rgba(201,162,39,.6);border-radius:12px;padding:6px;" +
       "box-shadow:0 8px 28px rgba(0,0,0,.4)";
@@ -48,14 +48,14 @@
     frame.title = "كل عام وانت بخير حبيبي (محمد فادي الحفار) — TALA AL";
     frame.allow = "autoplay; encrypted-media; picture-in-picture";
     frame.setAttribute("allowfullscreen", "");
-    frame.style.cssText = "border:0;border-radius:8px;display:block";
+    frame.style.cssText = "border:0;border-radius:8px;display:block;pointer-events:none";
     // Created inside the click handler so autoplay with sound is allowed.
     frame.src = "https://www.youtube.com/embed/" + VIDEO_ID +
-      "?autoplay=1&mute=1&loop=1&playlist=" + VIDEO_ID +
-      "&controls=1&rel=0&playsinline=1&enablejsapi=1";
+      "?autoplay=1&loop=1&playlist=" + VIDEO_ID +
+      "&controls=0&disablekb=1&modestbranding=1&iv_load_policy=3&fs=0&rel=0&playsinline=1&enablejsapi=1";
     frame.addEventListener("load", function () {
       [400, 1200, 2500].forEach(function (delay) {
-        setTimeout(function () { command("unMute"); command("setVolume", [35]); command("playVideo"); }, delay);
+        setTimeout(function () { command("setVolume", [35]); command("playVideo"); }, delay);
       });
     });
     box.appendChild(frame);
@@ -75,7 +75,7 @@
     playing = true;
     if (!box) { buildBox(); return; }
     box.style.display = "block";
-    command("unMute"); command("setVolume", [35]); command("playVideo");
+    command("setVolume", [35]); command("playVideo");
     command("playVideo");
   }
 
