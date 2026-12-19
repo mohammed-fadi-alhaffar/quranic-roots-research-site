@@ -82,7 +82,7 @@
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
       '&cleanoutput&transparent' + (hostingOpen ? '&slots=6&rows=3' : (role === 'guest' ? '&slots=2&rows=2' : '&slots=1&rows=1')) +      '&cover&portrait&holdercolor=transparent&rounded=0&margin=0&nomirror&mutespeaker=0' +     '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}'));
     /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
-    if (role === 'guest') src += '&noaudio&view=' + HOST_STREAM + (pushStreamId ? ',' + pushStreamId : '') + '&showall&autoadd=' + HOST_STREAM + (pushStreamId ? ',' + pushStreamId : '');  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
+    if (role === 'guest') src += '&noaudio&showall&autoadd=' + HOST_STREAM + (pushStreamId ? ',' + pushStreamId : '') + '&view=' + HOST_STREAM + (pushStreamId ? ',' + pushStreamId : '');  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
     return src;
   }
   /* بلا queue هنا: وجودها على المخرج والضيف معاً وضع فرز يمنع التفعيل البسيط؛ queue على دفع الضيف وحده. */ function directorSrc() {
