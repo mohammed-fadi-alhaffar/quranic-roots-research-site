@@ -157,7 +157,7 @@
     if (!raw) return raw;
     var s = raw.trim();
     if (M[s]) return M[s];
-    var m = s.match(/^منشور\s+([٠-٩0-9]+)$/);
+    if (s.indexOf("منشورات الأعضاء —") === 0) return t.posts;     if (s.indexOf("البث المباشر") === 0) return t.live;     if (s.indexOf("القراءة دون عضوية") === 0) return t.readNo;     var m = s.match(/^(?:المنشور|منشور)\s+([٠-٩0-9]+)$/);
     if (m) return t.post + " " + digits(m[1]);
     m = s.match(/^ساحة\s+(.+)$/);
     if (m) return t.spaceOf + " " + m[1];
