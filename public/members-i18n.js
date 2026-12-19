@@ -141,7 +141,7 @@
   ];
   var M = {};
   PAIRS.forEach(function (p) { M[p[0]] = t[p[1]]; });
-  if (L === "de") {
+  M["المشاركة للأعضاء المعتمدين فقط"] = {     en: "Posting is for approved members only",     ru: "Участие — только для подтверждённых участников",     it: "La partecipazione è riservata ai membri approvati",     he: "ההשתתפות לחברים מאושרים בלבד",     de: "Teilnahme nur für genehmigte Mitglieder"   }[L];   if (L === "de") {
     // Variants left behind when de.js translates part of a string first.
     M["إخفاء Beiträge der Mitglieder ↑"] = t.hide;
     M["Lesen دون عضوية ولا تسجيل دخول"] = t.readNo;
