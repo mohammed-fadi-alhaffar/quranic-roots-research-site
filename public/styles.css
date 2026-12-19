@@ -737,3 +737,4 @@ html[dir="ltr"] #members-box-rotator{text-align:left!important;direction:ltr}
 html[dir="ltr"] .card:has(>h2[data-i18n="ask_title"]) p{text-align:left;direction:ltr}
 .card:has(>h2[data-i18n="ask_title"]) p:has(.btn){text-align:center}
 h2[data-i18n="ask_title"]{text-align:center;white-space:nowrap;font-size:clamp(1rem,4.8vw,1.6rem);line-height:1.4}
+#members-box-rotator>*:first-child,#members-box-rotator strong,#members-box-rotator b,#members-box-rotator [style*="font-weight"]{display:block;text-align:center!important}
