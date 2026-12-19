@@ -1,0 +1,41 @@
+name: Fetch song video 5
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download video
+        run: |
+          pip install -q requests
+          python3 - <<'PY'
+          import requests, sys, warnings
+          warnings.filterwarnings('ignore')
+          vid='https://www.youtube.com/watch?v=e4-g3Er7q_g'
+          bases=['https://cobaltapi.cloudwaddie.com','https://cobalt.cloudwaddie.com','https://cobalt.kuro.to','https://cobaltapi.kuro.to','https://kuro-cobalt-api.kuro.to','https://cobalt-api.kuro.to','https://api.cobalt.kuro.to','https://cobalt.elowen.net','https://api.cobalt.elowen.net','https://cobalt.nachos.im','https://api.cobalt.nachos.im','https://cobalt.catclaw.xyz','https://cobaltapi.catclaw.xyz']
+          for base in bases:
+              for path in ['/','/api/']:
+                  try:
+                      r=requests.post(base+path,json={'url':vid,'videoQuality':'480','filenameStyle':'basic'},headers={'Accept':'application/json','Content-Type':'application/json'},timeout=90,verify=False)
+                      print(base+path,r.status_code,r.text[:300])
+                      j=r.json(); url=j.get('url')
+                      if url:
+                          d=requests.get(url,timeout=240,verify=False)
+                          print('download',d.status_code,len(d.content))
+                          if len(d.content)>1000000:
+                              open('public/song.mp4','wb').write(d.content); sys.exit(0)
+                  except Exception as e:
+                      print(base+path,'error',e)
+          sys.exit(1)
+          PY
+          ls -lh public/song.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 public/song.mp4
+      - name: Commit video
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/song.mp4
+          git commit -m "Add song video file" || echo "no change"
+          git push
