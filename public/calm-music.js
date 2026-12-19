@@ -91,7 +91,7 @@
       var style = document.createElement("style");
       style.id = "calm-music-style";
       style.textContent =
-        ".calm-music-circle{color:#9a6b00;font-size:1.2rem;font-weight:900;" +
+        ".calm-music-circle{color:#ffd700;text-shadow:0 0 7px rgba(255,215,0,.95),0 1px 2px rgba(0,0,0,.55);opacity:1;font-size:1.5rem;font-weight:900;" +
         "line-height:1;padding:0}" +
         ".calm-music-circle[aria-pressed='true']{" +
         "background:#f6e3b4;color:#7a5200}";
