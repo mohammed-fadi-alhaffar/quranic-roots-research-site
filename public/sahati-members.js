@@ -273,8 +273,8 @@
     for (i = 0; i < name.length; i++) { h = ((h << 5) + h + name.charCodeAt(i)) >>> 0; }
     return 'm-' + h.toString(36);
   }
-  function cardExists(name, username) {
-    var cards = document.querySelectorAll('article.member'), i, t;
+  function memberCards() {     var hs = document.querySelectorAll('h3, h4'), i, j, box, sibs, withHead;     for (i = 0; i < hs.length; i++) {       box = hs[i].parentNode;       while (box && box !== document.body) {         var tx = canon(box.textContent);         if ((tx.indexOf('عضو معتمد') > -1 || tx.indexOf('صاحب الموقع') > -1) && box.parentNode && box.parentNode.children.length >= 3) {           sibs = box.parentNode.children; withHead = 0;           for (j = 0; j < sibs.length; j++) { if (sibs[j].querySelector && sibs[j].querySelector('h3, h4')) { withHead++; } }           if (withHead >= 3) { return Array.prototype.slice.call(sibs); }         }         box = box.parentNode;       }     }     return [];   }   function cardExists(name, username) {
+    var cards = memberCards(), i, t;
     for (i = 0; i < cards.length; i++) {
       t = canon(cards[i].textContent);
       if (t.indexOf(canon(name)) > -1) { return true; }
@@ -283,7 +283,7 @@
     return false;
   }
   function addCard(m) {
-    var first = document.querySelector('article.member');
+    var first = memberCards()[0];
     if (!first || !first.parentNode) { return; }
     var card = first.cloneNode(true);
     card.removeAttribute('data-sahati-member-name');
