@@ -722,3 +722,18 @@ html.dark .arena-cta-title,html.dark .arena-title{color:#b7f0c9}
 .arena-form label{display:block!important;margin-top:1rem!important}
 .arena-form input[type=text],.arena-form input[type=email],.arena-form textarea,.arena-form select{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:.8rem!important;background:#ffffff!important;color:#111111!important;caret-color:#111111!important;font-size:1.15rem!important;line-height:1.8!important;-webkit-text-fill-color:#111111!important}
 .arena-form textarea{min-height:8rem!important}
+/* صناديق الصفحة الرئيسية 2026-12-19: العنوان في الوسط ونص الجسم إلى اليمين RTL (الأرينا/الدعاية/اسأل فقط) */
+.arena-cta .arena-cta-title{text-align:center}
+.arena-cta .arena-cta-sub,.arena-cta .arena-cta-text{display:block;text-align:right;direction:rtl}
+html[dir="ltr"] .arena-cta .arena-cta-sub,html[dir="ltr"] .arena-cta .arena-cta-text{text-align:left;direction:ltr}
+#members-online-box{text-align:right!important;direction:rtl}
+html[dir="ltr"] #members-online-box{text-align:left!important;direction:ltr}
+#members-box-top{display:block;text-align:center!important}
+#members-box-rotator{display:block;text-align:right!important;direction:rtl}
+html[dir="ltr"] #members-box-rotator{text-align:left!important;direction:ltr}
+#members-box-rotator strong,#members-box-rotator b,#members-box-rotator>*:first-child{display:block;text-align:center}
+#members-online-box button{display:block;margin-inline:auto}
+.card:has(>h2[data-i18n="ask_title"]) p{text-align:right;direction:rtl}
+html[dir="ltr"] .card:has(>h2[data-i18n="ask_title"]) p{text-align:left;direction:ltr}
+.card:has(>h2[data-i18n="ask_title"]) p:has(.btn){text-align:center}
+h2[data-i18n="ask_title"]{text-align:center;white-space:nowrap;font-size:clamp(1rem,4.8vw,1.6rem);line-height:1.4}
