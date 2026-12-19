@@ -247,11 +247,11 @@ window.addEventListener('message', function (e) {
   if (!d || !d.guestList) return;
   Object.keys(d.guestList).forEach(function (slot) {
     var g = d.guestList[slot];
-    if (g && g.label && (accepted[g.label] || accepted[idForName(g.label)])) { if (window.liveAdmitGuest) window.liveAdmitGuest(slot);
+    if (g && g.label && (accepted[g.label] || accepted[idForName(g.label)]) && !accepted['__admitted_' + slot]) { accepted['__admitted_' + slot] = true; if (window.liveAdmitGuest) window.liveAdmitGuest(slot);
       var frames = document.querySelectorAll('#live-room iframe');
       for (var i = 0; i < frames.length; i++) {
         if ((frames[i].src || '').indexOf('director') > -1 && frames[i].contentWindow) {
-          frames[i].contentWindow.postMessage({ function: 'activateQueuedGuest', value: g.streamID || slot }, '*');
+          frames[i].contentWindow.postMessage({ function: 'activateQueuedGuest', target: g.streamID || slot }, '*');
           setStatus(idForName(g.label) || g.label, '✅ قبل ودخل بجانبك في الفيديو');
         }
       }
