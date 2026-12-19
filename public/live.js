@@ -114,7 +114,7 @@
     sceneFrame = frame('live-scene-frame', sceneSrc(), 'مسرح البث',
       'position:absolute;inset:0;width:100%;height:100%;display:block;border:0;overflow:hidden;background:transparent;z-index:2');
     stage.appendChild(sceneFrame);
-    box.appendChild(stage); listenLayout(); applyLayout(false);
+    box.appendChild(stage); if (role === 'guest') { box.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#000;color:#fff;overflow-y:auto;padding:10px;box-sizing:border-box;margin:0'; } listenLayout(); applyLayout(false);
     return stage;
   }
 
@@ -300,7 +300,7 @@
 
   function startLive(nextRole, mode) {
     if (mode) setLiveMode(mode);
-    if (role === nextRole && sceneFrame) return;
+    if (role === nextRole && sceneFrame && document.body.contains(sceneFrame)) { var openBox = document.getElementById('live-room'); if (openBox) { if (nextRole === 'guest') openBox.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#000;color:#fff;overflow-y:auto;padding:10px;box-sizing:border-box;margin:0'; openBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     endLive(true);
     role = nextRole || 'viewer';    if (role === 'host') setHostingOpen(false, true);
     micOn = true;
@@ -308,7 +308,7 @@
     guestMic = {};
     var box = document.getElementById('live-room');
     if (!box) return;
-    var stage = buildStage(box);
+    if (role === 'guest') pushStreamId = 'guest-' + Math.random().toString(36).slice(2, 10); var stage = buildStage(box);
 
     if (role === 'host') {
       addPush(stage, HOST, HOST_STREAM, false);
