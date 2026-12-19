@@ -1,6 +1,8 @@
-// Calm music toggle for the homepage.
+// Calm music toggle: small circle with a gold musical note, sitting
+// with the other header circles (search/globe/sun).
 // Off by default, no autoplay: a soft ambient loop (WebAudio, no audio
 // file to download) starts only when the visitor presses the button.
+// The label is localized in all site languages (aria-label/title).
 (function () {
   "use strict";
   var L = "ar";
@@ -84,32 +86,40 @@
 
   function addButton() {
     if (document.getElementById("calm-music-toggle")) return;
+    if (!document.getElementById("calm-music-style")) {
+      var style = document.createElement("style");
+      style.id = "calm-music-style";
+      style.textContent =
+        ".calm-music-circle{color:var(--gold-dark,#a87f14);font-size:1.2rem;" +
+        "line-height:1;padding:0}" +
+        ".calm-music-circle[aria-pressed='true']{" +
+        "background:var(--gold-light,#f7ead0)}";
+      document.head.appendChild(style);
+    }
     var btn = document.createElement("button");
     btn.id = "calm-music-toggle";
     btn.type = "button";
+    btn.className = "top-icon calm-music-circle";
     btn.setAttribute("aria-pressed", "false");
     btn.setAttribute("aria-label", label.on);
-    btn.textContent = "🎵 " + label.on;
-    btn.style.cssText =
-      "position:fixed;inset-inline-end:14px;bottom:14px;z-index:9999;" +
-      "border-radius:999px;padding:8px 14px;font-size:13px;line-height:1.4;" +
-      "background:rgba(20,32,26,.85);color:#fff;cursor:pointer;" +
-      "border:1px solid rgba(255,255,255,.35);box-shadow:0 4px 16px rgba(0,0,0,.25);" +
-      "backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);";
+    btn.setAttribute("title", label.on);
+    btn.textContent = "♪";
     btn.addEventListener("click", function () {
       if (playing) {
         stop();
         btn.setAttribute("aria-pressed", "false");
         btn.setAttribute("aria-label", label.on);
-        btn.textContent = "🎵 " + label.on;
+        btn.setAttribute("title", label.on);
       } else {
         start();
         btn.setAttribute("aria-pressed", "true");
         btn.setAttribute("aria-label", label.off);
-        btn.textContent = "🎵 " + label.off;
+        btn.setAttribute("title", label.off);
       }
     });
-    document.body.appendChild(btn);
+    var icons = document.querySelector(".topbar .top-icons");
+    if (icons) icons.appendChild(btn);
+    else document.body.appendChild(btn);
   }
 
   if (document.readyState === "loading") {
