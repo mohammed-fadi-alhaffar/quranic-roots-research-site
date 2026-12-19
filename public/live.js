@@ -355,7 +355,7 @@
     window.__liveMode = liveMode;
     var audio = liveMode === 'audio';
     var hostBtn = document.getElementById('live-start-btn');
-    if (hostBtn) hostBtn.textContent = audio ? '🎙️ ابدأ بثاً صوتياً' : '🔴 ابدأ البث المرئي';
+    if (hostBtn) hostBtn.textContent = '🔴 ابدأ البث';
     var guestBtn = document.getElementById('live-guest-btn');
     if (guestBtn) guestBtn.textContent = audio ? '🎙️ اطلب الانضمام صوتياً' : '✋ اطلب الانضمام إلى المسرح';
   }
