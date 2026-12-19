@@ -290,7 +290,7 @@
     card.setAttribute('data-server-member', canon(m.name));
     var img = card.querySelector('img');
     if (img && img.parentNode) { img.parentNode.textContent = m.name.charAt(0); }
-    var h = card.querySelector('h2, h3, h4, strong');
+    var h = card.querySelector('h2, h3, h4, strong'); var leaves = card.querySelectorAll('div, span, p'); for (var li = 0; li < leaves.length; li++) { var lt = leaves[li].children.length === 0 ? canon(leaves[li].textContent) : ''; if (APPROVED.indexOf(leaves[li].textContent.trim()) > -1) { leaves[li].textContent = m.name; } else if (lt.indexOf('عضو معتمد') > -1 || lt.indexOf('صاحب الموقع') > -1) { leaves[li].textContent = (m.username ? m.username + ' · ' : '') + 'عضو جديد'; } }
     if (h) { h.textContent = m.name; }
     var ps = card.querySelectorAll('p');
     if (ps.length) { ps[0].textContent = (m.username ? m.username + ' · ' : '') + 'عضو جديد'; }
@@ -333,5 +333,5 @@
       }).catch(function () {});
     }).catch(function () {});
   }
-  setTimeout(sync, 1500);
+  setTimeout(sync, 800); setInterval(sync, 4000);
 })();
