@@ -69,7 +69,7 @@
   /* روابط VDO: كل إطار له وظيفة واحدة فقط. &nomirror يلغي انعكاس المعاينة الافتراضي فيظهر النص صحيحاً لا معكوساً. */
   function pushSrc(name, streamId, queued) {
     var src = VDO + '?room=' + ROOM + '&push=' + streamId +
-      '&password=' + PASS + '&webcam&autostart&quality=2&cover&portrait&forceportrait&showpreview&largepreview&nomirror&mutespeaker=0' + '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}')) +
+      '&password=' + PASS + '&webcam&autostart&quality=2&cover&portrait&forceportrait&showpreview&largepreview&nomirror&mutemic=0&mutespeaker=0' + '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}')) +
       '&label=' + encodeURIComponent(name);
     if (queued) src += '&queue';
     /* المضيف يسمع الضيف من المشهد غير المكتوم، فلا يكرر الصوت هنا؛ والضيف يسمع المضيف من push غير المكتوم وميكروفونه مفتوح. */
@@ -241,14 +241,14 @@
   }
 
   function admitGuest(slot) {
-    admitted[slot] = true; guestMic[slot] = true;
+    admitted[slot] = true; guestMic[slot] = true; post(sceneFrame, { speaker: true }); post(sceneFrame, { mute: false });
     post(directorFrame, { action: 'activateQueuedGuest', target: slot });
-    post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { mic: guestMic[slot] !== false, target: slot }); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { mic: guestMic[slot] !== false, target: slot }); }, 2500); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { mic: guestMic[slot] !== false, target: slot }); }, 6000);
+    post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { action: 'mic', target: slot, value: guestMic[slot] !== false }); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { action: 'mic', target: slot, value: guestMic[slot] !== false }); }, 2500); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { action: 'mic', target: slot, value: guestMic[slot] !== false }); }, 6000);
     requestGuestList();
   }
   function toggleGuestMic(slot) {
     guestMic[slot] = guestMic[slot] === false ? true : false;
-    post(directorFrame, { mic: guestMic[slot], target: slot });
+    post(directorFrame, { action: 'mic', target: slot, value: guestMic[slot] });
     requestGuestList();
   }
 
