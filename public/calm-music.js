@@ -25,7 +25,14 @@
   };
   var label = LABELS[L] || LABELS.ar;
   var VIDEO_ID = "x6nNjQjDCYY";
-  var player = null, box = null, playing = false, apiLoading = false;
+  var frame = null, box = null, playing = false;
+
+  function command(func, args) {
+    if (!frame || !frame.contentWindow) return;
+    frame.contentWindow.postMessage(JSON.stringify({
+      event: "command", func: func, args: args || []
+    }), "*");
+  }
 
   function buildBox() {
     box = document.createElement("div");
@@ -35,9 +42,23 @@
       "width:220px;background:rgba(10,20,15,.92);border:1px solid " +
       "rgba(201,162,39,.6);border-radius:12px;padding:6px;" +
       "box-shadow:0 8px 28px rgba(0,0,0,.4)";
-    var holder = document.createElement("div");
-    holder.id = "calm-music-frame";
-    box.appendChild(holder);
+    frame = document.createElement("iframe");
+    frame.width = "208";
+    frame.height = "117";
+    frame.title = "محمد فادي الحفار رجل السلام — TALA AL";
+    frame.allow = "autoplay; encrypted-media; picture-in-picture";
+    frame.setAttribute("allowfullscreen", "");
+    frame.style.cssText = "border:0;border-radius:8px;display:block";
+    // Created inside the click handler so autoplay with sound is allowed.
+    frame.src = "https://www.youtube.com/embed/" + VIDEO_ID +
+      "?autoplay=1&loop=1&playlist=" + VIDEO_ID +
+      "&controls=1&rel=0&playsinline=1&enablejsapi=1";
+    frame.addEventListener("load", function () {
+      [400, 1200, 2500].forEach(function (delay) {
+        setTimeout(function () { command("setVolume", [35]); }, delay);
+      });
+    });
+    box.appendChild(frame);
     var credit = document.createElement("a");
     credit.href = "https://www.youtube.com/watch?v=" + VIDEO_ID;
     credit.target = "_blank";
@@ -47,59 +68,20 @@
       "display:block;color:#f6e3b4;font-size:12px;line-height:1.5;" +
       "text-align:center;text-decoration:none;padding-top:4px";
     box.appendChild(credit);
-    box.style.display = "none";
     document.body.appendChild(box);
-  }
-
-  function createPlayer() {
-    player = new window.YT.Player("calm-music-frame", {
-      width: "208",
-      height: "117",
-      videoId: VIDEO_ID,
-      playerVars: {
-        autoplay: 1, loop: 1, playlist: VIDEO_ID,
-        controls: 1, rel: 0, playsinline: 1
-      },
-      events: {
-        onReady: function (event) {
-          event.target.setVolume(35);
-          if (playing) event.target.playVideo();
-        },
-        onStateChange: function (event) {
-          if (event.data === window.YT.PlayerState.ENDED && playing) {
-            event.target.seekTo(0);
-            event.target.playVideo();
-          }
-        }
-      }
-    });
   }
 
   function start() {
     playing = true;
-    if (!box) buildBox();
+    if (!box) { buildBox(); return; }
     box.style.display = "block";
-    if (player && player.playVideo) {
-      player.setVolume(35);
-      player.playVideo();
-      return;
-    }
-    if (window.YT && window.YT.Player) { createPlayer(); return; }
-    if (apiLoading) return;
-    apiLoading = true;
-    var previous = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = function () {
-      if (previous) previous();
-      createPlayer();
-    };
-    var script = document.createElement("script");
-    script.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(script);
+    command("setVolume", [35]);
+    command("playVideo");
   }
 
   function stop() {
     playing = false;
-    if (player && player.pauseVideo) player.pauseVideo();
+    command("pauseVideo");
     if (box) box.style.display = "none";
   }
 
