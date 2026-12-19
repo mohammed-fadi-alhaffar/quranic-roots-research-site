@@ -1,0 +1,71 @@
+// Header layout: menu pill + centered circles.
+// The hamburger circle becomes a pill button (القائمة / Menu / Меню /
+// תפריט / Menü) on the Quran-icon side, same size/style as the
+// donate/refresh pills. The search/globe/sun (and music) circles sit
+// centered between the menu pill and the refresh pill. The Quran
+// icon itself is untouched. Logical properties mirror the layout
+// automatically between RTL (ar/he) and LTR (en/ru/it/de).
+(function () {
+  "use strict";
+  var L = "ar";
+  try {
+    L = new URLSearchParams(location.search).get("lang") ||
+        localStorage.getItem("lang") || document.documentElement.lang || "ar";
+  } catch (e) {}
+  L = String(L).slice(0, 2).toLowerCase();
+  var LABELS = { ar: "القائمة", en: "Menu", ru: "Меню", it: "Menu", he: "תפריט", de: "Menü" };
+  var label = LABELS[L] || LABELS.ar;
+
+  var css =
+    ".topbar .menu-pill{order:2;flex:0 0 auto;display:inline-flex;align-items:center;" +
+    "justify-content:center;width:7rem;height:2.35rem;border-radius:999px;" +
+    "border:2px solid var(--gold,#c9a227);background:var(--card,#fff);" +
+    "color:var(--green-dark,#14532d);font-weight:800;font-size:.95rem;cursor:pointer;" +
+    "text-decoration:none;line-height:1}" +
+    ".topbar .top-icons{order:3;flex:1 1 auto;justify-content:center;margin-inline:0}" +
+    ".topbar .refresh-wrap{order:4;flex:0 0 auto;margin-inline-start:0}" +
+    ".topbar .top-donate{order:5}" +
+    "@media (max-width:900px){.topbar .menu-pill{width:6.2rem;height:2.15rem}}";
+
+  function findMenu(icons) {
+    var el = icons.querySelector('label[for="nav-menu-toggle"], .menu-btn, [data-menu]');
+    if (el) return el;
+    var candidates = icons.querySelectorAll("button, a, label");
+    for (var i = 0; i < candidates.length; i++) {
+      var text = (candidates[i].textContent || "").trim();
+      var aria = candidates[i].getAttribute("aria-label") || "";
+      if (text.indexOf("☰") >= 0 ||
+          /القائمة|menu|меню|תפריט|menü/i.test(aria)) return candidates[i];
+    }
+    return null;
+  }
+
+  function apply() {
+    var topbar = document.querySelector(".topbar");
+    var icons = document.querySelector(".topbar .top-icons");
+    if (!topbar || !icons) return;
+    if (!document.getElementById("header-layout-style")) {
+      var style = document.createElement("style");
+      style.id = "header-layout-style";
+      style.textContent = css;
+      document.head.appendChild(style);
+    }
+    var menu = findMenu(icons) || topbar.querySelector(".menu-pill");
+    if (menu) {
+      menu.classList.add("menu-pill");
+      menu.classList.remove("top-icon");
+      menu.textContent = label;
+      menu.setAttribute("aria-label", label);
+      menu.setAttribute("title", label);
+      if (menu.parentNode !== topbar) topbar.insertBefore(menu, icons);
+    }
+    var refresh = icons.querySelector(".refresh-wrap");
+    if (refresh) topbar.appendChild(refresh);
+    var donate = icons.querySelector(".top-donate");
+    if (donate) topbar.appendChild(donate);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", apply);
+  } else { apply(); }
+})();
