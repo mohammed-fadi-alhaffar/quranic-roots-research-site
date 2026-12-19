@@ -51,7 +51,7 @@
     frame.style.cssText = "border:0;display:block;pointer-events:none;width:254px;height:143px;margin:-13px -23px;max-width:none";
     // Created inside the click handler so autoplay with sound is allowed.
     frame.src = "https://www.youtube.com/embed/" + VIDEO_ID +
-      "?autoplay=1&loop=1&playlist=" + VIDEO_ID +
+      "?autoplay=1&start=10&loop=1&playlist=" + VIDEO_ID +
       "&controls=0&disablekb=1&modestbranding=1&iv_load_policy=3&fs=0&rel=0&playsinline=1&enablejsapi=1";
     frame.addEventListener("load", function () {
       [400, 1200, 2500].forEach(function (delay) {
@@ -68,13 +68,13 @@
       "display:block;color:#f6e3b4;font-size:12px;line-height:1.5;" +
       "text-align:center;text-decoration:none;padding-top:4px";
     box.appendChild(credit);
-    document.body.appendChild(box); setTimeout(function () { if (box && playing) box.style.opacity = "1"; }, 3000);
+    document.body.appendChild(box); setTimeout(function () { if (box && playing) box.style.opacity = "1"; }, 4000);
   }
 
   function start() {
     playing = true;
     if (!box) { buildBox(); return; }
-    box.style.display = "block"; box.style.opacity = "0"; setTimeout(function () { if (box && playing) box.style.opacity = "1"; }, 3000);
+    box.style.display = "block"; box.style.opacity = "0"; setTimeout(function () { if (box && playing) box.style.opacity = "1"; }, 4000);
     command("setVolume", [35]); command("playVideo");
     command("playVideo");
   }
