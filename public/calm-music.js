@@ -1,8 +1,10 @@
 // Calm music toggle: small circle with a gold musical note, sitting
 // with the other header circles (search/globe/sun).
-// Off by default, no autoplay. Pressing it plays a light, breathy
-// flute/ney loop at low volume (WebAudio, no audio file to download):
-// one soft note at a time, with rests between phrases.
+// Off by default, no autoplay, nothing is downloaded until pressed.
+// The music is a real recorded ney performance, not synthesized:
+// "Ankara-110-Amin - Ney" by aliaref, CC0 1.0 (public domain),
+// https://freesound.org/people/aliaref/sounds/580759/
+// Light file (~334 KB, ~17 s) played on a loop at low volume.
 // The label is localized in all site languages (aria-label/title).
 (function () {
   "use strict";
@@ -23,103 +25,42 @@
   };
   var label = LABELS[L] || LABELS.ar;
 
-  var ctx = null, master = null, timer = null, playing = false, step = 0;
-  var noiseBuffer = null;
-  // Sparse ney-like phrase: [frequency Hz, seconds]. Long soft tones
-  // around D4-A4 with a rest after each note; the phrase loops.
-  var PHRASE = [
-    [293.66, 3.4], [349.23, 2.8], [392.00, 3.6], [440.00, 4.4],
-    [392.00, 2.8], [349.23, 3.2], [329.63, 2.6], [293.66, 5.0]
-  ];
+  var SRC = "https://cdn.freesound.org/previews/580/580759_13091829-hq.mp3";
+  var TARGET_VOLUME = 0.35;
+  var audio = null, fadeTimer = null, playing = false;
 
-  function breath(now, freq, dur) {
-    if (!noiseBuffer) {
-      noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-      var data = noiseBuffer.getChannelData(0);
-      for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    }
-    var src = ctx.createBufferSource();
-    src.buffer = noiseBuffer;
-    src.loop = true;
-    var band = ctx.createBiquadFilter();
-    band.type = "bandpass";
-    band.frequency.value = freq * 2;
-    band.Q.value = 1.2;
-    var gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.012, now + 0.8);
-    gain.gain.setValueAtTime(0.012, now + Math.max(0.8, dur - 1));
-    gain.gain.linearRampToValueAtTime(0, now + dur);
-    src.connect(band).connect(gain).connect(master);
-    src.start(now);
-    src.stop(now + dur + 0.1);
-  }
-
-  function playNote() {
-    if (!playing || !ctx) return;
-    var note = PHRASE[step % PHRASE.length];
-    step++;
-    var freq = note[0], dur = note[1], now = ctx.currentTime;
-    var gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.32, now + 0.7);
-    gain.gain.setValueAtTime(0.32, now + Math.max(0.7, dur - 1.1));
-    gain.gain.linearRampToValueAtTime(0, now + dur);
-    gain.connect(master);
-    [[1, 1], [2, 0.12], [3, 0.03]].forEach(function (part) {
-      var osc = ctx.createOscillator();
-      var partGain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq * part[0];
-      partGain.gain.value = part[1];
-      osc.connect(partGain).connect(gain);
-      osc.start(now);
-      osc.stop(now + dur + 0.1);
-      if (part[0] === 1) {
-        var vib = ctx.createOscillator();
-        var vibGain = ctx.createGain();
-        vib.frequency.value = 4.8;
-        vibGain.gain.setValueAtTime(0, now);
-        vibGain.gain.linearRampToValueAtTime(freq * 0.004, now + 1.6);
-        vib.connect(vibGain).connect(osc.frequency);
-        vib.start(now);
-        vib.stop(now + dur + 0.1);
+  function fadeTo(target, done) {
+    if (fadeTimer) clearInterval(fadeTimer);
+    fadeTimer = setInterval(function () {
+      var diff = target - audio.volume;
+      if (Math.abs(diff) < 0.02) {
+        audio.volume = target;
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+        if (done) done();
+      } else {
+        audio.volume += diff * 0.12;
       }
-    });
-    breath(now, freq, dur);
-    timer = setTimeout(playNote, (dur + 0.9) * 1000);
+    }, 60);
   }
 
   function start() {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!ctx) {
-      ctx = new AC();
-      var filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 1400;
-      master = ctx.createGain();
-      master.gain.value = 0;
-      master.connect(filter).connect(ctx.destination);
+    if (!audio) {
+      audio = new Audio(SRC);
+      audio.loop = true;
+      audio.preload = "auto";
     }
-    ctx.resume();
+    audio.volume = 0;
+    var promise = audio.play();
+    if (promise && promise.catch) promise.catch(function () {});
     playing = true;
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
-    master.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 2);
-    playNote();
+    fadeTo(TARGET_VOLUME);
   }
 
   function stop() {
     playing = false;
-    if (timer) { clearTimeout(timer); timer = null; }
-    if (ctx && master) {
-      master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
-      master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.8);
-      var c = ctx;
-      setTimeout(function () { if (!playing) c.suspend(); }, 900);
-    }
+    if (!audio) return;
+    fadeTo(0, function () { if (!playing) audio.pause(); });
   }
 
   function addButton() {
