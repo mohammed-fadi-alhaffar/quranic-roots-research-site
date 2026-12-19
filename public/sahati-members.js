@@ -261,3 +261,77 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* مزامنة تسجيل الأعضاء عبر Firebase: العضو الجديد يظهر لجميع الزوار لا على جهازه فقط. */
+(function () {
+  'use strict';
+  var DB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members';
+  var APPROVED = ['محمد فادي الحفار', 'محمد', 'فوزان', 'أبو مهند', 'إيهاب عمر', 'إيهاب', 'لين'];
+  function canon(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+  function memberKey(name) {
+    var h = 5381, i;
+    for (i = 0; i < name.length; i++) { h = ((h << 5) + h + name.charCodeAt(i)) >>> 0; }
+    return 'm-' + h.toString(36);
+  }
+  function cardExists(name, username) {
+    var cards = document.querySelectorAll('article.member'), i, t;
+    for (i = 0; i < cards.length; i++) {
+      t = canon(cards[i].textContent);
+      if (t.indexOf(canon(name)) > -1) { return true; }
+      if (username && t.indexOf(canon(username)) > -1) { return true; }
+    }
+    return false;
+  }
+  function addCard(m) {
+    var first = document.querySelector('article.member');
+    if (!first || !first.parentNode) { return; }
+    var card = first.cloneNode(true);
+    card.removeAttribute('data-sahati-member-name');
+    card.setAttribute('data-server-member', canon(m.name));
+    var img = card.querySelector('img');
+    if (img && img.parentNode) { img.parentNode.textContent = m.name.charAt(0); }
+    var h = card.querySelector('h3, h4, strong');
+    if (h) { h.textContent = m.name; }
+    var ps = card.querySelectorAll('p');
+    if (ps.length) { ps[0].textContent = (m.username ? m.username + ' · ' : '') + 'عضو جديد'; }
+    var els = card.querySelectorAll('span, small, button, a'), i;
+    for (i = els.length - 1; i >= 0; i--) {
+      var tx = canon(els[i].textContent);
+      if (els[i].tagName === 'BUTTON' || els[i].tagName === 'A' || tx.indexOf('متصل') > -1 || tx.indexOf('دعوة') > -1) {
+        if (els[i].parentNode) { els[i].parentNode.removeChild(els[i]); }
+      } else if (tx.indexOf('معتمد') > -1 || tx === 'أنت') {
+        els[i].textContent = 'جديد';
+      }
+    }
+    first.parentNode.appendChild(card);
+  }
+  function sync() {
+    if (!window.fetch) { return; }
+    fetch(DB + '.json').then(function (r) { return r.json(); }).then(function (data) {
+      var server = (data && typeof data === 'object') ? data : {};
+      var seen = {}, list = [], id;
+      for (id in server) {
+        if (Object.prototype.hasOwnProperty.call(server, id) && server[id] && server[id].name) {
+          seen[canon(server[id].name)] = true;
+          if (server[id].username) { seen[canon(server[id].username)] = true; }
+          list.push(server[id]);
+        }
+      }
+      list.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+      list.forEach(function (m) {
+        if (!cardExists(m.name, m.username)) { addCard(m); }
+      });
+      var own = '';
+      try { own = (localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || '').trim(); } catch (e) { own = ''; }
+      if (!own || seen[canon(own)] || APPROVED.indexOf(own) > -1) { return; }
+      fetch(DB + '/' + memberKey(canon(own)) + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: own, ts: Date.now() })
+      }).then(function () {
+        if (!cardExists(own, '')) { addCard({ name: own }); }
+      }).catch(function () {});
+    }).catch(function () {});
+  }
+  setTimeout(sync, 1500);
+})();
