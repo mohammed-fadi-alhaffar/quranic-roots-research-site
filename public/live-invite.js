@@ -173,7 +173,7 @@ refreshGridPresence(); emitPresence(); } function invite(nameOrId) {
 }
 function buildPanel() {
   if (panel) return panel;
-  panel = el('div', 'position:fixed;top:1rem;inset-inline:1rem;z-index:99998;background:#fff;color:#123;padding:1rem;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.35);max-width:560px;margin:auto;text-align:center;max-height:88vh;overflow:auto');
+  panel = el('div', 'position:fixed;bottom:4.5rem;inset-inline-end:1rem;z-index:99998;background:rgba(255,255,255,.97);color:#123;padding:1rem;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.35);width:min(92vw,380px);max-width:380px;text-align:center;max-height:62vh;overflow:auto');
   panel.id = 'live-invite-panel';
   panel.appendChild(el('h3', 'margin:.2rem 0', '📩 دعوة الأعضاء إلى البث'));
   panel.appendChild(el('div', 'font-size:.9rem;color:#475569;font-weight:700;margin-bottom:.5rem', 'الحضور يظهر فقط إذا فتح العضو «ساحتي» وبقيت الصفحة مفتوحة وظهر له «🟢 أنت متصل لاستقبال الدعوات». بعد الإرسال انتظر «✅ الدعوة وصلت»؛ إن بقيت «⚠️ بانتظار» فالدعوة لم تصل جهازه بعد.'));
