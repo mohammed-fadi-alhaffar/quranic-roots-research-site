@@ -1,8 +1,8 @@
 // Calm music toggle: small circle with a gold musical note, sitting
 // with the other header circles (search/globe/sun).
 // Off by default, no autoplay, nothing loads until pressed.
-// Music: "محمد فادي الحفار رجل السلام" by TALA AL on YouTube
-// (https://www.youtube.com/watch?v=x6nNjQjDCYY), played through the
+// Music: "كل عام وانت بخير حبيبي (محمد فادي الحفار)" by TALA AL on YouTube
+// (https://www.youtube.com/watch?v=e4-g3Er7q_g), played through the
 // official YouTube embed in a small visible player, on a loop at
 // low volume. Credit: TALA AL.
 // The label is localized in all site languages (aria-label/title).
@@ -24,7 +24,7 @@
     de: { on: "Ruhige Musik", off: "Musik stoppen" }
   };
   var label = LABELS[L] || LABELS.ar;
-  var VIDEO_ID = "x6nNjQjDCYY";
+  var VIDEO_ID = "e4-g3Er7q_g";
   var frame = null, box = null, playing = false;
 
   function command(func, args) {
@@ -45,7 +45,7 @@
     frame = document.createElement("iframe");
     frame.width = "208";
     frame.height = "117";
-    frame.title = "محمد فادي الحفار رجل السلام — TALA AL";
+    frame.title = "كل عام وانت بخير حبيبي (محمد فادي الحفار) — TALA AL";
     frame.allow = "autoplay; encrypted-media; picture-in-picture";
     frame.setAttribute("allowfullscreen", "");
     frame.style.cssText = "border:0;border-radius:8px;display:block";
@@ -63,7 +63,7 @@
     credit.href = "https://www.youtube.com/watch?v=" + VIDEO_ID;
     credit.target = "_blank";
     credit.rel = "noopener";
-    credit.textContent = "♪ محمد فادي الحفار رجل السلام — TALA AL";
+    credit.textContent = "♪ كل عام وانت بخير حبيبي (محمد فادي الحفار) — TALA AL";
     credit.style.cssText =
       "display:block;color:#f6e3b4;font-size:12px;line-height:1.5;" +
       "text-align:center;text-decoration:none;padding-top:4px";
@@ -103,19 +103,19 @@
     btn.className = "top-icon calm-music-circle";
     btn.setAttribute("aria-pressed", "false");
     btn.setAttribute("aria-label", label.on + " — TALA AL");
-    btn.setAttribute("title", label.on + " — محمد فادي الحفار رجل السلام — TALA AL");
+    btn.setAttribute("title", label.on + " — كل عام وانت بخير حبيبي (محمد فادي الحفار) — TALA AL");
     btn.textContent = "♪";
     btn.addEventListener("click", function () {
       if (playing) {
         stop();
         btn.setAttribute("aria-pressed", "false");
         btn.setAttribute("aria-label", label.on + " — TALA AL");
-        btn.setAttribute("title", label.on + " — محمد فادي الحفار رجل السلام — TALA AL");
+        btn.setAttribute("title", label.on + " — كل عام وانت بخير حبيبي (محمد فادي الحفار) — TALA AL");
       } else {
         start();
         btn.setAttribute("aria-pressed", "true");
         btn.setAttribute("aria-label", label.off + " — TALA AL");
-        btn.setAttribute("title", label.off + " — محمد فادي الحفار رجل السلام — TALA AL");
+        btn.setAttribute("title", label.off + " — كل عام وانت بخير حبيبي (محمد فادي الحفار) — TALA AL");
       }
     });
     var icons = document.querySelector(".topbar .top-icons");
