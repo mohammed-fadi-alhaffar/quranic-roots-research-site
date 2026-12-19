@@ -78,15 +78,15 @@
     else src += '&facing=' + facingMode;
     return src;
   }
-  /* مشهد الضيف يجلب بث المضيف صراحة بـ autoadd ويظهره بـ showall؛ scene=0 وحده لم يكن يظهر المضيف للضيف رغم سماعه. */ function sceneSrc() {
+  /* مشهد الضيف يجلب بث المضيف صراحة بـ autoadd ويظهره بـ solo؛ scene=0 وحده لم يكن يظهر المضيف للضيف رغم سماعه. */ function sceneSrc() {
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
       '&cleanoutput&transparent' + (hostingOpen ? '&slots=6&rows=3' : (role === 'guest' ? '&slots=2&rows=2' : '&slots=1&rows=1')) +      '&cover&portrait&holdercolor=transparent&rounded=0&margin=0&nomirror&mutespeaker=0' +     '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}'));
     /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
-    if (role === 'guest') src += '&noaudio&showall&autoadd=' + HOST_STREAM + (pushStreamId ? ',' + pushStreamId : '') + '&view=' + HOST_STREAM + (pushStreamId ? ',' + pushStreamId : '');  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
+    if (role === 'guest') src += '&noaudio&solo&autoadd=' + HOST_STREAM + (pushStreamId ? ',' + pushStreamId : '') + '&view=' + HOST_STREAM + (pushStreamId ? ',' + pushStreamId : '');  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
     return src;
   }
   /* بلا queue هنا: وجودها على المخرج والضيف معاً وضع فرز يمنع التفعيل البسيط؛ queue على دفع الضيف وحده. */ function directorSrc() {
-    return VDO + '?director=' + ROOM + '&password=' + PASS + '&cleanoutput';
+    return VDO + '?director=' + ROOM + '&password=' + PASS + '&codirector=' + PASS + '&cleanoutput';
   }
 
   /* Intro: host alone fills the whole 9/16 stage. «افتح الاستضافة» shrinks the host into the first of six small boxes (slots=6, rows=3) with five empty + boxes in front for guests; «كبر الصورة» returns to the full stage. Layout is synced via live/layout so viewers and guests see the same stage as the host. */   function updateLayoutBtn() { if (layoutBtn) layoutBtn.textContent = hostingOpen ? '⛶ كبر الصورة' : '👥 افتح الاستضافة'; }   function applyLayout(reloadScene) {     if (gridEl) gridEl.style.display = hostingOpen ? 'grid' : 'none';     if (photoEl) { photoEl.style.width = hostingOpen ? '50%' : '100%'; photoEl.style.height = hostingOpen ? '33.333%' : '100%'; }     updateLayoutBtn(); var guestBtn = document.getElementById('live-guest-btn'); if (guestBtn && role !== 'host') { guestBtn.disabled = !hostingOpen; guestBtn.style.opacity = hostingOpen ? '1' : '.55'; guestBtn.title = hostingOpen ? 'اطلب الانضمام إلى المسرح' : 'الاستضافة لم تُفتح بعد'; } if (reloadScene && sceneFrame) sceneFrame.src = sceneSrc();   }   function setHostingOpen(open, publish) {     var changed = hostingOpen !== !!open;     hostingOpen = !!open;     applyLayout(changed);     if (publish && typeof db !== 'undefined') { try { db.ref('live/layout').set({ hostingOpen: hostingOpen, at: Date.now() }); } catch (e) {} }   }   function listenLayout() {     if (layoutListening || typeof db === 'undefined') return;     layoutListening = true;     try { db.ref('live/layout').on('value', function (snap) { var v = snap.val(); setHostingOpen(!!(v && v.hostingOpen), false); }); } catch (e) {}   }   function buildStage(box) {
