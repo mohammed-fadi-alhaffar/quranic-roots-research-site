@@ -1,0 +1,48 @@
+name: Fetch song video 4
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download video
+        run: |
+          pip install -q requests
+          python3 - <<'PY'
+          import requests, sys, re
+          vid='https://www.youtube.com/watch?v=e4-g3Er7q_g'
+          bases=['https://cobaltapi.cloudwaddie.com','https://api.cobalt.cloudwaddie.com','https://cobaltapi.cjs.nz','https://api.cobalt.best','https://cobalt-api.meowing.de','https://cobalt-api.ayo.tf','https://api.cobalt.lol','https://cobalt-api.kuro.to','https://api.cobalt.kuro.to']
+          for ep in ['https://cobalt.directory/api/working','https://cobalt.directory/api/instances','https://cobalt.directory/api/working?type=youtube']:
+              try:
+                  r=requests.get(ep,timeout=30); print(ep,r.status_code,r.text[:500])
+                  for h in re.findall(r'[a-z0-9-]+(?:\.[a-z0-9-]+)+',r.text):
+                      if 'cobalt' in h and h not in bases:
+                          bases.append('https://'+h)
+              except Exception as e:
+                  print(ep,'error',e)
+          print('bases',bases)
+          for base in bases:
+              try:
+                  r=requests.post(base+'/',json={'url':vid,'videoQuality':'480','filenameStyle':'basic'},headers={'Accept':'application/json','Content-Type':'application/json'},timeout=90)
+                  print(base,r.status_code,r.text[:300])
+                  j=r.json(); url=j.get('url')
+                  if url:
+                      d=requests.get(url,timeout=240)
+                      print('download',d.status_code,len(d.content))
+                      if len(d.content)>1000000:
+                          open('public/song.mp4','wb').write(d.content); sys.exit(0)
+              except Exception as e:
+                  print(base,'error',e)
+          sys.exit(1)
+          PY
+          ls -lh public/song.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 public/song.mp4
+      - name: Commit video
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/song.mp4
+          git commit -m "Add song video file" || echo "no change"
+          git push
