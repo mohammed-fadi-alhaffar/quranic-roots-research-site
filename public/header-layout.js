@@ -62,7 +62,7 @@
     var refresh = icons.querySelector(".refresh-wrap");
     if (refresh) topbar.appendChild(refresh);
     var donate = icons.querySelector(".top-donate");
-    if (donate) topbar.appendChild(donate); var box = document.getElementById("members-online-box"); function paintBox() { if (!box) return; box.style.setProperty("background", "#14532d", "important"); box.style.setProperty("color", "#eef6ec", "important"); box.style.setProperty("border-color", "#2e7d5b", "important"); } paintBox(); setInterval(paintBox, 800);
+    if (donate) topbar.appendChild(donate); var box = document.getElementById("members-online-box"); function paintBox() { box = document.getElementById("members-online-box"); if (!box) return; box.style.setProperty("background", "#14532d", "important"); box.style.setProperty("color", "#eef6ec", "important"); box.style.setProperty("border-color", "#2e7d5b", "important"); } paintBox(); setInterval(paintBox, 800);
   }
 
   if (document.readyState === "loading") {
