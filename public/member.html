@@ -83,7 +83,7 @@
       var mine=posts.filter(function(p){return (p.memberSlug||p.slug)===slug;})
         .sort(function(a,b){return (timeOf(b.at)-timeOf(a.at))||(timeOf(b.updatedAt)-timeOf(a.updatedAt));});
       document.title='ساحة '+member.name+' — منشورات الأعضاء | المنهج الكوني القرآني';
-      var photo=safeUrl(member.photo);
+      var photo=safeUrl(member.photo); if(!photo){try{var ownName=(localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'').trim(); var ownId=localStorage.getItem('sahatiMemberId')||''; if(ownId===slug||ownName===member.name) photo=localStorage.getItem('sahatiPhoto')||'';}catch(e){}}
       app.innerHTML='<div class="member-head">'+(photo?'<img src="'+esc(photo)+'" alt="'+esc(member.name)+'">':'')+
         '<div><h1>ساحة '+esc(member.name)+'</h1>'+(member.role?'<p class="role">'+esc(member.role)+'</p>':'')+'</div></div>'+
         '<p class="note">القراءة للجميع، والمشاركة للأعضاء المعتمدين (VIP) فقط عبر <a href="sahati.html">ساحتي</a>.</p>'+
