@@ -189,18 +189,19 @@ function buildPanel() {
     row.appendChild(btn('دعوة', '#1b8a3c', function () { invite(def.id); }));
     panel.appendChild(row);
   });
-  panel.appendChild(btn('إغلاق', '#64748b', function () { panel.style.display = 'none'; }));
+  panel.appendChild(btn('إغلاق', '#64748b', function () { panel.style.setProperty('display', 'none', 'important'); }));
   document.body.appendChild(panel);
   return panel;
 }
 function openPanel() {
-  buildPanel().style.display = 'block';
+  var p = buildPanel(); var hostEl = document.fullscreenElement || document.getElementById('live-room') || document.body; if (!p.isConnected || p.parentNode !== hostEl) hostEl.appendChild(p); p.style.setProperty('display', 'block', 'important'); p.style.setProperty('visibility', 'visible', 'important'); p.style.setProperty('opacity', '1', 'important'); p.style.setProperty('pointer-events', 'auto', 'important'); p.style.zIndex = '2147483647';
+   
   refreshDots();
   publishQuiet({ t: 'ping', from: myDisplayName() || HOST, fromId: myId() || HOST_ID });
 }
 function addHostButtons(container, after) {
   if (!container || container.querySelector('.live-invite-btn')) return;
-  var b = btn('📩', '#b45309', openPanel); b.className = 'live-invite-btn'; b.title = 'دعوة الأعضاء'; b.setAttribute('aria-label', 'دعوة الأعضاء'); b.style.padding = '.45rem .6rem'; b.style.fontSize = '.85rem'; b.style.margin = '0';
+  var b = btn('📩', '#b45309', openPanel); b.className = 'live-invite-btn'; b.type = 'button'; b.style.touchAction = 'manipulation'; b.style.pointerEvents = 'auto'; b.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); openPanel(); }); b.addEventListener('touchstart', function (e) { e.stopPropagation(); openPanel(); }, { passive: true }); b.title = 'دعوة الأعضاء'; b.setAttribute('aria-label', 'دعوة الأعضاء'); b.style.padding = '.45rem .6rem'; b.style.fontSize = '.85rem'; b.style.margin = '0';
   var m = btn('🎙️', '#7c3aed', startMeter); m.className = 'live-mic-btn'; m.title = 'صوتك واصل؟'; m.setAttribute('aria-label', 'صوتك واصل؟'); m.style.padding = '.45rem .6rem'; m.style.fontSize = '.85rem'; m.style.margin = '0';
   if (after && after.parentNode === container) { after.after(m); after.after(b); } else if (container.id === 'live-controls' && container.lastChild) { container.insertBefore(b, container.lastChild); container.insertBefore(m, container.lastChild); } else { container.appendChild(b); container.appendChild(m); }
 }
