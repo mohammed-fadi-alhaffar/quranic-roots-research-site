@@ -53,7 +53,7 @@ function init(){
  window.SahatiMenu={show:show};
  var start=(location.hash||'').replace('#view-','');
  var valid=VIEWS.some(function(v){return v.id===start;});
- show(valid?start:'profile',false);setInterval(function(){if(!menu.classList.contains('open'))show(current,false,true);},1000);
+ show(valid?start:'profile',false);setInterval(function(){sahatiRoot=document.querySelector('.sahati')||sahatiRoot;root=document.querySelector('main')||root;if(!document.contains(wrap)&&(sahatiRoot||root)){(sahatiRoot||root).insertBefore(wrap,(sahatiRoot||root).firstChild);}if(!menu.classList.contains('open'))show(current,false,true);},1000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
