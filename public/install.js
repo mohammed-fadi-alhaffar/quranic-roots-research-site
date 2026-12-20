@@ -628,3 +628,44 @@ setTimeout(move,800);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addSeriesMenuItem);
   else addSeriesMenuItem();
 })();
+
+/* تحديث تلقائي للتطبيق المثبّت والروابط القديمة:
+   فحص نسخة جديدة من عامل الخدمة عند كل فتح/عودة للتطبيق وكل ساعة،
+   وإعادة تحميل واحدة عند تولّي عامل جديد حتى لا تبقى واجهة قديمة.
+   إعادة التسجيل بنفس الرابط لا تنشئ عاملاً ثانياً، بل تعيد التسجيل نفسه
+   مع updateViaCache:none فيُفحص sw.js من الشبكة دائماً لا من ذاكرة HTTP. */
+(function () {
+  if (!("serviceWorker" in navigator)) return;
+  var hadController = !!navigator.serviceWorker.controller;
+  var reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hadController || reloading) return; // أول تثبيت: لا إعادة تحميل
+    var a = document.activeElement;
+    var editing = a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" ||
+      a.tagName === "SELECT" || a.isContentEditable);
+    // لا نقطع كتابة المستخدم؛ التنقّل التالي سيأتي بالنسخة الجديدة أصلاً
+    if (editing && document.visibilityState === "visible") return;
+    reloading = true;
+    window.location.reload();
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+    .then(function (reg) {
+      function check() { reg.update().catch(function () {}); }
+      check();
+      setInterval(check, 60 * 60 * 1000);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") check();
+      });
+      window.addEventListener("focus", check);
+      reg.addEventListener("updatefound", function () {
+        var worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener("statechange", function () {
+          if (worker.state === "installed" && navigator.serviceWorker.controller) {
+            worker.postMessage({ type: "SKIP_WAITING" });
+          }
+        });
+      });
+    })
+    .catch(function () {});
+})();
