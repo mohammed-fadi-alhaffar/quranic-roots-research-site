@@ -21,14 +21,14 @@
     if (oldLink) oldLink.remove();
   }
   var params = new URLSearchParams(location.search);
-  var rawName = ls('sahatiName') || ls('arenaName') || ls('ownName') || '';
+  var rawName = ls('sahatiName') || ls('arenaName') || ls('ownName') || ls('sahatiMemberName') || ls('memberName') || ls('arenaMemberName') || ls('sahatiUserName') || ls('userName') || ls('displayName') || '';
   var who = norm(rawName);
   var memberParam = norm(params.get('member') || '');
   var person = '';
-  if (/فوزان|fawzan/.test(who) || memberParam === 'fawzan') person = '';
-  else if (memberParam === 'mohammed' || /محمد|الحفار|mohammed|mohammad/.test(who)) person = 'mohammed';
-  else if (memberParam === 'yazid' || memberParam === 'fusion' || /يزيد|fusion|yazid|yazeed/.test(who)) person = 'yazid';
-  else if (memberParam === 'ihab' || memberParam === 'ehab' || /ايهاب|ihab|ehab/.test(who)) person = 'ihab';
+  if ((/فوزان|fawzan/.test(who) && !/ايهاب|ihab|ehab/.test(who) && memberParam !== 'ehab' && memberParam !== 'ihab') || memberParam === 'fawzan') person = '';
+  else if (memberParam === 'mohammed' || (!memberParam && /محمد|الحفار|mohammed|mohammad/.test(who))) person = 'mohammed';
+  else if (memberParam === 'yazid' || memberParam === 'fusion' || (!memberParam && /يزيد|fusion|yazid|yazeed/.test(who))) person = 'yazid';
+  else if (memberParam.indexOf('ihab') === 0 || memberParam.indexOf('ehab') === 0 || /ايهاب|ihab|ehab|eihab/.test(who)) person = 'ihab';
   else if (memberParam === 'abu-muhannad' || memberParam === 'abu-mohannad' || /ابو مهند|abu muhannad|abu mohannad|muhannad|mohannad/.test(who)) person = 'abu';
   if (!person && (memberParam === 'leen' || memberParam === 'lain' || /لين|leen|lain/.test(who))) person = 'leen'; if (!person && (memberParam === 'deniz' || /deniz|دينيز/.test(who))) person = 'deniz'; if (!person && (memberParam === 'nouf' || /نوف|nouf|nof/.test(who))) person = 'nouf'; if (!person) {
     removeOldCards();
