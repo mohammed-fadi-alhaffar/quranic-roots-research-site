@@ -148,5 +148,5 @@
       if (/^post-[\w-]+$/.test(post.id)) mount(post, post.id);
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init(); if ('MutationObserver' in window) { var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(init, 300); }).observe(document.documentElement, { childList: true, subtree: true }); }
 })();
