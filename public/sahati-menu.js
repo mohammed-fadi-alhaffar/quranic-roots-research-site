@@ -14,7 +14,7 @@ function $(id){return document.getElementById(id);}
 function ownPhoto(){try{var p=localStorage.getItem('sahatiPhoto')||'';if(p)return p;}catch(e){}var img=document.querySelector('#profile-head img');return img?img.src:'';}
 function ownName(){try{return localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'';}catch(e){return '';}}
 function init(){
- var root=document.querySelector('.sahati');if(!root||$('sahati-menu-btn'))return;
+ var sahatiRoot=document.querySelector('.sahati');var root=document.querySelector('main')||sahatiRoot;if(!root||$('sahati-menu-btn'))return;
  var style=document.createElement('style');
  style.textContent='.sahati-menu-wrap{position:sticky;top:8px;z-index:60;margin:0 0 12px}.sahati-menu-btn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#14532d,#22c55e);color:#fff;font:inherit;font-weight:900;font-size:1.15rem;cursor:pointer;box-shadow:0 8px 24px rgba(20,83,45,.35)}.sahati-menu-btn img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#dcfce7}.sahati-menu-btn .sahati-menu-face{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#dcfce7;font-size:1.6rem}.sahati-menu-btn small{display:block;font-size:.8rem;font-weight:700;opacity:.9}.sahati-menu-btn .chev{margin-inline-start:auto;font-size:1.3rem}.sahati-menu{display:none;margin-top:8px;background:#fff;border:1px solid #bbf7d0;border-radius:20px;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.18)}.sahati-menu.open{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sahati-menu button{padding:14px 10px;border:1px solid #dcfce7;border-radius:16px;background:#f0fdf4;font:inherit;font-weight:900;color:#14532d;cursor:pointer}.sahati-menu button.active{background:#14532d;color:#fff}.sahati-view-hidden{display:none!important}';
  document.head.appendChild(style);
@@ -26,7 +26,7 @@ function init(){
   btn.innerHTML=(photo?'<img alt="" src="'+photo.replace(/"/g,'')+'">':'<span class="sahati-menu-face">👤</span>')+'<span>صفحتي'+(name?'<small>'+name.replace(/</g,'&lt;')+'</small>':'')+'</span><span class="chev">▾</span>';
  }
  renderBtn();setInterval(renderBtn,3000);
- function show(id,push){Array.prototype.forEach.call(root.children,function(ch){if(ch!==wrap)ch.classList.add('sahati-view-hidden');});
+ function show(id,push){Array.prototype.forEach.call(root.children,function(ch){ch.classList.add('sahati-view-hidden');});var wn=wrap;while(wn&&wn!==root){wn.classList.remove('sahati-view-hidden');wn=wn.parentElement;}
   var liveRoom=$('live-room');var liveActive=!!(liveRoom&&liveRoom.querySelector('iframe'));
   VIEWS.forEach(function(v){
    var on=v.id===id||(liveActive&&v.id==='live');
@@ -49,7 +49,7 @@ function init(){
  });
  document.addEventListener('click',function(e){if(!wrap.contains(e.target)){menu.classList.remove('open');btn.setAttribute('aria-expanded','false');}});
  wrap.appendChild(btn);wrap.appendChild(menu);
- root.insertBefore(wrap,root.firstChild);
+ (sahatiRoot||root).insertBefore(wrap,(sahatiRoot||root).firstChild);
  window.SahatiMenu={show:show};
  var start=(location.hash||'').replace('#view-','');
  var valid=VIEWS.some(function(v){return v.id===start;});
