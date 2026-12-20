@@ -11,7 +11,7 @@ var VIEWS=[
  {id:'identity',label:'هويتي',icon:'🪪',els:['identity-panel','session-panel']}
 ];
 function $(id){return document.getElementById(id);}
-function ownPhoto(){try{return localStorage.getItem('sahatiPhoto')||'';}catch(e){return '';}}
+function ownPhoto(){try{var p=localStorage.getItem('sahatiPhoto')||'';if(p)return p;}catch(e){}var img=document.querySelector('#profile-head img');return img?img.src:'';}
 function ownName(){try{return localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'';}catch(e){return '';}}
 function init(){
  var root=document.querySelector('.sahati');if(!root||$('sahati-menu-btn'))return;
@@ -26,11 +26,11 @@ function init(){
   btn.innerHTML=(photo?'<img alt="" src="'+photo.replace(/"/g,'')+'">':'<span class="sahati-menu-face">👤</span>')+'<span>صفحتي'+(name?'<small>'+name.replace(/</g,'&lt;')+'</small>':'')+'</span><span class="chev">▾</span>';
  }
  renderBtn();setInterval(renderBtn,3000);
- function show(id,push){
+ function show(id,push){Array.prototype.forEach.call(root.children,function(ch){if(ch!==wrap)ch.classList.add('sahati-view-hidden');});
   var liveRoom=$('live-room');var liveActive=!!(liveRoom&&liveRoom.querySelector('iframe'));
   VIEWS.forEach(function(v){
    var on=v.id===id||(liveActive&&v.id==='live');
-   v.els.forEach(function(eid){var el=$(eid);if(el)el.classList.toggle('sahati-view-hidden',!on);});
+   v.els.forEach(function(eid){var el=$(eid);if(!el)return;el.classList.toggle('sahati-view-hidden',!on);if(on){var n=el;while(n&&n!==root){n.classList.remove('sahati-view-hidden');n=n.parentElement;}}});
   });
   Array.prototype.forEach.call(menu.children,function(b){b.classList.toggle('active',b.getAttribute('data-view')===id);});
   menu.classList.remove('open');btn.setAttribute('aria-expanded','false');
