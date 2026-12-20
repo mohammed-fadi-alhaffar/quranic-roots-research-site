@@ -1,5 +1,5 @@
 /* بطاقات الدعوة في ساحتي للمؤهلين فقط: محمد بلا حد، ويزيد/Fusion 10،
-   وإيهاب 10، وأبو مهند 10. لا تظهر لأي شخص آخر، بمن فيهم فوزان.
+   وإيهاب 10، وأبو مهند 10. لا تظهر لأي شخص آخر، بمن فيهم فوزان وDeniz.
    نص المشاركة سطر قصير ورابط دعوة واحد قصير فقط، والظرف من og:image. */
 (function () {
   'use strict';
@@ -25,7 +25,7 @@
   var who = norm(rawName);
   var memberParam = norm(params.get('member') || '');
   var person = '';
-  if (/فوزان|fawzan/.test(who) || memberParam === 'fawzan') person = '';
+  if (/فوزان|fawzan|deniz/.test(who) || memberParam === 'fawzan' || memberParam === 'deniz') person = '';
   else if (memberParam === 'mohammed' || /محمد|الحفار|mohammed|mohammad/.test(who)) person = 'mohammed';
   else if (memberParam === 'yazid' || memberParam === 'fusion' || /يزيد|fusion|yazid|yazeed/.test(who)) person = 'yazid';
   else if (memberParam === 'ihab' || memberParam === 'ehab' || /ايهاب|ihab|ehab/.test(who)) person = 'ihab';
@@ -55,7 +55,7 @@
   }
   function envelopeUrl() { return siteFile('invitation-envelope.png'); }
   function inviteLink() {
-    return siteFile('invite.html') + '?invite=' + encodeURIComponent(code);
+    return siteFile('invite.html') + '?invite=' + encodeURIComponent(code) + '&code=' + encodeURIComponent(code) + '&from=' + encodeURIComponent(person) + '&inviter=' + encodeURIComponent(name);
   }
   function inviteText() {
     return '🎟️ دعوة خاصة إلى ساحة الحوار\n' + inviteLink();
