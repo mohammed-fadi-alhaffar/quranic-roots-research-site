@@ -16,22 +16,25 @@
 <link rel="stylesheet" href="styles.css?v=13">
 <style>
 .episodes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin:28px 0 8px}
-.episode-card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(212,175,55,.35);border-radius:16px;padding:22px;text-align:center}
+.episode-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--green);border-radius:16px;padding:22px;text-align:center;box-shadow:0 4px 16px rgba(15,81,50,.08)}
 .episode-num{font-size:2.2rem;line-height:1}
-.episode-card h3{margin:12px 0 6px;color:#f5d67b}
-.episode-card p{margin:0;opacity:.85}
-.episode-soon{display:inline-block;margin-top:14px;padding:4px 14px;border:1px solid rgba(212,175,55,.6);border-radius:999px;color:#f5d67b;font-size:.9rem}
+.episode-card h3{margin:12px 0 6px;color:var(--green-dark)}
+.episode-card p{margin:0;color:var(--muted)}
+.episode-soon{display:inline-block;margin-top:14px;padding:4px 14px;border:1px solid var(--green);border-radius:999px;color:var(--green-dark);font-size:.9rem}
 </style>
 </head>
 <body>
-<header class="site-header">
-<div class="header-inner">
-<a class="logo" href="index.html"><img src="icon-192.png" alt="" width="38" height="38"><span data-i18n="site_name">المنهج الكوني القرآني</span></a>
-<button class="menu-toggle" type="button" aria-label="القائمة" aria-expanded="false">☰</button>
-<nav class="nav-links">
-<a href="index.html" data-i18n="nav_home">الرئيسية</a><a href="search.html" data-i18n="nav_search">بحث الجذور</a><a href="jadwal.html" data-i18n="nav_jadwal">جدول الجذور</a><a href="qasaid.html" data-i18n="nav_qasaid">القصائد</a><a href="maqalat.html">المقالات</a><a href="manhaj.html" data-i18n="nav_manhaj">المنهج الكوني</a><a href="videos.html" data-i18n="nav_videos">فيديوهات محمد فادي</a><a class="active" href="bada-al-takwin.html">مسلسل الأطفال بدء التكوين</a><a href="researcher.html" data-i18n="nav_researcher">عن الباحث</a><a href="donate.html" data-i18n="nav_donate">ادعم المشروع</a><a href="about.html" data-i18n="nav_about">حول الموقع</a><a href="stats.html" data-i18n="nav_stats">إحصاءات الزوار</a><a href="sahati.html">صفحتي</a>
-</nav>
+<header>
+<div class="topbar">
+<a class="brand" href="index.html"><img src="icon-192.png" alt="" width="44" height="44"><div><div class="brand-name" data-i18n="site_name">المنهج الكوني القرآني</div><div class="brand-sub" data-i18n="site_sub">الإحصاء القرآني وأصول الكلمات من الجذور الثنائية</div></div></a>
 </div>
+<nav>
+<input type="checkbox" id="nav-menu-toggle" class="nav-menu-toggle">
+<label for="nav-menu-toggle" class="nav-menu-btn" aria-label="القائمة">☰</label>
+<div class="nav-links">
+<a href="index.html" data-i18n="nav_home">الرئيسية</a><a href="search.html" data-i18n="nav_search">بحث الجذور</a><a href="jadwal.html" data-i18n="nav_jadwal">جدول الجذور</a><a href="qasaid.html" data-i18n="nav_qasaid">القصائد</a><a href="maqalat.html">المقالات</a><a href="manhaj.html" data-i18n="nav_manhaj">المنهج الكوني</a><a href="videos.html" data-i18n="nav_videos">فيديوهات محمد فادي</a><a class="active" href="bada-al-takwin.html">مسلسل الأطفال بدء التكوين</a><a href="researcher.html" data-i18n="nav_researcher">عن الباحث</a><a href="donate.html" data-i18n="nav_donate">ادعم المشروع</a><a href="about.html" data-i18n="nav_about">حول الموقع</a><a href="stats.html" data-i18n="nav_stats">إحصاءات الزوار</a><a href="sahati.html">صفحتي</a>
+</div>
+</nav>
 </header>
 <main class="container">
 <section class="hero">
@@ -49,7 +52,7 @@
 <p>تابعوا هذه الصفحة، فستُضاف روابط الحلقات هنا فور صدورها. ولمشاهدة المزيد من أعمال الباحث، زوروا صفحة <a href="videos.html">فيديوهات محمد فادي</a>.</p>
 </section>
 </main>
-<footer class="site-footer">
+<footer>
 <p>© <span id="year"></span> الباحث محمد فادي الحفار — المنهج الكوني القرآني</p>
 </footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
