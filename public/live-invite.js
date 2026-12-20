@@ -183,7 +183,7 @@ function buildPanel(){ if(panel) return panel; panel=document.createElement('div
     panel.setAttribute('role','dialog'); panel.setAttribute('aria-label','دعوة عضو');
     panel.style.cssText='position:fixed;inset-inline-end:.6rem;bottom:.6rem;z-index:99999;width:min(320px,calc(100vw - 1.2rem));overflow:hidden;background:rgba(8,30,20,.96);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:4px 10px 6px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:inherit;direction:rtl;display:none';
     var list=document.createElement('div'); list.style.cssText='display:flex;flex-wrap:wrap;gap:2px;align-items:flex-start;justify-content:space-between;flex-wrap:nowrap';
-    DEFS.filter(function(d){return d.id!==HOST_ID;}).forEach(function(def){
+    DEFS.filter(function(d){return d.id!==myId();}).forEach(function(def){
       var btn=document.createElement('button'); btn.type='button'; btn.dataset.forId=def.id; btn.setAttribute('aria-label','دعوة '+def.label); btn.title=def.label;
       btn.style.cssText='position:relative;flex:0 0 auto;width:48px;min-width:48px;padding:2px 0 0;margin:0;background:none;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit';
       var dot=document.createElement('span'); dot.className='live-presence-dot'; dot.style.cssText='width:8px;height:8px;border-radius:50%;background:#5b6b60;flex:0 0 auto'; dotEl[def.id]=dot; btn.appendChild(dot);
