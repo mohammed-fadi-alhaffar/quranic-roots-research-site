@@ -31,3 +31,4 @@ assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed b
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
 assert(sahati.includes('#live-stage:fullscreen{width:min(100vw,100dvh)!important;height:min(100vw,100dvh)!important;aspect-ratio:1/1'), 'enlarged stage square');
+assert(live.includes("9/16")===false)
