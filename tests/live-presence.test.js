@@ -1,0 +1,28 @@
+const fs = require('fs');
+const assert = require('assert');
+const invite = fs.readFileSync('public/live-invite.js', 'utf8');
+const live = fs.readFileSync('public/live.js', 'utf8');
+const sahati = fs.readFileSync('public/sahati.html', 'utf8');
+['lain', 'ehab', 'abu-mohannad', 'fawzan', 'fusion'].forEach((id) => {
+assert.ok(invite.includes("id: '" + id + "'"), 'missing member ' + id);
+});
+assert.ok(invite.includes('فوزان ملص'), 'Fawzan full name missing');
+assert.ok(invite.includes("n.indexOf('فوزان') === 0"), 'Fawzan prefix match missing');
+assert.ok(invite.includes("n.indexOf('اندماج') === 0"), 'Fusion prefix match missing');
+const myId = invite.slice(invite.indexOf('function myId'), invite.indexOf('function isHost'));
+assert.ok(myId.indexOf('var byName') > -1 && myId.indexOf('var byName') < myId.indexOf("sessionGet('sahatiInviteMemberId')"), 'byName must beat session id');
+assert.ok(myId.indexOf('var byName') < myId.indexOf("localStorage.getItem('sahatiMemberId')"), 'byName must beat stored id');
+assert.ok(!invite.includes("localStorage.setItem('sahatiMemberId', id)"), 'invite link must not persist identity');
+assert.ok(invite.includes('var fromId = idForName(msg.from) || msg.fromId'), 'canonical sender id missing');
+assert.ok(!invite.includes('presence[fromId] = Date.now()'), 'stale ack/accept must not revive presence');
+assert.ok(invite.includes('Date.now() - msg.ts < 90000'), 'presence freshness window missing');
+assert.ok(invite.includes('if (document.hidden) return;'), 'hidden page must not ping presence');
+assert.ok(invite.includes('publishOffline') && invite.includes("msg.t === 'offline'"), 'offline presence missing');
+assert.ok(!invite.includes('if (!isHost() && def.id !== HOST_ID) return;'), 'invite list must show all members');
+assert.ok(invite.includes("presenceFresh(def.id) ? '1' : '.55'"), 'offline member must be dimmed');
+assert.ok(invite.includes('panel.dataset.forId'), 'panel must rebuild on identity change');
+assert.ok(invite.includes('|| idForName(g.label))'), 'invite auto-admit for known member missing');
+assert.ok(live.includes('window.SahatiPresence.idForName(g.label)'), 'stage auto-admit for known member missing');
+assert.ok(sahati.includes('live.js?v=20261220a'), 'live.js cache version');
+assert.ok(sahati.includes('live-invite.js?v=20261220a'), 'live-invite.js cache version');
+console.log('live-presence ok');
