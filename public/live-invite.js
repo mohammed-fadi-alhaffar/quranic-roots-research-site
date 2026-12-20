@@ -147,10 +147,10 @@ function startMeter() {
 }
 /* لوحة دعوة الأعضاء (للمضيف) — الحالة والحضور بمعرّف العضو لا باسمه المعروض */
 function setStatus(key, text) { var id = defFor(key) ? key : idForName(key); if (statusEl[id]) statusEl[id].textContent = text; }
-function presenceFresh(id) { return !!(presence[id] && Date.now() - presence[id] < 90000); }
+function presenceFresh(id) { return id === myId() || !!(presence[id] && Date.now() - presence[id] < 90000); }
 /* شبكة الأعضاء تقرأ نفس قناة حضور Firebase التي تقرأها لوحة الدعوات: لا حالة ثابتة. */  function onlineIds() { return [HOST_ID].concat(DEFS.map(function (d) { return d.id; })).filter(function (id) { return id === myId() || presenceFresh(id); }); }  function isOnline(nameOrId) { var id = (defFor(nameOrId) || nameOrId === HOST_ID) ? nameOrId : idForName(nameOrId); return !!id && (id === myId() || presenceFresh(id)); }  function cardMemberId(card) { var id = card.getAttribute('data-member-id') || ''; if (/^[a-z0-9-]+$/i.test(id)) return id; var name = card.getAttribute('data-sahati-member-name') || ((card.querySelector('b,strong') || {}).textContent || ''); return idForName(name); }  function makeCardClickable(card, id) { if (card.dataset.presenceClickable) return; card.dataset.presenceClickable = '1'; card.style.cursor = 'pointer'; card.setAttribute('role', 'link'); card.setAttribute('tabindex', '0'); card.setAttribute('title', 'فتح صفحة ' + labelFor(id)); var go = function () { location.href = 'member.html?member=' + encodeURIComponent(id); }; card.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a,button')) return; go(); }); card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }  function refreshGridPresence() { var seenCard = {}, me = myId(); Array.prototype.slice.call(document.querySelectorAll('.member-chip,[data-sahati-member-name]')).forEach(function (card) { var id = cardMemberId(card); if (!id) return; if (seenCard[id]) { var keep = seenCard[id]; if (!keep.querySelector('img') && card.querySelector('img')) { keep.remove(); seenCard[id] = card; } else { card.remove(); return; } } else seenCard[id] = card; card.setAttribute('data-member-id', id); var online = id === me || presenceFresh(id); var dot = null; Array.prototype.slice.call(card.querySelectorAll('span,small,div,p')).forEach(function (el) { if (el.children.length) return; var t = el.textContent.trim(); if (el.classList.contains('sahati-presence-dot') || /حضوره غير معروف|أنت هنا|متصل الآن|غير متصل/.test(t)) { if (dot) { el.remove(); } else { dot = el; } } }); if (dot) { dot.classList.add('sahati-presence-dot'); dot.style.cssText += ';display:block;text-align:center;margin:.15rem auto 0'; } if (!dot) { dot = document.createElement('small'); card.appendChild(dot); } dot.classList.add('sahati-presence-dot'); var text = id === me ? '🟢 أنت هنا الآن' : (online ? '🟢 متصل الآن' : '⚪ غير متصل الآن'); if (dot.textContent !== text) dot.textContent = text; card.setAttribute('data-presence', online ? 'online' : 'offline'); makeCardClickable(card, id); }); }  function emitPresence() { try { window.dispatchEvent(new CustomEvent('sahati-presence', { detail: { online: onlineIds(), me: myId() } })); } catch (e) {} }  function refreshDots() {
-  DEFS.forEach(function (def) { if (def.id === myId()) return; /* كل الأعضاء الستة يظهرون دائماً: المتصل أخضر وغير المتصل باهت */
-    if (dotEl[def.id]) dotEl[def.id].parentNode.parentNode.style.opacity = presenceFresh(def.id) ? '1' : '.55'; if (dotEl[def.id]) dotEl[def.id].textContent = presenceFresh(def.id) ? '🟢 حاضر الآن في ساحتي' : '⚪ لم يظهر حضوره بعد — يجب أن يفتح ساحتي الآن ويبقى فيها';
+  DEFS.forEach(function (def) { /* كل الأعضاء الستة بمن فيهم أنت */ /* كل الأعضاء الستة يظهرون دائماً: المتصل أخضر وغير المتصل باهت */
+    if (dotEl[def.id]) dotEl[def.id].parentNode.parentNode.style.opacity = presenceFresh(def.id) ? '1' : '.55'; if (dotEl[def.id]) dotEl[def.id].textContent = presenceFresh(def.id) ? '🟢 متصل الآن' : '⚪ لم يظهر حضوره بعد — يجب أن يفتح ساحتي الآن ويبقى فيها';
   });
 refreshGridPresence(); emitPresence(); } function invite(nameOrId) {
   var id = defFor(nameOrId) ? nameOrId : idForName(nameOrId);
@@ -173,20 +173,20 @@ refreshGridPresence(); emitPresence(); } function invite(nameOrId) {
 }
 function buildPanel() {
   if (panel && panel.dataset.forId === myId()) return panel; if (panel) { panel.remove(); panel = null; dotEl = {}; statusEl = {}; }
-  panel = el('div', 'position:fixed;bottom:4.5rem;inset-inline-end:1rem;z-index:99998;background:rgba(255,255,255,.97);color:#123;padding:1rem;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.35);width:min(92vw,380px);max-width:380px;text-align:center;max-height:62vh;overflow:auto');
+  panel = el('div', 'position:fixed;bottom:.75rem;inset-inline-end:1rem;z-index:99998;background:rgba(255,255,255,.97);color:#123;padding:1rem;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.35);width:min(92vw,380px);max-width:380px;text-align:center;max-height:calc(100dvh - 5.5rem);overflow:auto');
   panel.id = 'live-invite-panel'; panel.dataset.forId = myId();
   panel.appendChild(el('h3', 'margin:.2rem 0', '📩 دعوة الأعضاء إلى البث'));
-  panel.appendChild(el('div', 'font-size:.9rem;color:#475569;font-weight:700;margin-bottom:.5rem', 'الحضور يظهر فقط إذا فتح العضو «ساحتي» وبقيت الصفحة مفتوحة وظهر له «🟢 أنت متصل لاستقبال الدعوات». بعد الإرسال انتظر «✅ الدعوة وصلت»؛ إن بقيت «⚠️ بانتظار» فالدعوة لم تصل جهازه بعد.'));
-  DEFS.forEach(function (def) { if (def.id === myId()) return; /* كل الأعضاء الستة يظهرون دائماً: المتصل أخضر وغير المتصل باهت */
-    var row = el('div', 'display:flex;align-items:center;gap:.5rem;justify-content:space-between;border-top:1px solid #e5e7eb;padding:.55rem 0;text-align:start');
+  panel.appendChild(el('div', 'font-size:.8rem;color:#475569;font-weight:700;margin-bottom:.25rem', 'الحضور يظهر فقط إذا فتح العضو «ساحتي» وبقيت الصفحة مفتوحة وظهر له «🟢 أنت متصل لاستقبال الدعوات». بعد الإرسال انتظر «✅ الدعوة وصلت»؛ إن بقيت «⚠️ بانتظار» فالدعوة لم تصل جهازه بعد.'));
+  DEFS.forEach(function (def) { /* كل الأعضاء الستة بمن فيهم أنت */ /* كل الأعضاء الستة يظهرون دائماً: المتصل أخضر وغير المتصل باهت */
+    var row = el('div', 'display:flex;align-items:center;gap:.5rem;justify-content:space-between;border-top:1px solid #e5e7eb;padding:.35rem 0;text-align:start');
     var info = el('div', 'flex:1');
     info.appendChild(el('div', 'font-weight:900', def.label + (def.id === 'ehab' ? ' (إيهاب عيسى / ايهاب عيسى أيضاً — نفس العضو)' : '')));
     var dot = el('div', 'font-size:.88rem;color:#475569;font-weight:700', '⚪ لم يظهر حضوره بعد — يجب أن يفتح ساحتي الآن ويبقى فيها');
     dotEl[def.id] = dot; info.appendChild(dot);
-    var st = el('div', 'font-size:.9rem;font-weight:800;min-height:1.2em', accepted[def.id] ? '✅ قبل الدعوة — يدخل الآن بجانبك' : '');
+    var st = el('div', 'font-size:.9rem;font-weight:800;min-height:0', accepted[def.id] ? '✅ قبل الدعوة — يدخل الآن بجانبك' : '');
     statusEl[def.id] = st; info.appendChild(st);
     row.appendChild(info);
-    row.appendChild(btn('دعوة', '#1b8a3c', function () { invite(def.id); }));
+    row.appendChild(def.id === myId() ? btn('أنت', '#64748b', function () {}) : btn('دعوة', '#1b8a3c', function () { invite(def.id); }));
     panel.appendChild(row);
   });
   panel.appendChild(btn('إغلاق', '#64748b', function () { panel.style.setProperty('display', 'none', 'important'); }));
@@ -194,7 +194,7 @@ function buildPanel() {
   return panel;
 }
 function openPanel() {
-  var p = buildPanel(); var hostEl = document.fullscreenElement || document.getElementById('live-room') || document.body; if (!p.isConnected || p.parentNode !== hostEl) hostEl.appendChild(p); p.style.setProperty('display', 'block', 'important'); p.style.setProperty('visibility', 'visible', 'important'); p.style.setProperty('opacity', '1', 'important'); p.style.setProperty('pointer-events', 'auto', 'important'); p.style.zIndex = '2147483647';
+  var p = buildPanel(); p.scrollTop = 0; try { replayMissed(); } catch (e) {} var hostEl = document.fullscreenElement || document.getElementById('live-room') || document.body; if (!p.isConnected || p.parentNode !== hostEl) hostEl.appendChild(p); p.style.setProperty('display', 'block', 'important'); p.style.setProperty('visibility', 'visible', 'important'); p.style.setProperty('opacity', '1', 'important'); p.style.setProperty('pointer-events', 'auto', 'important'); p.style.zIndex = '2147483647';
    
   refreshDots();
   publishQuiet({ t: 'ping', from: myDisplayName() || HOST, fromId: myId() || HOST_ID });
