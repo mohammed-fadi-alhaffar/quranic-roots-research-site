@@ -71,7 +71,7 @@
     if (!box) return;
     box.classList.add('sahati-members-box'); box.style.setProperty('display', 'grid', 'important');
     box.style.setProperty('grid-template-columns',
-      window.innerWidth <= 640 ? 'repeat(2,minmax(0,1fr))' : 'repeat(3,minmax(0,1fr))', 'important');
+      'repeat(auto-fill,minmax(78px,1fr))', 'important');
     box.style.setProperty('gap', '.8rem', 'important');
     box.style.setProperty('width', '100%', 'important');
     box.style.setProperty('max-width', '100%', 'important');
