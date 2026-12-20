@@ -258,7 +258,7 @@
     watchPhotoInput();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); (function(){function shortName(t){t=(t||'').trim();if(!t)return t;if(t.indexOf('أبو مهند')===0)return 'أبو مهند';return t.split(/\s+/)[0];}function applyTinySquares(){document.querySelectorAll('.member-chip,[data-sahati-member-name]').forEach(function(card){card.classList.add('sahati-tiny-square');var leaves=card.querySelectorAll('b,strong,span,div,small');for(var i=0;i<leaves.length;i++){var el=leaves[i];if(el.children.length!==0)continue;var t=(el.textContent||'').trim();if(!t||/متصل|🟢|⚪|عضو|مشرف|مؤسس/.test(t))continue;if(t.split(/\s+/).length>1&&t.length<40){el.textContent=shortName(t);el.classList.add('sahati-short-name');break;}}var txt=card.textContent||'';var on=/🟢|أنت هنا|متصل الآن/.test(txt);var dot=card.querySelector(':scope > .sahati-corner-dot');if(!dot){dot=document.createElement('span');dot.className='sahati-corner-dot';dot.setAttribute('aria-hidden','true');card.appendChild(dot);}dot.classList.toggle('is-off',!on);dot.title=on?'متصل':'غير متصل';});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyTinySquares);applyTinySquares();setInterval(applyTinySquares,700);})();
   else init();
 })();
 
