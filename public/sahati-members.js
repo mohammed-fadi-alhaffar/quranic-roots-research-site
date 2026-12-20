@@ -204,7 +204,7 @@
       var img = new Image();
       img.onload = function () {
         try {
-          var scale = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight));
+          var scale = Math.min(1, 320 / Math.max(img.naturalWidth, img.naturalHeight));
           var canvas = document.createElement('canvas');
           canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
           canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -222,7 +222,7 @@
   function sendPhotoForApproval(file) {
     var name = ownName() || 'عضو في ساحتي';
     photoStatus('📷 صورتك تظهر الآن على كل الأجهزة. جارٍ إرسال نسخة إلى محمد ونورا للمراجعة؛ بعد اعتمادها ستظهر في بطاقتك عند الجميع.');
-    resizedPhoto(file).then(function (photo) { try { var reader = new FileReader(); reader.onload = function () { var h = 5381; for (var i = 0; i < name.length; i++) { h = ((h << 5) + h + name.charCodeAt(i)) >>> 0; } fetch('https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members/m-' + h.toString(36) + '.json', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, photo: reader.result, ts: Date.now() }) }).catch(function(){}); }; reader.readAsDataURL(photo); } catch (e) {}
+    resizedPhoto(file).then(function (photo) { try { var reader = new FileReader(); reader.onload = function () { var keyName = name.trim().toLowerCase(); var h = 5381; for (var i = 0; i < keyName.length; i++) { h = ((h << 5) + h + keyName.charCodeAt(i)) >>> 0; } fetch('https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members/m-' + h.toString(36) + '.json', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, photo: reader.result, ts: Date.now() }) }).catch(function(){}); }; reader.readAsDataURL(photo); } catch (e) {}
       var data = new FormData();
       data.append('name', name);
       data.append('_subject', 'صورة عضو في ساحتي للمراجعة والاعتماد: ' + name);
