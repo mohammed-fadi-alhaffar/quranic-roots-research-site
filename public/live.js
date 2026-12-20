@@ -258,7 +258,7 @@
     var slots = Object.keys(list || {});
     slots.forEach(function (slot) {
       var g = list[slot] || {};
-      if g.streamID === HOST_STREAM return;
+      if (g.streamID === HOST_STREAM) return;
       var onStage = !!(admitted[slot] || g.active || g.activated || g.onStage);
       var row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin:.3rem 0';
@@ -277,7 +277,7 @@
     var hostOnStage = false;
     Object.keys(list || {}).forEach(function (slot) {
       var g = list[slot] || {};
-      if g.streamID === HOST_STREAM {
+      if (g.streamID === HOST_STREAM) {
         hostOnStage = true; } else if (role === 'host' && g.label && window.SahatiPresence && window.SahatiPresence.idForName(g.label)) { if (hostOnStage && !admitted[slot]) admitGuest(slot); /* عضو معروف مثل فوزان ملص يُقبل فوراً حتى يراه المضيف ويسمعه */ } if (g.streamID === HOST_STREAM && !admitted[slot]) admitGuest(slot); if (false) {
         if (hostOnStage && !admitted[slot]) admitGuest(slot);
       }
