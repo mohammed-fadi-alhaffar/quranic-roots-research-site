@@ -333,5 +333,5 @@
       }).catch(function () {});
     }).catch(function () {});
   }
-  setTimeout(sync, 800); setInterval(sync, 4000); if(!window.__sahatiMenuLoaded){window.__sahatiMenuLoaded=true;var ms=document.createElement('script');ms.src='sahati-menu.js?v=20261220o2';document.body.appendChild(ms);}
+  setTimeout(sync, 800); setInterval(sync, 4000);
 })();
