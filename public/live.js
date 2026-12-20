@@ -69,13 +69,13 @@
   /* روابط VDO: كل إطار له وظيفة واحدة فقط. &nomirror يلغي انعكاس المعاينة الافتراضي فيظهر النص صحيحاً لا معكوساً. */
   function pushSrc(name, streamId, queued) {
     var src = VDO + '?room=' + ROOM + '&push=' + streamId +
-      '&password=' + PASS + '&webcam&autostart&quality=2&cover&portrait&forceportrait&showpreview&largepreview&nomirror&mutemic=0&mutespeaker=1' + '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}')) +
+      '&password=' + PASS + '&autostart&quality=2&cover&portrait&forceportrait&showpreview&largepreview&nomirror&mutemic=0&mutespeaker=1' + '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}')) +
       '&label=' + encodeURIComponent(name);
     if (queued) src += '&queue';
     /* المضيف يسمع الضيف من المشهد غير المكتوم، فلا يكرر الصوت هنا؛ والضيف يسمع المضيف من push غير المكتوم وميكروفونه مفتوح. */
     /* صوت المضيف يخرج من push (بلا noaudio)؛ كتم السماعة يمنع الصدى والسماع من المشهد */
     if (videoOff()) src += '&novideo&audioonly';
-    else src += '&facing=' + facingMode;
+    else src += '&webcam&facing=' + facingMode;
     return src;
   }
   /* مشهد الضيف يجلب بث المضيف صراحة بـ autoadd ويظهره بـ solo؛ scene=0 وحده لم يكن يظهر المضيف للضيف رغم سماعه. */ function sceneSrc() {
@@ -113,7 +113,7 @@
 
     sceneFrame = frame('live-scene-frame', sceneSrc(), 'مسرح البث',
       'position:absolute;inset:0;width:100%;height:100%;display:block;border:0;overflow:hidden;background:transparent;z-index:2');
-    stage.appendChild(sceneFrame);
+    if(videoOff()){sceneFrame.style.opacity='0';sceneFrame.style.pointerEvents='none';}stage.appendChild(sceneFrame);
     box.appendChild(stage); if (role === 'guest') { box.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#000;color:#fff;overflow-y:auto;padding:10px;box-sizing:border-box;margin:0'; } listenLayout(); applyLayout();
     return stage;
   }
@@ -353,7 +353,7 @@
     liveMode = mode === 'audio' ? 'audio' : 'visual';
     window.liveMode = liveMode;
     window.__liveMode = liveMode;
-    var audio = liveMode === 'audio';
+    var audio = liveMode === 'audio'; if(sceneFrame){sceneFrame.style.opacity=audio?'0':'1';sceneFrame.style.pointerEvents=audio?'none':'auto';} if(pushFrame&&pushStreamId){pushFrame.src=pushSrc(pushName,pushStreamId,pushQueued);}
     var hostBtn = document.getElementById('live-start-btn');
     if (hostBtn) hostBtn.textContent = '🔴 ابدأ البث';
     var guestBtn = document.getElementById('live-guest-btn');
