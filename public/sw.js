@@ -6,7 +6,7 @@
 // - الصور والخطوط والوسائط: المحفوظة أولاً مع تحديثها في الخلفية.
 // - الروابط القديمة ذات ?v=... تُطابَق دون سلسلة الاستعلام وتُحفَظ أيضاً برابطها النظيف.
 // عند نشر يغيّر المحتوى: ارفع رقم الإصدار التالي فيُمسح كل كاش قديم عند التفعيل.
-var CACHE = "manhaj-v70";
+var CACHE = "manhaj-v71";
 var NO_STORE = /(?:^|\/)(?:sahati\.html|member\.html|live\.js|live-invite\.js|install\.js|like-comment\.js|overrides\.js|sahati-members\.js|sahati-menu\.js|invitation-cards\.js|invitation-envelope\.js|sw\.js)$/;
 var STATIC = /\.(?:png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|otf|mp3|mp4|webm)$/i;
 
@@ -63,7 +63,7 @@ self.addEventListener("fetch", function (e) {
   // no-cache = إعادة تحقق قبل أي استعمال لذاكرة HTTP، فلا نسخة قديمة بعد النشر.
   // يُمرَّر الرابط نصاً لأن طلب التنقّل (navigate) لا يمكن إعادة بنائه بـ Request.
   var mode = NO_STORE.test(url.pathname) ? "no-store" : "no-cache";
-  var network = fetch(e.request.url, { cache: mode, credentials: "same-origin" });
+  var network = fetch(NO_STORE.test(url.pathname) ? url.origin + url.pathname + "?v=" + Date.now() : e.request.url, { cache: mode, credentials: "same-origin" });
   e.respondWith(
     network.then(function (res) {
       store(e.request, url, res);
