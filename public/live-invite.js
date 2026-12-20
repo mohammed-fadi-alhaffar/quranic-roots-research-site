@@ -175,7 +175,7 @@ function invite(nameOrId) {
 }
   var photoById={},photosLoaded=false;
   function loadPhotos(){ if(photosLoaded||!window.fetch) return; photosLoaded=true;
-    fetch(DB+'/members.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){Object.keys(j||{}).forEach(function(k){var m=j[k];if(m&&m.photo){var id=idForName(m.name||'');if(id)photoById[id]=m.photo;}});if(panel){var old=panel,was=old.style.display;panel=null;old.remove();buildPanel();panel.style.display=was;}}).catch(function(){});fetch('members-feed.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){
+    fetch(DB+'/sahatiLive/members.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){Object.keys(j||{}).forEach(function(k){var m=j[k];if(m&&m.photo){var id=idForName(m.name||'');if(id)photoById[id]=m.photo;}});if(panel){var old=panel,was=old.style.display;panel=null;old.remove();buildPanel();panel.style.display=was;}}).catch(function(){});fetch('members-feed.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){
       (j.members||[]).forEach(function(m){var id=m.slug;if(m.photo)photoById[id]=m.photo;});
       if(panel){var old=panel,was=old.style.display;panel=null;old.remove();buildPanel();panel.style.display=was;refreshDots();}
     }).catch(function(){}); }
