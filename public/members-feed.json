@@ -19,7 +19,7 @@
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
       "role": "عضوة معتمدة",
-      "bio": "عضوة في ساحة الموقع."
+      "bio": "عضوة في ساحة الموقع.", "inviteCards": 10
     },
     {
       "slug": "ehab",
@@ -45,7 +45,7 @@
       "initials": "ف",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "عضو نشط", "bio": "عضو في ساحة الموقع." }, { "slug": "deniz", "name": "Deniz", "initials": "D", "photo": "", "photoStatus": "awaiting-approved-photo", "role": "عضو معتمد", "page": "member.html?member=deniz", "inviteCards": 0, "bio": "عضو معتمد في ساحة الموقع."
+      "role": "عضو نشط", "bio": "عضو في ساحة الموقع." }, { "slug": "nouf", "name": "نوف", "initials": "ن", "photo": "", "role": "عضو معتمد", "page": "member.html?member=nouf", "inviteCards": 10, "bio": "عضو معتمد."}, {"slug": "deniz", "name": "Deniz", "initials": "D", "photo": "", "photoStatus": "awaiting-approved-photo", "role": "عضو معتمد", "page": "member.html?member=deniz", "inviteCards": 10, "bio": "عضو معتمد في ساحة الموقع."
     }
   ],
   "photoModeration": {
