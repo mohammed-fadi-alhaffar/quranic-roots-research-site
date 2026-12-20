@@ -38,7 +38,7 @@
     box = document.createElement("div");
     box.id = "calm-music-player";
     box.style.cssText =
-      "position:fixed;inset-inline-end:12px;bottom:12px;z-index:9999;pointer-events:none;opacity:0;transition:opacity .6s ease;" +
+      "position:fixed;inset-inline-end:12px;bottom:12px;z-index:9999;pointer-events:none;opacity:1;transition:opacity .6s ease;" +
       "width:220px;background:rgba(10,20,15,.92);border:1px solid " +
       "rgba(201,162,39,.6);border-radius:12px;padding:6px;overflow:hidden;" +
       "box-shadow:0 8px 28px rgba(0,0,0,.4)";
@@ -68,13 +68,13 @@
       "display:block;color:#f6e3b4;font-size:12px;line-height:1.5;" +
       "text-align:center;text-decoration:none;padding-top:4px";
     box.appendChild(credit);
-    document.body.appendChild(box); setTimeout(function () { if (box && playing) box.style.opacity = "1"; }, 4000);
+    document.body.appendChild(box);
   }
 
   function start() {
     playing = true;
     if (!box) { buildBox(); return; }
-    box.style.display = "block"; box.style.opacity = "0"; setTimeout(function () { if (box && playing) box.style.opacity = "1"; }, 4000);
+    box.style.display = "block"; box.style.opacity = "1";
     command("setVolume", [35]); command("playVideo");
     command("playVideo");
   }
