@@ -265,7 +265,7 @@
     } else { fn(); }
   }
   ready(function () {
-    if (document.querySelector(".donate-card")) return;
+    if (document.querySelector(".donate-card") || document.querySelector(".donate-box")) return;
     var badge = document.createElement("div");
     badge.setAttribute("dir", "ltr");
     badge.style.cssText = "background:#fff;border-radius:10px;padding:12px;margin-bottom:16px;font-family:Arial,Helvetica,sans-serif;font-size:30px;font-weight:bold;font-style:italic;line-height:1.2";
@@ -278,16 +278,16 @@
     var card = document.createElement("section");
     card.className = "donate-card";
     card.setAttribute("aria-label", "التبرع لدعم الموقع");
-    card.style.cssText = "max-width:560px;margin:28px auto;padding:20px 16px;background:#0b2e21;" +
-      "border:2px solid #c9a227;border-radius:16px;text-align:center;color:#fff";
+    card.style.cssText = "max-width:560px;margin:28px auto;padding:22px 18px;background:#ffffff;" +
+      "border:1px solid #e5e7eb;border-radius:18px;text-align:center;color:#111827;box-shadow:0 10px 30px rgba(0,0,0,.12)";
     badge.appendChild(pay);
-    badge.appendChild(pal);
+    badge.innerHTML = '<span style="display:inline-flex;align-items:center;justify-content:center;min-width:78px;height:38px;padding:0 10px;border:1px solid #e5e7eb;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f8fafc);box-shadow:0 2px 8px rgba(15,23,42,.08);font-size:13px;font-weight:800;font-style:italic;color:#003087">PayPal</span><span style="display:inline-flex;align-items:center;justify-content:center;min-width:78px;height:38px;padding:0 10px;border:1px solid #e5e7eb;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f8fafc);box-shadow:0 2px 8px rgba(15,23,42,.08);font-size:13px;font-weight:800;font-style:italic;letter-spacing:.04em;color:#1a1f71">VISA</span><span style="display:inline-flex;align-items:center;justify-content:center;min-width:78px;height:38px;padding:0 10px;border:1px solid #e5e7eb;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f8fafc);box-shadow:0 2px 8px rgba(15,23,42,.08);font-size:13px;font-weight:700;color:#111827"><span style="color:#eb001b;font-size:15px">●</span><span style="color:#f79e1b;font-size:15px;margin-left:-6px;margin-right:4px">●</span>Mastercard</span><span style="display:inline-flex;align-items:center;justify-content:center;min-width:78px;height:38px;padding:0 10px;border:1px solid #e5e7eb;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f8fafc);box-shadow:0 2px 8px rgba(15,23,42,.08);font-size:13px;font-weight:800;letter-spacing:.03em;color:#2e77bc">AMEX</span>'; badge.style.cssText = "display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 16px;background:transparent;padding:0";
     card.appendChild(badge);
     var topDonate = document.querySelector(".top-donate");
     var btn = document.createElement("a");
-    btn.href = "https://www.paypal.com/qrcodes/p2pqrc/7GTLYNE5NG4WJ";
+    btn.href = "https://www.paypal.com/ncp/payment/845Z82U52QG8J";
     btn.textContent = "تبرع";
-      btn.style.cssText = "display:block;width:100%;padding:13px;border:none;border-radius:10px;background:#c9a227;color:#0b2e21;font-size:18px;font-weight:bold;text-decoration:none;box-sizing:border-box";
+      btn.style.cssText = "display:block;width:100%;box-sizing:border-box;padding:14px 18px;border:none;border-radius:999px;background:linear-gradient(180deg,#f6c453,#d4a017);color:#111827;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 6px 16px rgba(212,160,23,.35)"; //:#c9a227;color:#0b2e21;font-size:18px;font-weight:bold;text-decoration:none;box-sizing:border-box";
     card.appendChild(btn);
     var footer = document.querySelector("footer");
     if (footer && footer.parentNode) {
