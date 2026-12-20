@@ -13,7 +13,7 @@ const myId = invite.slice(invite.indexOf('function myId'), invite.indexOf('funct
 assert.ok(myId.indexOf('var byName') > -1 && myId.indexOf('var byName') < myId.indexOf("sessionGet('sahatiInviteMemberId')"), 'byName must beat session id');
 assert.ok(myId.indexOf('var byName') < myId.indexOf("localStorage.getItem('sahatiMemberId')"), 'byName must beat stored id');
 assert.ok(!invite.includes("localStorage.setItem('sahatiMemberId', id)"), 'invite link must not persist identity');
-assert.ok(invite.includes('var fromId = idForName(msg.from) || msg.fromId'), 'canonical sender id missing');
+assert.ok(invite.includes('var fromId = idForName(msg.fromId) || idForName(msg.from) || msg.fromId'), 'canonical sender id missing');
 assert.ok(!invite.includes('presence[fromId] = Date.now()'), 'stale ack/accept must not revive presence');
 assert.ok(invite.includes('Date.now() - msg.ts < 90000'), 'presence freshness window missing');
 assert.ok(invite.includes('if (document.hidden) return;'), 'hidden page must not ping presence');
@@ -23,8 +23,8 @@ assert.ok(invite.includes("presenceFresh(def.id) ? '1' : '.55'"), 'offline membe
 assert.ok(invite.includes('panel.dataset.forId'), 'panel must rebuild on identity change');
 assert.ok(invite.includes('|| idForName(g.label))'), 'invite auto-admit for known member missing');
 assert.ok(live.includes('window.SahatiPresence.idForName(g.label)'), 'stage auto-admit for known member missing');
-assert.ok(sahati.includes('live.js?v=20261220j'), 'live.js cache version');
-assert.ok(sahati.includes('live-invite.js?v=20261220l'), 'live-invite.js cache version');
+assert.ok(sahati.includes('live.js?v=20261220k'), 'live.js cache version');
+assert.ok(sahati.includes('live-invite.js?v=20261220m'), 'live-invite.js cache version');
 assert(!invite.includes('كل الأعضاء') && !invite.includes('دعوة إلى الساحة'), 'picker must be photos only, no text rows');
 assert(invite.includes('live-presence-dot') && invite.includes('#22c55e') && invite.includes('#5b6b60'), 'presence dot green online dim offline');
 assert(invite.includes('width:40px;height:40px;border-radius:50%') && invite.includes('font-size:10px'), 'small photo, tiny name');
