@@ -1,5 +1,5 @@
 /* بطاقات الدعوة في ساحتي: لكل عضو 10 بطاقات، ولمحمد بلا حد.
-   تُرسل البطاقة بالبريد أو بنسخ رابط الدعوة.
+   تُرسل البطاقة بالبريد أو بنسخ رابط الدعوة أو بمشاركتها مع صورة الظرف.
    هذا القسم ظاهر دائماً في ساحتي ولا يُخفى خلف لوحة أو زر. */
 (function () {
   'use strict';
@@ -24,14 +24,18 @@
   }
   var code = makeCode();
   var consumed = false;
+  function siteFile(file) {
+    return location.origin + location.pathname.replace(/[^/]*$/, file);
+  }
+  function envelopeUrl() { return siteFile('invitation-envelope.png'); }
   function inviteLink() {
-    var base = location.origin + location.pathname.replace(/[^/]*$/, 'arena.html');
-    return base + '?invite=' + encodeURIComponent(code) +
+    return siteFile('invite.html') + '?invite=' + encodeURIComponent(code) +
       '&from=' + encodeURIComponent(name || 'عضو');
   }
   function inviteText() {
     return 'دعوة للانضمام إلى ساحة الحوار في موقع الإحصاء القرآني وأصول الكلمات.\n' +
       'رابط الدعوة: ' + inviteLink() + '\nرمز الدعوة: ' + code +
+      '\nصورة ظرف الدعوة: ' + envelopeUrl() +
       (name ? '\nالدعوة من: ' + name : '');
   }
   var section = document.createElement('section');
@@ -40,8 +44,13 @@
   section.setAttribute('aria-label', 'بطاقات الدعوة');
   section.innerHTML =
     '<h2>🎟️ بطاقات الدعوة</h2>' +
+    '<figure style="margin:10px auto;text-align:center">' +
+    '<img class="invite-cards-envelope" src="invitation-envelope.png" ' +
+    'alt="ظرف دعوة خاصة إلى ساحة الحوار" width="1080" height="1350" loading="lazy" ' +
+    'style="display:block;margin:auto;width:100%;max-width:320px;height:auto;border-radius:16px">' +
+    '<figcaption>ظرف بطاقة الدعوة، ويظهر أيضاً في معاينة الرابط عند المشاركة.</figcaption></figure>' +
     '<p class="invite-cards-count"></p>' +
-    '<p>أرسل بطاقة دعوة إلى من تثق به، بالبريد الإلكتروني أو بنسخ رابط الدعوة ومشاركته.</p>' +
+    '<p>أرسل بطاقة دعوة إلى من تثق به، بالبريد الإلكتروني أو بنسخ رابط الدعوة أو بمشاركة البطاقة مع صورة الظرف.</p>' +
     '<label style="display:block;margin:8px 0">بريد المدعو الإلكتروني (اختياري)' +
     '<input type="email" class="invite-cards-email" dir="ltr" placeholder="name@example.com" ' +
     'style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px"></label>' +
@@ -49,7 +58,8 @@
     '<input type="text" class="invite-cards-link" dir="ltr" readonly ' +
     'style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px"></label>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
-    '<button type="button" class="btn primary invite-cards-mail">📧 إرسال بالبريد</button>' +
+    '<button type="button" class="btn primary invite-cards-share">📤 مشاركة البطاقة والظرف</button>' +
+    '<button type="button" class="btn invite-cards-mail">📧 إرسال بالبريد</button>' +
     '<button type="button" class="btn invite-cards-copy">🔗 نسخ رابط الدعوة</button>' +
     '<button type="button" class="btn invite-cards-new">بطاقة جديدة</button>' +
     '</div>' +
@@ -58,6 +68,7 @@
   var linkEl = section.querySelector('.invite-cards-link');
   var emailEl = section.querySelector('.invite-cards-email');
   var statusEl = section.querySelector('.invite-cards-status');
+  var shareBtn = section.querySelector('.invite-cards-share');
   var mailBtn = section.querySelector('.invite-cards-mail');
   var copyBtn = section.querySelector('.invite-cards-copy');
   var newBtn = section.querySelector('.invite-cards-new');
@@ -71,6 +82,7 @@
       countEl.textContent = 'لكل عضو معتمد ' + QUOTA + ' بطاقات دعوة، ولمحمد فادي الحفار بطاقات بلا حد. سجّل دخولك كعضو لإرسال بطاقتك.';
     }
     var canSend = isMember && (isMohammed || consumed || left() > 0);
+    shareBtn.disabled = !canSend;
     mailBtn.disabled = !canSend;
     copyBtn.disabled = !canSend;
     newBtn.disabled = !isMember || (!isMohammed && left() <= 0);
@@ -85,6 +97,44 @@
     consumed = true;
     return true;
   }
+  function sentStatus(verb) {
+    statusEl.textContent = verb + ' بطاقة الدعوة ' + code + ' مع صورة الظرف، والمتبقي لك ' +
+      (isMohammed ? 'بلا حد ∞' : left() + ' من ' + QUOTA) + '.';
+  }
+  function copyInvite() {
+    var text = inviteText();
+    function done() { sentStatus('نُسخ رابط'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { window.prompt('انسخ رابط الدعوة:', text); done(); });
+    } else {
+      window.prompt('انسخ رابط الدعوة:', text);
+      done();
+    }
+  }
+  shareBtn.addEventListener('click', function () {
+    if (!consume()) return;
+    render();
+    var data = { title: 'دعوة خاصة | ساحة الحوار', text: inviteText(), url: inviteLink() };
+    function sharePlain() {
+      if (navigator.share) {
+        navigator.share(data).then(function () { sentStatus('شُوركت'); }, function () {});
+      } else {
+        copyInvite();
+      }
+    }
+    if (navigator.share && window.fetch && window.File) {
+      fetch(envelopeUrl()).then(function (r) { return r.blob(); }).then(function (blob) {
+        var file = new File([blob], 'invitation-envelope.png', { type: 'image/png' });
+        var withFile = { title: data.title, text: data.text, url: data.url, files: [file] };
+        if (navigator.canShare && navigator.canShare(withFile)) {
+          return navigator.share(withFile).then(function () { sentStatus('شُوركت'); });
+        }
+        sharePlain();
+      }).catch(sharePlain);
+    } else {
+      sharePlain();
+    }
+  });
   mailBtn.addEventListener('click', function () {
     if (!consume()) return;
     render();
@@ -92,29 +142,18 @@
     location.href = 'mailto:' + encodeURIComponent(to) +
       '?subject=' + encodeURIComponent('دعوة للانضمام إلى ساحة الحوار') +
       '&body=' + encodeURIComponent(inviteText());
-    statusEl.textContent = 'فُتح بريدك لإرسال بطاقة الدعوة ' + code + '، والمتبقي لك ' +
-      (isMohammed ? 'بلا حد ∞' : left() + ' من ' + QUOTA) + '.';
+    sentStatus('فُتح بريدك لإرسال');
   });
   copyBtn.addEventListener('click', function () {
     if (!consume()) return;
     render();
-    var text = inviteText();
-    function done() {
-      statusEl.textContent = 'نُسخ رابط الدعوة ' + code + '، فالصقه أين تشاء. المتبقي لك ' +
-        (isMohammed ? 'بلا حد ∞' : left() + ' من ' + QUOTA) + '.';
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, function () { window.prompt('انسخ رابط الدعوة:', text); done(); });
-    } else {
-      window.prompt('انسخ رابط الدعوة:', text);
-      done();
-    }
+    copyInvite();
   });
   newBtn.addEventListener('click', function () {
     if (!isMohammed && left() <= 0) { render(); return; }
     code = makeCode();
     consumed = false;
-    statusEl.textContent = 'أُنشئت بطاقة دعوة جديدة، فأرسلها بالبريد أو انسخ رابطها.';
+    statusEl.textContent = 'أُنشئت بطاقة دعوة جديدة بظرفها، فشاركها أو أرسلها بالبريد أو انسخ رابطها.';
     render();
   });
   function host() {
