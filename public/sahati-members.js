@@ -54,7 +54,7 @@
     leaves.forEach(function (leaf) {
       var card = cardFor(leaf, leaves);
       if (card && cards.indexOf(card) === -1) {
-        var canon = canonMember(leaf.textContent); leaf.textContent = canon; card.setAttribute('data-sahati-member-name', canon); if (SLUGS[canon]) card.setAttribute('data-member-id', SLUGS[canon]); var existing = null; cards.forEach(function (c) { if (c.getAttribute('data-sahati-member-name') === canon) existing = c; }); if (existing && cardHasPhoto(card) && !cardHasPhoto(existing)) { existing.style.setProperty('display', 'none', 'important'); card.style.removeProperty('display'); cards[cards.indexOf(existing)] = card; } else if (existing) { card.style.setProperty('display', 'none', 'important'); } else cards.push(card);
+        var canon = canonMember(leaf.textContent); leaf.textContent=canon==='محمد فادي الحفار'?'محمد':(canon.indexOf('إيهاب')===0?'إيهاب':canon); card.setAttribute('data-sahati-member-name', canon); if (SLUGS[canon]) card.setAttribute('data-member-id', SLUGS[canon]); var existing = null; cards.forEach(function (c) { if (c.getAttribute('data-sahati-member-name') === canon) existing = c; }); if (existing && cardHasPhoto(card) && !cardHasPhoto(existing)) { existing.style.setProperty('display', 'none', 'important'); card.style.removeProperty('display'); cards[cards.indexOf(existing)] = card; } else if (existing) { card.style.setProperty('display', 'none', 'important'); } else cards.push(card);
         /* الإضافة تتم بعد فحص التكرار أعلاه */
       }
     });
