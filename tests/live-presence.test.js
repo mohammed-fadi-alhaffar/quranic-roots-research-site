@@ -23,6 +23,12 @@ assert.ok(invite.includes("presenceFresh(def.id) ? '1' : '.55'"), 'offline membe
 assert.ok(invite.includes('panel.dataset.forId'), 'panel must rebuild on identity change');
 assert.ok(invite.includes('|| idForName(g.label))'), 'invite auto-admit for known member missing');
 assert.ok(live.includes('window.SahatiPresence.idForName(g.label)'), 'stage auto-admit for known member missing');
-assert.ok(sahati.includes('live.js?v=20261220c'), 'live.js cache version');
-assert.ok(sahati.includes('live-invite.js?v=20261220c'), 'live-invite.js cache version');
-assert.ok(invite.includes('كل الأعضاء الستة بمن فيهم أنت'), 'panel must show all six members'); assert.ok(invite.includes('return id === myId() ||'), 'self presence must be online'); assert.ok(invite.includes('calc(100dvh - 5.5rem)'), 'panel must fit hosting view without clipping rows'); assert.ok(invite.includes('p.scrollTop = 0'), 'panel must open at first member'); console.log('live-presence ok');
+assert.ok(sahati.includes('live.js?v=20261220f'), 'live.js cache version');
+assert.ok(sahati.includes('live-invite.js?v=20261220f'), 'live-invite.js cache version');
+assert(!invite.includes('كل الأعضاء') && !invite.includes('دعوة إلى الساحة'), 'picker must be photos only, no text rows');
+assert(invite.includes('live-presence-dot') && invite.includes('#22c55e') && invite.includes('#5b6b60'), 'presence dot green online dim offline');
+assert(invite.includes('width:40px;height:40px;border-radius:50%') && invite.includes('font-size:10px'), 'small photo, tiny name');
+assert(invite.includes('members-feed.json') && invite.includes('photoById[def.id]'), 'member photos from feed');
+assert(invite.includes('live-empty-seat') && invite.includes('onSeatTap'), 'empty + seats clickable');
+assert(invite.includes('if(isHost()){openPanel();return;}'), 'host seat tap opens invite picker');
+assert(invite.includes("window.startLive('guest')"), 'guest seat tap requests stage');

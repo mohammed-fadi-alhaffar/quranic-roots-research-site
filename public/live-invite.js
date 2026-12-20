@@ -149,10 +149,12 @@ function startMeter() {
 function setStatus(key, text) { var id = defFor(key) ? key : idForName(key); if (statusEl[id]) statusEl[id].textContent = text; }
 function presenceFresh(id) { return id === myId() || !!(presence[id] && Date.now() - presence[id] < 90000); }
 /* شبكة الأعضاء تقرأ نفس قناة حضور Firebase التي تقرأها لوحة الدعوات: لا حالة ثابتة. */  function onlineIds() { return [HOST_ID].concat(DEFS.map(function (d) { return d.id; })).filter(function (id) { return id === myId() || presenceFresh(id); }); }  function isOnline(nameOrId) { var id = (defFor(nameOrId) || nameOrId === HOST_ID) ? nameOrId : idForName(nameOrId); return !!id && (id === myId() || presenceFresh(id)); }  function cardMemberId(card) { var id = card.getAttribute('data-member-id') || ''; if (/^[a-z0-9-]+$/i.test(id)) return id; var name = card.getAttribute('data-sahati-member-name') || ((card.querySelector('b,strong') || {}).textContent || ''); return idForName(name); }  function makeCardClickable(card, id) { if (card.dataset.presenceClickable) return; card.dataset.presenceClickable = '1'; card.style.cursor = 'pointer'; card.setAttribute('role', 'link'); card.setAttribute('tabindex', '0'); card.setAttribute('title', 'فتح صفحة ' + labelFor(id)); var go = function () { location.href = 'member.html?member=' + encodeURIComponent(id); }; card.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a,button')) return; go(); }); card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }  function refreshGridPresence() { var seenCard = {}, me = myId(); Array.prototype.slice.call(document.querySelectorAll('.member-chip,[data-sahati-member-name]')).forEach(function (card) { var id = cardMemberId(card); if (!id) return; if (seenCard[id]) { var keep = seenCard[id]; if (!keep.querySelector('img') && card.querySelector('img')) { keep.remove(); seenCard[id] = card; } else { card.remove(); return; } } else seenCard[id] = card; card.setAttribute('data-member-id', id); var online = id === me || presenceFresh(id); var dot = null; Array.prototype.slice.call(card.querySelectorAll('span,small,div,p')).forEach(function (el) { if (el.children.length) return; var t = el.textContent.trim(); if (el.classList.contains('sahati-presence-dot') || /حضوره غير معروف|أنت هنا|متصل الآن|غير متصل/.test(t)) { if (dot) { el.remove(); } else { dot = el; } } }); if (dot) { dot.classList.add('sahati-presence-dot'); dot.style.cssText += ';display:block;text-align:center;margin:.15rem auto 0'; } if (!dot) { dot = document.createElement('small'); card.appendChild(dot); } dot.classList.add('sahati-presence-dot'); var text = id === me ? '🟢 أنت هنا الآن' : (online ? '🟢 متصل الآن' : '⚪ غير متصل الآن'); if (dot.textContent !== text) dot.textContent = text; card.setAttribute('data-presence', online ? 'online' : 'offline'); makeCardClickable(card, id); }); }  function emitPresence() { try { window.dispatchEvent(new CustomEvent('sahati-presence', { detail: { online: onlineIds(), me: myId() } })); } catch (e) {} }  function refreshDots() {
-  DEFS.forEach(function (def) { /* كل الأعضاء الستة بمن فيهم أنت */ /* كل الأعضاء الستة يظهرون دائماً: المتصل أخضر وغير المتصل باهت */
-    if (dotEl[def.id]) dotEl[def.id].parentNode.parentNode.style.opacity = presenceFresh(def.id) ? '1' : '.55'; if (dotEl[def.id]) dotEl[def.id].textContent = presenceFresh(def.id) ? '🟢 متصل الآن' : '⚪ لم يظهر حضوره بعد — يجب أن يفتح ساحتي الآن ويبقى فيها';
-  });
-refreshGridPresence(); emitPresence(); } function invite(nameOrId) {
+    DEFS.forEach(function (def) { var dot=dotEl[def.id]; if(!dot) return; var on=presenceFresh(def.id);
+      dot.style.background=on?'#22c55e':'#5b6b60'; dot.style.boxShadow=on?'0 0 6px #22c55e':'none';
+      if(dot.parentNode){dot.parentNode.style.opacity=presenceFresh(def.id) ? '1' : '.55';dot.parentNode.title=def.label+(on?' — متصل':' — غير متصل');} });
+    refreshGridPresence(); emitPresence();
+  }
+function invite(nameOrId) {
   var id = defFor(nameOrId) ? nameOrId : idForName(nameOrId);
   var def = defFor(id);
   if (!def) { toast('عضو غير معروف لقناة الدعوات: ' + nameOrId); return; }
@@ -171,34 +173,50 @@ refreshGridPresence(); emitPresence(); } function invite(nameOrId) {
     setStatus(id, '🔴 فشل إرسال الدعوة — انتظر المؤشر الأخضر ثم حاول مجدداً.');
   });
 }
-function buildPanel() {
-  if (panel && panel.dataset.forId === myId()) return panel; if (panel) { panel.remove(); panel = null; dotEl = {}; statusEl = {}; }
-  panel = el('div', 'position:fixed;bottom:.75rem;inset-inline-end:1rem;z-index:99998;background:rgba(255,255,255,.97);color:#123;padding:1rem;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.35);width:min(92vw,380px);max-width:380px;text-align:center;max-height:calc(100dvh - 5.5rem);overflow:auto');
-  panel.id = 'live-invite-panel'; panel.dataset.forId = myId();
-  panel.appendChild(el('h3', 'margin:.2rem 0', '📩 دعوة الأعضاء إلى البث'));
-  panel.appendChild(el('div', 'font-size:.8rem;color:#475569;font-weight:700;margin-bottom:.25rem', 'الحضور يظهر فقط إذا فتح العضو «ساحتي» وبقيت الصفحة مفتوحة وظهر له «🟢 أنت متصل لاستقبال الدعوات». بعد الإرسال انتظر «✅ الدعوة وصلت»؛ إن بقيت «⚠️ بانتظار» فالدعوة لم تصل جهازه بعد.'));
-  DEFS.forEach(function (def) { /* كل الأعضاء الستة بمن فيهم أنت */ /* كل الأعضاء الستة يظهرون دائماً: المتصل أخضر وغير المتصل باهت */
-    var row = el('div', 'display:flex;align-items:center;gap:.5rem;justify-content:space-between;border-top:1px solid #e5e7eb;padding:.35rem 0;text-align:start');
-    var info = el('div', 'flex:1');
-    info.appendChild(el('div', 'font-weight:900', def.label + (def.id === 'ehab' ? ' (إيهاب عيسى / ايهاب عيسى أيضاً — نفس العضو)' : '')));
-    var dot = el('div', 'font-size:.88rem;color:#475569;font-weight:700', '⚪ لم يظهر حضوره بعد — يجب أن يفتح ساحتي الآن ويبقى فيها');
-    dotEl[def.id] = dot; info.appendChild(dot);
-    var st = el('div', 'font-size:.9rem;font-weight:800;min-height:0', accepted[def.id] ? '✅ قبل الدعوة — يدخل الآن بجانبك' : '');
-    statusEl[def.id] = st; info.appendChild(st);
-    row.appendChild(info);
-    row.appendChild(def.id === myId() ? btn('أنت', '#64748b', function () {}) : btn('دعوة', '#1b8a3c', function () { invite(def.id); }));
-    panel.appendChild(row);
-  });
-  panel.appendChild(btn('إغلاق', '#64748b', function () { panel.style.setProperty('display', 'none', 'important'); }));
-  document.body.appendChild(panel);
-  return panel;
-}
+  var photoById={},photosLoaded=false;
+  function loadPhotos(){ if(photosLoaded||!window.fetch) return; photosLoaded=true;
+    fetch('members-feed.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){
+      (j.members||[]).forEach(function(m){var id=m.slug;if(m.photo)photoById[id]=m.photo;});
+      if(panel){var old=panel,was=old.style.display;panel=null;old.remove();buildPanel();panel.style.display=was;refreshDots();}
+    }).catch(function(){}); }
+function buildPanel(){ if(panel) return panel; panel=document.createElement('div'); panel.id='live-invite-panel';panel.dataset.forId=myId()||'';
+    panel.setAttribute('role','dialog'); panel.setAttribute('aria-label','دعوة عضو');
+    panel.style.cssText='position:fixed;inset-inline-end:.6rem;bottom:.6rem;z-index:99999;width:min(320px,calc(100vw - 1.2rem));overflow:hidden;background:rgba(8,30,20,.96);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:4px 10px 6px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:inherit;direction:rtl;display:none';
+    var list=document.createElement('div'); list.style.cssText='display:flex;gap:2px;align-items:flex-start;justify-content:space-between;flex-wrap:nowrap';
+    DEFS.filter(function(d){return d.id!==HOST_ID;}).forEach(function(def){
+      var btn=document.createElement('button'); btn.type='button'; btn.dataset.forId=def.id; btn.setAttribute('aria-label','دعوة '+def.label); btn.title=def.label;
+      btn.style.cssText='position:relative;flex:0 0 auto;width:48px;min-width:48px;padding:2px 0 0;margin:0;background:none;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit';
+      var dot=document.createElement('span'); dot.className='live-presence-dot'; dot.style.cssText='width:8px;height:8px;border-radius:50%;background:#5b6b60;flex:0 0 auto'; dotEl[def.id]=dot; btn.appendChild(dot);
+      if(photoById[def.id]){var img=document.createElement('img');img.src=photoById[def.id];img.alt='';img.style.cssText='width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;border:2px solid rgba(255,255,255,.35)';btn.appendChild(img);}
+      else{var av=document.createElement('span');av.textContent=def.label.charAt(0);av.style.cssText='width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#14532d,#22c55e);font-size:17px;font-weight:700;border:2px solid rgba(255,255,255,.35);box-sizing:border-box';btn.appendChild(av);}
+      var nm=document.createElement('span');nm.textContent=def.label;nm.style.cssText='font-size:10px;line-height:1.15;max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';btn.appendChild(nm);
+      var st=document.createElement('span');st.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';statusEl[def.id]=st;btn.appendChild(st);
+      btn.onclick=function(){invite(def);}; list.appendChild(btn); });
+    panel.appendChild(list);
+    var close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','إغلاق');
+    close.style.cssText='position:absolute;top:0;inset-inline-start:2px;background:none;border:0;color:#fff;font-size:15px;line-height:1;cursor:pointer;padding:2px 4px;opacity:.8';
+    close.onclick=function(){panel.style.display='none';};panel.appendChild(close);document.body.appendChild(panel);loadPhotos();refreshDots();return panel;
+  }
 function openPanel() {
-  var p = buildPanel(); p.scrollTop = 0; try { replayMissed(); } catch (e) {} var hostEl = document.fullscreenElement || document.getElementById('live-room') || document.body; if (!p.isConnected || p.parentNode !== hostEl) hostEl.appendChild(p); p.style.setProperty('display', 'block', 'important'); p.style.setProperty('visibility', 'visible', 'important'); p.style.setProperty('opacity', '1', 'important'); p.style.setProperty('pointer-events', 'auto', 'important'); p.style.zIndex = '2147483647';
+  var p = buildPanel(); p.scrollTop = 0; p.scrollLeft = 0; try { replayMissed(); } catch (e) {} var hostEl = document.fullscreenElement || document.getElementById('live-room') || document.body; if (!p.isConnected || p.parentNode !== hostEl) hostEl.appendChild(p); p.style.setProperty('display', 'block', 'important'); p.style.setProperty('visibility', 'visible', 'important'); p.style.setProperty('opacity', '1', 'important'); p.style.setProperty('pointer-events', 'auto', 'important'); p.style.zIndex = '2147483647';
    
   refreshDots();
   publishQuiet({ t: 'ping', from: myDisplayName() || HOST, fromId: myId() || HOST_ID });
 }
+  function onSeatTap(){ if(isHost()){openPanel();return;}
+    if(document.getElementById('live-push-frame')){toast('أنت على المسرح');return;} if(window.startLive)window.startLive('guest'); }
+  function ensureSeats(){ var stage=document.getElementById('live-stage'),grid=document.getElementById('live-grid'); if(!stage||!grid)return;
+    var layer=document.getElementById('live-seat-layer');
+    if(!layer){ layer=document.createElement('div');layer.id='live-seat-layer';
+      layer.style.cssText='position:absolute;inset:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);pointer-events:none';
+      for(var i=0;i<9;i++){var cell=document.createElement('div');cell.style.cssText='display:flex;align-items:center;justify-content:center';
+        if(i>0){var b=document.createElement('button');b.type='button';b.className='live-empty-seat';b.dataset.slot=String(i);
+          b.setAttribute('aria-label',isHost()?'دعوة عضو إلى مقعد فارغ':'طلب الصعود إلى المسرح');
+          b.style.cssText='width:min(72px,72%);aspect-ratio:1/1;border-radius:50%;background:transparent;border:0;cursor:pointer;pointer-events:auto;padding:0';
+          b.onclick=function(ev){ev.stopPropagation();onSeatTap();};cell.appendChild(b);} layer.appendChild(cell);}
+      stage.appendChild(layer); }
+    layer.style.display=getComputedStyle(grid).display==='none'?'none':'grid'; }
+  setInterval(ensureSeats,700);
 function addHostButtons(container, after) {
   if (!container || container.querySelector('.live-invite-btn')) return;
   var b = btn('📩', '#b45309', openPanel); b.className = 'live-invite-btn'; b.type = 'button'; b.style.touchAction = 'manipulation'; b.style.pointerEvents = 'auto'; b.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); openPanel(); }); b.addEventListener('touchstart', function (e) { e.stopPropagation(); openPanel(); }, { passive: true }); b.title = 'دعوة الأعضاء'; b.setAttribute('aria-label', 'دعوة الأعضاء'); b.style.padding = '.45rem .6rem'; b.style.fontSize = '.85rem'; b.style.margin = '0';
