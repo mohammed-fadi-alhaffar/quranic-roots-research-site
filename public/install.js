@@ -611,3 +611,20 @@ function move(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',move);else move();
 setTimeout(move,800);
 })();
+
+/* بند قائمة: مسلسل الأطفال بدء التكوين */
+(function () {
+  function addSeriesMenuItem() {
+    var nav = document.querySelector('.nav-links');
+    if (!nav || nav.querySelector('a[href="bada-al-takwin.html"]')) return;
+    var a = document.createElement('a');
+    a.href = 'bada-al-takwin.html';
+    a.textContent = 'مسلسل الأطفال بدء التكوين';
+    if (/bada-al-takwin\.html$/.test(location.pathname)) a.className = 'active';
+    var v = nav.querySelector('a[href="videos.html"]');
+    if (v && v.nextSibling) nav.insertBefore(a, v.nextSibling);
+    else nav.appendChild(a);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addSeriesMenuItem);
+  else addSeriesMenuItem();
+})();
