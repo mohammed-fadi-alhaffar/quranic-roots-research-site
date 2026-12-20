@@ -278,7 +278,7 @@
     Object.keys(list || {}).forEach(function (slot) {
       var g = list[slot] || {};
       if (g.streamID === HOST_STREAM || g.label === HOST) {
-        hostOnStage = true;
+        hostOnStage = true; } else if (role === 'host' && g.label && window.SahatiPresence && window.SahatiPresence.idForName(g.label)) { if (!admitted[slot]) admitGuest(slot); /* عضو معروف مثل فوزان ملص يُقبل فوراً حتى يراه المضيف ويسمعه */ } if ((g.streamID === HOST_STREAM || g.label === HOST) && !admitted[slot]) admitGuest(slot); if (false) {
         if (!admitted[slot]) admitGuest(slot);
       }
     });
