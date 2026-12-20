@@ -23,6 +23,6 @@ assert.ok(invite.includes("presenceFresh(def.id) ? '1' : '.55'"), 'offline membe
 assert.ok(invite.includes('panel.dataset.forId'), 'panel must rebuild on identity change');
 assert.ok(invite.includes('|| idForName(g.label))'), 'invite auto-admit for known member missing');
 assert.ok(live.includes('window.SahatiPresence.idForName(g.label)'), 'stage auto-admit for known member missing');
-assert.ok(sahati.includes('live.js?v=20261220a'), 'live.js cache version');
-assert.ok(sahati.includes('live-invite.js?v=20261220a'), 'live-invite.js cache version');
+assert.ok(sahati.includes('live.js?v=20261220b'), 'live.js cache version');
+assert.ok(sahati.includes('live-invite.js?v=20261220b'), 'live-invite.js cache version');
 console.log('live-presence ok');
