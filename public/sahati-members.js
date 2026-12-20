@@ -147,7 +147,7 @@
     } else {
       var initial = document.createElement('div');
       initial.textContent = member.initials || member.name.charAt(0);
-      initial.style.cssText = 'width:72px;height:72px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:#14532d;color:#f5d67b;font-size:1.8rem;font-weight:700';
+      initial.style.cssText = 'width:40px;height:40px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:#14532d;color:#f5d67b;font-size:1.8rem;font-weight:700';
       card.appendChild(initial);
     }
     var name = document.createElement('div');
@@ -155,7 +155,7 @@
     name.style.cssText = 'font-weight:800;margin-top:.5rem';
     card.appendChild(name);
     var role = document.createElement('div');
-    role.textContent = member.role || 'عضو معتمد';
+    role.textContent = member.role || 'عضو معتمد'; role.style.display = 'none';
     card.appendChild(role);
     var presence = document.createElement('div');
     presence.className = 'sahati-presence-dot'; presence.textContent = window.SahatiPresence && window.SahatiPresence.isOnline(member.slug || member.name) ? '🟢 متصل الآن' : '⚪ غير متصل الآن';
