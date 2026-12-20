@@ -52,7 +52,7 @@
 (function () {
   'use strict';
   var app = document.getElementById('app');
-  var slug = new URLSearchParams(location.search).get('member') || '';
+  var slug=(new URLSearchParams(location.search).get('member')||'').trim().toLowerCase();var ALIAS={ihab:'ehab',ehab:'ehab','إيهاب':'ehab',mohammed:'mohammed-fadi-alhaffar',mohammad:'mohammed-fadi-alhaffar','محمد':'mohammed-fadi-alhaffar','محمد فادي':'mohammed-fadi-alhaffar','محمد فادي الحفار':'mohammed-fadi-alhaffar'};function canon(v){v=String(v||'').trim().toLowerCase();return ALIAS[v]||v;}slug=canon(slug);
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function safeUrl(u){if(!u)return'';u=String(u).trim();if(/^https:\/\//i.test(u))return u;if(/^[a-z0-9_\-.\/]+(\?[a-z0-9_\-=&%]+)?(#[a-z0-9_\-]+)?$/i.test(u))return u;return'';}
   function timeOf(v){var t=Date.parse(v||'');return isNaN(t)?0:t;}
@@ -72,7 +72,7 @@
         var seen={};posts.forEach(function(p){var s=p.memberSlug||p.slug||'';if(s&&!seen[s]){seen[s]=1;members.push({slug:s,name:p.name||p.author||'عضو',photo:p.authorPhoto||p.photo||''});}});
       }
       var member=null;
-      members.forEach(function(m){if(m.slug===slug)member=m;});
+      members.forEach(function(m){if(canon(m.slug)===slug)member=m;});
       if(!slug||!member){
         document.title='ساحات الأعضاء — منشورات الأعضاء | المنهج الكوني القرآني';
         app.innerHTML='<div class="member-head"><div><h1>ساحات الأعضاء</h1><p class="role">اختر عضواً لعرض منشوراته المعتمدة.</p></div></div>'+
@@ -80,7 +80,7 @@
           '<div class="members">'+members.map(function(m){var ph=safeUrl(m.photo);return '<a class="member-link" href="member.html?member='+encodeURIComponent(m.slug)+'">'+(ph?'<img src="'+esc(ph)+'" alt="'+esc(m.name)+'">':'')+'<span>'+esc(m.name)+(m.role?' — '+esc(m.role):'')+'</span></a>';}).join('')+'</div>';
         return;
       }
-      var mine=posts.filter(function(p){return (p.memberSlug||p.slug)===slug;})
+      var mine=posts.filter(function(p){return canon(p.memberSlug||p.slug||p.author||p.name)===slug;})
         .sort(function(a,b){return (timeOf(b.at)-timeOf(a.at))||(timeOf(b.updatedAt)-timeOf(a.updatedAt));});
       document.title='ساحة '+member.name+' — منشورات الأعضاء | المنهج الكوني القرآني';
       var photo=safeUrl(member.photo); if(!photo){try{var ownName=(localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'').trim(); var ownId=localStorage.getItem('sahatiMemberId')||''; if(ownId===slug||ownName===member.name) photo=localStorage.getItem('sahatiPhoto')||'';}catch(e){}}
