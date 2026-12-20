@@ -43,7 +43,7 @@ function idForName(name) {
       if (normName(DEFS[i].aliases[j]) === n) return DEFS[i].id;
     }
   }
-  if (n.indexOf('ايهاب') === 0 || n.indexOf('ehab') === 0 || n.indexOf('ihab') === 0) return 'ehab'; if (n.indexOf('فوزان') === 0 || n.indexOf('فوران') === 0 || n.indexOf('fawzan') === 0) return 'fawzan'; if (n.indexOf('اندماج') === 0 || n.indexOf('fusion') === 0) return 'fusion'; if (n.indexOf('لين') === 0 || n.indexOf('lain') === 0) return 'lain'; if (n.indexOf('محمد فادي') === 0 || n.indexOf('mohammed') === 0 || n.indexOf('mohammad') === 0) return HOST_ID;
+  if (n.indexOf('ايهاب') === 0 || n.indexOf('ehab') === 0 || n.indexOf('ihab') === 0) return 'ehab'; if (n.indexOf('فوزان') === 0 || n.indexOf('فوران') === 0 || n.indexOf('fawzan') === 0) return 'fawzan'; if (n.indexOf('اندماج') === 0 || n.indexOf('fusion') === 0 || n.indexOf('يزيد') === 0 || n.indexOf('yazeed') === 0 || n.indexOf('yazid') === 0) return 'fusion'; if (n.indexOf('لين') === 0 || n.indexOf('lain') === 0) return 'lain'; if (n.indexOf('محمد فادي') === 0 || n.indexOf('mohammed') === 0 || n.indexOf('mohammad') === 0) return HOST_ID;
   var compact = n.replace(/\s+/g, ''); if (n.indexOf('ابو مهند') === 0 || n.indexOf('بو مهند') === 0 || compact.indexOf('ابومهند') === 0 || compact.indexOf('abumohannad') === 0 || compact.indexOf('abumuhannad') === 0 || compact.indexOf('abumohanad') === 0 || n === 'مهند' || n === 'mohannad' || n === 'muhannad') return 'abu-mohannad'; if (n.indexOf('الحفار') > -1) return HOST_ID;
   return '';
 }
