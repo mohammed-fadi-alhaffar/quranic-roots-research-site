@@ -26,7 +26,7 @@ function init(){
   btn.innerHTML=(photo?'<img alt="" src="'+photo.replace(/"/g,'')+'">':'<span class="sahati-menu-face">👤</span>')+'<span>صفحتي'+(name?'<small>'+name.replace(/</g,'&lt;')+'</small>':'')+'</span><span class="chev">▾</span>';
  }
  renderBtn();setInterval(renderBtn,3000);
- function show(id,push){[root,sahatiRoot].forEach(function(r){if(r)Array.prototype.forEach.call(r.children,function(ch){ch.classList.add('sahati-view-hidden');});});var wn=wrap;while(wn&&wn!==root){wn.classList.remove('sahati-view-hidden');wn=wn.parentElement;}
+ var current='profile';function show(id,push,quiet){current=id;[root,sahatiRoot].forEach(function(r){if(r)Array.prototype.forEach.call(r.children,function(ch){ch.classList.add('sahati-view-hidden');});});var wn=wrap;while(wn&&wn!==root){wn.classList.remove('sahati-view-hidden');wn=wn.parentElement;}
   var liveRoom=$('live-room');var liveActive=!!(liveRoom&&liveRoom.querySelector('iframe'));
   VIEWS.forEach(function(v){
    var on=v.id===id||(liveActive&&v.id==='live');
@@ -35,7 +35,7 @@ function init(){
   Array.prototype.forEach.call(menu.children,function(b){b.classList.toggle('active',b.getAttribute('data-view')===id);});
   menu.classList.remove('open');btn.setAttribute('aria-expanded','false');
   if(push!==false){try{history.replaceState(null,'','#view-'+id);}catch(e){}}
-  wrap.scrollIntoView({block:'start'});
+  if(!quiet)wrap.scrollIntoView({block:'start'});
  }
  VIEWS.forEach(function(v){
   var b=document.createElement('button');b.type='button';b.setAttribute('data-view',v.id);b.setAttribute('role','menuitem');
@@ -53,7 +53,7 @@ function init(){
  window.SahatiMenu={show:show};
  var start=(location.hash||'').replace('#view-','');
  var valid=VIEWS.some(function(v){return v.id===start;});
- show(valid?start:'profile',false);
+ show(valid?start:'profile',false);setInterval(function(){if(!menu.classList.contains('open'))show(current,false,true);},1000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
