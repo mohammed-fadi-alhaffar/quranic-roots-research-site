@@ -26,7 +26,7 @@ function init(){
   btn.innerHTML=(photo?'<img alt="" src="'+photo.replace(/"/g,'')+'">':'<span class="sahati-menu-face">👤</span>')+'<span>صفحتي'+(name?'<small>'+name.replace(/</g,'&lt;')+'</small>':'')+'</span><span class="chev">▾</span>';
  }
  renderBtn();setInterval(renderBtn,3000);
- function show(id,push){Array.prototype.forEach.call(root.children,function(ch){ch.classList.add('sahati-view-hidden');});var wn=wrap;while(wn&&wn!==root){wn.classList.remove('sahati-view-hidden');wn=wn.parentElement;}
+ function show(id,push){[root,sahatiRoot].forEach(function(r){if(r)Array.prototype.forEach.call(r.children,function(ch){ch.classList.add('sahati-view-hidden');});});var wn=wrap;while(wn&&wn!==root){wn.classList.remove('sahati-view-hidden');wn=wn.parentElement;}
   var liveRoom=$('live-room');var liveActive=!!(liveRoom&&liveRoom.querySelector('iframe'));
   VIEWS.forEach(function(v){
    var on=v.id===id||(liveActive&&v.id==='live');
