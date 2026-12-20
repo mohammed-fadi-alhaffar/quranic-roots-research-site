@@ -45,8 +45,7 @@
       "initials": "ف",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "عضو نشط",
-      "bio": "عضو في ساحة الموقع."
+      "role": "عضو نشط", "bio": "عضو في ساحة الموقع." }, { "slug": "deniz", "name": "Deniz", "initials": "D", "photo": "", "photoStatus": "awaiting-approved-photo", "role": "عضو معتمد", "page": "member.html?member=deniz", "inviteCards": 0, "bio": "عضو معتمد في ساحة الموقع."
     }
   ],
   "photoModeration": {
