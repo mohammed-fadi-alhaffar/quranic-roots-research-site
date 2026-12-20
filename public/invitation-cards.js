@@ -1,6 +1,6 @@
 /* بطاقات الدعوة في ساحتي: لكل عضو 10 بطاقات، ولمحمد بلا حد.
-   نص المشاركة سطر قصير ورابط دعوة واحد فقط، والظرف يظهر من og:image.
-   هذا القسم ظاهر دائماً في ساحتي ولا يُخفى خلف لوحة أو زر. */
+   نص المشاركة سطر قصير ورابط دعوة واحد قصير فقط، والظرف من og:image.
+   لا رمز في النص ولا رابط ظرف ولا رابط arena ثانٍ في أي مسار نسخ أو مشاركة. */
 (function () {
   'use strict';
   var QUOTA = 10;
@@ -20,7 +20,7 @@
     var s = '';
     var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     for (var i = 0; i < 8; i++) s += chars[Math.floor(Math.random() * chars.length)];
-    return 'INV-' + s;
+    return s;
   }
   var code = makeCode();
   var consumed = false;
@@ -29,8 +29,7 @@
   }
   function envelopeUrl() { return siteFile('invitation-envelope.png'); }
   function inviteLink() {
-    return siteFile('invite.html') + '?invite=' + encodeURIComponent(code) +
-      '&from=' + encodeURIComponent(name || 'عضو');
+    return siteFile('invite.html') + '?invite=' + encodeURIComponent(code);
   }
   function inviteText() {
     return '🎟️ دعوة خاصة إلى ساحة الحوار\n' + inviteLink();
@@ -111,7 +110,7 @@
   shareBtn.addEventListener('click', function () {
     if (!consume()) return;
     render();
-    var data = { title: 'دعوة خاصة | ساحة الحوار', text: '🎟️ دعوة خاصة إلى ساحة الحوار', url: inviteLink() };
+    var data = { title: 'دعوة خاصة | ساحة الحوار', text: inviteText() };
     function sharePlain() {
       if (navigator.share) {
         navigator.share(data).then(function () { sentStatus('شُوركت'); }, function () {});
@@ -153,10 +152,20 @@
     statusEl.textContent = 'أُنشئت بطاقة دعوة جديدة بظرفها، فشاركها أو أرسلها بالبريد أو انسخ رابطها.';
     render();
   });
+  function removeOldCards() {
+    document.querySelectorAll('section').forEach(function (s) {
+      if (s === section) return;
+      var h = s.querySelector('h2');
+      if (h && h.textContent.indexOf('بطاقات دعوة') !== -1) s.remove();
+    });
+    var oldLink = document.getElementById('invite-share-link');
+    if (oldLink) oldLink.remove();
+  }
   function host() {
     return document.querySelector('.sahati') || document.querySelector('main') || document.body;
   }
   function ensureVisible() {
+    removeOldCards();
     var h = host();
     if (!h) return;
     if (section.parentNode !== h) {
