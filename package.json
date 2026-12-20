@@ -3,7 +3,7 @@
   "name": "quranic-roots-research-site",
   "private": true,
   "scripts": {
-    "build": "node scripts/generate-seo.mjs",
+    "build": "node scripts/generate-seo.mjs && python3 -m pip install --quiet pillow && python3 -c \"from PIL import Image; Image.open('public/images/media-generation-original-cute-cartoon-boy-ange-0-548e4a03-501b-4139-a78b-b697b82c2647.webp').convert('RGB').crop((0,0,1152,768)).resize((1200,800)).save('public/images/angel-og.jpg',quality=90)\"",
     "db:apply": "wrangler d1 execute quranic-roots-db --file=db/schema.sql",
     "deploy": "wrangler pages deploy public",
     "dev": "wrangler pages dev public",
