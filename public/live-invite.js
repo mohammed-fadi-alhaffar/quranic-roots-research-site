@@ -215,7 +215,7 @@ function openPanel() {
           b.style.cssText='width:min(72px,72%);aspect-ratio:1/1;border-radius:50%;background:transparent;border:0;cursor:pointer;pointer-events:auto;padding:0';
           b.onclick=function(ev){ev.stopPropagation();onSeatTap();};cell.appendChild(b);} layer.appendChild(cell);}
       stage.appendChild(layer); }
-    layer.style.display=getComputedStyle(grid).display==='none'?'none':'grid'; }
+    layer.style.display='grid';layer.style.zIndex='9999';layer.style.pointerEvents='none';layer.querySelectorAll('button').forEach(function(b){b.style.pointerEvents='auto';}); }
   setInterval(ensureSeats,700);
 function addHostButtons(container, after) {
   if (!container || container.querySelector('.live-invite-btn')) return;
