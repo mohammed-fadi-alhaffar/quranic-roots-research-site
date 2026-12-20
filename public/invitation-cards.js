@@ -1,5 +1,5 @@
 /* بطاقات الدعوة في ساحتي: لكل عضو 10 بطاقات، ولمحمد بلا حد.
-   تُرسل البطاقة بالبريد أو بنسخ رابط الدعوة أو بمشاركتها مع صورة الظرف.
+   نص المشاركة سطر قصير ورابط دعوة واحد فقط، والظرف يظهر من og:image.
    هذا القسم ظاهر دائماً في ساحتي ولا يُخفى خلف لوحة أو زر. */
 (function () {
   'use strict';
@@ -33,10 +33,7 @@
       '&from=' + encodeURIComponent(name || 'عضو');
   }
   function inviteText() {
-    return 'دعوة للانضمام إلى ساحة الحوار في موقع الإحصاء القرآني وأصول الكلمات.\n' +
-      'رابط الدعوة: ' + inviteLink() + '\nرمز الدعوة: ' + code +
-      '\nصورة ظرف الدعوة: ' + envelopeUrl() +
-      (name ? '\nالدعوة من: ' + name : '');
+    return '🎟️ دعوة خاصة إلى ساحة الحوار\n' + inviteLink();
   }
   var section = document.createElement('section');
   section.id = 'invitation-cards';
@@ -98,7 +95,7 @@
     return true;
   }
   function sentStatus(verb) {
-    statusEl.textContent = verb + ' بطاقة الدعوة ' + code + ' مع صورة الظرف، والمتبقي لك ' +
+    statusEl.textContent = verb + ' بطاقة الدعوة، والمتبقي لك ' +
       (isMohammed ? 'بلا حد ∞' : left() + ' من ' + QUOTA) + '.';
   }
   function copyInvite() {
@@ -114,7 +111,7 @@
   shareBtn.addEventListener('click', function () {
     if (!consume()) return;
     render();
-    var data = { title: 'دعوة خاصة | ساحة الحوار', text: inviteText(), url: inviteLink() };
+    var data = { title: 'دعوة خاصة | ساحة الحوار', text: '🎟️ دعوة خاصة إلى ساحة الحوار', url: inviteLink() };
     function sharePlain() {
       if (navigator.share) {
         navigator.share(data).then(function () { sentStatus('شُوركت'); }, function () {});
@@ -125,7 +122,7 @@
     if (navigator.share && window.fetch && window.File) {
       fetch(envelopeUrl()).then(function (r) { return r.blob(); }).then(function (blob) {
         var file = new File([blob], 'invitation-envelope.png', { type: 'image/png' });
-        var withFile = { title: data.title, text: data.text, url: data.url, files: [file] };
+        var withFile = { title: data.title, text: inviteText(), files: [file] };
         if (navigator.canShare && navigator.canShare(withFile)) {
           return navigator.share(withFile).then(function () { sentStatus('شُوركت'); });
         }
@@ -140,7 +137,7 @@
     render();
     var to = (emailEl.value || '').trim();
     location.href = 'mailto:' + encodeURIComponent(to) +
-      '?subject=' + encodeURIComponent('دعوة للانضمام إلى ساحة الحوار') +
+      '?subject=' + encodeURIComponent('دعوة خاصة إلى ساحة الحوار') +
       '&body=' + encodeURIComponent(inviteText());
     sentStatus('فُتح بريدك لإرسال');
   });
