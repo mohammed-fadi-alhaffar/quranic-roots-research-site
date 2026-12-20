@@ -20,7 +20,7 @@
     document.head.appendChild(style);
   }
 
-  function simplifyPresence() {
+  function shortenNames() { var map = {'محمد فادي الحفار':'محمد','إيهاب عمر':'إيهاب','إيهاب عيسى':'إيهاب','ايهاب عيسى':'إيهاب'}; document.querySelectorAll('[data-sahati-member-name] *, .member-chip b').forEach(function(el){ var t = el.textContent.trim(); if (el.children.length === 0 && map[t]) el.textContent = map[t]; }); document.querySelectorAll('.sahati-presence-dot').forEach(function(el){ el.textContent = el.textContent.indexOf('🟢') !== -1 ? '🟢' : '⚪'; el.style.fontSize = '.65rem'; el.style.lineHeight = '1'; }); } function simplifyPresence() { shortenNames();
     document.querySelectorAll('p,div').forEach(function (el) {
       if (el.children.length === 0 && el.textContent.indexOf('خادم حضور') !== -1) {
         el.textContent = 'حضور الأعضاء يظهر هنا مباشرة من نفس قناة Firebase في لوحة الدعوات: 🟢 متصل الآن، ⚪ غير متصل الآن. اضغط بطاقة أي عضو لفتح صفحته.';
