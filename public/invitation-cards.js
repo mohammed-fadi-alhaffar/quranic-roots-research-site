@@ -196,7 +196,7 @@
       else h.appendChild(section);
     }
     section.classList.add('open');
-    section.style.setProperty('display', 'block', 'important');
+    section.style.setProperty('display', document.body.getAttribute('data-sahati-view') === 'invites' ? 'block' : 'none', 'important');
     section.style.setProperty('visibility', 'visible', 'important');
     section.style.setProperty('opacity', '1', 'important');
     section.removeAttribute('hidden');
