@@ -1,5 +1,5 @@
 /* بطاقات الدعوة في ساحتي للمؤهلين فقط: محمد بلا حد، ويزيد/Fusion 10،
-   وإيهاب 10، وأبو مهند 10. لا تظهر لأي شخص آخر، بمن فيهم فوزان وDeniz.
+   وإيهاب 10، وأبو مهند 10، وDeniz 10، ولين 10، ونوف 10. لا تظهر لأي شخص آخر، بمن فيهم فوزان.
    نص المشاركة سطر قصير ورابط دعوة واحد قصير فقط، والظرف من og:image. */
 (function () {
   'use strict';
@@ -25,17 +25,17 @@
   var who = norm(rawName);
   var memberParam = norm(params.get('member') || '');
   var person = '';
-  if (/فوزان|fawzan|deniz/.test(who) || memberParam === 'fawzan' || memberParam === 'deniz') person = '';
+  if (/فوزان|fawzan/.test(who) || memberParam === 'fawzan') person = '';
   else if (memberParam === 'mohammed' || /محمد|الحفار|mohammed|mohammad/.test(who)) person = 'mohammed';
   else if (memberParam === 'yazid' || memberParam === 'fusion' || /يزيد|fusion|yazid|yazeed/.test(who)) person = 'yazid';
   else if (memberParam === 'ihab' || memberParam === 'ehab' || /ايهاب|ihab|ehab/.test(who)) person = 'ihab';
   else if (memberParam === 'abu-muhannad' || memberParam === 'abu-mohannad' || /ابو مهند|abu muhannad|abu mohannad|muhannad|mohannad/.test(who)) person = 'abu';
-  if (!person) {
+  if (!person && (memberParam === 'leen' || memberParam === 'lain' || /لين|leen|lain/.test(who))) person = 'leen'; if (!person && (memberParam === 'deniz' || /deniz|دينيز/.test(who))) person = 'deniz'; if (!person && (memberParam === 'nouf' || /نوف|nouf|nof/.test(who))) person = 'nouf'; if (!person) {
     removeOldCards();
     setInterval(removeOldCards, 900);
     return;
   }
-  var names = { mohammed: 'محمد فادي الحفار', yazid: 'يزيد', ihab: 'إيهاب', abu: 'أبو مهند' };
+  var names = { mohammed: 'محمد فادي الحفار', yazid: 'يزيد', ihab: 'إيهاب', abu: 'أبو مهند', leen: 'لين', deniz: 'Deniz', nouf: 'نوف' };
   var name = names[person];
   var isMohammed = person === 'mohammed';
   var isMember = true;
@@ -58,7 +58,7 @@
     return siteFile('invite.html') + '?invite=' + encodeURIComponent(code) + '&code=' + encodeURIComponent(code) + '&from=' + encodeURIComponent(person) + '&inviter=' + encodeURIComponent(name);
   }
   function inviteText() {
-    return '🎟️ دعوة خاصة إلى ساحة الحوار\n' + inviteLink();
+    return 'رسالة خاصة لك فقط، لا تنشرها علنًا: دعوة خاصة إلى ساحة الحوار\n' + inviteLink();
   }
   var section = document.createElement('section');
   section.id = 'invitation-cards';
@@ -70,9 +70,9 @@
     '<img class="invite-cards-envelope" src="invitation-envelope.png" ' +
     'alt="ظرف دعوة خاصة إلى ساحة الحوار" width="1080" height="1350" loading="lazy" ' +
     'style="display:block;margin:auto;width:100%;max-width:320px;height:auto;border-radius:16px">' +
-    '<figcaption>ظرف بطاقة الدعوة، ويظهر أيضاً في معاينة الرابط عند المشاركة.</figcaption></figure>' +
+    '<figcaption>ظرف بطاقة الدعوة، ويظهر أيضاً في معاينة الرابط عند إرسالها كرسالة خاصة.</figcaption></figure>' +
     '<p class="invite-cards-count"></p>' +
-    '<p>أرسل بطاقة دعوة إلى من تثق به، بالبريد الإلكتروني أو بنسخ رابط الدعوة أو بمشاركة البطاقة مع صورة الظرف.</p>' +
+    '<p>أرسل بطاقة دعوة إلى من تثق به، بالبريد الإلكتروني أو بنسخ رابط الدعوة أو بإرسالها كرسالة خاصة إلى شخص واحد، ولا تنشرها في منشور عام، مع صورة الظرف.</p>' +
     '<label style="display:block;margin:8px 0">بريد المدعو الإلكتروني (اختياري)' +
     '<input type="email" class="invite-cards-email" dir="ltr" placeholder="name@example.com" ' +
     'style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px"></label>' +
@@ -80,7 +80,7 @@
     '<input type="text" class="invite-cards-link" dir="ltr" readonly ' +
     'style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px"></label>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
-    '<button type="button" class="btn primary invite-cards-share">📤 مشاركة البطاقة والظرف</button>' +
+    '<button type="button" class="btn primary invite-cards-share">📤 إرسال البطاقة كرسالة خاصة</button>' +
     '<button type="button" class="btn invite-cards-mail">📧 إرسال بالبريد</button>' +
     '<button type="button" class="btn invite-cards-copy">🔗 نسخ رابط الدعوة</button>' +
     '<button type="button" class="btn invite-cards-new">بطاقة جديدة</button>' +
@@ -136,8 +136,8 @@
     render();
     var data = { title: 'دعوة خاصة | ساحة الحوار', text: inviteText() };
     function sharePlain() {
-      if (navigator.share) {
-        navigator.share(data).then(function () { sentStatus('شُوركت'); }, function () {});
+      if (window.open) {
+        window.open('https://wa.me/?text=' + encodeURIComponent(data.text), '_blank'); sentStatus('فُتحت رسالة خاصة لإرسال');
       } else {
         copyInvite();
       }
@@ -147,7 +147,7 @@
         var file = new File([blob], 'invitation-envelope.png', { type: 'image/png' });
         var withFile = { title: data.title, text: inviteText(), files: [file] };
         if (navigator.canShare && navigator.canShare(withFile)) {
-          return navigator.share(withFile).then(function () { sentStatus('شُوركت'); });
+          sharePlain(); return;
         }
         sharePlain();
       }).catch(sharePlain);
