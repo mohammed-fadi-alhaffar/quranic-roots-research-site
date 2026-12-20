@@ -142,7 +142,7 @@
         copyInvite();
       }
     }
-    if (navigator.share && window.fetch && window.File) {
+    if (false && window.fetch && window.File) {
       fetch(envelopeUrl()).then(function (r) { return r.blob(); }).then(function (blob) {
         var file = new File([blob], 'invitation-envelope.png', { type: 'image/png' });
         var withFile = { title: data.title, text: inviteText(), files: [file] };
