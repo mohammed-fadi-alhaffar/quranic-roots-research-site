@@ -28,7 +28,7 @@
     });
   }
 
-  function nameLeaves() {
+  function simplifyPresence() { shortenNames(); } function nameLeaves() {
     return Array.prototype.slice.call(document.querySelectorAll('div,span,p,strong,b,a,button'))
       .filter(function (el) {
         var t = el.textContent.trim(); return NAMES.indexOf(t) !== -1 && !Array.prototype.slice.call(el.querySelectorAll('*')).some(function (c) { return c.textContent.trim() === t; });
