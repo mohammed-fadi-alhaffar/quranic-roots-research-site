@@ -35,11 +35,11 @@
 </main>
 <script>
 var q=new URLSearchParams(location.search);
-var invite=q.get('invite')||'';
+var invite=q.get('invite')||q.get('code')||'';var inviter=q.get('inviter')||'';
 var from=q.get('from')||'';
-if(from)document.getElementById('from').textContent='الدعوة من: '+from;
+if(inviter||from)document.getElementById('from').textContent='الدعوة من: '+(inviter||from);
 if(invite)document.getElementById('code').textContent='رمز الدعوة: '+invite;
-document.getElementById('enter').href='arena.html'+(location.search||'');
+var p=new URLSearchParams();if(invite){p.set('invite',invite);p.set('code',invite);}if(from)p.set('from',from);if(inviter)p.set('inviter',inviter);document.getElementById('enter').href='arena.html'+(p.toString()?'?'+p.toString():'');
 </script>
 </body>
 </html>
