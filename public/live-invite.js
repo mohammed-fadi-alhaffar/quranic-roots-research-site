@@ -236,7 +236,7 @@ function answerInvite(msg, yes) {
   if (yes) {
     try { localStorage.setItem('arenaName', myDisplayName()); if (myId()) localStorage.setItem('sahatiMemberId', myId()); } catch (e) {}
     toast('✅ قبلت الدعوة — تدخل الآن بجانب فادي، اسمح بالكاميرا والميكروفون');
-    if (window.startLive) window.startLive('guest', msg.mode || 'visual');
+    if (window.startLive) window.startLive('guest', msg.mode || 'visual', true);
     var room = document.getElementById('live-room');
     if (room) room.scrollIntoView({ behavior: 'smooth' });
   } else toast('رفضت الدعوة');
