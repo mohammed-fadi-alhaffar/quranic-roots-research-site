@@ -1,19 +1,45 @@
-/* بطاقات الدعوة في ساحتي: لكل عضو 10 بطاقات، ولمحمد بلا حد.
-   نص المشاركة سطر قصير ورابط دعوة واحد قصير فقط، والظرف من og:image.
-   لا رمز في النص ولا رابط ظرف ولا رابط arena ثانٍ في أي مسار نسخ أو مشاركة. */
+/* بطاقات الدعوة في ساحتي للمؤهلين فقط: محمد بلا حد، ويزيد/Fusion 10،
+   وإيهاب 10، وأبو مهند 10. لا تظهر لأي شخص آخر، بمن فيهم فوزان.
+   نص المشاركة سطر قصير ورابط دعوة واحد قصير فقط، والظرف من og:image. */
 (function () {
   'use strict';
   var QUOTA = 10;
   function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function setLs(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function norm(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u064B-\u0652]/g, '')
+      .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+  }
+  function removeOldCards() {
+    document.querySelectorAll('section').forEach(function (s) {
+      if (s.id === 'invitation-cards') return;
+      var h = s.querySelector('h2');
+      if (h && h.textContent.indexOf('بطاقات دعوة') !== -1) s.remove();
+    });
+    var oldLink = document.getElementById('invite-share-link');
+    if (oldLink) oldLink.remove();
+  }
   var params = new URLSearchParams(location.search);
-  var name = ls('sahatiName') || ls('arenaName') || ls('ownName') || '';
-  var isMohammed = params.get('member') === 'mohammed' ||
-    /محمد|الحفار|mohammed|mohammad/i.test(name);
-  var isMember = isMohammed || !!name || ls('sahatiMember') === '1' || ls('arenaMember') === '1';
-  if (isMohammed) name = 'محمد فادي الحفار';
-  if (!name && isMember) name = 'عضو معتمد';
-  var usedKey = 'inviteCardsUsed:' + (name || 'guest');
+  var rawName = ls('sahatiName') || ls('arenaName') || ls('ownName') || '';
+  var who = norm(rawName);
+  var memberParam = norm(params.get('member') || '');
+  var person = '';
+  if (/فوزان|fawzan/.test(who) || memberParam === 'fawzan') person = '';
+  else if (memberParam === 'mohammed' || /محمد|الحفار|mohammed|mohammad/.test(who)) person = 'mohammed';
+  else if (memberParam === 'yazid' || memberParam === 'fusion' || /يزيد|fusion|yazid|yazeed/.test(who)) person = 'yazid';
+  else if (memberParam === 'ihab' || memberParam === 'ehab' || /ايهاب|ihab|ehab/.test(who)) person = 'ihab';
+  else if (memberParam === 'abu-muhannad' || memberParam === 'abu-mohannad' || /ابو مهند|abu muhannad|abu mohannad|muhannad|mohannad/.test(who)) person = 'abu';
+  if (!person) {
+    removeOldCards();
+    setInterval(removeOldCards, 900);
+    return;
+  }
+  var names = { mohammed: 'محمد فادي الحفار', yazid: 'يزيد', ihab: 'إيهاب', abu: 'أبو مهند' };
+  var name = names[person];
+  var isMohammed = person === 'mohammed';
+  var isMember = true;
+  var usedKey = 'inviteCardsUsed:' + person;
   function used() { return Math.max(0, parseInt(ls(usedKey), 10) || 0); }
   function left() { return isMohammed ? Infinity : Math.max(0, QUOTA - used()); }
   function makeCode() {
@@ -72,17 +98,15 @@
     linkEl.value = inviteLink();
     if (isMohammed) {
       countEl.textContent = 'حصتك يا محمد فادي الحفار: بطاقات دعوة بلا حد ∞، فأرسل ما تشاء بالبريد أو بالرابط.';
-    } else if (isMember) {
-      countEl.textContent = 'حصتك: ' + QUOTA + ' بطاقات دعوة، والمتبقي لك الآن ' + left() + ' من ' + QUOTA + '.';
     } else {
-      countEl.textContent = 'لكل عضو معتمد ' + QUOTA + ' بطاقات دعوة، ولمحمد فادي الحفار بطاقات بلا حد. سجّل دخولك كعضو لإرسال بطاقتك.';
+      countEl.textContent = 'حصتك يا ' + name + ': ' + QUOTA + ' بطاقات دعوة، والمتبقي لك الآن ' + left() + ' من ' + QUOTA + '.';
     }
     var canSend = isMember && (isMohammed || consumed || left() > 0);
     shareBtn.disabled = !canSend;
     mailBtn.disabled = !canSend;
     copyBtn.disabled = !canSend;
     newBtn.disabled = !isMember || (!isMohammed && left() <= 0);
-    if (isMember && !isMohammed && left() <= 0 && consumed) {
+    if (!isMohammed && left() <= 0 && consumed) {
       statusEl.textContent = 'لقد استعملت بطاقات الدعوة العشر كلها، فلا بطاقات متبقية الآن.';
     }
   }
@@ -152,15 +176,6 @@
     statusEl.textContent = 'أُنشئت بطاقة دعوة جديدة بظرفها، فشاركها أو أرسلها بالبريد أو انسخ رابطها.';
     render();
   });
-  function removeOldCards() {
-    document.querySelectorAll('section').forEach(function (s) {
-      if (s === section) return;
-      var h = s.querySelector('h2');
-      if (h && h.textContent.indexOf('بطاقات دعوة') !== -1) s.remove();
-    });
-    var oldLink = document.getElementById('invite-share-link');
-    if (oldLink) oldLink.remove();
-  }
   function host() {
     return document.querySelector('.sahati') || document.querySelector('main') || document.body;
   }
