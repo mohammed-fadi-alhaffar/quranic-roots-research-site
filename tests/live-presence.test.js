@@ -6,7 +6,7 @@ const sahati = fs.readFileSync('public/sahati.html', 'utf8');
 ['lain', 'ehab', 'abu-mohannad', 'fawzan', 'fusion', 'deniz', 'nouf'].forEach((id) => {
 assert.ok(invite.includes("id: '" + id + "'"), 'missing member ' + id);
 });
-assert.ok(invite.includes('فوزان ملص'), 'Fawzan full name missing');
+assert.ok(invite.includes("label: 'فوزان'"), 'Fawzan full name missing');
 assert.ok(invite.includes("n.indexOf('فوزان') === 0"), 'Fawzan prefix match missing');
 assert.ok(invite.includes("n.indexOf('اندماج') === 0"), 'Fusion prefix match missing');
 const myId = invite.slice(invite.indexOf('function myId'), invite.indexOf('function isHost'));
@@ -24,7 +24,7 @@ assert.ok(invite.includes('panel.dataset.forId'), 'panel must rebuild on identit
 assert.ok(invite.includes('|| idForName(g.label))'), 'invite auto-admit for known member missing');
 assert.ok(live.includes('window.SahatiPresence.idForName(g.label)'), 'stage auto-admit for known member missing');
 assert.ok(sahati.includes('live.js?v=20261220i'), 'live.js cache version');
-assert.ok(sahati.includes('live-invite.js?v=20261220k'), 'live-invite.js cache version');
+assert.ok(sahati.includes('live-invite.js?v=20261220l'), 'live-invite.js cache version');
 assert(!invite.includes('كل الأعضاء') && !invite.includes('دعوة إلى الساحة'), 'picker must be photos only, no text rows');
 assert(invite.includes('live-presence-dot') && invite.includes('#22c55e') && invite.includes('#5b6b60'), 'presence dot green online dim offline');
 assert(invite.includes('width:40px;height:40px;border-radius:50%') && invite.includes('font-size:10px'), 'small photo, tiny name');
