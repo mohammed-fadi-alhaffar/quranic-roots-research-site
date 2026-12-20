@@ -179,7 +179,7 @@
       var text = input.value.trim();
       if (!text) return;
       input.value = '';
-      post(chatFrame(), { sendChat: text });
+      [directorFrame, pushFrame, sceneFrame].forEach(function (f) { if (f) post(f, { sendChat: text }); });
       addChat(myName() || (role === 'host' ? HOST : 'أنا'), text);
     });
     input.addEventListener('keydown', function (e) {
@@ -199,7 +199,7 @@
     line.appendChild(who);
     line.appendChild(document.createTextNode(String(text)));
     chatLogEl.appendChild(line);
-    chatLogEl.scrollTop = chatLogEl.scrollHeight;
+    chatLogEl.style.cssText = 'position:fixed;left:12px;bottom:76px;width:min(72vw,360px);max-height:32vh;overflow:auto;background:rgba(6,40,28,.88);color:#fff;border:1px solid #d4af37;border-radius:12px;padding:.5rem .7rem;z-index:10001;display:block'; chatLogEl.scrollTop = chatLogEl.scrollHeight;
   }
 
   function updateFacingButtons() {
@@ -293,7 +293,7 @@
   window.addEventListener('message', function (e) {
     if (!e.data || typeof e.data !== 'object') return;
     if (e.data.guestList) onGuestList(e.data.guestList);
-    var chat = e.data.chat || e.data.sendChat;
+    var chat = e.data.chat || e.data.sendChat || e.data.chatMessage || (e.data.action === 'chat' ? (e.data.value || e.data.message || e.data.text) : null) || ((e.data.message || e.data.text) && (e.data.label || e.data.name || e.data.from) ? (e.data.message || e.data.text) : null);
     if (typeof chat === 'string' && chat) addChat(e.data.label || e.data.name, chat);
     else if (chat && typeof chat === 'object') addChat(chat.label || chat.name, chat.message || chat.text);
   });
