@@ -93,7 +93,7 @@
   function card(p) {
     var video = videoOf(p), img = safeUrl(posterOf(p)), link = safeUrl(p.link) || video || memberPage(p);
     var photo = safeUrl(p.authorPhoto || p.photo), name = p.name || p.author || (isEn ? 'Member' : 'عضو');
-    var title = p.title || p.text || (isEn ? 'Member post' : 'منشور عضو');
+    var title = p.title || p.text || (isEn ? 'Member post' : 'منشور عضو'); var lcId = ((String(p.link || '').match(/#(post-[\w-]+)/) || [])[1]) || p.id || '';
     return '<article class="mc-slide" aria-roledescription="'+(isEn?'Post card':'بطاقة منشور')+'">' +
       '<a class="mc-imglink" href="' + esc(link) + '" aria-label="' + esc(title) + '">' +
         '<span class="mc-ph" aria-hidden="true">🌿</span>' +
@@ -107,7 +107,7 @@
             (photo ? '<img src="' + esc(photo) + '" alt="' + esc(name) + '" loading="lazy">' : '') +
             '<span>' + esc(name) + '</span></a>' +
           (dateAr(p) ? '<span class="mc-date">' + esc(dateAr(p)) + '</span>' : '') +
-          '<a class="mc-read" href="' + esc(link) + '">' + (video ? (isEn ? 'Watch the video ▶' : 'شاهد الفيديو ▶') : (isEn ? 'Read the post →' : 'اقرأ المنشور ←')) + '</a>' +
+          '<a class="mc-read" href="' + esc(link) + '">' + (video ? (isEn ? 'Watch the video ▶' : 'شاهد الفيديو ▶') : (isEn ? 'Read the post →' : 'اقرأ المنشور ←')) + '</a>' + (lcId ? '<div data-like-comment="' + esc(lcId) + '"></div>' : '') +
         '</div>' +
       '</div></article>';
   }
