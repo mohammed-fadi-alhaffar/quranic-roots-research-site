@@ -82,7 +82,7 @@ function toast(text) { var t = el('div', 'position:fixed;bottom:1rem;inset-inlin
 function refreshIndicator() {
   if (!document.body) return;
   if (!connEl || !document.body.contains(connEl)) {
-    connEl = el('div', 'position:static;margin:.5rem auto;width:fit-content;background:#fef3c7;color:#123;border:1px solid #123;border-radius:999px;padding:.28rem .65rem;font-weight:800;font-size:.78rem;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.22);max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none');
+    connEl = el('div', 'position:static;margin:.35rem .6rem 0;width:12px;height:12px;background:#f59e0b;border:1px solid rgba(255,255,255,.65);border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.35);pointer-events:none');
     connEl.id = 'invite-conn-status';
     connEl.setAttribute('role', 'status');
     document.body.insertBefore(connEl, document.body.firstChild);
@@ -90,15 +90,15 @@ function refreshIndicator() {
   var id = myId(), text, bg;
   if (!id) {
     text = '⚠️ اسمك الحالي «' + (myName() || 'غير مسجّل') + '» غير معروف للدعوات — عدّل اسمك إلى اسمك المعتمد';
-    bg = '#fef3c7';
+    bg = '#f59e0b';
   } else if (connOpen) {
     text = '🟢 أنت متصل لاستقبال الدعوات';
-    bg = '#dcfce7';
+    bg = '#22c55e';
   } else {
     text = '⏳ جارٍ الاتصال بالدعوات…';
-    bg = '#fef3c7';
+    bg = '#f59e0b';
   }
-  if (connEl.textContent !== text) connEl.textContent = text;
+  connEl.textContent = ''; connEl.setAttribute('aria-label', text); connEl.title = text;
   connEl.style.background = bg;
 }
 function publishOffline() { var id = myId(); if (id) publishQuiet({ t: 'offline', from: myDisplayName(), fromId: id }); } function pingPresence(force) { if (document.hidden) return; /* صفحة مخفية أو نائمة لا تُبقي صاحبها أخضر */
