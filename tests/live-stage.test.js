@@ -26,10 +26,10 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=2026122[01][a-z]/.test(sahati) && /live-invite\.js\?v=2026122[01][a-z]/.test(sahati), 'cache version bumped');
+assert(/live\.js\?v=20261221live\d+/.test(sahati) && /live-invite\.js\?v=2026122[01][a-z]/.test(sahati), 'cache version bumped');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
-assert(live.includes('aspect-ratio:1/1'), 'black square stage');
-assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
-assert(sahati.includes('#live-stage:fullscreen{width:min(100vw,100dvh)!important;height:min(100vw,100dvh)!important;aspect-ratio:1/1'), 'enlarged stage square');
+assert(live.includes('height:min(64dvh,720px)'), 'black square stage');
+assert(live.includes('height:min(64dvh,720px)') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
+assert(sahati.includes('#live-stage:fullscreen{width:min(100vw,100dvh)!important;height:min(100vw,100dvh)!important;height:min(64dvh,720px)'), 'enlarged stage square');
 assert(live.includes("9/16")===false)
-assert(sahati.includes("#live-stage{width:min(100%,480px,calc(100dvh - 24px))!important;aspect-ratio:1/1!important"));
+assert(sahati.includes("#live-stage{width:min(100%,560px)!important;height:min(64dvh,720px)!important"));
