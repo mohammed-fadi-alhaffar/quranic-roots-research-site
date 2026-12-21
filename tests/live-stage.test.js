@@ -30,6 +30,6 @@ assert(/live\.js\?v=20261221live\d+/.test(sahati) && /live-invite\.js\?v=2026122
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('height:min(64dvh,720px)'), 'black square stage');
 assert(live.includes('height:min(64dvh,720px)') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
-assert(sahati.includes('#live-stage:fullscreen{width:min(100vw,100dvh)!important;height:min(100vw,100dvh)!important;height:min(64dvh,720px)'), 'enlarged stage square');
+assert(sahati.includes('#live-stage:fullscreen{width:min(100vw,100dvh)!important;height:min(100vw,100dvh)!important}'), 'enlarged stage square');
 assert(live.includes("9/16")===false)
 assert(sahati.includes("#live-stage{width:min(100%,560px)!important;height:min(64dvh,720px)!important"));
