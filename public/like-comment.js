@@ -3,7 +3,7 @@
    (requires RTDB rules allowing read/write on that path).
    Until then it gracefully falls back to localStorage on this device. */
 (function () {
-  'use strict';try{if(!/sahati\.html|admin\.html/.test(location.pathname)&&document.querySelector('.topbar .brand')&&document.querySelector('.topbar .top-actions')){[['header-layout.js?v=9','header-layout'],['calm-music.js?v=13','calm-music']].forEach(function(p){if(document.querySelector('script[src*="'+p[1]+'"]'))return;var s=document.createElement('script');s.src=p[0];s.defer=true;(document.body||document.head).appendChild(s);});}}catch(e){}
+  'use strict';try{if(!/sahati\.html|admin\.html/.test(location.pathname)&&document.querySelector('.topbar .brand')){[['header-layout.js?v=9','header-layout'],['calm-music.js?v=13','calm-music']].forEach(function(p){if(document.querySelector('script[src*="'+p[1]+'"]'))return;var s=document.createElement('script');s.src=p[0];s.defer=true;(document.body||document.head).appendChild(s);});}}catch(e){}
   var DB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/interactions/';
   var uid = localStorage.getItem('manhaj-uid');
   if (!uid) {
