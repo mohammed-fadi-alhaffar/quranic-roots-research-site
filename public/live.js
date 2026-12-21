@@ -322,7 +322,7 @@
       }
       var streamId = pushStreamId;
       addPush(stage, name, streamId, !admittedGuest); /* المدعو المقبول يدخل الغرفة مباشرة؛ queue يخفيه عن المضيف */
-      [4000].forEach(function (ms) { setTimeout(function () { if (role === 'guest' && sceneFrame && document.body.contains(sceneFrame)) }, ms); }); setStatus(admittedGuest ? 'قبلت الدعوة؛ أنت الآن على المسرح مع المضيف.' : 'أنت في قائمة الانتظار؛ سيقبلك المضيف على المسرح. ستظهر صورتك على المسرح عند قبولك.');
+      [4000].forEach(function (ms) { setTimeout(function () { if (role === 'guest' && sceneFrame && document.body.contains(sceneFrame)){} }, ms); }); setStatus(admittedGuest ? 'قبلت الدعوة؛ أنت الآن على المسرح مع المضيف.' : 'أنت في قائمة الانتظار؛ سيقبلك المضيف على المسرح. ستظهر صورتك على المسرح عند قبولك.');
     } else {
       setStatus('أنت تشاهد المسرح.');
     }
