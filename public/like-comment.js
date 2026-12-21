@@ -45,7 +45,7 @@
     return n;
   }
   function mount(host, id) {
-    if (!host || host.querySelector('.lc-wrap')) return;
+    if (!host || ((host.hasAttribute && host.hasAttribute('data-like-comment') && (host.closest('article, .member-post-card') || host)) || host).querySelector('.lc-wrap')) return;
     var wrap = el('div', 'lc-wrap');
     wrap.setAttribute('data-lc-id', id);
     var row = el('div', 'lc-row');
