@@ -109,7 +109,7 @@
     photo.alt = role === 'host' ? (myName() || HOST) : HOST;
     photo.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;' +
       'object-fit:cover;object-position:center;opacity:1;z-index:1';
-    photoEl = photo; stage.appendChild(photo);
+    photoEl = photo; if (!videoOff()) photo.style.display = 'none'; stage.appendChild(photo);
 
     sceneFrame = frame('live-scene-frame', sceneSrc(), 'مسرح البث',
       'position:absolute;inset:0;width:100%;height:100%;display:block;border:0;overflow:hidden;background:transparent;z-index:2');
