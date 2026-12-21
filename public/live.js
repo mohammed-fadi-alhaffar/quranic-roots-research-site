@@ -159,7 +159,7 @@
     box.appendChild(row);(function(){var lab=document.createElement('div');lab.style.cssText='height:26px;text-align:center;color:#fff;font-weight:700;font-size:15px;line-height:26px';row.after(lab);function strip(){row.querySelectorAll('button').forEach(function(b){var t=b.textContent||'';var m=t.match(/^([^\u0600-\u06FF]+)\s*([\u0600-\u06FF].*)$/);if(m){b.dataset.label=m[2].trim();b.textContent=m[1].trim();}});}strip();setInterval(strip,600);row.addEventListener('pointerdown',function(e){var b=e.target.closest('button');if(b&&b.dataset.label)lab.textContent=b.dataset.label;});row.addEventListener('pointerup',function(){setTimeout(function(){lab.textContent='';},700);});row.addEventListener('pointerleave',function(){lab.textContent='';});})();
 
     if (role === 'host') {
-      guestsEl = document.createElement('div');
+      guestsEl = document.createElement('template');
       guestsEl.id = 'live-guests';
       box.appendChild(guestsEl);
     }
