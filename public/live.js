@@ -287,7 +287,7 @@
         ? '🔴 أنت على المسرح الآن. اقبل الضيوف من القائمة أسفل المسرح.'
         : 'جارٍ فتح الكاميرا… إن ظهر طلب إذن فاسمح به.');
     }
-    renderGuests(list);
+    var stageIds = []; Object.keys(list || {}).sort().forEach(function (slot) { var g = list[slot] || {}; if (g.streamID && g.streamID !== HOST_STREAM && g.streamID !== pushStreamId && (admitted[slot] || g.active || g.activated || g.onStage) && stageIds.indexOf(g.streamID) < 0) stageIds.push(g.streamID); }); var stageKey = stageIds.join(','); if (role !== 'guest' && sceneFrame && window.__sahatiStageGuests !== stageKey) { window.__sahatiStageGuests = stageKey; sceneFrame.src = sceneSrc(); } renderGuests(list);
   }
 
   window.addEventListener('message', function (e) {
