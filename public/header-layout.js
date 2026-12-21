@@ -6,7 +6,7 @@
 // icon itself is untouched. Logical properties mirror the layout
 // automatically between RTL (ar/he) and LTR (en/ru/it/de).
 (function () {
-  "use strict";
+  "use strict"; if (window.__headerLayoutDone) return; window.__headerLayoutDone = true;
   var L = "ar";
   try {
     L = new URLSearchParams(location.search).get("lang") ||
