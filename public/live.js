@@ -82,7 +82,7 @@
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
       '&cleanoutput&transparent' + ('&slots=9&rows=3') +      '&cover&portrait&holdercolor=transparent&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +     '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}'));
     /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
-    var firstStream = role === 'guest' ? HOST_STREAM : (pushStreamId || HOST_STREAM); src += '&view=' + firstStream + (role === 'guest' ? (pushStreamId ? ',' + pushStreamId : '') : (window.__sahatiStageGuests ? ',' + window.__sahatiStageGuests : '')) + '&autoplay&playsinline' + (role === 'viewer' ? '' : '&excludeaudio=' + (role === 'guest' ? pushStreamId : firstStream)); /* بلا solo/autoadd: كانا يحصران المشهد ويخفيان/يكتمـان بث المضيف العضو عن الضيف؛ view يجلب المضيف صراحة وscene=0 يعرض المسرح، وexcludeaudio لبث الضيف نفسه فقط */  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
+    var firstStream = role === 'guest' ? HOST_STREAM : (pushStreamId || HOST_STREAM); src += '&view=' + firstStream + (role === 'guest' ? (pushStreamId ? ',' + pushStreamId : '') + (window.__sahatiStageGuests ? ',' + window.__sahatiStageGuests : '') : (window.__sahatiStageGuests ? ',' + window.__sahatiStageGuests : '')) + '&autoplay&playsinline' + (role === 'viewer' ? '' : '&excludeaudio=' + (role === 'guest' ? pushStreamId : firstStream)); /* بلا solo/autoadd: كانا يحصران المشهد ويخفيان/يكتمـان بث المضيف العضو عن الضيف؛ view يجلب المضيف صراحة وscene=0 يعرض المسرح، وexcludeaudio لبث الضيف نفسه فقط */  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
     return src;
   }
   /* بلا queue هنا: وجودها على المخرج والضيف معاً وضع فرز يمنع التفعيل البسيط؛ queue على دفع الضيف وحده. */ function directorSrc() {
@@ -287,7 +287,7 @@
         ? '🔴 أنت على المسرح الآن. اقبل الضيوف من القائمة أسفل المسرح.'
         : 'جارٍ فتح الكاميرا… إن ظهر طلب إذن فاسمح به.');
     }
-    var stageIds = []; Object.keys(list || {}).sort().forEach(function (slot) { var g = list[slot] || {}; if (g.streamID && g.streamID !== HOST_STREAM && g.streamID !== pushStreamId && (admitted[slot] || g.active || g.activated || g.onStage) && stageIds.indexOf(g.streamID) < 0) stageIds.push(g.streamID); }); var stageKey = stageIds.join(','); if (role !== 'guest' && sceneFrame && window.__sahatiStageGuests !== stageKey) { window.__sahatiStageGuests = stageKey; sceneFrame.src = sceneSrc(); } renderGuests(list);
+    var stageIds = []; Object.keys(list || {}).sort().forEach(function (slot) { var g = list[slot] || {}; if (g.streamID && g.streamID !== HOST_STREAM && g.streamID !== pushStreamId && (admitted[slot] || g.active || g.activated || g.onStage) && stageIds.indexOf(g.streamID) < 0) stageIds.push(g.streamID); }); var stageKey = stageIds.join(','); if (sceneFrame && window.__sahatiStageGuests !== stageKey) { window.__sahatiStageGuests = stageKey; sceneFrame.src = sceneSrc(); } renderGuests(list);
   }
 
   window.addEventListener('message', function (e) {
@@ -322,7 +322,7 @@
       }
       var streamId = pushStreamId;
       addPush(stage, name, streamId, !admittedGuest); /* المدعو المقبول يدخل الغرفة مباشرة؛ queue يخفيه عن المضيف */
-      setStatus(admittedGuest ? 'قبلت الدعوة؛ أنت الآن على المسرح مع المضيف.' : 'أنت في قائمة الانتظار؛ سيقبلك المضيف على المسرح. ستظهر صورتك على المسرح عند قبولك.');
+      [4000, 10000, 20000].forEach(function (ms) { setTimeout(function () { if (role === 'guest' && sceneFrame && document.body.contains(sceneFrame)) sceneFrame.src = sceneSrc(); }, ms); }); setStatus(admittedGuest ? 'قبلت الدعوة؛ أنت الآن على المسرح مع المضيف.' : 'أنت في قائمة الانتظار؛ سيقبلك المضيف على المسرح. ستظهر صورتك على المسرح عند قبولك.');
     } else {
       setStatus('أنت تشاهد المسرح.');
     }
