@@ -4,7 +4,7 @@
 var VIEWS=[
  {id:'profile',label:'صفحتي',icon:'👤',els:['profile-head']},
  {id:'members',label:'الأعضاء',icon:'👥',els:['members-area']},
- {id:'live',label:'البث المباشر',icon:'🎙️',els:['sahati-live','live-panel','live-room']},
+ 
  {id:'write',label:'انشر منشوراً',icon:'✍️',els:['composer','write-panel']},
  {id:'posts',label:'منشوراتي',icon:'📝',els:['my-posts']},
  {id:'invites',label:'دعواتي',icon:'✉️',els:['invite-box','invitations','invite-panel','invitation-cards']},
@@ -25,7 +25,7 @@ function init(){
   var photo=ownPhoto(),name=ownName();
   btn.innerHTML=(photo?'<img alt="" src="'+photo.replace(/"/g,'')+'">':'<span class="sahati-menu-face">👤</span>')+'<span>القائمة'+(name?'<small>'+name.replace(/</g,'&lt;')+'</small>':'')+'</span><span class="chev">▾</span>';
  }
- renderBtn();setInterval(renderBtn,3000);
+ renderBtn();
  var current='profile';function show(id,push,quiet){current=id;[root,sahatiRoot].forEach(function(r){if(r)Array.prototype.forEach.call(r.children,function(ch){ch.classList.add('sahati-view-hidden');});});var wn=wrap;while(wn&&wn!==root){wn.classList.remove('sahati-view-hidden');wn=wn.parentElement;}
   var liveRoom=$('live-room');var liveActive=!!(liveRoom&&liveRoom.querySelector('iframe'));VIEWS.forEach(function(v){if(v.id!==id&&!(liveActive&&v.id==='live'))return;v.els.forEach(function(eid){var el=$(eid);if(!el)return;var n=el;while(n&&n!==document.body){var p=n.parentElement;if(p){Array.prototype.forEach.call(p.children,function(sib){if(sib!==n&&sib!==wrap&&!sib.contains(wrap)&&!/^(HEADER|NAV|FOOTER|SCRIPT|STYLE)$/.test(sib.tagName)&&!/banner|toast|presence|connected/i.test((sib.id||'')+' '+(sib.className||'')))sib.classList.add('sahati-view-hidden');});}n=p;}});});
   VIEWS.forEach(function(v){
