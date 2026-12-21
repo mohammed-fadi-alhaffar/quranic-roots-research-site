@@ -3,7 +3,7 @@
 // الأمر الكوني وحروف الحركة والتلوين لا تنتقل إلى لغة أخرى.
 // قرار محمد فادي الحفار 2026-12-12: نبدأ بالإنجليزي والإيطالي للواجهة والشرح.
 (function () {
-  var I18N = {
+  (function(){function lh(){try{if(/sahati\.html|admin\.html/.test(location.pathname))return true;if(!document.querySelector('.topbar .brand'))return false;[['header-layout.js?v=9','header-layout'],['calm-music.js?v=13','calm-music']].forEach(function(p){if(document.querySelector('script[src*="'+p[1]+'"]'))return;var s=document.createElement('script');s.src=p[0];(document.body||document.head).appendChild(s);});return true;}catch(e){return true;}}if(!lh()){var n=0,t=setInterval(function(){if(lh()||++n>20)clearInterval(t);},300);}})(); var I18N = {
     en: {
       title: "The Quranic Formation Methodology (Kun) — Quranic Statistics and Word Origins from Two-Letter Roots | Researcher Mohammed Fadi Al-Haffar",
       brand_person: "Mohammed Fadi Al-Haffar",
