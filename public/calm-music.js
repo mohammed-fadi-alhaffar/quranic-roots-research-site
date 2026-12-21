@@ -39,8 +39,8 @@
     box.id = "calm-music-player";
     box.style.cssText =
       "position:fixed;inset-inline-end:12px;bottom:12px;z-index:9999;pointer-events:none;opacity:1;transition:opacity .6s ease;" +
-      "width:220px;background:rgba(10,20,15,.92);border:1px solid " +
-      "rgba(201,162,39,.6);border-radius:12px;padding:6px;overflow:hidden;" +
+      "width:208px;height:99px;background:rgba(10,20,15,.92);border:1px solid " +
+      "rgba(201,162,39,.6);border-radius:12px;padding:0;border:2px solid #0b6b3a;outline:2px solid #d4af37;box-sizing:border-box;overflow:hidden;" +
       "box-shadow:0 8px 28px rgba(0,0,0,.4)";
     frame = document.createElement("iframe");
     frame.width = "208";
@@ -67,7 +67,7 @@
     credit.style.cssText =
       "display:block;color:#f6e3b4;font-size:12px;line-height:1.5;" +
       "text-align:center;text-decoration:none;padding-top:4px";
-    box.appendChild(credit);
+    /* credit line hidden per owner request */
     document.body.appendChild(box);
   }
 
