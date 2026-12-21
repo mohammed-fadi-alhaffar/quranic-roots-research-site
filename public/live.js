@@ -353,7 +353,7 @@
     liveMode = mode === 'audio' ? 'audio' : 'visual';
     window.liveMode = liveMode;
     window.__liveMode = liveMode;
-    var audio = liveMode === 'audio'; if(sceneFrame){sceneFrame.style.opacity=audio?'0':'1';sceneFrame.style.pointerEvents=audio?'none':'auto';} if(pushFrame&&pushStreamId){pushFrame.src=pushSrc(pushName,pushStreamId,pushQueued);}
+    var audio = liveMode === 'audio'; if(sceneFrame){sceneFrame.style.opacity=audio?'0':'1';sceneFrame.style.pointerEvents=audio?'none':'auto';} if(pushFrame&&pushStreamId){var __ps=pushSrc(pushName,pushStreamId,pushQueued);if(pushFrame.src!==__ps)pushFrame.src=__ps;}
     var hostBtn = document.getElementById('live-start-btn');
     if (hostBtn) hostBtn.textContent = '🔴 ابدأ البث';
     var guestBtn = document.getElementById('live-guest-btn');
