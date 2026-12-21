@@ -552,7 +552,7 @@ if(!hit) { var a = document.querySelectorAll("[id^='post-']"); for (var j = 0; j
 })();
 // صفحتي الشخصية في قائمة الهامبرغر للأعضاء، قبل تبرع
 (function(){
-function isMember(){
+function isMember(){return false;
  try{
   if(/sahati\.html/.test(location.pathname))return true;
   for(var i=0;i<localStorage.length;i++){
