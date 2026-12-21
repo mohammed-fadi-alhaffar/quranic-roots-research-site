@@ -32,7 +32,7 @@
   }
 
   function posterOf(p) { return p ? (p.videoPoster || p.poster || p.image || '') : ''; } function videoOf(p) { return p ? safeUrl(p.video) : ''; } function selectPosts(posts) {
-    var approved = posts.filter(function (p) { var poster = posterOf(p); return p && (!p.status || p.status === 'approved') && poster && !/ytimg|youtube/.test(poster); });
+    var approved = posts.filter(function (p) { var poster = posterOf(p); return p && (!p.status || p.status === 'approved') && !/ytimg|youtube/.test(poster); });
     var byRecency = approved.slice().sort(function (a, b) {
       return (timeOf(b.at) - timeOf(a.at)) || (timeOf(b.updatedAt) - timeOf(a.updatedAt));
     });
@@ -53,7 +53,7 @@
     selected.sort(function (a, b) {
       return ((a.homepageOrder || 999) - (b.homepageOrder || 999)) || (timeOf(b.at) - timeOf(a.at));
     });
-    return selected;
+    return byRecency;
   }
 
   function injectStyle() {
