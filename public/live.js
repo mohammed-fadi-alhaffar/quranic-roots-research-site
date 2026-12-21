@@ -155,7 +155,7 @@
       updateFacingButtons();
     }
     }
-    if (role === 'host' && myName().indexOf('محمد فادي') === 0) row.appendChild(btn('🎛️ تفعيل الضيوف', '#7c2d12', function () { if (!directorFrame) return; var open = directorFrame.style.width !== '2px'; directorFrame.style.cssText = open ? 'position:absolute;width:2px;height:2px;opacity:.01;border:0;pointer-events:none' : 'position:relative;width:100%;height:100%;opacity:1;border:0;background:#111'; })); row.appendChild(btn('⏹️ إنهاء', '#b00020', endLive));
+    if (false) row.appendChild(btn('🎛️ تفعيل الضيوف', '#7c2d12', function () { if (!directorFrame) return; var open = directorFrame.style.width !== '2px'; directorFrame.style.cssText = open ? 'position:absolute;width:2px;height:2px;opacity:.01;border:0;pointer-events:none' : 'position:relative;width:100%;height:100%;opacity:1;border:0;background:#111'; })); row.appendChild(btn('⏹️ إنهاء', '#b00020', endLive));
     box.appendChild(row);(function(){var lab=document.createElement('div');lab.style.cssText='height:26px;text-align:center;color:#fff;font-weight:700;font-size:15px;line-height:26px';row.after(lab);function strip(){row.querySelectorAll('button').forEach(function(b){var t=b.textContent||'';var m=t.match(/^([^\u0600-\u06FF]+)\s*([\u0600-\u06FF].*)$/);if(m){b.dataset.label=m[2].trim();b.textContent=m[1].trim();}});}strip();setInterval(strip,600);row.addEventListener('pointerdown',function(e){var b=e.target.closest('button');if(b&&b.dataset.label)lab.textContent=b.dataset.label;});row.addEventListener('pointerup',function(){setTimeout(function(){lab.textContent='';},700);});row.addEventListener('pointerleave',function(){lab.textContent='';});})();
 
     if (role === 'host') {
