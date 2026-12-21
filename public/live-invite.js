@@ -82,10 +82,10 @@ function toast(text) { var t = el('div', 'position:fixed;bottom:1rem;inset-inlin
 function refreshIndicator() {
   if (!document.body) return;
   if (!connEl || !document.body.contains(connEl)) {
-    connEl = el('div', 'position:static;margin:0 .2rem;width:12px;height:12px;flex:0 0 auto;background:#f59e0b;border:1px solid rgba(255,255,255,.65);border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.35);pointer-events:none');
+    connEl = el('div', 'position:absolute;top:14px;right:16px;z-index:6;margin:0;width:12px;height:12px;flex:0 0 auto;background:#f59e0b;border:1px solid rgba(255,255,255,.65);border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.35);pointer-events:none');
     connEl.id = 'invite-conn-status';
     connEl.setAttribute('role', 'status');
-    var bar=document.querySelector('.topbar');if(bar){bar.insertBefore(connEl,bar.firstChild);}else{document.body.insertBefore(connEl,document.body.firstChild);}
+    var bar=document.querySelector('main');if(bar){if(!bar.style.position)bar.style.position='relative';bar.appendChild(connEl);}else{document.body.insertBefore(connEl,document.body.firstChild);}
   }
   var id = myId(), text, bg;
   if (!id) {
