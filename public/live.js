@@ -261,7 +261,7 @@
       if (g.streamID === HOST_STREAM) return;
       var onStage = !!(admitted[slot] || g.active || g.activated || g.onStage);
       var row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin:.3rem 0';
+      row.style.cssText = 'display:flex;align-items:center;gap:.4rem;flex-wrap:nowrap;background:#0b6b3a;border:2px solid #d4af37;border-radius:14px;padding:.35rem;gap:.3rem;margin:.3rem 0';
       var name = document.createElement('b');
       name.textContent = g.label || 'ضيف';
       row.appendChild(name);
