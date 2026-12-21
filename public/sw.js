@@ -6,8 +6,8 @@
 // - الصور والخطوط والوسائط: المحفوظة أولاً مع تحديثها في الخلفية.
 // - الروابط القديمة ذات ?v=... تُطابَق دون سلسلة الاستعلام وتُحفَظ أيضاً برابطها النظيف.
 // عند نشر يغيّر المحتوى: ارفع رقم الإصدار التالي فيُمسح كل كاش قديم عند التفعيل.
-var CACHE = "manhaj-v104";
-var NO_STORE = /(?:^|\/)(?:sahati\.html|member\.html|live\.js|live-invite\.js|install\.js|like-comment\.js|overrides\.js|sahati-members\.js|sahati-menu\.js|invitation-cards\.js|invitation-envelope\.js|sw\.js)$/;
+var CACHE = "manhaj-v105";
+var NO_STORE = /(?:^|\/)(?:sahati\.html|member\.html|live\.js|live-invite\.js|install\.js|like-comment\.js|header-layout\.js|calm-music\.js|overrides\.js|sahati-members\.js|sahati-menu\.js|invitation-cards\.js|invitation-envelope\.js|sw\.js)$/;
 var STATIC = /\.(?:png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|otf|mp3|mp4|webm)$/i;
 
 self.addEventListener("install", function () {
