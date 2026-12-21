@@ -48,7 +48,7 @@
     frame.title = "كل عام وانت بخير حبيبي (محمد فادي الحفار) — TALA AL";
     frame.allow = "autoplay; encrypted-media; picture-in-picture";
     frame.setAttribute("allowfullscreen", "");
-    frame.style.cssText = "border:0;display:block;pointer-events:none;width:340px;height:191px;margin:-28px -66px;max-width:none";
+    frame.style.cssText = "border:0;display:block;pointer-events:none;width:430px;height:242px;margin:-40px -111px;max-width:none";
     // Created inside the click handler so autoplay with sound is allowed.
     frame.src = "https://www.youtube.com/embed/" + VIDEO_ID +
       "?autoplay=1&start=10&loop=1&playlist=" + VIDEO_ID +
