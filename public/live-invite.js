@@ -208,8 +208,8 @@ function openPanel() {
   function ensureSeats(){ var stage=document.getElementById('live-stage'),grid=document.getElementById('live-grid'); if(!stage||!grid)return;
     var layer=document.getElementById('live-seat-layer');
     if(!layer){ layer=document.createElement('div');layer.id='live-seat-layer';
-      layer.style.cssText='position:absolute;inset:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);pointer-events:none';
-      for(var i=0;i < 12;i++){var cell=document.createElement('div');cell.style.cssText='display:flex;align-items:center;justify-content:center';
+      layer.style.cssText='position:absolute;inset:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);pointer-events:none';
+      for(var i=0;i<16;i++){var cell=document.createElement('div');cell.style.cssText='display:flex;align-items:center;justify-content:center';
         if(i>0){var b=document.createElement('button');b.type='button';b.className='live-empty-seat';b.dataset.slot=String(i);
           b.setAttribute('aria-label',isHost()?'دعوة عضو إلى مقعد فارغ':'طلب الصعود إلى المسرح');
           b.style.cssText='width:min(72px,72%);aspect-ratio:1/1;border-radius:50%;background:transparent;border:0;cursor:pointer;pointer-events:auto;padding:0';
