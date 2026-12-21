@@ -327,7 +327,7 @@
       setStatus('أنت تشاهد المسرح.');
     }
     var sb=document.getElementById('live-start-btn'); if(sb)sb.style.display='none'; addControls(box);
-    stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.scrollTo(0,0);
   }
 
   function endLive(silent) {    if (role === 'host') setHostingOpen(false, true); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
