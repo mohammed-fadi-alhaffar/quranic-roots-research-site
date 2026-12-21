@@ -254,7 +254,7 @@
 
   function renderGuests(list) {
     if (!guestsEl) return;
-    var wasOpen = !!(guestsEl.querySelector('details') && guestsEl.querySelector('details').open); guestsEl.innerHTML = ''; var drop = document.createElement('details'); drop.open = wasOpen; drop.style.cssText = 'margin:.4rem auto;max-width:640px;text-align:right'; var summary = document.createElement('summary'); summary.style.cssText = 'cursor:pointer;font-weight:800;padding:.45rem .7rem;border:1px solid #cbd5e1;border-radius:999px;background:transparent;display:none'; summary.textContent = '⏳ قائمة الانتظار'; drop.appendChild(summary); var dropBody = document.createElement('div'); dropBody.style.cssText = 'padding:.3rem .6rem'; drop.appendChild(dropBody); guestsEl.appendChild(drop); var waitingCount = 0;
+    var wasOpen = !!(guestsEl.querySelector('details') && guestsEl.querySelector('details').open); guestsEl.innerHTML = ''; var drop = document.createElement('template'); drop.open = wasOpen; drop.style.cssText = 'margin:.4rem auto;max-width:640px;text-align:right'; var summary = document.createElement('template'); summary.style.cssText = 'cursor:pointer;font-weight:800;padding:.45rem .7rem;border:1px solid #cbd5e1;border-radius:999px;background:transparent;display:none'; summary.textContent = '⏳ قائمة الانتظار'; drop.appendChild(summary); var dropBody = document.createElement('div'); dropBody.style.cssText = 'padding:.3rem .6rem'; drop.appendChild(dropBody); guestsEl.appendChild(drop); var waitingCount = 0;
     var slots = Object.keys(list || {});
     slots.forEach(function (slot) {
       var g = list[slot] || {};
