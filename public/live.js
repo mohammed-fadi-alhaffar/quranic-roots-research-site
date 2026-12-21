@@ -79,7 +79,7 @@
     return src;
   }
   /* مشهد الضيف يجلب بث المضيف صراحة بـ autoadd ويظهره بـ solo؛ scene=0 وحده لم يكن يظهر المضيف للضيف رغم سماعه. */ function sceneSrc() {
-    var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
+    var src = VDO + '?scene=0&dir=ltr&room=' + ROOM + '&password=' + PASS +
       '&cleanoutput&transparent' + ('&slots=9&rows=3') +      '&cover&holdercolor=transparent&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +     '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}'));
     /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
     var firstStream = role === 'guest' ? HOST_STREAM : (pushStreamId || HOST_STREAM); src += '&view=' + firstStream + (role === 'guest' ? (pushStreamId ? ',' + pushStreamId : '') + (window.__sahatiStageGuests ? ',' + window.__sahatiStageGuests : '') : (window.__sahatiStageGuests ? ',' + window.__sahatiStageGuests : '')) + '&autoplay&playsinline' + (role === 'viewer' ? '' : '&excludeaudio=' + (role === 'guest' ? pushStreamId : firstStream)); /* بلا solo/autoadd: كانا يحصران المشهد ويخفيان/يكتمـان بث المضيف العضو عن الضيف؛ view يجلب المضيف صراحة وscene=0 يعرض المسرح، وexcludeaudio لبث الضيف نفسه فقط */  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
@@ -97,7 +97,7 @@
     box.appendChild(statusEl);
 
     var stage = document.createElement('div');
-    stage.id = 'live-stage'; stageEl = stage;
+    stage.id='live-stage';stage.dir='ltr'; stageEl = stage;
     stage.style.cssText = 'position:relative;width:min(92vw,420px,calc(100dvh - 24px));aspect-ratio:1/1;box-sizing:border-box;margin:0 auto;direction:ltr;background:#000;border-radius:16px;overflow:hidden'; var fsStyle = document.createElement('style'); fsStyle.textContent = '#live-stage:fullscreen{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0}'; stage.appendChild(fsStyle);     gridEl = document.createElement('div'); gridEl.id = 'live-grid'; gridEl.setAttribute('aria-hidden', 'true');     gridEl.style.cssText = 'position:absolute;inset:0;display:none;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(3,1fr);background:#000;z-index:0';     for (var slotIndex = 0; slotIndex < 9; slotIndex++) { var cell = document.createElement('span'); cell.style.cssText = 'display:flex;align-items:center;justify-content:center;color:#52525b;font-size:2rem;font-weight:300;border:1px solid rgba(255,255,255,.16);box-sizing:border-box;background:#000'; if (slotIndex > 0) cell.textContent = '+'; gridEl.appendChild(cell); }     stage.appendChild(gridEl);
       /* Full stage by default; six-slot hosting grid appears only after «افتح الاستضافة». */
 
