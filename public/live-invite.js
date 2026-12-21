@@ -13,7 +13,7 @@
 'use strict';
 var HOST = 'محمد فادي الحفار';
 var HOST_ID = 'mohammed-fadi-alhaffar';
-var DEFS = [ { id: HOST_ID, label: 'محمد', aliases: [HOST, 'محمد فادي', 'محمد', HOST_ID] },
+var DEFS = [ { id: HOST_ID, label: 'محمد', aliases: [HOST, 'محمد فادي', 'محمد', 'فادي', 'fadi', HOST_ID] },
   { id: 'lain', label: 'لين', aliases: ['لين', 'lain'] },
   { id: 'ehab', label: 'إيهاب', aliases: ['إيهاب عمر', 'إيهاب عيسى', 'ايهاب عيسى', 'ايهاب عمر', 'إيهاب', 'ايهاب', 'ehab'] },
   { id: 'abu-mohannad', label: 'أبو مهند', aliases: ['أبو مهند', 'ابو مهند', 'أبومهند', 'ابومهند', 'مهند', 'abu-mohannad', 'abu mohannad', 'abu muhannad', 'abu mohanad', 'mohannad', 'muhannad'] },
