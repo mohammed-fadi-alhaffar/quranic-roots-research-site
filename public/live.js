@@ -98,7 +98,7 @@
 
     var stage = document.createElement('div');
     stage.id='live-stage';stage.dir='ltr'; stageEl = stage;
-    stage.style.cssText = 'position:relative;width:min(92vw,420px,calc(100dvh - 24px));aspect-ratio:1/1;box-sizing:border-box;margin:0 auto;direction:ltr;background:#000;border-radius:16px;overflow:hidden'; var fsStyle = document.createElement('style'); fsStyle.textContent = '#live-stage:fullscreen{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0}'; stage.appendChild(fsStyle);     gridEl = document.createElement('div'); gridEl.id = 'live-grid'; gridEl.setAttribute('aria-hidden', 'true');     gridEl.style.cssText = 'position:absolute;inset:0;display:none;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(4,1fr);background:#000;z-index:0';     for (var slotIndex = 0; slotIndex < 9; slotIndex++) { var cell = document.createElement('span'); cell.style.cssText = 'display:flex;align-items:center;justify-content:center;color:#52525b;font-size:2rem;font-weight:300;border:1px solid rgba(255,255,255,.16);box-sizing:border-box;background:#000'; if (slotIndex > 0) cell.textContent = '+'; gridEl.appendChild(cell); }     stage.appendChild(gridEl);
+    stage.style.cssText = 'position:relative;width:min(98vw,560px);height:min(64dvh,720px);min-height:430px;box-sizing:border-box;margin:0 auto;direction:ltr;background:#000;border-radius:16px;overflow:hidden'; var fsStyle = document.createElement('style'); fsStyle.textContent = '#live-stage:fullscreen{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0}'; stage.appendChild(fsStyle);     gridEl = document.createElement('div'); gridEl.id = 'live-grid'; gridEl.setAttribute('aria-hidden', 'true');     gridEl.style.cssText = 'position:absolute;inset:0;display:none;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(4,1fr);background:#000;z-index:0';     for (var slotIndex = 0; slotIndex < 9; slotIndex++) { var cell = document.createElement('span'); cell.style.cssText = 'display:flex;align-items:center;justify-content:center;color:#52525b;font-size:2rem;font-weight:300;border:1px solid rgba(255,255,255,.16);box-sizing:border-box;background:#000'; if (slotIndex > 0) cell.textContent = '+'; gridEl.appendChild(cell); }     stage.appendChild(gridEl);
       /* Full stage by default; six-slot hosting grid appears only after «افتح الاستضافة». */
 
     /* صورة المضيف خلفية دائمة خلف المسرح الشفاف: تظهر قبل فتح
@@ -142,7 +142,7 @@
 
   function addControls(box) {
     var row = document.createElement('div');
-    row.id = 'live-controls'; row.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4rem;margin:.55rem auto;max-width:480px;padding:0 .4rem';
+    row.id = 'live-controls';var toolStyle=document.createElement('style');toolStyle.textContent='#live-controls>button{flex:1 1 0!important;min-width:0!important;padding:.35rem .1rem!important;font-size:0!important;min-height:40px!important;background:#117a43!important;border:1px solid rgba(212,175,55,.85)!important;border-radius:10px!important}#live-controls>button::first-letter{font-size:1.35rem}';document.head.appendChild(toolStyle);var toolBar=document.createElement('button');toolBar.type='button';toolBar.textContent='🎛️ الأدوات ▾';toolBar.style.cssText='width:100%;height:30px;margin:.35rem 0 0;background:#0b6b3a;color:#fff;border:2px solid #d4af37;border-radius:10px;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;text-align:start;padding:0 .7rem;box-sizing:border-box';toolBar.onclick=function(){var open=row.style.display!=='none';row.style.display=open?'none':'flex';toolBar.textContent=open?'🎛️ الأدوات ▾':'🎛️ الأدوات ▴';};box.appendChild(toolBar);setTimeout(function(){row.style.display='none';row.querySelectorAll('button').forEach(function(b){b.addEventListener('pointerdown',function(){toolBar.textContent=b.textContent;});b.addEventListener('pointerup',function(){setTimeout(function(){toolBar.textContent='🎛️ الأدوات ▴';},700);});});},0); row.style.cssText = 'display:flex;flex-wrap:nowrap;background:#0b6b3a;border:2px solid #d4af37;border-radius:14px;padding:.35rem;gap:.3rem;align-items:center;justify-content:center;gap:.4rem;margin:.55rem auto;max-width:480px;padding:0 .4rem';
     if (role !== 'viewer') {
       layoutBtn = btn(hostingOpen ? '⛶ كبر الصورة' : '👥 افتح الاستضافة', '#7c2d12', function () { setHostingOpen(!hostingOpen, true); });       layoutBtn.id = 'live-layout-btn'; layoutBtn.title = 'فتح الاستضافة بتسع مربعات أو تكبير الصورة إلى المسرح الكامل';       if (role === 'host') row.appendChild(layoutBtn);       micBtn = btn('🎙️ الميكروفون', '#0b6e4f', toggleMic); micBtn.title = 'كتم الميكروفون أو تشغيله';
       row.appendChild(micBtn); {
@@ -155,7 +155,7 @@
       updateFacingButtons();
     }
     }
-    if (role === 'host' && myName().indexOf('محمد فادي') === 0) row.appendChild(btn('🎛️ تفعيل الضيوف', '#7c2d12', function () { if (!directorFrame) return; var open = directorFrame.style.width !== '2px'; directorFrame.style.cssText = open ? 'position:absolute;width:2px;height:2px;opacity:.01;border:0;pointer-events:none' : 'position:relative;width:100%;height:520px;opacity:1;border:0;background:#111'; })); row.appendChild(btn('⏹️ إنهاء', '#b00020', endLive));
+    if (role === 'host' && myName().indexOf('محمد فادي') === 0) row.appendChild(btn('🎛️ تفعيل الضيوف', '#7c2d12', function () { if (!directorFrame) return; var open = directorFrame.style.width !== '2px'; directorFrame.style.cssText = open ? 'position:absolute;width:2px;height:2px;opacity:.01;border:0;pointer-events:none' : 'position:relative;width:100%;height:100%;opacity:1;border:0;background:#111'; })); row.appendChild(btn('⏹️ إنهاء', '#b00020', endLive));
     box.appendChild(row);
 
     if (role === 'host') {
@@ -166,14 +166,14 @@
 
     chatLogEl = document.createElement('div');
     chatLogEl.id = 'live-chat-log';
-    chatLogEl.style.cssText = 'max-height:160px;overflow:auto;text-align:start;margin:.4rem 0';
+    chatLogEl.style.cssText = 'height:150px;overflow:auto;text-align:start;margin:.4rem 0;background:rgba(6,40,24,.9);border:1px solid rgba(212,175,55,.7);border-radius:14px;padding:.5rem;color:#fff;box-sizing:border-box';
     box.appendChild(chatLogEl);
 
     var chatRow = document.createElement('div');
     chatRow.style.cssText = 'display:flex;gap:.4rem';
     var input = document.createElement('input');
     input.id = 'live-chat-input';
-    input.placeholder = 'اكتب رسالة…';
+    input.placeholder = 'اكتب سؤالك أو مداخلتك…';
     input.style.cssText = 'flex:1;padding:.6rem;border-radius:999px;border:1px solid #ccc;font:inherit';
     var sendBtn = btn('إرسال', '#0b6e4f', function () {
       var text = input.value.trim();
@@ -199,7 +199,7 @@
     line.appendChild(who);
     line.appendChild(document.createTextNode(String(text)));
     chatLogEl.appendChild(line);
-    chatLogEl.style.cssText = 'position:fixed;left:12px;bottom:76px;width:min(72vw,360px);max-height:32vh;overflow:auto;background:rgba(6,40,28,.88);color:#fff;border:1px solid #d4af37;border-radius:12px;padding:.5rem .7rem;z-index:10001;display:block'; chatLogEl.scrollTop = chatLogEl.scrollHeight;
+    chatLogEl.style.cssText = 'position:relative;height:150px;background:rgba(6,40,24,.9);border:1px solid rgba(212,175,55,.7);border-radius:14px;padding:.5rem;overflow:auto;background:rgba(6,40,28,.88);color:#fff;border:1px solid #d4af37;border-radius:12px;padding:.5rem .7rem;z-index:10001;display:block'; chatLogEl.scrollTop = chatLogEl.scrollHeight;
   }
 
   function updateFacingButtons() {
