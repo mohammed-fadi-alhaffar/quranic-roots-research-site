@@ -82,7 +82,7 @@
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
       '&cleanoutput&transparent' + ('&slots=9&rows=3') +      '&cover&portrait&holdercolor=transparent&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +     '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}'));
     /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
-    if (role === 'guest') src += '&view=' + HOST_STREAM + (pushStreamId ? ',' + pushStreamId : '') + '&autoplay&playsinline' + (pushStreamId ? '&excludeaudio=' + pushStreamId : ''); /* بلا solo/autoadd: كانا يحصران المشهد ويخفيان/يكتمـان بث المضيف العضو عن الضيف؛ view يجلب المضيف صراحة وscene=0 يعرض المسرح، وexcludeaudio لبث الضيف نفسه فقط */  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
+    var firstStream = role === 'guest' ? HOST_STREAM : (pushStreamId || HOST_STREAM); src += '&view=' + firstStream + (role === 'guest' ? (pushStreamId ? ',' + pushStreamId : '') : (window.__sahatiStageGuests ? ',' + window.__sahatiStageGuests : '')) + '&autoplay&playsinline' + (role === 'viewer' ? '' : '&excludeaudio=' + (role === 'guest' ? pushStreamId : firstStream)); /* بلا solo/autoadd: كانا يحصران المشهد ويخفيان/يكتمـان بث المضيف العضو عن الضيف؛ view يجلب المضيف صراحة وscene=0 يعرض المسرح، وexcludeaudio لبث الضيف نفسه فقط */  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
     return src;
   }
   /* بلا queue هنا: وجودها على المخرج والضيف معاً وضع فرز يمنع التفعيل البسيط؛ queue على دفع الضيف وحده. */ function directorSrc() {
@@ -133,7 +133,7 @@
 
   function addDirector(box) {
     directorFrame = frame('live-director-frame', directorSrc(), 'إدارة البث',
-      'position:absolute;width:2px;height:2px;opacity:.01;border:0;pointer-events:none');
+      'position:absolute;width:1px;height:1px;opacity:0;border:0;pointer-events:none');
     box.appendChild(directorFrame);
     directorFrame.addEventListener('load', requestGuestList);
     poll = setInterval(requestGuestList, 3000);
@@ -155,7 +155,7 @@
       updateFacingButtons();
     }
     }
-    if (role === 'host') row.appendChild(btn('🎛️ تفعيل الضيوف', '#7c2d12', function () { if (!directorFrame) return; var open = directorFrame.style.width !== '2px'; directorFrame.style.cssText = open ? 'position:absolute;width:2px;height:2px;opacity:.01;border:0;pointer-events:none' : 'position:relative;width:100%;height:520px;opacity:1;border:0;background:#111'; })); row.appendChild(btn('⏹️ إنهاء', '#b00020', endLive));
+    if (role === 'host' && pushStreamId === HOST_STREAM) row.appendChild(btn('🎛️ تفعيل الضيوف', '#7c2d12', function () { if (!directorFrame) return; var open = directorFrame.style.width !== '2px'; directorFrame.style.cssText = open ? 'position:absolute;width:2px;height:2px;opacity:.01;border:0;pointer-events:none' : 'position:relative;width:100%;height:520px;opacity:1;border:0;background:#111'; })); row.appendChild(btn('⏹️ إنهاء', '#b00020', endLive));
     box.appendChild(row);
 
     if (role === 'host') {
