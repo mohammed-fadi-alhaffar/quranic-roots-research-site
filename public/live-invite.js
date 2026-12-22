@@ -161,7 +161,7 @@ function invite(nameOrId) {
   var inviteId = 'inv' + Date.now() + Math.floor(Math.random() * 1e6);
   delete acked[id];
   setStatus(id, '📨 جارٍ إرسال الدعوة إلى ' + def.label + '…');
-  publish({ t: 'invite', id: inviteId, to: def.label, toId: id, from: myDisplayName() || HOST, fromId: myId() || HOST_ID, mode: window.__liveMode || 'visual' }).then(function () {
+  publish({ t: 'invite', id: inviteId, to: def.label, toId: id, from: myDisplayName() || HOST, fromId: myId() || HOST_ID, mode: window.__liveMode || 'visual', shape: parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4 }).then(function () {
     if (acked[id] === inviteId) return;
     setStatus(id, '📨 أُرسلت الدعوة إلى ' + def.label + ' — بانتظار تأكيد الوصول…');
     if (ackTimers[id]) clearTimeout(ackTimers[id]);
@@ -236,7 +236,7 @@ function answerInvite(msg, yes) {
   if (yes) {
     try { localStorage.setItem('arenaName', myDisplayName()); if (myId()) localStorage.setItem('sahatiMemberId', myId()); } catch (e) {}
     toast('✅ قبلت الدعوة — تدخل الآن بجانب فادي، اسمح بالكاميرا والميكروفون');
-    if (window.startLive) window.startLive('guest', msg.mode || 'visual', true);
+    try { document.body.dataset.liveShape = String(parseInt(msg.shape, 10) || 4); document.body.dataset.liveMode = (msg.mode === 'audio' ? 'audio' : 'video'); window.__liveShape = document.body.dataset.liveShape; window.__liveMode = msg.mode || 'visual'; } catch (e) {} if (window.startLive) window.startLive('guest', msg.mode || 'visual', true);
     var room = document.getElementById('live-room');
     if (room) room.scrollIntoView({ behavior: 'smooth' });
   } else toast('رفضت الدعوة');
@@ -313,8 +313,8 @@ function onMessage(msg) {
     markSeen(msg.id);
     showInvite(msg);
     publishQuiet({ t: 'ack', id: msg.id, from: myDisplayName(), fromId: me, to: msg.from || HOST, toId: fromId || HOST_ID });
-  } else if (msg.t === 'ack' && isHost() && fromId) {
-    acked[fromId] = msg.id || '';
+  } else if (msg.t === 'shape' && !isHost() && msg.shape) { try { document.body.dataset.liveShape = String(parseInt(msg.shape, 10) || 4); if (msg.mode) document.body.dataset.liveMode = (msg.mode === 'audio' ? 'audio' : 'video'); window.__liveShape = document.body.dataset.liveShape; } catch (e) {} } else if (msg.t === 'ack' && isHost() && fromId) {
+    } else if (msg.t === 'ack' && isHost() && fromId) { acked[fromId] = msg.id || '';
     if (ackTimers[fromId]) { clearTimeout(ackTimers[fromId]); delete ackTimers[fromId]; }
     if (msg.ts && Date.now() - msg.ts < 90000) presence[fromId] = msg.ts; refreshDots();
     setStatus(fromId, '✅ الدعوة وصلت إلى ' + labelFor(fromId) + ' — بانتظار قبوله');
@@ -348,5 +348,5 @@ setInterval(function () {
 }, 3000);
 window.addEventListener('storage', function () { refreshIndicator(); placeButtons(); pingPresence(false); });
 new MutationObserver(placeButtons).observe(document.documentElement, { childList: true, subtree: true });
-window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, refresh: refreshDots }; window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS, isOnline: isOnline, onlineIds: onlineIds };
+window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, invite: invite, openPanel: openPanel }; setInterval(function () { try { var st = document.getElementById('live-stage'); if (isHost() && st && st.getBoundingClientRect().width > 80) publishQuiet({ t: 'shape', shape: parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4, mode: window.__liveMode || 'visual', from: myDisplayName() || HOST, fromId: myId() || HOST_ID }); } catch (e) {} }, 5000); window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, refresh: refreshDots }; window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS, isOnline: isOnline, onlineIds: onlineIds };
 })();
