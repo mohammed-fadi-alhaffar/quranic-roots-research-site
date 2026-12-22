@@ -83,7 +83,7 @@ window.addEventListener('resize',function(){fit();setTimeout(align,100);});
 })();
 
 /* live48: shape sync host->guest via session node */
-(function(){var DB='https://quranic-roots-website-default-rtdb.europe-west1.firebasedatabase.app/sahatiLive/shape.json';
+(function(){var DB='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/shape.json';
 function isHost(){try{if(window.sahatiPresence&&window.sahatiPresence.isHost)return !!window.sahatiPresence.isHost();}catch(e){}return document.body.dataset.liveRole==='host';}
 function publish(){if(!isHost())return;var shape=parseInt(document.body.dataset.liveShape||'4',10)||4;var mode=document.body.dataset.liveMode||'video';fetch(DB,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({shape:shape,mode:mode,ts:Date.now()})}).catch(function(){});}
 function pull(){if(isHost())return;fetch(DB).then(function(r){return r.json();}).then(function(d){if(!d||!d.shape)return;if(Date.now()-(d.ts||0)>6*3600*1000)return;document.body.dataset.liveShape=String(d.shape);if(d.mode)document.body.dataset.liveMode=d.mode;}).catch(function(){});}
@@ -96,7 +96,7 @@ var grid=document.getElementById('live-grid');if(grid){grid.style.setProperty('z
 var host=document.getElementById('live-fix-host');if(host){host.style.setProperty('grid-column','1','important');host.style.setProperty('grid-row','1','important');host.style.setProperty('order','0','important');}},200);})();
 
 /* live50: host first with photo + Arabic cam button; local host publishes shape */
-(function(){var DB='https://quranic-roots-website-default-rtdb.europe-west1.firebasedatabase.app/sahatiLive/shape.json';
+(function(){var DB='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/shape.json';
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button'):null;var txt=t?(t.textContent||''):'';if(/بث مباشر مرئي|بث مباشر صوتي/.test(txt)){window.__localHost=true;setTimeout(function(){fetch(DB,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({shape:parseInt(document.body.dataset.liveShape||'4',10)||4,mode:/صوتي/.test(txt)?'audio':'video',ts:Date.now()})}).catch(function(){});},400);}},true);
 setInterval(function(){var grid=document.getElementById('live-grid');var host=document.getElementById('live-fix-host');if(!grid||!host)return;
 if(grid.firstElementChild!==host)grid.insertBefore(host,grid.firstElementChild);
