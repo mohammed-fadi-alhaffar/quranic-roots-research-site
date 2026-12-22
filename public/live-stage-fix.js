@@ -45,3 +45,10 @@ var hp=document.getElementById('live-host-photo');if(hp&&hp.parentNode===stage)h
 new MutationObserver(function(){ensure();}).observe(document.documentElement,{childList:true,subtree:true});
 setInterval(ensure,800);ensure();
 })();
+
+/* live43: hide old transparent seats; host photo first, camera frame revealed on stream/click */
+(function(){var st=document.createElement('style');st.textContent='button[aria-label^="دعوة عضو إلى مقعد"]{display:none!important}';document.head.appendChild(st);
+var MAP={'ضيف واحد':2,'ضيفان':3,'أربع خانات':4,'ست خانات':6,'تسع خانات':9,'اثنتا عشرة':12,'ست عشرة':16};
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b)return;var lab=b.getAttribute('aria-label')||'';for(var k in MAP){if(lab.indexOf(k)>=0){document.body.dataset.liveShape=String(MAP[k]);break;}}if(b.id==='live-fix-host'||e.target.closest&&e.target.closest('#live-fix-host')){window.__pushShownUntil=Date.now()+30000;}},true);
+window.addEventListener('message',function(e){if(!/vdo\.ninja/.test(e.origin||''))return;var s='';try{s=JSON.stringify(e.data);}catch(x){}if(/started|stream|track|videoadded|publishing/i.test(s))window.__pushShownUntil=Date.now()+3600000;});
+setInterval(function(){var stage=document.getElementById('live-stage');if(!stage)return;var fs=stage.querySelectorAll('iframe');for(var i=0;i<fs.length;i++){var src=fs[i].getAttribute('src')||'';if(/push=/.test(src)&&!/director/.test(src)&&document.body.dataset.liveMode!=='audio'){fs[i].style.opacity=(window.__pushShownUntil&&Date.now()<window.__pushShownUntil)?'1':'0';}}},300);})();
