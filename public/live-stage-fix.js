@@ -61,6 +61,12 @@ setInterval(function(){var stage=document.getElementById('live-stage');if(!stage
 (function(){function fix(){var stage=document.getElementById('live-stage');if(!stage)return;var fs=stage.querySelectorAll('iframe');for(var i=0;i<fs.length;i++){var src=fs[i].getAttribute('src')||'';if(/push=/.test(src)&&!/director/.test(src)){var show=window.__hostCamUntil&&Date.now()<window.__hostCamUntil;var want=show?'1':'0';if(fs[i].style.getPropertyValue('opacity')!==want)fs[i].style.setProperty('opacity',want,'important');}}}
 new MutationObserver(fix).observe(document.documentElement,{attributes:true,attributeFilter:['style'],subtree:true,childList:true});setInterval(fix,100);fix();
 
+/* live58 merge shape into WebSocket presence + visible cam button */
+(function(){if(!window.__wsShapeWrap){window.__wsShapeWrap=true;var origSend=WebSocket.prototype.send;WebSocket.prototype.send=function(data){try{if(window.__localHost&&typeof data==='string'){var msg=JSON.parse(data);if(msg&&msg.d&&msg.d.b&&typeof msg.d.b.p==='string'&&msg.d.b.p.indexOf('presence')>=0&&msg.d.b.d&&typeof msg.d.b.d==='object'){msg.d.b.d.shape=window.__shapeSync.shape;msg.d.b.d.mode=window.__shapeSync.mode;msg.d.b.d.shapeTs=window.__shapeSync.shapeTs;data=JSON.stringify(msg);}}}catch(e){}return origSend.call(this,data);};}
+setInterval(function(){var ov=document.getElementById('live-fix-host-overlay');if(!ov)return;var btns=ov.querySelectorAll('button');var found=null;for(var i=0;i<btns.length;i++){if(/تشغيل الكاميرا|اسمح بالكاميرا/.test(btns[i].textContent||''))found=btns[i];}
+if(!found){found=document.createElement('button');found.type='button';found.textContent='🎥 تشغيل الكاميرا والصوت';found.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();window.__hostCamUntil=Date.now()+3600000;found.textContent='اسمح بالكاميرا والميكروفون ثم انضم';});ov.appendChild(found);}
+if(!window.__hostCamUntil||Date.now()>window.__hostCamUntil){found.style.cssText='position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:50;display:block;background:#b00020;color:#fff;border:0;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;direction:rtl;white-space:nowrap;cursor:pointer;';}},300);})();
+
 /* live57 stable host overlay + shape merged into every presence write */
 (function(){
 window.__shapeSync=window.__shapeSync||{shape:parseInt(document.body.dataset.liveShape||'4',10)||4,mode:document.body.dataset.liveMode||'video',shapeTs:Date.now()};
