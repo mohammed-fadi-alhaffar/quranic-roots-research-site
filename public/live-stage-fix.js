@@ -61,6 +61,26 @@ setInterval(function(){var stage=document.getElementById('live-stage');if(!stage
 (function(){function fix(){var stage=document.getElementById('live-stage');if(!stage)return;var fs=stage.querySelectorAll('iframe');for(var i=0;i<fs.length;i++){var src=fs[i].getAttribute('src')||'';if(/push=/.test(src)&&!/director/.test(src)){var show=window.__hostCamUntil&&Date.now()<window.__hostCamUntil;var want=show?'1':'0';if(fs[i].style.getPropertyValue('opacity')!==want)fs[i].style.setProperty('opacity',want,'important');}}}
 new MutationObserver(fix).observe(document.documentElement,{attributes:true,attributeFilter:['style'],subtree:true,childList:true});setInterval(fix,100);fix();
 
+/* live57 stable host overlay + shape merged into every presence write */
+(function(){
+window.__shapeSync=window.__shapeSync||{shape:parseInt(document.body.dataset.liveShape||'4',10)||4,mode:document.body.dataset.liveMode||'video',shapeTs:Date.now()};
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button'):null;if(!t)return;var lab=(t.getAttribute('aria-label')||'')+' '+(t.textContent||'');var MAP={'أربع خانات':4,'ست خانات':6,'تسع خانات':9,'اثنتا عشرة':12,'ست عشرة':16,'ضيفان':3,'ضيف واحد':2};for(var k in MAP){if(lab.indexOf(k)>=0){window.__shapeSync.shape=MAP[k];window.__shapeSync.shapeTs=Date.now();}}
+if(/بث مباشر مرئي/.test(lab)){window.__localHost=true;window.__shapeSync.mode='video';window.__shapeSync.shapeTs=Date.now();}
+if(/بث مباشر صوتي/.test(lab)){window.__localHost=true;window.__shapeSync.mode='audio';window.__shapeSync.shapeTs=Date.now();}},true);
+if(!window.__presenceShapeWrap){window.__presenceShapeWrap=true;var origFetch=window.fetch.bind(window);window.fetch=function(url,opt){try{var u=String(url&&url.url?url.url:url);opt=opt||{};var method=(opt.method||'GET').toUpperCase();if(window.__localHost&&u.indexOf('sahatiLive/presence/')>=0&&(method==='PUT'||method==='PATCH')&&opt.body){var body=JSON.parse(opt.body);body.shape=window.__shapeSync.shape;body.mode=window.__shapeSync.mode;body.shapeTs=window.__shapeSync.shapeTs;opt=Object.assign({},opt,{body:JSON.stringify(body)});}}catch(e){}return origFetch(url,opt);};}
+function photoSrc(stage){for(var i=0;i<document.images.length;i++){var im=document.images[i];if(stage&&stage.contains(im))continue;var s=im.currentSrc||im.src;if(s)return s;}return 'mohammed-fadi-alhaffar.jpg';}
+setInterval(function(){var stage=document.getElementById('live-stage');if(!stage)return;stage.style.setProperty('position','relative','important');
+var ov=document.getElementById('live-fix-host-overlay');
+if(!ov){ov=document.createElement('div');ov.id='live-fix-host-overlay';ov.style.cssText='position:absolute;top:0;left:0;width:50%;height:50%;z-index:40;overflow:hidden;background:#000;border-radius:10px;';
+var im=document.createElement('img');im.alt='المضيف';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;';ov.appendChild(im);
+var nm=document.createElement('span');nm.textContent='المضيف';nm.style.cssText='position:absolute;left:6px;bottom:6px;z-index:3;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:2px 8px;border-radius:99px;direction:rtl;';ov.appendChild(nm);
+var b=document.createElement('button');b.id='live-fix-cam-btn';b.type='button';b.textContent='🎥 تشغيل الكاميرا والصوت';b.style.cssText='position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:5;background:#b00020;color:#fff;border:0;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;direction:rtl;white-space:nowrap;cursor:pointer;';
+b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();window.__hostCamUntil=Date.now()+3600000;b.textContent='اسمح بالكاميرا والميكروفون ثم انضم';setTimeout(function(){b.style.display='none';},6000);});ov.appendChild(b);stage.appendChild(ov);}
+var img=ov.querySelector('img');var src=photoSrc(stage);if(img&&src&&img.src!==src)img.src=src;
+var fs=stage.querySelectorAll('iframe');for(var i=0;i<fs.length;i++){var s2=fs[i].getAttribute('src')||'';if(/push=/.test(s2)&&!/director/.test(s2)&&fs[i].parentNode!==ov){ov.appendChild(fs[i]);fs[i].style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;background:transparent;opacity:0;';}}
+var pf=ov.querySelector('iframe');if(pf){var show=window.__hostCamUntil&&Date.now()<window.__hostCamUntil;pf.style.setProperty('opacity',show?'1':'0','important');pf.style.setProperty('pointer-events',show?'auto':'none','important');}
+},250);})();
+
 /* live56 pin host top-left */
 (function(){var st=document.createElement('style');st.textContent='#live-grid{position:absolute!important;inset:0!important}#live-fix-host{position:absolute!important;top:0!important;left:0!important;width:50%!important;height:50%!important;z-index:31!important;margin:0!important}';document.head.appendChild(st);})();
 
