@@ -241,3 +241,6 @@ var grid=document.getElementById('live-grid');if(grid){grid.style.setProperty('d
 
 /* live105: arriving from global invite accept -> start as guest on host 4-stage */
 (function(){try{if(sessionStorage.getItem('liveGuestAccept')==='1'){sessionStorage.removeItem('liveGuestAccept');window.__liveGuest=true;try{localStorage.setItem('liveChosenShape','4');}catch(e){}setTimeout(function(){document.body.dataset.liveShape='4';document.body.dataset.sahatiView='live';if(window.startLive)window.startLive('guest','visual',true);},600);}}catch(e){}})();
+
+/* live107: active invite survives heartbeat 5min - gate substitutes heartbeat payload */
+(function(){var orig=window.fetch;window.fetch=function(u,o){try{var url=String(u&&u.url||u);if(/sahatiLive\/presence\//.test(url)&&o&&/PUT/i.test(o.method||'')){var b=null;try{b=JSON.parse(o.body);}catch(e){}if(b&&/^invite/.test(b.id||'')){window.__activeInvite={body:b,until:Date.now()+300000};}else if(window.__activeInvite&&Date.now()<window.__activeInvite.until&&b&&b.fromId===window.__activeInvite.body.fromId){var inv=Object.assign({},window.__activeInvite.body,{ts:Date.now()});o=Object.assign({},o,{headers:{'Content-Type':'text/plain'},body:JSON.stringify(inv)});}}}catch(e){}return orig.call(this,u,o);};})();
