@@ -236,7 +236,7 @@ function answerInvite(msg, yes) {
   if (yes) {
     try { localStorage.setItem('arenaName', myDisplayName()); if (myId()) localStorage.setItem('sahatiMemberId', myId()); } catch (e) {}
     toast('✅ قبلت الدعوة — تدخل الآن بجانب فادي، اسمح بالكاميرا والميكروفون');
-    try { document.body.dataset.liveShape = String(parseInt(msg.shape || String(msg.mode || '').split('-')[1], 10) || 4); document.body.dataset.liveMode = (String(msg.mode || '').indexOf('audio') === 0 ? 'audio' : 'video'); window.__liveShape = document.body.dataset.liveShape; window.__liveMode = String(msg.mode || 'visual').split('-')[0]; } catch (e) {} if (window.startLive) window.startLive('guest', String(msg.mode || 'visual').split('-')[0], true);
+    try { document.body.dataset.liveShape = String(parseInt(msg.shape || String(msg.mode || '').split('-')[1], 10) || 4); document.body.dataset.liveMode = (String(msg.mode || '').indexOf('audio') === 0 ? 'audio' : 'video'); window.__liveShape = document.body.dataset.liveShape; window.__liveMode = String(msg.mode || 'visual').split('-')[0]; } catch (e) {} if (window.startLive) msg.mode = String(msg.mode || 'visual').split('-')[0]; window.startLive('guest', msg.mode || 'visual', true);
     var room = document.getElementById('live-room');
     if (room) room.scrollIntoView({ behavior: 'smooth' });
   } else toast('رفضت الدعوة');
