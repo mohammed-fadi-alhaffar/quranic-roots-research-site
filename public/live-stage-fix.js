@@ -61,6 +61,9 @@ setInterval(function(){var stage=document.getElementById('live-stage');if(!stage
 (function(){function fix(){var stage=document.getElementById('live-stage');if(!stage)return;var fs=stage.querySelectorAll('iframe');for(var i=0;i<fs.length;i++){var src=fs[i].getAttribute('src')||'';if(/push=/.test(src)&&!/director/.test(src)){var show=window.__hostCamUntil&&Date.now()<window.__hostCamUntil;var want=show?'1':'0';if(fs[i].style.getPropertyValue('opacity')!==want)fs[i].style.setProperty('opacity',want,'important');}}}
 new MutationObserver(fix).observe(document.documentElement,{attributes:true,attributeFilter:['style'],subtree:true,childList:true});setInterval(fix,100);fix();
 
+/* live73 hide duplicate standalone camera button */
+(function(){var st=document.createElement('style');st.textContent='#live-fix-cam-standalone{display:none!important}';(document.head||document.documentElement).appendChild(st);})();
+
 /* live72: one camera button only */
 (function(){setInterval(function(){try{var bs=[].slice.call(document.querySelectorAll('button')).filter(function(b){return /تشغيل الكاميرا والصوت/.test(b.textContent||'');});for(var i=1;i<bs.length;i++){bs[i].style.setProperty('display','none','important');}if(bs[0]){bs[0].style.setProperty('display','block','important');bs[0].style.setProperty('visibility','visible','important');bs[0].style.setProperty('opacity','1','important');}}catch(e){}},200);})();
 /* live66 shape sync via sahatiLive/shapeSync node */
