@@ -161,7 +161,7 @@ function invite(nameOrId) {
   var inviteId = 'inv' + Date.now() + Math.floor(Math.random() * 1e6);
   delete acked[id];
   setStatus(id, '📨 جارٍ إرسال الدعوة إلى ' + def.label + '…');
-  publish({ t: 'invite', id: inviteId, to: def.label, toId: id, from: myDisplayName() || HOST, fromId: myId() || HOST_ID, mode: window.__liveMode || 'visual', shape: parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4 }).then(function () {
+  publish({ t: 'invite', id: inviteId, to: def.label, toId: id, from: myDisplayName() || HOST, fromId: myId() || HOST_ID, mode: (window.__liveMode || 'visual') + '-' + (parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4), shape: parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4 }).then(function () {
     if (acked[id] === inviteId) return;
     setStatus(id, '📨 أُرسلت الدعوة إلى ' + def.label + ' — بانتظار تأكيد الوصول…');
     if (ackTimers[id]) clearTimeout(ackTimers[id]);
@@ -236,7 +236,7 @@ function answerInvite(msg, yes) {
   if (yes) {
     try { localStorage.setItem('arenaName', myDisplayName()); if (myId()) localStorage.setItem('sahatiMemberId', myId()); } catch (e) {}
     toast('✅ قبلت الدعوة — تدخل الآن بجانب فادي، اسمح بالكاميرا والميكروفون');
-    try { document.body.dataset.liveShape = String(parseInt(msg.shape, 10) || 4); document.body.dataset.liveMode = (msg.mode === 'audio' ? 'audio' : 'video'); window.__liveShape = document.body.dataset.liveShape; window.__liveMode = msg.mode || 'visual'; } catch (e) {} if (window.startLive) window.startLive('guest', msg.mode || 'visual', true);
+    try { document.body.dataset.liveShape = String(parseInt(msg.shape || String(msg.mode || '').split('-')[1], 10) || 4); document.body.dataset.liveMode = (String(msg.mode || '').indexOf('audio') === 0 ? 'audio' : 'video'); window.__liveShape = document.body.dataset.liveShape; window.__liveMode = String(msg.mode || 'visual').split('-')[0]; } catch (e) {} if (window.startLive) window.startLive('guest', String(msg.mode || 'visual').split('-')[0], true);
     var room = document.getElementById('live-room');
     if (room) room.scrollIntoView({ behavior: 'smooth' });
   } else toast('رفضت الدعوة');
@@ -302,7 +302,7 @@ function onMessage(msg) {
   var me = myId();
   var fromId = idForName(msg.fromId) || idForName(msg.from) || msg.fromId; /* الاسم المعروف يغلب معرّفاً مسموماً: حضور فوزان ملص كان يصل بمعرّف المضيف */
   var toId = msg.toId || idForName(msg.to);
-  if (msg.t === 'offline' && fromId) { delete presence[fromId]; refreshDots(); } else if (msg.t === 'ping') {
+  if (msg.t === 'offline' && fromId) { delete presence[fromId]; refreshDots(); } else if (msg.t === 'ping') { if (!isHost() && msg.mode && String(msg.mode).indexOf('-') > -1) { try { document.body.dataset.liveShape = String(parseInt(msg.shape || String(msg.mode).split('-')[1], 10) || 4); document.body.dataset.liveMode = (String(msg.mode).indexOf('audio') === 0 ? 'audio' : 'video'); window.__liveShape = document.body.dataset.liveShape; } catch (e) {} }
     if (me && me !== fromId) pingPresence(true); /* المضيف يرد أيضاً فيظهر متصلاً عند الأعضاء */
   } else if (msg.t === 'presence' && fromId) {
     if (msg.ts && Date.now() - msg.ts < 90000 && msg.ts - Date.now() < 60000) presence[fromId] = Math.min(Date.now(), msg.ts); refreshDots();
@@ -348,5 +348,5 @@ setInterval(function () {
 }, 3000);
 window.addEventListener('storage', function () { refreshIndicator(); placeButtons(); pingPresence(false); });
 new MutationObserver(placeButtons).observe(document.documentElement, { childList: true, subtree: true });
-window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, invite: invite, openPanel: openPanel }; setInterval(function () { try { var st = document.getElementById('live-stage'); if (isHost() && st && st.getBoundingClientRect().width > 80) publishQuiet({ t: 'shape', shape: parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4, mode: window.__liveMode || 'visual', from: myDisplayName() || HOST, fromId: myId() || HOST_ID }); } catch (e) {} }, 5000); window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, refresh: refreshDots }; window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS, isOnline: isOnline, onlineIds: onlineIds };
+window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, invite: invite, openPanel: openPanel }; setInterval(function () { try { var st = document.getElementById('live-stage'); if (isHost() && st && st.getBoundingClientRect().width > 80) publishQuiet({ t: 'ping', id: 'shape' + Date.now(), to: 'all', toId: 'all', shape: parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4, mode: (window.__liveMode || 'visual') + '-' + (parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4), from: myDisplayName() || HOST, fromId: myId() || HOST_ID }); } catch (e) {} }, 5000); window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, refresh: refreshDots }; window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS, isOnline: isOnline, onlineIds: onlineIds };
 })();
