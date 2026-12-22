@@ -64,3 +64,20 @@ document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.t
 
 /* live46: + opens the same invite dialog as the invite button */
 (function(){document.addEventListener('click',function(e){var plus=e.target&&e.target.closest?e.target.closest('.live-fix-plus'):null;if(!plus)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var btns=document.querySelectorAll('button');for(var i=0;i<btns.length;i++){var lab=(btns[i].getAttribute('aria-label')||'')+' '+(btns[i].textContent||'');if(/دعوة الأعضاء/.test(lab)){btns[i].click();break;}}},true);})();
+
+/* live47: stage fits phone, never clipped at top; Arabic camera/mic start; scene audible */
+(function(){var lastGuests=-1;
+function align(){var s=document.getElementById('live-stage');if(!s||!s.offsetParent)return;var r=s.getBoundingClientRect();var target=64;if(r.top<target-4||r.bottom>window.innerHeight-4){window.scrollBy(0,r.top-target);}}
+function fit(){var s=document.getElementById('live-stage');if(!s)return;
+s.style.setProperty('width','min(96vw,58dvh,560px)','important');s.style.setProperty('max-width','96vw','important');s.style.setProperty('aspect-ratio','1/1','important');s.style.setProperty('height','auto','important');s.style.setProperty('margin','6px auto','important');s.style.setProperty('scroll-margin-top','64px','important');
+var fs=s.querySelectorAll('iframe');for(var i=0;i<fs.length;i++){var src=fs[i].getAttribute('src')||'';fs[i].setAttribute('allow','camera; microphone; autoplay; fullscreen; display-capture');
+if(/scene/.test(src)){fs[i].style.setProperty('opacity','1','important');fs[i].style.setProperty('z-index','4','important');fs[i].style.setProperty('pointer-events','none','important');}
+try{if(fs[i].contentWindow){fs[i].contentWindow.postMessage({speaker:true},'*');fs[i].contentWindow.postMessage({mute:false},'*');}}catch(e){}}
+var host=document.getElementById('live-fix-host');
+if(host&&document.body.dataset.liveMode!=='audio'&&!document.getElementById('live-fix-cam-btn')){var b=document.createElement('button');b.id='live-fix-cam-btn';b.type='button';b.textContent='🎥 تشغيل الكاميرا والصوت';b.style.cssText='position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:9;background:#b00020;color:#fff;border:0;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;direction:rtl;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.45);cursor:pointer;';
+b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();window.__hostCamUntil=Date.now()+3600000;b.textContent='اسمح بالكاميرا والميكروفون ثم انضم';setTimeout(function(){b.style.display='none';},4000);align();});host.appendChild(b);}
+var g=Array.isArray(window.sahatiStageGuests)?window.sahatiStageGuests.length:0;if(g!==lastGuests){lastGuests=g;setTimeout(align,150);setTimeout(align,700);}}
+setInterval(fit,400);fit();
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button'):null;var txt=t?(t.textContent||''):'';if(/بث مباشر|دعوة الأعضاء/.test(txt)||(e.target.closest&&e.target.closest('.live-fix-plus'))){setTimeout(align,250);setTimeout(align,800);setTimeout(align,1600);}},true);
+window.addEventListener('resize',function(){fit();setTimeout(align,100);});
+})();
