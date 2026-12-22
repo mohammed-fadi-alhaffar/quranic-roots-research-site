@@ -81,3 +81,11 @@ setInterval(fit,400);fit();
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button'):null;var txt=t?(t.textContent||''):'';if(/بث مباشر|دعوة الأعضاء/.test(txt)||(e.target.closest&&e.target.closest('.live-fix-plus'))){setTimeout(align,250);setTimeout(align,800);setTimeout(align,1600);}},true);
 window.addEventListener('resize',function(){fit();setTimeout(align,100);});
 })();
+
+/* live48: shape sync host->guest via session node */
+(function(){var DB='https://quranic-roots-website-default-rtdb.europe-west1.firebasedatabase.app/sahatiLive/shape.json';
+function isHost(){try{if(window.sahatiPresence&&window.sahatiPresence.isHost)return !!window.sahatiPresence.isHost();}catch(e){}return document.body.dataset.liveRole==='host';}
+function publish(){if(!isHost())return;var shape=parseInt(document.body.dataset.liveShape||'4',10)||4;var mode=document.body.dataset.liveMode||'video';fetch(DB,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({shape:shape,mode:mode,ts:Date.now()})}).catch(function(){});}
+function pull(){if(isHost())return;fetch(DB).then(function(r){return r.json();}).then(function(d){if(!d||!d.shape)return;if(Date.now()-(d.ts||0)>6*3600*1000)return;document.body.dataset.liveShape=String(d.shape);if(d.mode)document.body.dataset.liveMode=d.mode;}).catch(function(){});}
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button'):null;var txt=t?((t.getAttribute('aria-label')||'')+' '+(t.textContent||'')):'';if(/خانات|بث مباشر|دعوة الأعضاء/.test(txt)){setTimeout(publish,300);setTimeout(publish,1200);setTimeout(pull,300);}},true);
+setInterval(function(){publish();pull();},2500);pull();})();
