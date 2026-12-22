@@ -550,7 +550,7 @@ if(!hit) { var a = document.querySelectorAll("[id^='post-']"); for (var j = 0; j
     document.documentElement.classList.add("dark");
   }
 })();
-// صفحتي الشخصية في قائمة الهامبرغر للأعضاء، قبل تبرع
+// صفحتي في قائمة الهامبرغر للأعضاء، قبل تبرع
 (function(){
 function isMember(){return false;
  try{
@@ -570,14 +570,14 @@ function add(){
  });
  if(!donate)return;
  var a=document.createElement('a');
- a.id='my-page-link';a.href='sahati.html';a.textContent='👤 صفحتي الشخصية';
+ a.id='my-page-link';a.href='sahati.html';a.textContent='👤 صفحتي';
  a.className=donate.className;
  donate.parentNode.insertBefore(a,donate);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
 setTimeout(add,800);
 })();
-// صفحتي الشخصية دائماً في القائمة قبل تبرع (الأعضاء يصلون لصفحتهم مباشرة)
+// صفحتي دائماً في القائمة قبل تبرع (الأعضاء يصلون لصفحتهم مباشرة)
 (function(){
 function add(){
  if(document.getElementById('my-page-link'))return;
@@ -587,25 +587,25 @@ function add(){
  });
  if(!donate)return;
  var a=document.createElement('a');
- a.id='my-page-link';a.href='sahati.html';a.textContent='👤 صفحتي الشخصية';
+ a.id='my-page-link';a.href='sahati.html';a.textContent='👤 صفحتي';
  a.className=donate.className;
  donate.parentNode.insertBefore(a,donate);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
 setTimeout(add,800);
 })();
-// نقل صفحتي إلى قبل تبرع وتسميتها صفحتي الشخصية
+// نقل صفحتي إلى قبل تبرع وتسميتها صفحتي
 (function(){
 function move(){
  var donate=null, mine=null;
  document.querySelectorAll('nav a').forEach(function(a){
   var t=String(a.textContent||'').trim();
   if(!donate&&/donate\.html/.test(a.getAttribute('href')||'')&&!a.classList.contains('top-donate'))donate=a;
-  if(!mine&&(t==='👤 صفحتي'||t==='صفحتي'||t==='👤 صفحتي الشخصية'||a.id==='my-page-link'))mine=a;
+  if(!mine&&(t==='👤 صفحتي'||t==='صفحتي'||t==='👤 صفحتي'||a.id==='my-page-link'))mine=a;
  });
  if(!donate)return;
  if(!mine){mine=document.createElement('a');mine.id='my-page-link';mine.href='sahati.html';mine.className=donate.className;}
- mine.textContent='👤 صفحتي الشخصية';
+ mine.textContent='👤 صفحتي';
  donate.parentNode.insertBefore(mine,donate);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',move);else move();
