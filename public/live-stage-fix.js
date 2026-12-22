@@ -60,6 +60,13 @@ setInterval(function(){var stage=document.getElementById('live-stage');if(!stage
 /* live45 anti-flicker + invite panel */
 (function(){function fix(){var stage=document.getElementById('live-stage');if(!stage)return;var fs=stage.querySelectorAll('iframe');for(var i=0;i<fs.length;i++){var src=fs[i].getAttribute('src')||'';if(/push=/.test(src)&&!/director/.test(src)){var show=window.__hostCamUntil&&Date.now()<window.__hostCamUntil;var want=show?'1':'0';if(fs[i].style.getPropertyValue('opacity')!==want)fs[i].style.setProperty('opacity',want,'important');}}}
 new MutationObserver(fix).observe(document.documentElement,{attributes:true,attributeFilter:['style'],subtree:true,childList:true});setInterval(fix,100);fix();
+
+/* live53 shape sync via host presence (allowed node) */
+(function(){var BASE='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
+function myId(){try{if(window.sahatiPresence&&window.sahatiPresence.myid)return window.sahatiPresence.myid();}catch(e){}return null;}
+function publish(){if(!window.__localHost)return;var id=myId();if(!id)return;fetch(BASE+'/'+encodeURIComponent(id)+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({shape:parseInt(document.body.dataset.liveShape||'4',10)||4,mode:document.body.dataset.liveMode||'video',shapeTs:Date.now()})}).catch(function(){});}
+function pull(){if(window.__localHost)return;fetch(BASE+'.json').then(function(r){return r.json();}).then(function(all){if(!all)return;var best=null;for(var k in all){var v=all[k];if(v&&v.shape&&v.shapeTs&&(!best||v.shapeTs>best.shapeTs))best=v;}if(best&&Date.now()-best.shapeTs<6*3600*1000){document.body.dataset.liveShape=String(best.shape);if(best.mode)document.body.dataset.liveMode=best.mode;}}).catch(function(){});}
+setInterval(function(){publish();pull();},2000);pull();})();
 document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.live-fix-plus')){setTimeout(function(){var panels=document.querySelectorAll('[id*="presence"],[id*="invite"],[class*="presence-panel"],[class*="invite-panel"]');for(var i=0;i<panels.length;i++){var p=panels[i];if(p.id==='live-stage')continue;p.style.setProperty('display','block','important');p.style.setProperty('visibility','visible','important');p.style.setProperty('opacity','1','important');p.style.setProperty('z-index','99999','important');p.scrollIntoView({block:'center'});}},350);}},true);})();
 
 /* live46: + opens the same invite dialog as the invite button */
