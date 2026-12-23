@@ -51,6 +51,12 @@
 .toc li { margin: .35rem 0; line-height: 1.9; }
 .toc a { color: var(--ink); text-decoration: none; font-weight: 700; }
 .toc a:hover { text-decoration: underline; }
+.maqalat-toc-summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.maqalat-toc-summary::-webkit-details-marker{display:none}
+.maqalat-toc-summary h2{margin:0}
+.maqalat-toc-arrow{font-size:1.4rem;line-height:1;transition:transform .2s}
+#maqalat-toc-details[open] .maqalat-toc-arrow{transform:rotate(180deg)}
+#maqalat-toc .lc-wrap,#maqalat-toc .share-row,#maqalat-toc .share-menu{display:none!important}
 #maqalat-search { width: 100%; padding: .7rem 1rem; font-size: 1.1rem; border: 2px solid var(--green); border-radius: 10px; font-family: inherit; }
 </style>
 </head>
@@ -76,8 +82,8 @@
 <input id="maqalat-search" type="search" data-i18n-placeholder="maqalat_search_placeholder" placeholder="مثال: الإرهاب، أو 11، أو السلام…" autocomplete="off">
 <p class="muted" id="maqalat-count"><span data-i18n="maqalat_showing">عرض</span> 286 <span data-i18n="maqalat_of">من</span> 286 <span data-i18n="maqalat_articles_word">مقالاً</span></p>
 </section>
-<section class="card">
-<h2 data-i18n="maqalat_toc_heading">فهرس المقالات</h2>
+<details class="card" id="maqalat-toc-details">
+<summary class="maqalat-toc-summary"><h2 data-i18n="maqalat_toc_heading">فهرس المقالات</h2><span class="maqalat-toc-arrow" aria-hidden="true">▾</span></summary>
 <ol class="toc" id="maqalat-toc">
 <li data-anchor="post-1" data-search="المنهج الكوني القرآني 1. المنشور الأول: المنهج الكوني القرآني"><a href="#post-1"><span class="post-prefix">1. المنشور الأول:</span> <span class="post-name">المنهج الكوني القرآني</span></a> <span class="muted">(26-04-2020)</span></li>
 <li data-anchor="post-2" data-search="القراءة الصحيحة للاحرف الابجدية 2. المنشور الثاني: القراءة الصحيحة للاحرف الابجدية"><a href="#post-2"><span class="post-prefix">2. المنشور الثاني:</span> <span class="post-name">القراءة الصحيحة للاحرف الابجدية</span></a> <span class="muted">(26-04-2020)</span></li>
@@ -366,7 +372,7 @@
 <li data-anchor="post-285" data-search="معنى اسم الله 285. المنشور الخامس والثمانون والمئتان: معنى اسم الله"><a href="#post-285"><span class="post-prefix">285. المنشور الخامس والثمانون والمئتان:</span> <span class="post-name">معنى اسم الله</span></a> <span class="muted">(14-12-2026)</span></li>
 <li data-anchor="post-286" data-search="آيات الله 286. المنشور السادس والثمانون والمئتان: آيات الله"><a href="#post-286"><span class="post-prefix">286. المنشور السادس والثمانون والمئتان:</span> <span class="post-name">آيات الله</span></a> <span class="muted">(14-12-2026)</span></li>
 </ol>
-</section>
+</details>
 <details class="card article" id="post-1" data-search="المنهج الكوني القرآني 1. المنشور الأول: المنهج الكوني القرآني">
 <summary><span class="article-title"><span class="post-prefix">1. المنشور الأول:</span> <span class="post-name">المنهج الكوني القرآني</span></span> <span class="muted">(26-04-2020)</span></summary>
 <div class="article-body"></div>
@@ -8824,6 +8830,7 @@
 <script src="i18n.js?v=17"></script>
 <script data-goatcounter="https://mohammedfadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="share-fix.js?v=20261223b"></script>
+<script src="maqalat-toc.js?v=20261223" defer></script>
 <script src="install.js"></script>
 </body>
 </html>

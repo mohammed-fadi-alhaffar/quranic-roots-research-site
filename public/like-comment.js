@@ -140,6 +140,7 @@
   function init() {
     document.querySelectorAll('[data-like-comment]').forEach(function (host) { mount(host, host.getAttribute('data-like-comment')); });
     document.querySelectorAll('a[href*="#post-"]').forEach(function (a) {
+      if (a.closest('#maqalat-toc')) return; // الفهرس مجرد فهرس
       var m = (a.getAttribute('href') || '').match(/#(post-[\w-]+)/);
       var card = a.closest('article, li, section, .post-card, .member-post-card') || a.closest('div');
       if (m && card) mount(card, m[1]);

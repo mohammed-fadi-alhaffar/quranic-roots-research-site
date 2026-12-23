@@ -7,7 +7,7 @@
   // ⚠️ بعد نشر الخادم: ضع هنا رابط workers.dev نفسه الموجود في admin-edit.js
   var WORKER_URL = "https://corrections.mohammed-fadi-alhaffar.workers.dev";
 
-  window.CORRECTION_OVERRIDES = window.CORRECTION_OVERRIDES || {}; if (document.querySelector('[id^="post-"],[data-like-comment]') && !document.querySelector('script[src*="like-comment.js"]')) { var lc = document.createElement('script'); lc.src = 'like-comment.js'; lc.defer = true; document.body.appendChild(lc); }
+  window.CORRECTION_OVERRIDES = window.CORRECTION_OVERRIDES || {}; if (document.querySelector('[id^="post-"],[data-like-comment]') && !document.querySelector('script[src*="like-comment.js"]')) { var lc = document.createElement('script'); lc.src = 'like-comment.js?v=20261223'; lc.defer = true; document.body.appendChild(lc); }
 
   function currentLang() {
     // نفس قاعدة i18n.js: لغة الموقع الحالية أولاً، ثم اختيار الزائر
