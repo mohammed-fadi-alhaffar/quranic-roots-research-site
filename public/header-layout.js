@@ -36,6 +36,19 @@
     ".topbar{display:grid!important;direction:ltr;grid-template-columns:3.9rem minmax(0,1fr) 3.9rem;" +
     "grid-template-rows:auto auto;column-gap:.25rem;row-gap:.35rem;align-items:center}" +
     ".topbar .brand{grid-column:1/-1;grid-row:1;direction:rtl;min-width:0}" +
+    // Name as wide as the five circles (Mohammed, 2026-12-23): circles
+    // row = 5*1.85rem + 4*.18rem = 9.97rem; at 1.22rem the Arabic name
+    // renders ~10rem wide, centered over the circles, clearing the
+    // refresh pill left (3.9rem) and the mushaf right. Arabic only, so
+    // longer translated names keep their size.
+    "html[lang=\"ar\"] .topbar .brand-name[data-i18n=\"brand_person\"]" +
+    "{font-size:1.22rem!important;line-height:1.35;white-space:nowrap}" +
+    // Subtitle enlarged to match (Mohammed, 2026-12-23): «المنهج الكوني
+    // القرآني» under the name, from ~.75rem to .98rem so it sits in
+    // proportion under the 1.22rem name, still narrower than the name.
+    "html[lang=\"ar\"] .topbar .brand-sub{font-size:.98rem!important;" +
+    "line-height:1.35;white-space:nowrap}" +
+    "html[lang=\"ar\"] .topbar .brand-sub a{font-size:inherit!important}" +
     ".topbar .refresh-wrap{grid-column:1;grid-row:1;justify-self:start;align-self:center;" +
     "position:relative;z-index:2;width:3.9rem;margin:0}" +
     ".topbar .refresh-btn{width:3.9rem;height:1.9rem;font-size:.85rem}" +
@@ -67,6 +80,9 @@
     ".topbar .menu-pill{grid-column:3;grid-row:2;width:3.9rem;height:1.9rem;font-size:.85rem;flex:none}" +
     "}" +
     "@media (max-width:360px){.topbar{grid-template-columns:3.6rem minmax(0,1fr) 3.6rem}" +
+    // Circles row here = 5*1.6rem + 4*.14rem = 8.56rem; name ~8.6rem.
+    "html[lang=\"ar\"] .topbar .brand-name[data-i18n=\"brand_person\"]{font-size:1.05rem!important}" +
+    "html[lang=\"ar\"] .topbar .brand-sub{font-size:.84rem!important}" +
     ".topbar .top-donate,.topbar .refresh-wrap,.topbar .refresh-btn,.topbar .menu-pill{width:3.6rem;height:1.8rem;font-size:.8rem}" +
     ".topbar .refresh-btn{font-size:1.3rem!important;line-height:1!important;font-weight:700}" +
     ".topbar .top-icons{gap:.14rem!important}" +
