@@ -29,7 +29,44 @@
           copy: "نسخ الرابط", copied: "✓ نُسخ الرابط" },
     en: { share: "Share", shareSite: "Share the site", author: "Mohammed Fadi Al-Haffar — Quranic Cosmic Methodology",
           whatsapp: "WhatsApp", telegram: "Telegram", facebook: "Facebook", x: "X",
-          copy: "Copy link", copied: "✓ Link copied" }
+          copy: "Copy link", copied: "✓ Link copied" },
+    it: { share: "Condividi", shareSite: "Condividi il sito" },
+    ru: { share: "Поделиться", shareSite: "Поделиться сайтом" },
+    he: { share: "שיתוף", shareSite: "שתף את האתר" },
+    de: { share: "Teilen", shareSite: "Website teilen" }
   };
   window.shareLabels = function () { return LABELS[lang()] || LABELS.ar; };
+})();
+
+// عنصر «مشاركة الموقع» في القائمة الرئيسية، بين «من نحن» و«صفحتي» (2026-12-23).
+// يكبس فيشارك الموقع كله ببطاقته مثل أيقونة الترويسة تماماً، والأيقونة باقية.
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  ready(function () {
+    if (document.querySelector(".share-menu-item")) return;
+    var about = document.querySelector('.nav-links a[data-i18n="nav_about"]');
+    if (!about || !about.parentNode) return;
+    var item = document.createElement("a");
+    item.href = "#";
+    item.className = "share-menu-item";
+    item.textContent = "🔗 " + window.shareLabels().shareSite;
+    item.addEventListener("click", function (e) {
+      e.preventDefault();
+      var url = window.sharePageUrl("");
+      // الرابط وحده دون نص قبله حتى تظهر بطاقة المعاينة، مثل أيقونة الترويسة.
+      if (navigator.share) {
+        navigator.share({ url: url }).catch(function () {});
+      } else if (window.openWhatsAppAppFirst) {
+        window.openWhatsAppAppFirst(url);
+      } else {
+        window.open(window.shareWhatsAppUrl(""), "_blank", "noopener");
+      }
+    });
+    // بعد «من نحن» مباشرة، أي قبل «صفحتي» التالية لها في القائمة.
+    about.parentNode.insertBefore(item, about.nextSibling);
+  });
 })();
