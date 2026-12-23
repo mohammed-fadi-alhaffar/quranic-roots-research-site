@@ -6,8 +6,8 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive112) return;
-  window.__sahatiLive112 = true;
+  if (window.__sahatiLive113) return;
+  window.__sahatiLive113 = true;
   var FB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
   var DIMS = { '4': [2, 2], 'duo': [4, 4], '9': [4, 4], '16': [4, 4] };
 
@@ -16,7 +16,11 @@
     '#live88-cam-btn,[id*="invite-banner"],#global-invite-bar{animation:none!important;transition:none!important;filter:none!important}' +
     '#live77-invite-banner,#live99-invite-bar{display:none!important}' +
     'body[data-sahati-view="live"]{background:#06281c!important}' +
-    '#live-grid{pointer-events:none!important}#live-grid .live-fix-plus{pointer-events:auto!important}';
+    '#live-grid{pointer-events:none!important}#live-grid .live-fix-plus{pointer-events:auto!important}' +
+    '#live-stage #live-push-frame{position:absolute!important;left:0!important;top:0!important;width:50%!important;height:50%!important;z-index:7!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;border:0!important;background:#000!important}' +
+    '#live-stage #live-push-frame[src*="push=guest-"]{position:absolute!important;left:50%!important;top:0!important;width:50%!important;height:50%!important;z-index:7!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;border:0!important;background:#000!important}' +
+    'body[data-live-mode="audio"] #live-stage iframe[src*="push="]{opacity:.01!important;pointer-events:none!important}' +
+    '#live88-cam-btn{animation:none!important;transition:none!important;transform:none!important}';
   (document.head || document.documentElement).appendChild(st);
 
   function shape() {
@@ -54,6 +58,7 @@
     if (/بث مباشر صوتي/.test(txt)) document.body.dataset.liveMode = 'audio';
   }, true);
 
+  function setCss(el, css) { if (el.dataset.fixCss !== css) { el.dataset.fixCss = css; el.style.cssText = css; } }
   var lastEnsureSig = '';
   function ensure() {
     var stage = document.getElementById('live-stage');
@@ -68,8 +73,8 @@
     lastEnsureSig = ensureSig;
     var s = shape(), d = DIMS[s], cols = d[0], rows = d[1], total = cols * rows;
     if (!stage.dataset.fixStyled) { stage.dataset.fixStyled = '1'; stage.style.cssText += ';position:relative!important;direction:ltr!important;width:min(100%,560px)!important;aspect-ratio:1/1!important;height:auto!important;margin:0 auto!important;background:#101613!important;overflow:hidden!important;border-radius:14px!important;'; }
-    if (grid.dataset.fixGridSig !== sig) grid.style.cssText += ';position:absolute!important;inset:0!important;display:grid!important;direction:ltr!important;grid-template-columns:repeat(' + cols + ',1fr)!important;grid-template-rows:repeat(' + rows + ',1fr)!important;gap:3px!important;z-index:6!important;background:transparent!important;';
     var sig = s + '|' + (audioMode() ? 'a' : 'v');
+    if (grid.dataset.fixGridSig !== sig) { grid.dataset.fixGridSig = sig; grid.style.cssText += ';position:absolute!important;inset:0!important;display:grid!important;direction:ltr!important;grid-template-columns:repeat(' + cols + ',1fr)!important;grid-template-rows:repeat(' + rows + ',1fr)!important;gap:3px!important;z-index:6!important;background:transparent!important;'; }
     if (grid.dataset.fixSig !== sig) {
       grid.dataset.fixSig = sig;
       grid.innerHTML = '';
@@ -113,20 +118,20 @@
         try { isGuest = sessionStorage.getItem('liveGuestStarted') === '1'; } catch (e) {}
         if (isGuest && !audioMode()) {
           /* الضيف يرى نفسه في المقعد الثاني من إطار دفعه مباشرة */
-          f.style.cssText = 'position:absolute;left:50%;top:0;width:50%;height:61%;border:0;z-index:5;background:#000;opacity:1;pointer-events:none;clip-path:inset(0 0 18% 0);';
+          setCss(f,'position:absolute;left:50%;top:0;width:50%;height:50%;border:0;z-index:7;background:#000;opacity:1;pointer-events:auto;');
         } else if (!audioMode()) {
           /* المضيف يرى نفسه من إطار دفعه مباشرة في المقعد الأول ظاهراً تماماً:
              إخفاؤه بشفافية شبه صفر يجعل كروم أندرويد ينتج إطارات سوداء،
              ومشهد VDO قد لا يعيد بث المضيف لنفسه. */
-          var w = 100 / cols, h = (100 / rows) * 1.22;
-          f.style.cssText = 'position:absolute;left:0;top:0;width:' + w + '%;height:' + h + '%;border:0;z-index:5;background:#000;opacity:1;pointer-events:none;clip-path:inset(0 0 18% 0);';
+          var w = 100 / cols, h = 100 / rows;
+          setCss(f,'position:absolute;left:0;top:0;width:' + w + '%;height:' + h + '%;border:0;z-index:7;background:#000;opacity:1;pointer-events:auto;');
         } else {
-          f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:0;background:transparent;opacity:0.01;pointer-events:none;';
+          setCss(f,'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:0;background:transparent;opacity:0.01;pointer-events:none;');
         }
       } else if (/scene/.test(src)) {
-        f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;background:transparent;opacity:1;pointer-events:none;';
+        setCss(f,'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;background:transparent;opacity:1;pointer-events:none;');
       } else {
-        f.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;border:0;pointer-events:none;';
+        setCss(f,'position:absolute;width:1px;height:1px;opacity:0;border:0;pointer-events:none;');
       }
     }
     var hp = document.getElementById('live-host-photo');
@@ -146,20 +151,21 @@
       b.addEventListener('click', function () {
         var f = document.querySelector('#live-stage iframe[src*="push="]');
         if (!f) { b.textContent = 'ابدأ البث المرئي أولاً'; return; }
-        b.textContent = '🎥 اسمح بالكاميرا والميكروفون';
-        if (!camStarted) {
+        if (b.textContent !== '🎥 اسمح بالكاميرا، ثم اكبس مقعدك') b.textContent = '🎥 اسمح بالكاميرا، ثم اكبس مقعدك';
+        if (true) {
           camStarted = true;
           /* لا إعادة تحميل للإطار: على الهاتف الحقيقي تفقد إعادة التحميل
              إذن الكاميرا/إيماءة المستخدم فتبقى سوداء، بينما الكاميرا
              الافتراضية تُمنح تلقائياً. نطلب البدء برسالة فقط. */
-          try { f.contentWindow.postMessage({ function: 'start' }, '*'); } catch (err) {}
-          try { f.contentWindow.postMessage({ start: true }, '*'); } catch (err) {}
+          try { f.focus(); } catch (err) {}
+          try { f.contentWindow.postMessage({ camera: true }, '*'); } catch (err) {}
+          try { f.contentWindow.postMessage({ mic: true }, '*'); } catch (err) {}
         }
         ensure();
       });
     }
-    if (stage.parentElement && b.previousElementSibling !== stage) stage.insertAdjacentElement('afterend', b);
-    b.style.cssText = 'display:' + (audioMode() ? 'none' : 'block') + ';width:min(100%,560px);margin:8px auto 0;background:#c62828;color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-size:16px;font-weight:900;cursor:pointer;';
+    if (!b.isConnected && stage.parentElement) stage.insertAdjacentElement('afterend', b);
+    setCss(b, 'display:' + (audioMode() ? 'none' : 'block') + ';width:min(100%,560px);margin:8px auto 0;background:#c62828;color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-size:16px;font-weight:900;cursor:pointer;animation:none;transition:none;transform:none;');
   }
   window.addEventListener('message', function (e) {
     if (!/vdo\.ninja/.test(e.origin || '')) return;
@@ -262,6 +268,8 @@
   new MutationObserver(function () { ensure(); }).observe(document.documentElement, { childList: true, subtree: true });
   setInterval(function () {
     ensure();
+    var stg = document.getElementById('live-stage');
+    if (stg && stg.getBoundingClientRect().width >= 80) camButton(stg);
     try {
       if (sessionStorage.getItem('liveGuestStarted') === '1' && document.getElementById('live-stage')) clearInviteOverlays();
     } catch (e) {}
