@@ -45,6 +45,11 @@
     ".topbar .brand-text{position:absolute;left:50%;top:50%;" +
     "transform:translate(-50%,-50%);width:max-content;max-width:100%;" +
     "text-align:center!important;margin:0!important}" +
+    // Slight right nudge (Mohammed, 2026-12-23): on his phone the
+    // Arabic name/subtitle block sat a touch left of true visual
+    // centre; shift the whole block .4rem right, lines stay centred
+    // on each other. Arabic only.
+    "html[lang=\"ar\"] .topbar .brand-text{left:calc(50% + .4rem)}" +
     ".topbar .brand-name,.topbar .brand-sub{text-align:center!important;" +
     "margin-inline:auto!important}" +
     // Name as wide as the five circles (Mohammed, 2026-12-23): circles
