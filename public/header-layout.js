@@ -79,13 +79,26 @@
     ".topbar .top-icons .lang-menu-btn>span{font-size:1.15rem!important;line-height:1!important;flex:none}" +
     ".topbar .menu-pill{grid-column:3;grid-row:2;width:3.9rem;height:1.9rem;font-size:.85rem;flex:none}" +
     "}" +
+    // Equal spacing (Mohammed, 2026-12-23): the gaps menu->search and
+    // share->donate were wider than the gaps between circles. Spread
+    // the five circles with space-evenly across the centre column and
+    // zero column-gap/gap, so all six gaps (pill->circle, the four
+    // between circles, circle->pill) are exactly equal. The wider
+    // circles span lets the name grow further above it: 1.65rem
+    // (~13.5rem wide, matching the spread span on his phone), subtitle
+    // 1.15rem in proportion. Phones only (<=520px); wider screens keep
+    // the centred row.
+    "@media (max-width:520px){.topbar{column-gap:0}" +
+    ".topbar .top-icons{width:100%;justify-content:space-evenly;margin:0;gap:0!important}" +
+    "html[lang=\"ar\"] .topbar .brand-name[data-i18n=\"brand_person\"]{font-size:1.65rem!important}" +
+    "html[lang=\"ar\"] .topbar .brand-sub{font-size:1.15rem!important}}" +
     "@media (max-width:360px){.topbar{grid-template-columns:3.6rem minmax(0,1fr) 3.6rem}" +
-    // Circles row here = 5*1.6rem + 4*.14rem = 8.56rem; name ~8.6rem.
-    "html[lang=\"ar\"] .topbar .brand-name[data-i18n=\"brand_person\"]{font-size:1.05rem!important}" +
-    "html[lang=\"ar\"] .topbar .brand-sub{font-size:.84rem!important}" +
+    // Spread span here ~11.9rem at 360px; name 1.35rem (~11.1rem).
+    "html[lang=\"ar\"] .topbar .brand-name[data-i18n=\"brand_person\"]{font-size:1.35rem!important}" +
+    "html[lang=\"ar\"] .topbar .brand-sub{font-size:1.05rem!important}" +
     ".topbar .top-donate,.topbar .refresh-wrap,.topbar .refresh-btn,.topbar .menu-pill{width:3.6rem;height:1.8rem;font-size:.8rem}" +
     ".topbar .refresh-btn{font-size:1.3rem!important;line-height:1!important;font-weight:700}" +
-    ".topbar .top-icons{gap:.14rem!important}" +
+    ".topbar .top-icons{gap:0!important}" +
     ".topbar .top-icons .top-icon,.topbar .top-icons summary.top-icon," +
     ".topbar .top-icons .lang-menu-btn{width:1.6rem!important;height:1.6rem!important;" +
     "min-width:1.6rem!important;max-width:1.6rem!important;" +
