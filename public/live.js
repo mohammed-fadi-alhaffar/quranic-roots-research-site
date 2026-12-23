@@ -1,6 +1,6 @@
 /* البث المباشر — بنية بسيطة واحدة:
    المضيف/الضيف: إطار push مخفي بصرياً يفتح الكاميرا بنفسه
-   (&webcam&autostart&autoplay&hidehome&nopreview&cleanoutput&quality=0&cover&aspectratio=1&width=1080&height=1080&nomirror)، وإطار scene لعرض المسرح،
+   (&webcam&autostart&autoplay&hidehome&quality=0&cover&aspectratio=1&width=1080&height=1080&nomirror)، وإطار scene لعرض المسرح،
    وإطار director مخفي بلا كاميرا لإدارة قائمة الانتظار فقط.
    لا تفتح الصفحة الأم الكاميرا أبداً، فلا تنافس بين مستهلكَين
    للكاميرا على أندرويد، ولا حيل خارجية تعدّل المسرح أو الصورة. */
@@ -69,7 +69,7 @@
   /* روابط VDO: كل إطار له وظيفة واحدة فقط. &nomirror يلغي انعكاس المعاينة الافتراضي فيظهر النص صحيحاً لا معكوساً. */
   function pushSrc(name, streamId, queued) {
     var src = VDO + '?room=' + ROOM + '&push=' + streamId +
-      '&password=' + PASS + '&webcam&autostart&autoplay&hidehome&nopreview&cleanoutput&quality=0&cover&aspectratio=1&width=1080&height=1080&nomirror&nomirror&mutemic=0&mutespeaker=' + (role === 'guest' ? '0' : '1') + '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}')) +
+      '&password=' + PASS + '&webcam&autostart&autoplay&hidehome&quality=0&cover&aspectratio=1&width=1080&height=1080&nomirror&nomirror&mutemic=0&mutespeaker=' + (role === 'guest' ? '0' : '1') + '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}')) +
       '&label=' + encodeURIComponent(name);
     if (queued) src += '&queue';
     /* المضيف يسمع الضيف من المشهد غير المكتوم، فلا يكرر الصوت هنا؛ والضيف يسمع المضيف من push غير المكتوم وميكروفونه مفتوح. */
@@ -80,7 +80,7 @@
   }
   /* مشهد الضيف يجلب بث المضيف صراحة بـ autoadd ويظهره بـ solo؛ scene=0 وحده لم يكن يظهر المضيف للضيف رغم سماعه. */ function sceneSrc() {
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
-      '&cleanoutput&transparent' + ('&slots=9&rows=3') +      '&holdercolor=transparent&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +     '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}'));
+      '&cleanoutput&transparent' + (function(){var sh=document.body.dataset.liveShape||'4';try{if(sessionStorage.getItem('liveGuestStarted')==='1')sh=localStorage.getItem('liveChosenShape')||'4';}catch(e){}return sh==='4'?'&slots=4&rows=2':'&slots=16&rows=4';})() +      '&holdercolor=transparent&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100&autoadd' +     '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}'));
     /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
     var firstStream = HOST_STREAM; src += '&view=' + firstStream + (role === 'guest' ? (pushStreamId ? ',' + pushStreamId : '') + (window.__sahatiStageGuests ? ',' + window.__sahatiStageGuests : '') : (window.__sahatiStageGuests ? ',' + window.__sahatiStageGuests : '')) + '&autoplay&playsinline' + (role === 'viewer' ? '' : '&excludeaudio=' + (role === 'guest' ? pushStreamId : firstStream)); /* بلا solo/autoadd: كانا يحصران المشهد ويخفيان/يكتمـان بث المضيف العضو عن الضيف؛ view يجلب المضيف صراحة وscene=0 يعرض المسرح، وexcludeaudio لبث الضيف نفسه فقط */  if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
     return src;
@@ -287,7 +287,7 @@
         ? '🔴 أنت على المسرح الآن. اقبل الضيوف من القائمة أسفل المسرح.'
         : 'جارٍ فتح الكاميرا… إن ظهر طلب إذن فاسمح به.');
     }
-    var stageIds = []; Object.keys(list || {}).sort().forEach(function (slot) { var g = list[slot] || {}; if (g.streamID && g.streamID !== HOST_STREAM && g.streamID !== pushStreamId && (admitted[slot] || g.active || g.activated || g.onStage) && stageIds.indexOf(g.streamID) < 0) stageIds.push(g.streamID); }); var stageKey = stageIds.join(','); if (sceneFrame && window.__sahatiStageGuests !== stageKey) { window.__sahatiStageGuests = stageKey; sceneFrame.src = sceneSrc(); } renderGuests(list);
+    var stageIds = []; Object.keys(list || {}).sort().forEach(function (slot) { var g = list[slot] || {}; if (g.streamID && g.streamID !== HOST_STREAM && g.streamID !== pushStreamId && (admitted[slot] || g.active || g.activated || g.onStage) && stageIds.indexOf(g.streamID) < 0) stageIds.push(g.streamID); }); var stageKey = stageIds.join(','); if (sceneFrame && stageKey && window.__sahatiStageGuests !== stageKey) { window.__sahatiStageGuests = stageKey; sceneFrame.src = sceneSrc(); } renderGuests(list);
   }
 
   window.addEventListener('message', function (e) {
