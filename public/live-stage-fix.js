@@ -6,8 +6,8 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive114) return;
-  window.__sahatiLive114 = true;
+  if (window.__sahatiLive115) return;
+  window.__sahatiLive115 = true;
   var FB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
   var DIMS = { '4': [2, 2], 'duo': [4, 4], '9': [4, 4], '16': [4, 4] };
 
@@ -137,28 +137,15 @@
     var hp = document.getElementById('live-host-photo');
     if (hp && hostCell && hp.parentNode !== hostCell) hostCell.insertBefore(hp, hostCell.firstChild);
     if (hp) hp.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:' + (audioMode() ? 'block' : 'none') + ';';
+    var stale=document.getElementById('live-parent-preview'); if(stale)stale.remove();
     camButton(stage);
   }
 
 
-  var parentStream = null, vdoStarted = false, previewTried = false;
-  function startParentPreview(b) {
-    if (parentStream || previewTried || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-    previewTried = true; navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (stream) {
-      parentStream = stream;
-      var stage = document.getElementById('live-stage');
-      if (!stage) return;
-      var v = document.getElementById('live-parent-preview');
-      if (!v) { v = document.createElement('video'); v.id = 'live-parent-preview'; v.autoplay = true; v.muted = true; v.playsInline = true; stage.appendChild(v); }
-      var guest = false; try { guest = sessionStorage.getItem('liveGuestStarted') === '1'; } catch (e) {}
-      [['position','absolute'],['top','0'],['width','50%'],['height','50%'],['object-fit','cover'],['z-index','10'],['background','#000'],['pointer-events','none'],['left',guest?'50%':'0']].forEach(function(kv){v.style.setProperty(kv[0],kv[1],'important');});
-      v.srcObject = stream;
-      var p = v.play(); if (p && p.catch) p.catch(function () {});
-      if (b) b.textContent = '🎥 الكاميرا تعمل ✓';
-    }).catch(function (err) {
-      if (b && !vdoStarted) b.textContent = '🎥 الكاميرا محجوبة: اسمح بها للموقع ثم اكبس مجدداً';
-    });
-  }
+  var vdoStarted = false;
+  /* live115: الصفحة الأم لا تفتح الكاميرا أبداً. معاينة live114 نافست إطار
+     دفع VDO على كاميرا أندرويد الواحدة فجاءت سوداء/محجوبة. مستهلك واحد فقط:
+     إطار الدفع الظاهر في المقعد، وهو معاينة المضيف وبثّه معاً. */
   var camStarted = false;
   function camButton(stage) {
     var b = document.getElementById('live88-cam-btn');
@@ -166,14 +153,13 @@
       b = document.createElement('button');
       b.id = 'live88-cam-btn';
       b.type = 'button';
-      b.textContent = '🎥 تشغيل الكاميرا والصوت';
+      b.textContent = '🎥 افتح الكاميرا والصوت'; /* لا «تشغيل الكاميرا»: طبقة في sahati تخفي كل عنصر يحملها كل 400ms فكان الزر يومض */
       b.addEventListener('click', function () {
         var f = document.querySelector('#live-stage iframe[src*="push="]');
         if (!f) { b.textContent = 'ابدأ البث المرئي أولاً'; return; }
         if (b.textContent !== '🎥 اسمح بالكاميرا، ثم اكبس مقعدك') b.textContent = '🎥 اسمح بالكاميرا، ثم اكبس مقعدك';
         if (true) {
           camStarted = true;
-          startParentPreview(b);
           /* لا إعادة تحميل للإطار: على الهاتف الحقيقي تفقد إعادة التحميل
              إذن الكاميرا/إيماءة المستخدم فتبقى سوداء، بينما الكاميرا
              الافتراضية تُمنح تلقائياً. نطلب البدء برسالة فقط. */
@@ -288,8 +274,24 @@
   new MutationObserver(function () { ensure(); }).observe(document.documentElement, { childList: true, subtree: true });
   setInterval(function () {
     ensure();
+    /* تثبيت الأحمر فوق وتحت: طبقات قديمة تخفي الزر/شريط الدعوة وتظهرهما
+       بالتناوب فيومضان ويهتزان. نعيد فرض الحالة الصحيحة كل مرة بلا إعادة رسم. */
+    var stg0 = document.getElementById('live-stage');
+    if (stg0) {
+      var bar = document.getElementById('global-invite-bar');
+      if (bar) bar.remove();
+      var cb = document.getElementById('live88-cam-btn');
+      if (cb) {
+        var want = audioMode() ? 'none' : 'block';
+        if (cb.style.display !== want) cb.style.setProperty('display', want, 'important');
+      }
+      var pf = stg0.querySelector('iframe[src*="push="]');
+      if (pf && !audioMode() && parseFloat(getComputedStyle(pf).opacity) < 0.9) {
+        delete pf.dataset.fixCss; lastEnsureSig = ''; ensure();
+      }
+    }
     var stg = document.getElementById('live-stage');
-    if (stg && stg.getBoundingClientRect().width >= 80) { camButton(stg); if (!audioMode() && stg.querySelector('iframe[src*="push="]')) startParentPreview(document.getElementById('live88-cam-btn')); }
+    if (stg && stg.getBoundingClientRect().width >= 80) { camButton(stg);  }
     try {
       if (sessionStorage.getItem('liveGuestStarted') === '1' && document.getElementById('live-stage')) clearInviteOverlays();
     } catch (e) {}
