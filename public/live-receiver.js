@@ -1,0 +1,138 @@
+/* مستقبِل دعوة البث العام — live118.
+   سبب غياب «جاك دعوة» عن صفحة إيهاب: الشريط العام كان في install.js،
+   وsahati.html لا تحمّله أصلاً؛ ومودال live-invite يعتمد مسار messages.
+   هذا الملف يُحمَّل في كل صفحات الموقع ويقرأ مسار presence نفسه الذي
+   يكتب فيه المضيف الدعوة (وهو المسار المثبت وصول كتابته من هاتف محمد)،
+   فيظهر الشريط الأحمر أينما كان العضو: صفحتي، الساحة، قصيدة، الرئيسية. */
+(function () {
+  'use strict';
+  if (window.__sahatiInviteReceiver118) return;
+  window.__sahatiInviteReceiver118 = true;
+  window.__sahatiInviteReceiver = true;
+  var FB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence.json';
+  var ALIASES = [
+    ['mohammed-fadi-alhaffar', ['محمد فادي الحفار', 'محمد فادي', 'فادي', 'mohammed-fadi-alhaffar']],
+    ['ehab', ['إيهاب عمر', 'ايهاب عمر', 'إيهاب عيسى', 'ايهاب عيسى', 'إيهاب', 'ايهاب', 'ehab', 'ihab']],
+    ['lain', ['لين', 'lain']],
+    ['abu-mohannad', ['أبو مهند', 'ابو مهند', 'أبومهند', 'ابومهند', 'abu-mohannad']],
+    ['fawzan', ['فوزان ملص', 'فوزان ملاس', 'فوزان', 'fawzan']],
+    ['deniz', ['Deniz', 'دينيز', 'deniz']],
+    ['nouf', ['نوف', 'nouf']],
+    ['fusion', ['اندماج', 'يزيد', 'fusion']]
+  ];
+  function norm(s) {
+    return String(s || '').trim().replace(/\s+/g, ' ')
+      .replace(/[\u064b-\u065f\u0670\u0640]/g, '')
+      .replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .toLowerCase();
+  }
+  function idForName(name) {
+    var n = norm(name);
+    if (!n) return '';
+    for (var i = 0; i < ALIASES.length; i++) {
+      for (var j = 0; j < ALIASES[i][1].length; j++) {
+        if (norm(ALIASES[i][1][j]) === n) return ALIASES[i][0];
+      }
+    }
+    if (n.indexOf('ايهاب') === 0 || n.indexOf('ehab') === 0 || n.indexOf('ihab') === 0) return 'ehab';
+    if (n.indexOf('محمد فادي') === 0 || n.indexOf('mohammed') === 0) return 'mohammed-fadi-alhaffar';
+    return '';
+  }
+  function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function identity() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var p = q.get('member') || q.get('inviteName') || '';
+      var pid = idForName(p) || (ALIASES.some(function (a) { return a[0] === p; }) ? p : '');
+      if (pid) return pid;
+      var sess = sessionStorage.getItem('sahatiInviteMemberId') || '';
+      if (sess && ALIASES.some(function (a) { return a[0] === sess; })) return sess;
+    } catch (e) {}
+    /* الاسم المسجّل على الجهاز أولاً: مسح كل localStorage كان قد يلتقط
+       اسم المضيف من رابط دعوة قديم فيظن العضوَ مضيفاً ويخفي الدعوة. */
+    var byName = idForName(ls('sahatiName')) || idForName(ls('arenaName')) ||
+      idForName(ls('sahatiMemberName')) || idForName(ls('memberName'));
+    if (byName) return byName;
+    var stored = ls('sahatiMemberId').toLowerCase();
+    if (stored) return stored;
+    return '';
+  }
+  function parseInvite(id) {
+    id = String(id || '');
+    var m = id.match(/^invite\.([a-z0-9-]+)\.(visual|audio)\.([a-z0-9]+)\./);
+    if (m) return { to: m[1], mode: m[2], shape: m[3] };
+    m = id.match(/^invite(.+?)(visual|audio)-?(\d+)/); /* صيغة قديمة */
+    if (m) return { to: m[1], mode: m[2], shape: m[3] };
+    return null;
+  }
+  function dismissed(id) {
+    try { return sessionStorage.getItem('dismissedInvite') === id; } catch (e) { return false; }
+  }
+  function show(v, inv) {
+    if (document.getElementById('global-invite-bar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'global-invite-bar';
+    bar.setAttribute('role', 'alert');
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#c0392b;color:#fff;padding:14px;text-align:center;font-weight:700;font-size:16px;direction:rtl;animation:none;transition:none';
+    var txt = document.createElement('span');
+    txt.textContent = '📺 جاك دعوة بث مباشر من ' + (v.from || 'المضيف') + ' ';
+    var ok = document.createElement('button');
+    ok.id = 'gi-accept'; ok.type = 'button'; ok.textContent = 'قبول';
+    ok.style.cssText = 'background:#fff;color:#c0392b;border:0;border-radius:8px;padding:8px 14px;font-weight:700;margin:0 6px;cursor:pointer';
+    var no = document.createElement('button');
+    no.id = 'gi-reject'; no.type = 'button'; no.textContent = 'رفض';
+    no.style.cssText = 'background:transparent;color:#fff;border:1px solid #fff;border-radius:8px;padding:8px 14px;cursor:pointer';
+    no.onclick = function () {
+      try { sessionStorage.setItem('dismissedInvite', v.id); } catch (e) {}
+      bar.remove();
+    };
+    ok.onclick = function () {
+      try {
+        sessionStorage.setItem('dismissedInvite', v.id);
+        sessionStorage.setItem('liveGuestAccept', '1');
+        sessionStorage.setItem('liveGuestStarted', '1');
+        sessionStorage.setItem('liveGuestMode', inv.mode);
+        sessionStorage.setItem('liveGuestShape', inv.shape);
+        localStorage.setItem('liveChosenShape', inv.shape);
+      } catch (e) {}
+      bar.remove();
+      if (/sahati\.html$/.test(location.pathname)) {
+        location.hash = 'view-live';
+        location.reload();
+      } else {
+        location.href = 'sahati.html#view-live';
+      }
+    };
+    bar.appendChild(txt); bar.appendChild(ok); bar.appendChild(no);
+    (document.body || document.documentElement).appendChild(bar);
+    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+  }
+  function poll() {
+    if (document.hidden) return;
+    var me = identity();
+    if (!me) return;
+    fetch(FB + '?x=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d) return;
+        for (var k in d) {
+          var v = d[k];
+          if (!v || !v.id || String(v.id).indexOf('invite') !== 0) continue;
+          if (v.fromId === me) continue;
+          if (Date.now() - (v.ts || 0) > 300000) continue;
+          if (dismissed(v.id)) continue;
+          var inv = parseInvite(v.id);
+          if (!inv) continue;
+          var mine = inv.to === me || inv.to.replace(/-/g, '') === me.replace(/-/g, '') ||
+            (inv.to === 'ehab' && /ehab|ihab/.test(me));
+          if (!mine) continue;
+          show(v, inv);
+          return;
+        }
+      }).catch(function () {});
+  }
+  setInterval(poll, 2000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poll);
+  else poll();
+})();

@@ -241,7 +241,7 @@ function answerInvite(msg, yes) {
     if (room) room.scrollIntoView({ behavior: 'smooth' });
   } else toast('رفضت الدعوة');
 }
-function showInvite(msg) { if (!msg || (myId() && (msg.fromId === myId() || idForName(msg.fromId) === myId() || idForName(msg.from) === myId()))) return;
+function showInvite(msg) { if (window.__sahatiInviteReceiver) return; /* الشريط الأحمر العام هو واجهة الدعوة الوحيدة */ if (!msg || (myId() && (msg.fromId === myId() || idForName(msg.fromId) === myId() || idForName(msg.from) === myId()))) return;
   bumpBell();
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
   var old = document.getElementById('live-invite-modal');

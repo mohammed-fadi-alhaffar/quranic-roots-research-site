@@ -6,10 +6,10 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive116) return;
-  window.__sahatiLive116 = true;
+  if (window.__sahatiLive118) return;
+  window.__sahatiLive118 = true;
   var FB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
-  var DIMS = { '4': [2, 2], 'duo': [4, 4], '9': [4, 4], '16': [4, 4] };
+  var DIMS = { 'solo': [1, 1], '4': [2, 2], 'duo': [4, 4], '9': [4, 4], '16': [4, 4] }; /* solo: بث أحادي، صورة المضيف وحدها تملأ المسرح المربع، بلا مقاعد + ولا دعوات */
 
   var st = document.createElement('style');
   st.textContent =
@@ -20,7 +20,16 @@
     '#live-stage #live-push-frame{position:absolute!important;left:0!important;top:0!important;width:50%!important;height:50%!important;z-index:9!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;border:0!important;background:#000!important}' +
     '#live-stage #live-push-frame[src*="push=guest-"]{position:absolute!important;left:50%!important;top:0!important;width:50%!important;height:50%!important;z-index:9!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;border:0!important;background:#000!important}' +
     'body[data-live-mode="audio"] #live-stage iframe[src*="push="]{opacity:.01!important;pointer-events:none!important}' +
-    '#live88-cam-btn{animation:none!important;transition:none!important;transform:none!important}';
+    '#live88-cam-btn{animation:none!important;transition:none!important;transform:none!important}' +
+    'body[data-live-shape="solo"] #live-stage #live-push-frame{left:0!important;top:0!important;width:100%!important;height:100%!important}' +
+    '#live-shape-picker .shape-solo{grid-template-columns:1fr!important;grid-template-rows:1fr!important}' +
+    /* شكل المضيف نصف الشاشة (16): المضيف يساراً من فوق لتحت، وثمانية مقاعد
+       ضيوف في النصف الثاني. طبقة sahati كانت تكبّر الطفل الثاني وتخفي من
+       العاشر، فظهرت سبعة مقاعد ونقص مقعد الزاوية تحت يمين. */
+    'body[data-live-shape="16"] #live-grid>*:nth-child(1){grid-column:1/span 2!important;grid-row:1/span 4!important}' +
+    'body[data-live-shape="16"] #live-grid>*:nth-child(2){grid-column:auto!important;grid-row:auto!important}' +
+    'body[data-live-shape="16"] #live-grid>*:nth-child(n+10){display:none!important}' +
+    'body[data-live-shape="16"] #live-stage #live-push-frame:not([src*="push=guest-"]){left:0!important;top:0!important;width:50%!important;height:100%!important}';
   (document.head || document.documentElement).appendChild(st);
 
   function shape() {
@@ -84,7 +93,7 @@
           host.id = 'live-fix-host';
           host.style.cssText = 'position:relative;overflow:hidden;background:transparent;grid-column:1;grid-row:1;' +
             (s === '9' ? 'grid-column:1/span 2;grid-row:1/span 2;' : '') +
-            (audioMode() ? 'border-radius:50%;width:78%;height:78%;margin:auto;' : '');
+            (audioMode() && s !== 'solo' ? 'border-radius:50%;width:78%;height:78%;margin:auto;' : '');
           var nm = document.createElement('span');
           nm.textContent = 'المضيف';
           nm.style.cssText = 'position:absolute;left:6px;bottom:6px;z-index:3;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:2px 8px;border-radius:99px;direction:rtl;pointer-events:none;';
@@ -199,7 +208,8 @@
           body = inv;
         }
         var now = Date.now();
-        if (now - lastWrite < 900) {
+        var isInviteWrite = body && /^invite/.test(body.id || '');
+        if (!isInviteWrite && now - lastWrite < 900) {
           return Promise.resolve(new Response(JSON.stringify({ ok: true, throttled: true }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
         }
         lastWrite = now;
@@ -233,7 +243,7 @@
     if (!to) return;
     var fromId = myId() || 'mohammed-fadi-alhaffar';
     var mode = (audioMode() ? 'audio' : 'visual') + shape();
-    var inv = { t: 'presence', id: 'invite' + to + mode + Date.now().toString(36), from: myName() || 'محمد فادي الحفار', fromId: fromId, ts: Date.now() };
+    var inv = { t: 'presence', id: 'invite.' + to + '.' + (audioMode() ? 'audio' : 'visual') + '.' + shape() + '.' + Date.now().toString(36), from: myName() || 'محمد فادي الحفار', fromId: fromId, ts: Date.now() };
     activeInvite = inv; activeUntil = Date.now() + 300000;
     var label = el.getAttribute('aria-label') || to;
     fetch(FB + '/' + encodeURIComponent(fromId) + '.json', { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(inv) })
@@ -245,7 +255,7 @@
   }, true);
 
   function clearInviteOverlays() {
-    document.querySelectorAll('#global-invite-bar,#live77-invite-banner,#live99-invite-bar,[id*="invite-banner"],[id*="invite-bar"]').forEach(function (x) { x.remove(); });
+    document.querySelectorAll('#live77-invite-banner,#live99-invite-bar,[id*="invite-banner"]:not(#global-invite-bar)').forEach(function (x) { x.remove(); }); /* شريط المستقبِل العام لا يُمسّ: حذفه كان يخفي الدعوة عن العضو في صفحتي */
     document.querySelectorAll('div').forEach(function (d) {
       if (d.children.length && /يريد مشاركتك|دعوة بث مباشر من/.test(d.textContent || '') && d.querySelector('button') && getComputedStyle(d).position === 'fixed') d.remove();
     });
@@ -265,19 +275,62 @@
       sessionStorage.setItem('liveGuestStarted', '1');
       setTimeout(function () {
         document.body.dataset.sahatiView = 'live';
-        if (window.startLive) window.startLive('guest', 'visual', true);
+        if (window.startLive) window.startLive('guest', sessionStorage.getItem('liveGuestMode') || 'visual', true);
         clearInviteOverlays();
       }, 700);
     }
   } catch (e) {}
 
-  new MutationObserver(function () { ensure(); }).observe(document.documentElement, { childList: true, subtree: true });
+
+  /* بث أحادي: زر شكل أول في «اختر شكل الشاشة» (مربع واحد ممتلئ)،
+     ومعاينة بمقعد واحد. يُحقن هنا حتى لا نلمس طبقات sahati المتراكمة. */
+  function fixSoloPreview() {
+    if (document.body.dataset.liveShape === '16') {
+      var g16 = document.getElementById('live-preview-grid');
+      if (g16 && g16.children.length >= 2) {
+        g16.children[0].textContent = 'المضيف';
+        g16.children[1].textContent = '+';
+      }
+      return;
+    }
+    if (document.body.dataset.liveShape !== 'solo') return;
+    var picker = document.getElementById('live-shape-picker');
+    if (picker) picker.querySelectorAll('[data-shape]').forEach(function (x) {
+      x.setAttribute('aria-pressed', x.dataset.shape === 'solo' ? 'true' : 'false');
+    });
+    var g = document.getElementById('live-preview-grid');
+    if (g) {
+      g.style.gridTemplateColumns = 'repeat(1,1fr)';
+      g.style.gridTemplateRows = 'repeat(1,1fr)';
+      g.innerHTML = '<span class="pv-spot">المضيف</span>';
+    }
+  }
+  function ensureSoloButton() {
+    var picker = document.getElementById('live-shape-picker');
+    if (!picker || picker.querySelector('[data-shape="solo"]')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('data-shape', 'solo');
+    b.setAttribute('aria-label', 'بث أحادي: صورتي وحدي تملأ الشاشة');
+    b.title = 'بث أحادي: صورتي وحدي تملأ الشاشة';
+    b.setAttribute('aria-pressed', document.body.dataset.liveShape === 'solo' ? 'true' : 'false');
+    b.innerHTML = '<span class="shape-grid shape-solo" aria-hidden="true"><i></i></span>';
+    var first = picker.querySelector('button[data-shape]');
+    if (first) picker.insertBefore(b, first); else picker.appendChild(b);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button[data-shape],button[data-preview]') : null;
+    if (b) setTimeout(fixSoloPreview, 90);
+  }, true);
+
+  new MutationObserver(function () { ensureSoloButton(); ensure(); }).observe(document.documentElement, { childList: true, subtree: true });
   setInterval(function () {
+    ensureSoloButton();
     ensure();
     /* تثبيت الأحمر فوق وتحت: طبقات قديمة تخفي الزر/شريط الدعوة وتظهرهما
        بالتناوب فيومضان ويهتزان. نعيد فرض الحالة الصحيحة كل مرة بلا إعادة رسم. */
     var stg0 = document.getElementById('live-stage');
-    if (stg0) {
+    if (stg0 && stg0.getBoundingClientRect().width >= 80) {
       var bar = document.getElementById('global-invite-bar');
       if (bar) bar.remove();
       var cb = document.getElementById('live88-cam-btn');
@@ -296,5 +349,6 @@
       if (sessionStorage.getItem('liveGuestStarted') === '1' && document.getElementById('live-stage')) clearInviteOverlays();
     } catch (e) {}
   }, 700);
+  ensureSoloButton();
   ensure();
 })();
