@@ -8,7 +8,7 @@
     });
   }
   // قائمة ☰: عند فتحها من أي موضع تمرير، ارجع لأعلى الصفحة حتى تظهر القائمة أمام المستخدم فورًا (الإغلاق يبقى كما هو)
-  function loadApprovedHeader(){try{if(/sahati\.html|admin\.html/.test(location.pathname))return;if(!document.querySelector('.topbar .brand'))return;[['header-layout.js?v=9','header-layout'],['calm-music.js?v=13','calm-music']].forEach(function(p){if(document.querySelector('script[src*="'+p[1]+'"]'))return;var s=document.createElement('script');s.src=p[0];s.defer=true;(document.body||document.head).appendChild(s);});}catch(e){}} if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadApprovedHeader);else loadApprovedHeader(); function bindMenuScrollTop() {
+  function loadApprovedHeader(){try{if(/sahati\.html|admin\.html/.test(location.pathname))return;if(!document.querySelector('.topbar .brand'))return;[['header-layout.js?v=18','header-layout'],['calm-music.js?v=13','calm-music']].forEach(function(p){if(document.querySelector('script[src*="'+p[1]+'"]'))return;var s=document.createElement('script');s.src=p[0];s.defer=true;(document.body||document.head).appendChild(s);});}catch(e){}} if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadApprovedHeader);else loadApprovedHeader(); function bindMenuScrollTop() {
     var toggle = document.getElementById("nav-menu-toggle");
     if (!toggle || toggle.dataset.scrollTopBound) return;
     toggle.dataset.scrollTopBound = "1";
