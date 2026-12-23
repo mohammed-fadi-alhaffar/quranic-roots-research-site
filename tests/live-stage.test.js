@@ -8,7 +8,7 @@ const scene = live.slice(live.indexOf('function sceneSrc'), live.indexOf('functi
 assert(!fs.existsSync('public/live-fix.js'), 'live-fix hacks file must be gone');
 assert(!sahati.includes('live-fix'), 'page must not load live-fix hacks');
 assert(live.includes('&push='), 'host/guest publish through a push frame');
-assert(live.includes('&webcam&autostart&autoplay&playsinline&hidehome&cover&nomirror'), 'push opens webcam automatically (live114)');
+assert(live.includes('&webcam&autostart&autoplay&playsinline&hidehome&cover&nomirror'), 'push opens webcam automatically (live115)');
 assert(scene.includes('?scene=0&room='), 'stage is the director scene with explicit view order');
 assert(scene.includes('&transparent'), 'scene is transparent, never a green empty stage');
 assert(scene.includes("&view=' + firstStream") && scene.includes('HOST_STREAM') && scene.includes('&mutespeaker=') && scene.includes('&autoplay'), 'guest scene must show and hear the host without solo muting/hiding it'); assert(live.includes("var open = true"), 'guest/viewer stage must be full, never the 300% intro crop'); assert(!live.includes("&noaudio"), 'no frame may mute the host mic or guest scene audio'); assert(live.includes('&mutemic=0&mutespeaker='), 'push sends mic with speaker muted to avoid echo'); assert(live.includes('addPush(stage, name, streamId, !admittedGuest)'), 'accepted invited guest bypasses queue so host sees them'); assert(invite.includes("window.startLive('guest', msg.mode || 'visual', true)"), 'invite acceptance passes admitted flag');
@@ -26,7 +26,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261223live114/.test(sahati) && /live-invite\.js\?v=20261221a/.test(sahati), 'cache version bumped (live114)');
+assert(/live\.js\?v=20261223live115/.test(sahati) && /live-invite\.js\?v=20261221a/.test(sahati), 'cache version bumped (live115)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
