@@ -6,8 +6,8 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive118) return;
-  window.__sahatiLive118 = true;
+  if (window.__sahatiLive119) return;
+  window.__sahatiLive119 = true;
   var FB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
   var DIMS = { 'solo': [1, 1], '4': [2, 2], 'duo': [4, 4], '9': [4, 4], '16': [4, 4] }; /* solo: بث أحادي، صورة المضيف وحدها تملأ المسرح المربع، بلا مقاعد + ولا دعوات */
 
