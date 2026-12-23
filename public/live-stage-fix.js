@@ -6,8 +6,8 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive113) return;
-  window.__sahatiLive113 = true;
+  if (window.__sahatiLive114) return;
+  window.__sahatiLive114 = true;
   var FB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
   var DIMS = { '4': [2, 2], 'duo': [4, 4], '9': [4, 4], '16': [4, 4] };
 
@@ -17,8 +17,8 @@
     '#live77-invite-banner,#live99-invite-bar{display:none!important}' +
     'body[data-sahati-view="live"]{background:#06281c!important}' +
     '#live-grid{pointer-events:none!important}#live-grid .live-fix-plus{pointer-events:auto!important}' +
-    '#live-stage #live-push-frame{position:absolute!important;left:0!important;top:0!important;width:50%!important;height:50%!important;z-index:7!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;border:0!important;background:#000!important}' +
-    '#live-stage #live-push-frame[src*="push=guest-"]{position:absolute!important;left:50%!important;top:0!important;width:50%!important;height:50%!important;z-index:7!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;border:0!important;background:#000!important}' +
+    '#live-stage #live-push-frame{position:absolute!important;left:0!important;top:0!important;width:50%!important;height:50%!important;z-index:9!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;border:0!important;background:#000!important}' +
+    '#live-stage #live-push-frame[src*="push=guest-"]{position:absolute!important;left:50%!important;top:0!important;width:50%!important;height:50%!important;z-index:9!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;border:0!important;background:#000!important}' +
     'body[data-live-mode="audio"] #live-stage iframe[src*="push="]{opacity:.01!important;pointer-events:none!important}' +
     '#live88-cam-btn{animation:none!important;transition:none!important;transform:none!important}';
   (document.head || document.documentElement).appendChild(st);
@@ -113,18 +113,18 @@
       if (/[?&]push=/.test(src)) {
         /* لا ننقل إطار الدفع أبداً (النقل يعيد تحميله ويقتل الكاميرا)؛
            يبقى مرسوماً شبه مخفي، والصورة الظاهرة تأتي من المشهد بمقاعده. */
-        f.allow = 'camera; microphone; autoplay; fullscreen';
+        f.allow = 'camera *; microphone *; autoplay; fullscreen; display-capture';
         var isGuest = false;
         try { isGuest = sessionStorage.getItem('liveGuestStarted') === '1'; } catch (e) {}
         if (isGuest && !audioMode()) {
           /* الضيف يرى نفسه في المقعد الثاني من إطار دفعه مباشرة */
-          setCss(f,'position:absolute;left:50%;top:0;width:50%;height:50%;border:0;z-index:7;background:#000;opacity:1;pointer-events:auto;');
+          setCss(f,'position:absolute;left:50%;top:0;width:50%;height:50%;border:0;z-index:9;background:#000;opacity:1;pointer-events:auto;');
         } else if (!audioMode()) {
           /* المضيف يرى نفسه من إطار دفعه مباشرة في المقعد الأول ظاهراً تماماً:
              إخفاؤه بشفافية شبه صفر يجعل كروم أندرويد ينتج إطارات سوداء،
              ومشهد VDO قد لا يعيد بث المضيف لنفسه. */
           var w = 100 / cols, h = 100 / rows;
-          setCss(f,'position:absolute;left:0;top:0;width:' + w + '%;height:' + h + '%;border:0;z-index:7;background:#000;opacity:1;pointer-events:auto;');
+          setCss(f,'position:absolute;left:0;top:0;width:' + w + '%;height:' + h + '%;border:0;z-index:9;background:#000;opacity:1;pointer-events:auto;');
         } else {
           setCss(f,'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:0;background:transparent;opacity:0.01;pointer-events:none;');
         }
@@ -140,6 +140,25 @@
     camButton(stage);
   }
 
+
+  var parentStream = null, vdoStarted = false, previewTried = false;
+  function startParentPreview(b) {
+    if (parentStream || previewTried || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    previewTried = true; navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (stream) {
+      parentStream = stream;
+      var stage = document.getElementById('live-stage');
+      if (!stage) return;
+      var v = document.getElementById('live-parent-preview');
+      if (!v) { v = document.createElement('video'); v.id = 'live-parent-preview'; v.autoplay = true; v.muted = true; v.playsInline = true; stage.appendChild(v); }
+      var guest = false; try { guest = sessionStorage.getItem('liveGuestStarted') === '1'; } catch (e) {}
+      [['position','absolute'],['top','0'],['width','50%'],['height','50%'],['object-fit','cover'],['z-index','10'],['background','#000'],['pointer-events','none'],['left',guest?'50%':'0']].forEach(function(kv){v.style.setProperty(kv[0],kv[1],'important');});
+      v.srcObject = stream;
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      if (b) b.textContent = '🎥 الكاميرا تعمل ✓';
+    }).catch(function (err) {
+      if (b && !vdoStarted) b.textContent = '🎥 الكاميرا محجوبة: اسمح بها للموقع ثم اكبس مجدداً';
+    });
+  }
   var camStarted = false;
   function camButton(stage) {
     var b = document.getElementById('live88-cam-btn');
@@ -154,6 +173,7 @@
         if (b.textContent !== '🎥 اسمح بالكاميرا، ثم اكبس مقعدك') b.textContent = '🎥 اسمح بالكاميرا، ثم اكبس مقعدك';
         if (true) {
           camStarted = true;
+          startParentPreview(b);
           /* لا إعادة تحميل للإطار: على الهاتف الحقيقي تفقد إعادة التحميل
              إذن الكاميرا/إيماءة المستخدم فتبقى سوداء، بينما الكاميرا
              الافتراضية تُمنح تلقائياً. نطلب البدء برسالة فقط. */
@@ -171,7 +191,7 @@
     if (!/vdo\.ninja/.test(e.origin || '')) return;
     var s = '';
     try { s = JSON.stringify(e.data); } catch (x) {}
-    if (/started|publishing|track|videoadded/i.test(s)) {
+    if (/started|publishing/i.test(s)) { vdoStarted = true;
       var b = document.getElementById('live88-cam-btn');
       if (b && b.textContent !== '🎥 الكاميرا تعمل ✓') b.textContent = '🎥 الكاميرا تعمل ✓';
     }
@@ -269,7 +289,7 @@
   setInterval(function () {
     ensure();
     var stg = document.getElementById('live-stage');
-    if (stg && stg.getBoundingClientRect().width >= 80) camButton(stg);
+    if (stg && stg.getBoundingClientRect().width >= 80) { camButton(stg); if (!audioMode() && stg.querySelector('iframe[src*="push="]')) startParentPreview(document.getElementById('live88-cam-btn')); }
     try {
       if (sessionStorage.getItem('liveGuestStarted') === '1' && document.getElementById('live-stage')) clearInviteOverlays();
     } catch (e) {}

@@ -51,7 +51,7 @@
     f.id = id;
     f.title = title;
     f.src = src;
-    f.allow = 'camera; microphone; autoplay; fullscreen';
+    f.allow = 'camera *; microphone *; autoplay; fullscreen; display-capture';
     f.setAttribute('allowfullscreen', '');
     f.style.cssText = css;
     return f;
