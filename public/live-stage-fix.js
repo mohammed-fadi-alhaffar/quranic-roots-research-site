@@ -6,8 +6,8 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive111) return;
-  window.__sahatiLive111 = true;
+  if (window.__sahatiLive112) return;
+  window.__sahatiLive112 = true;
   var FB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
   var DIMS = { '4': [2, 2], 'duo': [4, 4], '9': [4, 4], '16': [4, 4] };
 
@@ -54,13 +54,21 @@
     if (/بث مباشر صوتي/.test(txt)) document.body.dataset.liveMode = 'audio';
   }, true);
 
+  var lastEnsureSig = '';
   function ensure() {
     var stage = document.getElementById('live-stage');
     var grid = document.getElementById('live-grid');
     if (!stage || !grid || stage.getBoundingClientRect().width < 80) return;
+    var frameSig = '';
+    stage.querySelectorAll('iframe').forEach(function (f) { frameSig += (f.getAttribute('src') || '') + ';'; });
+    var ensureSig = shape() + '|' + (audioMode() ? 'a' : 'v') + '|' + frameSig + '|' +
+      (document.getElementById('live88-cam-btn') ? 'b' : '') + '|' +
+      (document.getElementById('live-fix-host') ? 'h' : '');
+    if (ensureSig === lastEnsureSig) return;
+    lastEnsureSig = ensureSig;
     var s = shape(), d = DIMS[s], cols = d[0], rows = d[1], total = cols * rows;
-    stage.style.cssText += ';position:relative!important;direction:ltr!important;width:min(100%,560px)!important;aspect-ratio:1/1!important;height:auto!important;margin:0 auto!important;background:#101613!important;overflow:hidden!important;border-radius:14px!important;';
-    grid.style.cssText += ';position:absolute!important;inset:0!important;display:grid!important;direction:ltr!important;grid-template-columns:repeat(' + cols + ',1fr)!important;grid-template-rows:repeat(' + rows + ',1fr)!important;gap:3px!important;z-index:6!important;background:transparent!important;';
+    if (!stage.dataset.fixStyled) { stage.dataset.fixStyled = '1'; stage.style.cssText += ';position:relative!important;direction:ltr!important;width:min(100%,560px)!important;aspect-ratio:1/1!important;height:auto!important;margin:0 auto!important;background:#101613!important;overflow:hidden!important;border-radius:14px!important;'; }
+    if (grid.dataset.fixGridSig !== sig) grid.style.cssText += ';position:absolute!important;inset:0!important;display:grid!important;direction:ltr!important;grid-template-columns:repeat(' + cols + ',1fr)!important;grid-template-rows:repeat(' + rows + ',1fr)!important;gap:3px!important;z-index:6!important;background:transparent!important;';
     var sig = s + '|' + (audioMode() ? 'a' : 'v');
     if (grid.dataset.fixSig !== sig) {
       grid.dataset.fixSig = sig;
@@ -106,6 +114,12 @@
         if (isGuest && !audioMode()) {
           /* الضيف يرى نفسه في المقعد الثاني من إطار دفعه مباشرة */
           f.style.cssText = 'position:absolute;left:50%;top:0;width:50%;height:61%;border:0;z-index:5;background:#000;opacity:1;pointer-events:none;clip-path:inset(0 0 18% 0);';
+        } else if (!audioMode()) {
+          /* المضيف يرى نفسه من إطار دفعه مباشرة في المقعد الأول ظاهراً تماماً:
+             إخفاؤه بشفافية شبه صفر يجعل كروم أندرويد ينتج إطارات سوداء،
+             ومشهد VDO قد لا يعيد بث المضيف لنفسه. */
+          var w = 100 / cols, h = (100 / rows) * 1.22;
+          f.style.cssText = 'position:absolute;left:0;top:0;width:' + w + '%;height:' + h + '%;border:0;z-index:5;background:#000;opacity:1;pointer-events:none;clip-path:inset(0 0 18% 0);';
         } else {
           f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:0;background:transparent;opacity:0.01;pointer-events:none;';
         }
@@ -135,9 +149,11 @@
         b.textContent = '🎥 اسمح بالكاميرا والميكروفون';
         if (!camStarted) {
           camStarted = true;
-          var src = f.getAttribute('src');
-          f.src = 'about:blank';
-          setTimeout(function () { f.src = src; ensure(); }, 150);
+          /* لا إعادة تحميل للإطار: على الهاتف الحقيقي تفقد إعادة التحميل
+             إذن الكاميرا/إيماءة المستخدم فتبقى سوداء، بينما الكاميرا
+             الافتراضية تُمنح تلقائياً. نطلب البدء برسالة فقط. */
+          try { f.contentWindow.postMessage({ function: 'start' }, '*'); } catch (err) {}
+          try { f.contentWindow.postMessage({ start: true }, '*'); } catch (err) {}
         }
         ensure();
       });
@@ -151,7 +167,7 @@
     try { s = JSON.stringify(e.data); } catch (x) {}
     if (/started|publishing|track|videoadded/i.test(s)) {
       var b = document.getElementById('live88-cam-btn');
-      if (b) b.textContent = '🎥 الكاميرا تعمل ✓';
+      if (b && b.textContent !== '🎥 الكاميرا تعمل ✓') b.textContent = '🎥 الكاميرا تعمل ✓';
     }
   });
 
