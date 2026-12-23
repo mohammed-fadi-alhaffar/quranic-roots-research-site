@@ -6,7 +6,7 @@
    للكاميرا على أندرويد، ولا حيل خارجية تعدّل المسرح أو الصورة. */
 (function () {
   'use strict';
-  var ROOM = 'sahatiArena8Kq4Zx7Pm2Nv9Rt5Wy3Hb6';
+  var ROOM = 'sahatiArena8Kq4Zx7Pm2Nv9Rt5Wy'; /* 29 حرفاً: VDO يرفض أسماء الغرف فوق 30 ويعرض نافذة إنجليزية بيضاء فوق المقعد */
   var PASS = 'L9pQ4xZ7mK2vN8rT5wY3bH6sD1fG';
   var HOST = 'محمد فادي الحفّار';
   var HOST_STREAM = 'sahatiHost';
@@ -69,7 +69,7 @@
   /* روابط VDO: كل إطار له وظيفة واحدة فقط. &nomirror يلغي انعكاس المعاينة الافتراضي فيظهر النص صحيحاً لا معكوساً. */
   function pushSrc(name, streamId, queued) {
     var src = VDO + '?room=' + ROOM + '&push=' + streamId +
-      '&password=' + PASS + '&webcam&autostart&autoplay&playsinline&hidehome&cover&nomirror&nomirror&mutemic=0&mutespeaker=' + (role === 'guest' ? '0' : '1') + '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}')) +
+      '&password=' + PASS + '&webcam&autostart&autoplay&playsinline&hidehome&cover&nomirror&cleanoutput&nocontrols&hideheader&hidemenu&nosettings&mutemic=0&mutespeaker=' + (role === 'guest' ? '0' : '1') + '&base64css=' + btoa(encodeURIComponent('html,body{margin:0!important;padding:0!important;overflow:hidden!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}')) +
       '&label=' + encodeURIComponent(name);
     if (queued) src += '&queue';
     /* المضيف يسمع الضيف من المشهد غير المكتوم، فلا يكرر الصوت هنا؛ والضيف يسمع المضيف من push غير المكتوم وميكروفونه مفتوح. */
@@ -353,6 +353,7 @@
     liveMode = mode === 'audio' ? 'audio' : 'visual';
     window.liveMode = liveMode;
     window.__liveMode = liveMode;
+    try { document.body.dataset.liveMode = liveMode; } catch (e) {}
     var audio = liveMode === 'audio'; if(sceneFrame){sceneFrame.style.opacity=audio?'0':'1';sceneFrame.style.pointerEvents=audio?'none':'auto';} if(pushFrame&&pushStreamId){var __ps=pushSrc(pushName,pushStreamId,pushQueued);if(pushFrame.src!==__ps)pushFrame.src=__ps;}
     var hostBtn = document.getElementById('live-start-btn');
     if (hostBtn) hostBtn.textContent = '🔴 ابدأ البث';

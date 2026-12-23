@@ -6,8 +6,8 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive115) return;
-  window.__sahatiLive115 = true;
+  if (window.__sahatiLive116) return;
+  window.__sahatiLive116 = true;
   var FB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
   var DIMS = { '4': [2, 2], 'duo': [4, 4], '9': [4, 4], '16': [4, 4] };
 
@@ -40,7 +40,7 @@
   }
   function myId() { try { return localStorage.getItem('sahatiMemberId') || ''; } catch (e) { return ''; } }
   function myName() { try { return localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || ''; } catch (e) { return ''; } }
-  function audioMode() { return document.body.dataset.liveMode === 'audio'; }
+  function audioMode() { var m = window.__liveMode || window.liveMode || document.body.dataset.liveMode; return m === 'audio'; } /* وضع النافذة هو الحقيقة: dataset قديم/من دعوة كان يقلب مقاعد المرئي دوائر */
 
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button[data-shape]') : null;
