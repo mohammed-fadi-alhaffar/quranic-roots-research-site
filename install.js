@@ -1,0 +1,677 @@
+/* live118: حمّل مستقبِل دعوة البث في كل صفحة تحمّل install.js */
+(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261223live118';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* تثبيت الموقع على شاشة الهاتف بكبسة واحدة */ try { var ql = new URLSearchParams(location.search).get("lang"); if (["ar", "en", "it", "ru", "he", "de"].indexOf(ql) >= 0) localStorage.setItem("lang", ql); } catch (e) {}
+(function () {
+  try{if(!localStorage.getItem("swPurge20261223live118")&&"serviceWorker" in navigator&&navigator.serviceWorker.controller){localStorage.setItem("swPurge20261223live118","1");Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.reload();}).catch(function(){});}}catch(e){} if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();setInterval(function(){r.update();},3600000);document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update();});}).catch(function(){});var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!__hadController)return;if(document.getElementById("live-stage"))return;try{if(sessionStorage.getItem("swReloaded"))return;sessionStorage.setItem("swReloaded","1");}catch(e){}location.reload();});
+    });
+  }
+  // قائمة ☰: عند فتحها من أي موضع تمرير، ارجع لأعلى الصفحة حتى تظهر القائمة أمام المستخدم فورًا (الإغلاق يبقى كما هو)
+  function loadApprovedHeader(){try{if(/sahati\.html|admin\.html/.test(location.pathname))return;if(!document.querySelector('.topbar .brand'))return;[['header-layout.js?v=9','header-layout'],['calm-music.js?v=13','calm-music']].forEach(function(p){if(document.querySelector('script[src*="'+p[1]+'"]'))return;var s=document.createElement('script');s.src=p[0];s.defer=true;(document.body||document.head).appendChild(s);});}catch(e){}} if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadApprovedHeader);else loadApprovedHeader(); function bindMenuScrollTop() {
+    var toggle = document.getElementById("nav-menu-toggle");
+    if (!toggle || toggle.dataset.scrollTopBound) return;
+    toggle.dataset.scrollTopBound = "1";
+    toggle.addEventListener("change", function () {
+      if (toggle.checked) window.scrollTo(0, 0);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindMenuScrollTop);
+  else bindMenuScrollTop(); function fixDateTimeInputs() { document.querySelectorAll('input[type="date"],input[type="time"],input[type="datetime-local"]').forEach(function (i) { i.dir = 'ltr'; i.lang = 'en-GB'; i.style.direction = 'ltr'; i.style.unicodeBidi = 'isolate'; }); } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixDateTimeInputs); else fixDateTimeInputs(); new MutationObserver(fixDateTimeInputs).observe(document.documentElement, { childList: true, subtree: true });
+  var deferred = null;
+  var triggers = [];
+  function showTriggers() {
+    triggers.forEach(function (el) { el.style.display = ""; });
+  }
+  function hideTriggers() {
+    triggers.forEach(function (el) { el.style.display = "none"; });
+  }
+
+  // تعليمات بسيطة حسب متصفح الزائر نفسه
+  function fallbackText() {
+    var ua = navigator.userAgent || "";
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(ua);
+    var inApp = /FBAN|FBAV|Instagram|TikTok|musical_ly|Bytedance|Line\/|MicroMessenger|Snapchat|Twitter/i.test(ua);
+    if (inApp) {
+      return "أنت داخل تطبيق الآن. افتح الموقع في متصفح Chrome أولاً، ثم أضفه لشاشتك من هناك.";
+    }
+    if (isIOS) {
+      return "اكبس زر المشاركة ⬆ تحت، ثم «إضافة إلى الشاشة الرئيسية».";
+    }
+    if (/SamsungBrowser/i.test(ua)) {
+      return "اكبس زر القائمة ☰ تحت، ثم «إضافة الصفحة إلى»، ثم «الشاشة الرئيسية».";
+    }
+    if (isAndroid && /Firefox|FxiOS/i.test(ua)) {
+      return "اكبس النقط الثلاث ⋮، ثم «تثبيت» أو «إضافة إلى الشاشة الرئيسية».";
+    }
+    if (isAndroid && /Chrome|CriOS|EdgA/i.test(ua)) {
+      return "اكبس النقط الثلاث ⋮ فوق، ثم «التثبيت وإنشاء اختصار»، ثم «تثبيت».";
+    }
+    if (!isAndroid && !isIOS) {
+      return "اكبس أيقونة التثبيت في شريط العنوان أو من قائمة المتصفح، ثم «تثبيت».";
+    }
+    return "افتح الموقع في متصفح Chrome أولاً، ثم أضفه لشاشتك من هناك.";
+  }
+
+  function showHelp() {
+    var old = document.getElementById("install-help");
+    if (old) old.remove();
+    var box = document.createElement("div");
+    box.id = "install-help";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "أضف الموقع إلى هاتفك");
+    box.style.cssText =
+      "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;" +
+      "background:rgba(0,0,0,.45);padding:1rem;box-sizing:border-box;";
+    var card = document.createElement("div");
+    card.style.cssText =
+      "background:var(--card,#fff);color:var(--ink,#14261c);border-radius:16px;max-width:420px;width:100%;" +
+      "padding:1.4rem;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3);font:inherit;";
+    var title = document.createElement("div");
+    title.textContent = "📱 أضف الموقع إلى هاتفك";
+    title.style.cssText = "font-size:1.25rem;font-weight:800;color:var(--green-dark,#14532d);margin-bottom:.7rem;";
+    var body = document.createElement("div");
+    body.textContent = fallbackText();
+    body.style.cssText = "font-size:1.1rem;line-height:1.9;margin-bottom:1.1rem;";
+    var ok = document.createElement("button");
+    ok.type = "button";
+    ok.textContent = "تمام";
+    ok.style.cssText =
+      "background:var(--green,#1e6b4a);color:#fff;border:none;border-radius:10px;cursor:pointer;" +
+      "font:inherit;font-weight:800;font-size:1.05rem;padding:.65rem 2.4rem;";
+    ok.addEventListener("click", function () { box.remove(); });
+    box.addEventListener("click", function (e) { if (e.target === box) box.remove(); });
+    card.appendChild(title);
+    card.appendChild(body);
+    card.appendChild(ok);
+    box.appendChild(card);
+    document.body.appendChild(box);
+    ok.focus();
+  }
+
+  function install() {
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; });
+    } else {
+      showHelp();
+    }
+  }
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferred = e;
+    showTriggers();
+  });
+  window.addEventListener("appinstalled", function () {
+    deferred = null;
+    hideTriggers();
+  });
+  document.addEventListener("DOMContentLoaded", function () {
+    var btn = document.getElementById("install-btn");
+    if (btn) triggers.push(btn);
+    document.querySelectorAll(".install-menu-item").forEach(function (el) {
+      triggers.push(el);
+    });
+    if (!triggers.length) return;
+    if (window.matchMedia("(display-mode: standalone)").matches) { hideTriggers(); return; }
+    showTriggers();
+    triggers.forEach(function (el) { el.addEventListener("click", install); });
+  });
+})();
+
+// زر مشاركة تحت كل مقال وقصيدة — روابط عادية بلا أي تتبّع
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  ready(function () {
+    var items = document.querySelectorAll(
+      "details.card.article[id], section.card.poem[id]"
+    );
+    if (!items.length) return;
+    var style = document.createElement("style");
+    style.textContent =
+      ".share-row{margin:1rem 0 .25rem;text-align:center}" +
+      ".share-btn{display:inline-flex;align-items:center;gap:.55rem;" +
+      "background:#e3eefc;color:#14261c;border:none;border-radius:999px;" +
+      "cursor:pointer;font:inherit;font-weight:800;font-size:1.15rem;" +
+      "padding:.55rem 2.2rem}" +
+      ".share-btn:hover{background:#d3e4fa}" +
+      ".share-btn svg{width:1.25rem;height:1.25rem;flex:none}" +
+      ".share-menu{display:none;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.7rem}" +
+      ".share-menu.open{display:flex}" +
+      ".share-menu a,.share-menu button{background:#eef4fc;color:#14532d;" +
+      "border:1px solid #c9dcf5;border-radius:999px;cursor:pointer;font:inherit;" +
+      "font-weight:700;font-size:.98rem;padding:.4rem 1.1rem;text-decoration:none}";
+    document.head.appendChild(style);
+    var icon =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.2" stroke-linecap="round" aria-hidden="true">' +
+      '<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5" r="2.6"/>' +
+      '<circle cx="17.5" cy="19" r="2.6"/>' +
+      '<path d="M8.3 10.8 15.2 6.4M8.3 13.2l6.9 4.4"/></svg>';
+    window.openWhatsAppAppFirst = function (pageUrl) { try { var u = new URL(pageUrl, location.href); if (!u.searchParams.get("lang")) u.searchParams.set("lang", document.documentElement.lang || localStorage.getItem("lang") || "ar"); pageUrl = u.toString(); } catch (e) {} var enc = encodeURIComponent(pageUrl); var opened = false; function onVis() { if (document.hidden) opened = true; } document.addEventListener('visibilitychange', onVis); window.location.href = 'whatsapp://send?text=' + enc; setTimeout(function () { document.removeEventListener('visibilitychange', onVis); if (!opened && !document.hidden) window.open('https://wa.me/?text=' + enc, '_blank', 'noopener'); }, 1600); };     window.shareTikTokPromo = function (videoUrl, title, text, pageUrl) { var caption = text + ' ' + pageUrl; function fallback() { var a = document.createElement('a'); a.href = videoUrl; a.download = videoUrl.split('/').pop(); document.body.appendChild(a); a.click(); a.remove(); if (navigator.clipboard) navigator.clipboard.writeText(caption).catch(function () {}); alert('نُزّل الفيديو ونُسخ النص والرابط. افتح TikTok وارفع الفيديو من هاتفك ثم الصق النص.'); } if (!navigator.share) { fallback(); return; } fetch(videoUrl).then(function (r) { return r.blob(); }).then(function (blob) { var file = new File([blob], videoUrl.split('/').pop(), { type: blob.type || 'video/mp4' }); if (navigator.canShare && !navigator.canShare({ files: [file] })) { fallback(); return; } return navigator.share({ files: [file], title: title, text: caption }); }).catch(function (e) { if (!e || e.name !== 'AbortError') fallback(); }); };     items.forEach(function (item) {
+      if (item.querySelector(".share-row")) return;
+      var titleEl = item.querySelector(".post-name, .poem-title, summary");
+      var title = titleEl ? titleEl.textContent.trim().replace(/\s+/g, " ") : document.title;
+      var url = sharePageUrl("#" + item.id); var labels = shareLabels();
+      var text = title + " — " + labels.author;
+      var enc = encodeURIComponent;
+      var row = document.createElement("div");
+      row.className = "share-row";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "share-btn";
+      btn.setAttribute("aria-label", labels.share + ": " + title);
+      btn.innerHTML = icon + "<span>" + labels.share + "</span>";
+      var menu = document.createElement("div");
+      menu.className = "share-menu";
+      var links = [
+        [labels.whatsapp, shareWhatsAppUrl("#" + item.id)],
+        [labels.telegram, "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(text)],
+        [labels.facebook, "https://www.facebook.com/sharer/sharer.php?u=" + enc(url)],
+        [labels.x, "https://twitter.com/intent/tweet?text=" + enc(text) + "&url=" + enc(url)]
+      ];
+      links.forEach(function (pair) {
+        var a = document.createElement("a");
+        a.href = pair[1];
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = pair[0]; if (pair[0] === labels.whatsapp) a.addEventListener("click", function (e) { e.preventDefault(); window.openWhatsAppAppFirst(url); });
+        menu.appendChild(a);
+      });
+      var tiktok = document.createElement("button"); tiktok.type = "button"; tiktok.textContent = "TikTok"; tiktok.addEventListener("click", function () { window.shareTikTokPromo("videos/video-promo-manhaj-2026-12-17-v2.mp4", title, text, url); }); menu.appendChild(tiktok);       var copy = document.createElement("button");
+      copy.type = "button";
+      copy.textContent = labels.copy;
+      copy.addEventListener("click", function () {
+        function done() {
+          copy.textContent = labels.copied;
+          setTimeout(function () { copy.textContent = labels.copy; }, 2000);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done).catch(function () {});
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) {}
+          ta.remove();
+        }
+      });
+      menu.appendChild(copy);
+      btn.addEventListener("click", function () {
+        if (navigator.share) {
+          navigator.share({ url: url })
+            .catch(function (err) {
+              if (err && err.name !== "AbortError") menu.classList.toggle("open");
+            });
+        } else {
+          menu.classList.toggle("open");
+        }
+      });
+      row.appendChild(btn);
+      row.appendChild(menu);
+      item.appendChild(row);
+    });
+  });
+})();
+
+// أيقونة مشاركة الموقع في الشريط العلوي
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  ready(function () {
+    var bar = document.querySelector(".top-icons");
+    if (!bar || bar.querySelector(".site-share-btn")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "top-icon site-share-btn";
+    btn.setAttribute("aria-label", shareLabels().shareSite);
+    btn.title = shareLabels().shareSite;
+    btn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.2" stroke-linecap="round" aria-hidden="true">' +
+      '<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5" r="2.6"/>' +
+      '<circle cx="17.5" cy="19" r="2.6"/>' +
+      '<path d="M8.3 10.8 15.2 6.4M8.3 13.2l6.9 4.4"/></svg>';
+    btn.addEventListener("click", function () {
+      var url = sharePageUrl("");
+      // الرابط وحده دون نص قبله حتى يبني واتساب بطاقة المعاينة من Open Graph.
+      if (navigator.share) {
+        navigator.share({ url: url }).catch(function () {});
+      } else {
+        if (window.openWhatsAppAppFirst) { window.openWhatsAppAppFirst(url); } else { window.open(shareWhatsAppUrl(""), "_blank", "noopener"); }
+          /* واتساب: التطبيق أولاً ثم wa.me عند الحاجة */
+          /* تم */
+        // عند غياب المشاركة الأصلية يفتح واتساب بالرابط وحده.
+      }
+    });
+    var donate = bar.querySelector(".top-donate");
+    if (donate) { bar.insertBefore(btn, donate); } else { bar.appendChild(btn); }
+  });
+})();
+
+// صندوق التبرع — أخضر داكن وإطار ذهبي، بدل بطاقة شارك (2026-12-16): شارة PayPal فقط وزر ذهبي إلى donate.html
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  ready(function () {
+    try{var _l=(new URLSearchParams(location.search).get("lang")||document.documentElement.lang||"ar").slice(0,2);var _t={ar:["التبرع مفعّل عبر PayPal وMastercard وVisa وAmex — اختر المبلغ (EUR)","تبرع"],de:["Spenden ist aktiv über PayPal, Mastercard, Visa und Amex — Betrag wählen (EUR)","Spenden"],en:["Donations are active via PayPal, Mastercard, Visa and Amex — choose your amount (EUR)","Donate"],it:["Le donazioni sono attive tramite PayPal, Mastercard, Visa e Amex — scegli l'importo (EUR)","Dona"],es:["Las donaciones están activas mediante PayPal, Mastercard, Visa y Amex — elige el importe (EUR)","Donar"],ru:["Пожертвования активны через PayPal, Mastercard, Visa и Amex — выберите сумму (EUR)","Пожертвовать"],he:["התרומות פעילות באמצעות PayPal, Mastercard, Visa ו-Amex — בחרו סכום (EUR)","תרמו"]};var _x=_t[_l]||_t.en;document.querySelectorAll(".donate-box-title").forEach(function(e){e.textContent=_x[0];e.dir=(_l==="ar"||_l==="he")?"rtl":"ltr";});document.querySelectorAll(".donate-box-button").forEach(function(e){e.textContent=_x[1];});}catch(e){} if (document.querySelector(".donate-card") || document.querySelector(".donate-box")) return;
+    var badge = document.createElement("div");
+    badge.setAttribute("dir", "ltr");
+    badge.style.cssText = "background:#fff;border-radius:10px;padding:12px;margin-bottom:16px;font-family:Arial,Helvetica,sans-serif;font-size:30px;font-weight:bold;font-style:italic;line-height:1.2";
+    var pay = document.createElement("span");
+    pay.textContent = "Pay";
+    pay.style.color = "#003087";
+    var pal = document.createElement("span");
+    pal.textContent = "Pal"; pal.style.color = "#0079c1";
+    // ];
+    var card = document.createElement("section");
+    card.className = "donate-card";
+    card.setAttribute("aria-label", "التبرع لدعم الموقع");
+    card.style.cssText = "max-width:560px;margin:28px auto;padding:22px 18px;background:#ffffff;" +
+      "border:1px solid #e5e7eb;border-radius:18px;text-align:center;color:#111827;box-shadow:0 10px 30px rgba(0,0,0,.12)";
+    badge.appendChild(pay);
+    badge.innerHTML = '<span style="display:inline-flex;align-items:center;justify-content:center;min-width:0;height:38px;padding:0 10px;border:1px solid #e5e7eb;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f8fafc);box-shadow:0 2px 8px rgba(15,23,42,.08);font-size:13px;font-weight:800;font-style:italic;color:#003087">PayPal</span><span style="display:inline-flex;align-items:center;justify-content:center;min-width:0;height:38px;padding:0 10px;border:1px solid #e5e7eb;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f8fafc);box-shadow:0 2px 8px rgba(15,23,42,.08);font-size:13px;font-weight:800;font-style:italic;letter-spacing:.04em;color:#1a1f71">VISA</span><span style="display:inline-flex;align-items:center;justify-content:center;min-width:0;height:38px;padding:0 10px;border:1px solid #e5e7eb;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f8fafc);box-shadow:0 2px 8px rgba(15,23,42,.08);font-size:13px;font-weight:700;color:#111827"><span style="color:#eb001b;font-size:15px">●</span><span style="color:#f79e1b;font-size:15px;margin-left:-6px;margin-right:4px">●</span>Mastercard</span><span style="display:inline-flex;align-items:center;justify-content:center;min-width:0;height:38px;padding:0 10px;border:1px solid #e5e7eb;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f8fafc);box-shadow:0 2px 8px rgba(15,23,42,.08);font-size:13px;font-weight:800;letter-spacing:.03em;color:#2e77bc">AMEX</span>'; badge.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px;background:transparent;padding:0";
+    var _title=document.createElement("p");_title.className="donate-box-title";_title.dir=(typeof _l!=="undefined"&&(_l==="ar"||_l==="he"))?"rtl":"ltr";_title.textContent=(typeof _x!=="undefined"?_x[0]:"التبرع مفعّل عبر PayPal وMastercard وVisa وAmex — اختر المبلغ (EUR)");_title.style.cssText="margin:0 0 14px;font-weight:700;font-size:15px;color:#111827;text-align:center";card.appendChild(_title);card.appendChild(badge);
+    var topDonate = document.querySelector(".top-donate");
+    var btn = document.createElement("a");
+    btn.href = "https://www.paypal.com/ncp/payment/845Z82U52QG8J";
+    btn.className = "donate-box-button"; btn.textContent = (typeof _x !== "undefined" ? _x[1] : "تبرع");
+      btn.style.cssText = "display:block;width:100%;box-sizing:border-box;padding:14px 18px;border:none;border-radius:999px;background:linear-gradient(180deg,#f6c453,#d4a017);color:#111827;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 6px 16px rgba(212,160,23,.35)"; //:#c9a227;color:#0b2e21;font-size:18px;font-weight:bold;text-decoration:none;box-sizing:border-box";
+    card.appendChild(btn);
+    var footer = document.querySelector("footer");
+    if (footer && footer.parentNode) {
+      footer.parentNode.insertBefore(card, footer);
+    } else {
+      document.body.appendChild(card);
+    }
+  });
+})();
+
+// شريط الجذور المتحرك — الصفحة الرئيسية
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  ready(function () {
+    var path = location.pathname;
+    if (!/\/(index\.html|jadwal\.html)?$/.test(location.pathname)) return;
+    new MutationObserver(function () { var l = document.documentElement.lang, el = document.querySelector(".roots-ticker"); if (el) el.style.display = (!l || l.toLowerCase().indexOf("ar") === 0) ? "" : "none"; }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); if (document.documentElement.lang && document.documentElement.lang.toLowerCase().indexOf("ar") !== 0) return; if (document.querySelector(".roots-ticker")) return;
+    var items = [
+      ["عد • عاد • عود • عيد", "تفيد العودة", "عد"],
+      ["صد • صاد • صود • صيد", "تفيد الصد والصدود", "صد"],
+      ["حم • حام • حوم • حيم", "تفيد الحماية", "حم"],
+      ["نم • نام • نوم • نيم", "تفيد النماء", "نم"],
+      ["صل • صال • صول • صيل", "تفيد الوصل والتواصل", "صل"],
+      ["در • دار • دور • دير", "تفيد الإدارة", "در"],
+      ["قل • قال • قول • قيل", "تفيد النقل", "قل"],
+      ["مد • ماد • مود • ميد", "تفيد المدد", "مد"],
+      ["جد • جاد • جود • جيد", "تفيد الجدية", "جد"],
+      ["رد • راد • رود • ريد", "تفيد المردود", "رد"],
+      ["صم • صام • صوم • صيم", "تفيد التصميم", "صم"],
+      ["سد • ساد • سود • سيد", "تفيد السيادة", "سد"],
+      ["رب • راب • روب • ريب", "تفيد التربية", "رب"]
+    ];
+    var style = document.createElement("style");
+    style.textContent =
+      ".roots-ticker{overflow:hidden;background:#0b2e21;border-top:2px solid #c9a227;" +
+      "border-bottom:2px solid #c9a227;padding:10px 0;direction:rtl}" +
+      ".roots-ticker-track{display:flex;gap:0;width:max-content;animation:roots-scroll 90s linear infinite}" +
+      ".roots-ticker:hover .roots-ticker-track,.roots-ticker:active .roots-ticker-track{animation-play-state:paused}" +
+      "@keyframes roots-scroll{from{transform:translateX(0)}to{transform:translateX(50%)}}" +
+      ".roots-ticker a{color:#fff;text-decoration:none;white-space:nowrap;padding:0 14px;font-size:17px}" +
+      ".roots-ticker b{color:#e8c766}" +
+      ".roots-ticker .sep{color:#c9a227;align-self:center}";
+    document.head.appendChild(style);
+    var bar = document.createElement("div");
+    bar.className = "roots-ticker";
+    bar.setAttribute("aria-label", "أمثلة الجذور القرآنية ودلالاتها");
+    var track = document.createElement("div");
+    track.className = "roots-ticker-track";
+    function fill() {
+      items.forEach(function (it) {
+        var a = document.createElement("a");
+        a.href = "search.html?q=" + encodeURIComponent(it[2]);
+        a.innerHTML = "<b></b> — ";
+        a.querySelector("b").textContent = it[0];
+        a.appendChild(document.createTextNode(it[1]));
+        track.appendChild(a);
+        var s = document.createElement("span");
+        s.className = "sep";
+        s.textContent = "◆";
+        track.appendChild(s);
+      });
+    }
+    fill(); fill();
+    bar.appendChild(track);
+    var nav = document.querySelector("nav");
+    if (nav && nav.parentNode) {
+      nav.parentNode.insertBefore(bar, nav.nextSibling);
+    } else {
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+  });
+})();
+
+
+// صندوق أصل الكلمة — الصفحة الرئيسية تحت الشريط
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  ready(function () {
+    if (!/\/jadwal\.html$/.test(location.pathname)) return;
+    new MutationObserver(function () { var l = document.documentElement.lang, el = document.querySelector(".root-box"); if (el) el.style.display = (!l || l.toLowerCase().indexOf("ar") === 0) ? "" : "none"; }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); if (document.documentElement.lang && document.documentElement.lang.toLowerCase().indexOf("ar") !== 0) return; if (document.querySelector(".root-box")) return;
+    var style = document.createElement("style");
+    style.textContent =
+      ".root-box{background:#0b2e21;border:2px solid #c9a227;border-radius:18px;" +
+      "margin:8px auto;max-width:760px;padding:8px 12px;color:#fff;direction:rtl;text-align:center}" +
+      ".root-box h3{color:#e8c766;margin:0 0 6px;font-size:17px}" +
+      ".root-box form{display:flex;gap:8px;justify-content:center}" +
+      ".root-box input{flex:1;max-width:420px;padding:8px;border-radius:999px;border:2px solid #c9a227;" +
+      "font-size:16px;text-align:center;background:#fff;color:#0b2e21}" +
+      ".root-box button{padding:8px 18px;border-radius:999px;border:none;background:#c9a227;" +
+      "color:#0b2e21;font-size:16px;font-weight:bold;cursor:pointer}" +
+      ".root-forms{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}" +
+      ".root-forms a{text-decoration:none;background:#123f2c;border:1px solid #c9a227;border-radius:14px;" +
+      "padding:10px 18px;color:#fff;min-width:96px}" +
+      ".root-forms small{display:block;color:#e8c766;font-size:14px}" +
+      ".root-forms b{font-size:26px}";
+    document.head.appendChild(style);
+    var box = document.createElement("section");
+    box.className = "root-box";
+    box.innerHTML =
+      "<h3>أصل الكلمة</h3>" +
+      "<form><input type='text' placeholder='اكتب الأمر الكوني، مثال: عد' aria-label='أصل الكلمة'>" +
+      "<button type='submit'>بحث</button></form><div class='root-forms'></div>";
+    var ticker = document.querySelector(".roots-ticker");
+    if (ticker && ticker.parentNode) {
+      ticker.parentNode.insertBefore(box, ticker.nextSibling);
+    } else {
+      document.body.insertBefore(box, document.body.firstChild);
+    }
+    var form = box.querySelector("form");
+    var input = box.querySelector("input");
+    var out = box.querySelector(".root-forms");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var w = input.value.trim().replace(/[ً-ٰٟ]/g, "");
+      if (w.length > 2) w = w.replace(/[اوي]/g, "").slice(0, 2);
+      if (w.length !== 2) {
+        out.innerHTML = "<p>اكتب حرفين، مثال: عد</p>";
+        return;
+      }
+      var a = w[0], b = w[1];
+      var forms = [
+        ["الأصل الثنائي", a + b],
+        ["الفاعل", a + "ا" + b],
+        ["المفعول به", a + "ي" + b],
+        ["الصفة", a + "و" + b]
+      ];
+      out.innerHTML = "";
+      forms.forEach(function (f) {
+        var link = document.createElement("a");
+        link.href = "search.html?q=" + encodeURIComponent(w);
+        link.innerHTML = "<small></small><b></b>";
+        link.querySelector("small").textContent = f[0];
+        link.querySelector("b").textContent = f[1];
+        out.appendChild(link);
+      });
+    });
+  });
+})();
+// زر اقرأ المنشور بعد نتائج البحث
+(function(){
+  var TITLES=[[276,"معنى مصطلح النساء"],[285,"معنى اسم الله"],[44,"معنى مصطلح كلام"],[195,"معنى اسم السامري"],[231,"معنى لقب فرعون"],[241,"معنى مصطلح الليل القرآني"],[270,"معنى مصطلح الكهف القرآني"],[275,"معنى اسم البادية"],[26,"الذكر"],[50,"العنكبوت"],[68,"الخرطوم"],[97,"مريم ابنة عمران"],[108,"جبريل"],[145,"جهنم القرآن"],[172,"شهر رمضان"],[286,"آيات الله"]];
+  function norm(s){return (s||"").replace(/[ً-ٰٟ]/g,"").replace(/إ|أ|آ/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").trim();}
+  function stripAl(w){return w.indexOf("ال")===0?w.slice(2):w;}
+  function check(){
+    var out=document.getElementById("search-result");
+    if(!out||out.querySelector(".read-post-btn"))return;
+    var m=out.textContent.match(/آيات أسرة «([^»]+)»/)||out.textContent.match(/«([^»]+)»/);
+    if(!m)return;
+    var word=norm(m[1]), bare=stripAl(word);
+    var hit=null;
+    for(var i=0;i<TITLES.length;i++){
+      var t=norm(TITLES[i][1]);
+      var words=t.split(/\s+/).map(stripAl);
+      if(words.indexOf(bare)>-1||t.indexOf(word)>-1){hit=TITLES[i];break;}
+    }
+    if(!hit)return;
+    var a=document.createElement("a");
+    a.className="read-post-btn";
+    a.href="maqalat.html#post-"+hit[0];
+    a.textContent="اقرأ المنشور: "+hit[1];
+    a.style.cssText="display:inline-block;margin:12px 0;padding:10px 22px;background:#0b2e21;color:#e8c766;border:2px solid #c9a227;border-radius:999px;text-decoration:none;font-weight:bold";
+    var h=out.querySelector("h2,h3");
+    if(h&&h.parentNode){h.parentNode.insertBefore(a,h.nextSibling);}else{out.insertBefore(a,out.firstChild);}
+  }
+  document.addEventListener("DOMContentLoaded",function(){
+    var out=document.getElementById("search-result");
+    if(!out)return;
+    new MutationObserver(check).observe(out,{childList:true,subtree:true});
+    check();
+  });
+})();
+
+
+// زر ابحث في صفحة المقالات
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  ready(function () {
+    if (!/\/maqalat\.html$/.test(location.pathname)) return;
+    var input = document.getElementById("maqalat-search");
+    if (!input || document.querySelector(".maqalat-go")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "maqalat-go";
+    btn.textContent = "ابحث";
+    btn.style.cssText = "display:block;margin:12px auto 4px;padding:8px 30px;border-radius:999px;" +
+      "border:2px solid #c9a227;background:#c9a227;color:#0b2e21;font-size:17px;font-weight:bold;cursor:pointer";
+    input.parentNode.insertBefore(btn, input.nextSibling);
+    function norm(s) {
+      return (s || "").replace(/[ً-ٰٟ]/g, "").replace(/إ|أ|آ/g, "ا")
+        .replace(/ى/g, "ي").replace(/ة/g, "ه").trim();
+    }
+    btn.addEventListener("click", function () {
+      var q = norm(input.value);
+      if (!q) return;
+      var posts = document.querySelectorAll("[id^='post-'][data-search]");
+      var hit = null;
+      var kw = { "ارهاب": "post-11", "الارهاب": "post-11", "رهاب": "post-11", "الرهاب": "post-11", "نساء": "post-276", "النساء": "post-276", "نسوه": "post-276", "النسوه": "post-276", "عباد": "post-249", "العباد": "post-249", "عياد": "post-249", "العياد": "post-249", "سراط": "post-81", "السراط": "post-81", "صراط": "post-81", "الصراط": "post-81" }; if (kw[q]) { hit = document.getElementById(kw[q]); } for (var i = 0; !hit && i < posts.length; i++) {
+        if (norm(posts[i].getAttribute("data-search")).indexOf(q) > -1) { hit = posts[i]; break; }
+      }
+if(!hit) { var a = document.querySelectorAll("[id^='post-']"); for (var j = 0; j < a.length; j++) { if (a[j].offsetParent !== null && getComputedStyle(a[j]).display !== "none") { hit = a[j]; break; } } }     if (hit) {
+        hit.style.scrollMarginTop = "90px"; hit.scrollIntoView({ behavior: "smooth", block: "start" });
+        hit.style.outline = "3px solid #c9a227";
+        setTimeout(function () { hit.style.outline = ""; }, 2500);
+      }
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); btn.click(); }
+    });
+  });
+})();
+
+// install-help-i18n: prompt follows page language
+(function () {
+  var T = {
+    en: ["📱 Add this site to your phone", "Tap the Share button ⬆ below, then “Add to Home Screen”.", "OK"],
+    ru: ["📱 Добавьте сайт на телефон", "Нажмите кнопку «Поделиться» ⬆ внизу, затем «На экран Домой».", "Хорошо"],
+    it: ["📱 Aggiungi il sito al telefono", "Tocca il pulsante Condividi ⬆ in basso, poi «Aggiungi alla schermata Home».", "OK"]
+  };
+  function lang() {
+    var l = (document.documentElement.lang || "").slice(0, 2).toLowerCase();
+    return T[l] ? l : null;
+  }
+  function fix() {
+    var l = lang(); if (!l) return;
+    var box = document.getElementById("install-help"); if (!box) return;
+    var card = box.firstElementChild; if (!card) return;
+    if (card.children[0]) card.children[0].textContent = T[l][0];
+    if (card.children[1]) card.children[1].textContent = T[l][1];
+    if (card.children[2]) card.children[2].textContent = T[l][2];
+    box.setAttribute("aria-label", T[l][0]);
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    new MutationObserver(fix).observe(document.body, { childList: true });
+  });
+})();
+
+
+// السمة الليلية (الداكنة الخضراء) افتراضيًا عند أول زيارة، ما لم توجد تفضيلة محفوظة.
+(function () {
+  try {
+    var savedTheme = localStorage.getItem("theme");
+    if (savedTheme !== "dark" && savedTheme !== "light") {
+      localStorage.setItem("theme", "dark");
+      document.documentElement.classList.remove("light");
+      document.documentElement.classList.add("dark");
+    }
+  } catch (e) {
+    document.documentElement.classList.add("dark");
+  }
+})();
+// صفحتي في قائمة الهامبرغر للأعضاء، قبل تبرع
+(function(){
+function isMember(){return false;
+ try{
+  if(/sahati\.html/.test(location.pathname))return true;
+  for(var i=0;i<localStorage.length;i++){
+   var k=localStorage.key(i)||'';
+   if(/sahati|member|identity|profile|arena/i.test(k)&&localStorage.getItem(k))return true;
+  }
+ }catch(e){}
+ return false;
+}
+function add(){
+ if(!isMember()||document.getElementById("my-page-link")||document.querySelector('.nav-links a[href="sahati.html"]'))return;
+ var donate=null;
+ document.querySelectorAll('nav a[href*="donate.html"]').forEach(function(a){
+  if(!donate&&!a.classList.contains('top-donate'))donate=a;
+ });
+ if(!donate)return;
+ var a=document.createElement('a');
+ a.id='my-page-link';a.href='sahati.html';a.textContent='👤 صفحتي';
+ a.className=donate.className;
+ donate.parentNode.insertBefore(a,donate);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
+setTimeout(add,800);
+})();
+// صفحتي دائماً في القائمة قبل تبرع (الأعضاء يصلون لصفحتهم مباشرة)
+(function(){
+function add(){
+ if(document.getElementById('my-page-link'))return;
+ var donate=null;
+ document.querySelectorAll('nav a[href*="donate.html"]').forEach(function(a){
+  if(!donate&&!a.classList.contains('top-donate'))donate=a;
+ });
+ if(!donate)return;
+ var a=document.createElement('a');
+ a.id='my-page-link';a.href='sahati.html';a.textContent='👤 صفحتي';
+ a.className=donate.className;
+ donate.parentNode.insertBefore(a,donate);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
+setTimeout(add,800);
+})();
+// نقل صفحتي إلى قبل تبرع وتسميتها صفحتي
+(function(){
+function move(){
+ var donate=null, mine=null;
+ document.querySelectorAll('nav a').forEach(function(a){
+  var t=String(a.textContent||'').trim();
+  if(!donate&&/donate\.html/.test(a.getAttribute('href')||'')&&!a.classList.contains('top-donate'))donate=a;
+  if(!mine&&(t==='👤 صفحتي'||t==='صفحتي'||t==='👤 صفحتي'||a.id==='my-page-link'))mine=a;
+ });
+ if(!donate)return;
+ if(!mine){mine=document.createElement('a');mine.id='my-page-link';mine.href='sahati.html';mine.className=donate.className;}
+ mine.textContent='👤 صفحتي';
+ donate.parentNode.insertBefore(mine,donate);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',move);else move();
+setTimeout(move,800);
+})();
+
+/* بند قائمة: مسلسل الأطفال بدء التكوين */
+(function () {
+  function addSeriesMenuItem() {
+    var nav = document.querySelector('.nav-links');
+    if (!nav || nav.querySelector('a[href="bada-al-takwin.html"]')) return;
+    var a = document.createElement('a');
+    a.href = 'bada-al-takwin.html';
+    a.textContent = 'مسلسل الأطفال بدء التكوين';
+    if (/bada-al-takwin\.html$/.test(location.pathname)) a.className = 'active';
+    var v = nav.querySelector('a[href="videos.html"]');
+    if (v && v.nextSibling) nav.insertBefore(a, v.nextSibling);
+    else nav.appendChild(a);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addSeriesMenuItem);
+  else addSeriesMenuItem();
+})();
+
+/* تحديث تلقائي للتطبيق المثبّت والروابط القديمة:
+   فحص نسخة جديدة من عامل الخدمة عند كل فتح/عودة للتطبيق وكل ساعة،
+   وإعادة تحميل واحدة عند تولّي عامل جديد حتى لا تبقى واجهة قديمة.
+   إعادة التسجيل بنفس الرابط لا تنشئ عاملاً ثانياً، بل تعيد التسجيل نفسه
+   مع updateViaCache:none فيُفحص sw.js من الشبكة دائماً لا من ذاكرة HTTP. */
+(function () {
+  if (!("serviceWorker" in navigator)) return;
+  var hadController = !!navigator.serviceWorker.controller;
+  var reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hadController || reloading) return; // أول تثبيت: لا إعادة تحميل
+    var a = document.activeElement;
+    var editing = a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" ||
+      a.tagName === "SELECT" || a.isContentEditable);
+    // لا نقطع كتابة المستخدم؛ التنقّل التالي سيأتي بالنسخة الجديدة أصلاً
+    if (editing && document.visibilityState === "visible") return;
+    reloading = true;
+    window.location.reload();
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+    .then(function (reg) {
+      function check() { reg.update().catch(function () {}); }
+      check();
+      setInterval(check, 60 * 60 * 1000);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") check();
+      });
+      window.addEventListener("focus", check);
+      reg.addEventListener("updatefound", function () {
+        var worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener("statechange", function () {
+          if (worker.state === "installed" && navigator.serviceWorker.controller) {
+            worker.postMessage({ type: "SKIP_WAITING" });
+          }
+        });
+      });
+    })
+    .catch(function () {});
+})();
+
+/* مراقب دعوات عام في كل صفحات الموقع */
+/* مستقبِل الدعوة القديم عُطّل في live118: live-receiver.js يحل محله في كل الصفحات */
+(function(){return;var FB='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence.json';function identity(){if(location.hash==='#invite-test')return 'live88guest';if(location.hash==='#invite-test-ihab')return 'ihab-omar';try{var all='';for(var i=0;i<localStorage.length;i++)all+=' '+(localStorage.getItem(localStorage.key(i))||'');var own='';try{own=(localStorage.getItem('sahatiMemberId')||'')+' '+(localStorage.getItem('sahatiMemberName')||'')+' '+(localStorage.getItem('memberId')||'')+' '+(localStorage.getItem('memberName')||'');}catch(e){}if(/ehab|ihab|إيهاب|ايهاب/i.test(own))return 'ehab';if(/ehab|ihab|إيهاب|ايهاب/i.test(all)&&!/sahatiMemberId[^ ]*mohammed/i.test(all))return 'ehab';if(/mohammed-fadi|محمد فادي/.test(all))return 'mohammed-fadi-alhaffar';return (localStorage.getItem('sahatiMemberId')||'').toLowerCase();}catch(e){return '';}}function poll(){var me=identity();if(!me)return;fetch(FB+'?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){if(!d)return;for(var k in d){var v=d[k];if(!v||!v.id||String(v.id).indexOf('invite')!==0)continue;if(v.fromId===me)continue;if(Date.now()-(v.ts||0)>300000)continue;try{if(sessionStorage.getItem('dismissedInvite')===v.id)continue;}catch(e){}var m=String(v.id).slice(6).match(/^(.*?)(visual|audio)(\d+)/);if(!m)continue;var target=m[1],mine=target===me.replace(/-/g,'')||me.replace(/-/g,'').indexOf(target)>=0||target.indexOf(me.replace(/-/g,''))>=0||(target==='ehab'&&/ehab|ihab/.test(me))||(location.hash==='#invite-test-ihab'&&target==='live88guest');if(!mine)continue;if(document.getElementById('global-invite-bar'))return;var bar=document.createElement('div');bar.id='global-invite-bar';bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#c0392b;color:#fff;padding:14px;text-align:center;font-weight:700;font-size:16px';bar.innerHTML='📺 جاك دعوة بث مباشر من '+(v.from||'المضيف')+' <button id="gi-accept" style="background:#fff;color:#c0392b;border:0;border-radius:8px;padding:8px 14px;font-weight:700;margin:0 6px">قبول</button><button id="gi-reject" style="background:transparent;color:#fff;border:1px solid #fff;border-radius:8px;padding:8px 14px">رفض</button>';document.body.appendChild(bar);document.getElementById('gi-reject').onclick=function(){try{sessionStorage.setItem('dismissedInvite',v.id);}catch(e){}bar.remove();};document.getElementById('gi-accept').onclick=function(){try{sessionStorage.setItem('dismissedInvite',v.id);sessionStorage.setItem('liveGuestAccept','1');localStorage.setItem('liveChosenShape',m[3]);}catch(e){}location.href='sahati.html#view-live';};return;}}).catch(function(){});}setInterval(poll,1500);poll();})();

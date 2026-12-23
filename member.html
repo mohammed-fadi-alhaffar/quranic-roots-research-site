@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ساحة العضو — منشورات الأعضاء | المنهج الكوني القرآني</title>
+<meta name="description" content="ساحة العضو: منشورات الأعضاء المعتمدة للقراءة العامة، والمشاركة للأعضاء المعتمدين VIP فقط.">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#04241c;color:#eef7f0;line-height:1.8}
+  a{color:#f5d76e}
+  header{position:sticky;top:0;background:rgba(3,32,24,.96);border-bottom:1px solid rgba(212,175,55,.4);padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;z-index:5}
+  header a{text-decoration:none;font-weight:700}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+  .member-head{display:flex;gap:16px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.35);border-radius:20px;padding:18px;margin-bottom:18px}
+  .member-head img{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid rgba(212,175,55,.75)}
+  .member-head h1{margin:0;font-size:1.7rem;line-height:1.5}
+  .role{opacity:.85;margin:2px 0 0}
+  .note{background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.4);border-radius:14px;padding:10px 14px;margin:0 0 18px}
+  .grid{display:grid;gap:18px}
+  .post{background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.3);border-radius:20px;overflow:hidden}
+  .post .img{display:block;position:relative;aspect-ratio:21/10;width:100%;background:linear-gradient(135deg,#14532d,#052e22 60%,#7c5a10);overflow:hidden}
+  .post .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.4rem}
+  .post .img img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
+  .post .body{padding:16px 18px 18px}
+  .post h2{margin:0 0 6px;font-size:1.4rem;line-height:1.55}
+  .post h2 a{color:inherit;text-decoration:none}
+  .post p{margin:0 0 10px;opacity:.9}
+  .meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;opacity:.85;font-size:.95rem}
+  .read{margin-inline-start:auto;font-weight:700;text-decoration:none}
+  .members{display:grid;gap:12px}
+  .member-link{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:14px;text-decoration:none;color:inherit;font-weight:700}
+  .member-link img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+  .empty{opacity:.85;text-align:center;padding:28px 10px}
+  footer{text-align:center;opacity:.75;padding:0 16px 34px;font-size:.95rem}
+  @media (max-width:560px){.member-head img{width:64px;height:64px}.member-head h1{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">🏠 الرئيسية</a>
+  <a href="sahati.html">⭐ صفحتي</a>
+  <a href="arena.html">ساحة الحوار</a>
+</header>
+<main id="app">
+  <p class="empty">جارٍ تحميل ساحة العضو…</p>
+</main>
+<footer>المنهج الكوني القرآني — الباحث محمد فادي الحفار</footer>
+<script>
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  var slug=(new URLSearchParams(location.search).get('member')||'').trim().toLowerCase();var ALIAS={ihab:'ehab',ehab:'ehab','إيهاب':'ehab',mohammed:'mohammed-fadi-alhaffar',mohammad:'mohammed-fadi-alhaffar','محمد':'mohammed-fadi-alhaffar','محمد فادي':'mohammed-fadi-alhaffar','محمد فادي الحفار':'mohammed-fadi-alhaffar'};function canon(v){v=String(v||'').trim().toLowerCase();return ALIAS[v]||v;}slug=canon(slug);
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function safeUrl(u){if(!u)return'';u=String(u).trim();if(/^https:\/\//i.test(u))return u;if(/^[a-z0-9_\-.\/]+(\?[a-z0-9_\-=&%]+)?(#[a-z0-9_\-]+)?$/i.test(u))return u;return'';}
+  function timeOf(v){var t=Date.parse(v||'');return isNaN(t)?0:t;}
+  function dateAr(p){var t=timeOf(p.at);if(!t)return'';try{return new Date(t).toLocaleDateString('ar',{day:'numeric',month:'long',year:'numeric'});}catch(e){return'';}}
+  function postCard(p){
+    var img=safeUrl(p.image), link=safeUrl(p.link)||'#', title=p.title||p.text||'منشور عضو';
+    return '<article class="post">'+(img?'<a class="img" href="'+esc(link)+'"><span class="ph" aria-hidden="true">🌿</span><img src="'+esc(img)+'" alt="'+esc(p.imageAlt||title)+'" loading="lazy"></a>':'')+
+      '<div class="body"><h2><a href="'+esc(link)+'">'+esc(title)+'</a></h2>'+(p.excerpt?'<p>'+esc(p.excerpt)+'</p>':'')+
+      '<div class="meta">'+(dateAr(p)?'<span>'+esc(dateAr(p))+'</span>':'')+'<span>منشور معتمد</span><a class="read" href="'+esc(link)+'">اقرأ المنشور ←</a></div></div></article>';
+  }
+  fetch('members-feed.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      var posts=(Array.isArray(d)?d:(d.posts||[])).filter(function(p){return p&&(!p.status||p.status==='approved');});
+      var members=Array.isArray(d)?[]:(d.members||[]);
+      if(!members.length){
+        var seen={};posts.forEach(function(p){var s=p.memberSlug||p.slug||'';if(s&&!seen[s]){seen[s]=1;members.push({slug:s,name:p.name||p.author||'عضو',photo:p.authorPhoto||p.photo||''});}});
+      }
+      var member=null;
+      members.forEach(function(m){if(canon(m.slug)===slug)member=m;});
+      if(!slug||!member){
+        document.title='ساحات الأعضاء — منشورات الأعضاء | المنهج الكوني القرآني';
+        app.innerHTML='<div class="member-head"><div><h1>ساحات الأعضاء</h1><p class="role">اختر عضواً لعرض منشوراته المعتمدة.</p></div></div>'+
+          '<p class="note">القراءة للجميع، والمشاركة للأعضاء المعتمدين (VIP) فقط عبر <a href="sahati.html">ساحتي</a>.</p>'+
+          '<div class="members">'+members.map(function(m){var ph=safeUrl(m.photo);return '<a class="member-link" href="member.html?member='+encodeURIComponent(m.slug)+'">'+(ph?'<img src="'+esc(ph)+'" alt="'+esc(m.name)+'">':'')+'<span>'+esc(m.name)+(m.role?' — '+esc(m.role):'')+'</span></a>';}).join('')+'</div>';
+        return;
+      }
+      var mine=posts.filter(function(p){return canon(p.memberSlug||p.slug||p.author||p.name)===slug;})
+        .sort(function(a,b){return (timeOf(b.at)-timeOf(a.at))||(timeOf(b.updatedAt)-timeOf(a.updatedAt));});
+      document.title='ساحة '+member.name+' — منشورات الأعضاء | المنهج الكوني القرآني';
+      var photo=safeUrl(member.photo); if(!photo){try{var ownName=(localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'').trim(); var ownId=localStorage.getItem('sahatiMemberId')||''; if(ownId===slug||ownName===member.name) photo=localStorage.getItem('sahatiPhoto')||'';}catch(e){}}
+      app.innerHTML='<div class="member-head">'+(photo?'<img src="'+esc(photo)+'" alt="'+esc(member.name)+'">' : '<div style="width:88px;height:88px;border-radius:50%;background:#14532d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;flex:0 0 auto">' + esc(member.name.charAt(0)) + '</div>')+
+        '<div><h1>ساحة '+esc(member.name)+'</h1>'+(member.role?'<p class="role">'+esc(member.role)+'</p>':'')+'</div></div>'+
+        '<p class="note">القراءة للجميع، والمشاركة للأعضاء المعتمدين (VIP) فقط عبر <a href="sahati.html">ساحتي</a>.</p>'+
+        (mine.length?'<div class="grid">'+mine.map(postCard).join('')+'</div>':'<p class="empty">لا منشورات معتمدة بعد في ساحة هذا العضو.</p>');
+      app.querySelectorAll('img').forEach(function(im){im.addEventListener('error',function(){im.remove();});});
+    })
+    .catch(function(){app.innerHTML='<p class="empty">تعذّر تحميل المنشورات الآن. <a href="index.html">عودة إلى الرئيسية</a></p>';});
+})();
+</script>
+<script>(function(){var n='';try{n=(localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'').trim()}catch(e){}var ok=['لين','إيهاب عمر','ايهاب عمر','أبو مهند','ابو مهند','فوزان','محمد فادي الحفار','محمد','Deniz', 'يزيد', 'نوف'].indexOf(n)>-1;try{ok=ok||localStorage.getItem('arenaMember')==='1'}catch(e){}if(!ok)return;var d=document.createElement('div');d.id='sahati-live';d.style.cssText='display:block!important;text-align:center;margin:1rem auto;max-width:860px;padding:0 16px';d.innerHTML='<a href="sahati.html#sahati-live" style="display:inline-block;background:#c62828;color:#fff;border-radius:999px;padding:.95rem 2rem;font-weight:900;text-decoration:none;margin:.3rem">🎥 بث مرئي</a><a href="sahati.html#sahati-live" style="display:inline-block;background:#1565c0;color:#fff;border-radius:999px;padding:.95rem 2rem;font-weight:900;text-decoration:none;margin:.3rem">🎧 بث صوتي</a>';var m=document.querySelector('main');if(m&&m.parentNode)m.parentNode.insertBefore(d,m);else document.body.appendChild(d)})();</script><script>(function(){fetch('https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){var byName={};Object.keys(j||{}).forEach(function(k){var m=j[k];if(m&&m.name&&m.photo)byName[m.name]=m.photo;});var tries=0;var t=setInterval(function(){tries++;var done=false;document.querySelectorAll('img').forEach(function(im){if(byName[im.alt]&&im.src!==byName[im.alt]){im.src=byName[im.alt];done=true;}});var head=document.querySelector('.member-head');var h1=head?head.querySelector('h1'):null;var nm=h1?h1.textContent.replace('ساحة ','').trim():'';if(head&&nm&&byName[nm]&&!head.querySelector('img')){var ni=document.createElement('img');ni.src=byName[nm];ni.alt=nm;head.insertBefore(ni,head.firstChild);done=true;}if(done||tries>20)clearInterval(t);},300);}).catch(function(){});})();</script><script src="invitation-cards.js?v=20261220private11" defer></script><script src="live-receiver.js?v=20261223live118" defer></script></body>
+<script>(function(){fetch('https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){var byName={};Object.keys(j||{}).forEach(function(k){var m=j[k];if(m&&m.name&&m.photo)byName[m.name]=m.photo;});var tries=0;var t=setInterval(function(){tries++;var done=false;document.querySelectorAll('img').forEach(function(im){if(byName[im.alt]&&im.src!==byName[im.alt]){im.src=byName[im.alt];done=true;}});var head=document.querySelector('.member-head');var h1=head?head.querySelector('h1'):null;var nm=h1?h1.textContent.replace('ساحة ','').trim():'';if(head&&nm&&byName[nm]&&!head.querySelector('img')){var ni=document.createElement('img');ni.src=byName[nm];ni.alt=nm;head.insertBefore(ni,head.firstChild);done=true;}if(done||tries>20)clearInterval(t);},300);}).catch(function(){});})();</script></html>
