@@ -661,10 +661,15 @@
     if (!to) return;
     var fromId = myId() || 'mohammed-fadi-alhaffar';
     var mode = (audioMode() ? 'audio' : 'visual') + shape();
-    var inv = { t: 'presence', id: 'invite.' + to + '.' + (audioMode() ? 'audio' : 'visual') + '.' + shape() + '.' + Date.now().toString(36), from: myName() || 'محمد فادي الحفار', fromId: fromId, ts: Date.now() };
+    /* live143: الدعوة عبر مسار messages لا presence/<المضيف-المدعو>؛
+       قواعد Firebase ترفض كتابة حضور بمفتاح لا يساوي صاحبه (401
+       «تعذّر إرسال الدعوة»)، وقبل live142 كانت إعادة ختم الدعوة مع
+       نبض الحضور داخل مفتاح المضيف نفسه تخفي الرفض. مسار الرسائل
+       يقبل الكتابة أصلاً (الشات/السطوع) والمستقبِل يقرأه الآن. */
+    var inv = { t: 'invite', id: 'invite.' + to + '.' + (audioMode() ? 'audio' : 'visual') + '.' + shape() + '.' + Date.now().toString(36), toId: to, mode: (audioMode() ? 'audio' : 'visual') + '-' + shape(), shape: parseInt(shape(), 10) || 4, from: myName() || 'محمد فادي الحفار', fromId: fromId, ts: Date.now() };
     activeInvite = inv; activeUntil = Date.now() + 300000;
     var label = el.getAttribute('aria-label') || to;
-    fetch(FB + '/' + encodeURIComponent(fromId + '-' + to) + '.json', { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(inv) })
+    fetch(FB.replace(/\/presence$/, '/messages') + '/' + encodeURIComponent(inv.id.replace(/[^A-Za-z0-9_-]/g, '') + '-invite') + '.json', { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(inv) })
       .then(function (r) {
         if (!r.ok) throw new Error('http' + r.status);
         toast('تم إرسال الدعوة إلى ' + label.replace(/^دعوة\s*/, '') + ' ✓', true);
@@ -1332,38 +1337,24 @@ window.__sahatiLive141=true;
         if (changed) paint142();
       }).catch(function () {});
   }
-  /* منزلق سطوع أثناء البث أيضاً (كان في المعاينة فقط فلا يصله الضيف) */
-  function ensureSlider142() {
-    var under = document.getElementById('live-under124');
-    if (!under || document.getElementById('live142-brightness')) return;
-    var wrap = document.createElement('div');
-    wrap.id = 'live142-brightness';
-    wrap.style.cssText = 'flex-basis:100%;display:flex;align-items:center;gap:.5rem;justify-content:center;color:#fff;font-weight:800;padding:.2rem 0';
-    var lab = document.createElement('label'); lab.textContent = 'سطوع الصورة'; lab.htmlFor = 'live142-brightness-range';
-    var range = document.createElement('input');
-    range.type = 'range'; range.id = 'live142-brightness-range';
-    range.min = '40'; range.max = '115'; range.step = '5';
-    range.value = String(Math.round((window.__live126Brightness || 1) * 100));
-    range.setAttribute('aria-label', 'سطوع الصورة');
-    range.addEventListener('input', function () {
-      var v = parseInt(range.value, 10) / 100;
-      document.documentElement.style.setProperty('--live126-brightness', String(v));
-      window.__live126Brightness = v;
-      try { localStorage.setItem('live126Brightness', String(v)); } catch (e) {}
-      window.__live142SendBrightness(v);
-    });
-    var reset = document.createElement('button');
-    reset.type = 'button'; reset.id = 'live142-brightness-reset'; reset.textContent = 'إعادة ضبط السطوع';
-    reset.style.cssText = 'background:#14532d;color:#fff;border:1px solid #d4af37;border-radius:999px;padding:.35rem .8rem;font:inherit;font-weight:800;cursor:pointer';
-    reset.addEventListener('click', function () {
-      range.value = '100'; window.__live126Brightness = 1;
-      document.documentElement.style.setProperty('--live126-brightness', '1');
-      try { localStorage.setItem('live126Brightness', '1'); } catch (e) {}
-      window.__live142SendBrightness(1);
-    });
-    wrap.appendChild(lab); wrap.appendChild(range); wrap.appendChild(reset);
-    under.appendChild(wrap);
+  /* live143: لا إدارة سطوع على صفحة البث/الشات إطلاقاً (قرار محمد
+     09:10: «هالصفحة بس للشات»). المنزلق في صفحة المعاينة/الإعدادات
+     فقط (ensureBrightness126)، وقيمته المحفوظة تُبث مرة واحدة عند
+     قيام المسرح فتصل الطرفين كما live142. */
+  var sentStored143 = false;
+  function tick143() {
+    var old143 = document.getElementById('live142-brightness');
+    if (old143) old143.remove();
+    var stage143 = document.getElementById('live-stage');
+    if (stage143 && !sentStored143) {
+      sentStored143 = true;
+      var v143 = window.__live126Brightness || 1;
+      if (Math.abs(v143 - 1) >= 0.01) window.__live142SendBrightness(v143);
+    }
+    if (!stage143) sentStored143 = false;
+    paint142(); poll142();
   }
-  setInterval(function () { ensureSlider142(); paint142(); poll142(); }, 1500);
-  ensureSlider142(); paint142(); poll142();
+  window.__sahatiLive143 = true; /* live143-chat-only live143-invite-messages */
+  setInterval(tick143, 1500);
+  tick143();
 })();
