@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live144/.test(sahati) && /live-stage-fix\.js\?v=20261224live144/.test(sahati) && /live-invite\.js\?v=20261224live144/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live145/.test(sahati) && /live-stage-fix\.js\?v=20261224live145/.test(sahati) && /live-invite\.js\?v=20261224live145/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -90,8 +90,8 @@ assert(live.includes('#live-room:fullscreen #live127-topbar') && live.includes('
 assert(!live.includes('#live127-topbar{flex:none!important}'), 'live131 topbar no longer kept in fullscreen');
 
 /* live132 زوم الوجه بعد الفتح: مصدر عمودي للمقعد الطويل، مربع للواحد/الأربعة */
-assert(live.includes('dims132') && live.includes('&width=540&height=1080&aspectratio=0.5'), 'live132 portrait source for tall seats');
-assert(live.includes('&width=720&height=1080&aspectratio=0.6667'), 'live132 top-ten source');
+assert(live.includes('dims132') && live.includes('&width=720&height=960&aspectratio=0.75'), 'live145 wider 3:4 source for tall seats');
+assert(live.includes('&width=720&height=900&aspectratio=0.8'), 'live145 top-ten source');
 assert(live.includes('&width=720&height=720&aspectratio=1'), 'live132 square source kept for 1/4');
 assert(!live.includes("src += '&facing=' + facingMode + '&width=720&height=720'"), 'live132 square-only push removed');
 assert(stageFix.includes('__sahatiLive132'), 'live132 marker');
@@ -142,9 +142,9 @@ console.log('live139 assertions ok');
 /* live140: وجه طبيعي في المقعد المربع + مقاعد فارغة سوداء */
 assert(stageFix.includes('__sahatiLive140') && stageFix.includes('live140-empty-seats'), 'live140 marker');
 assert(stageFix.includes('.live-fix-plus[aria-hidden="false"]{background:#000!important;border:2px dashed #22c55e!important;color:#22c55e!important}'), 'live140 empty seat black, green frame and plus');
-assert(live.includes('square140') && live.includes('square140 ? 64 : 84'), 'live140 square seat video 64% contain');
+assert(live.includes('square140') && live.includes('square140 ? 64 : 76'), 'live140 square seat video 64% contain');
 assert(live.includes('&width=720&height=900&aspectratio=0.8'), 'live140 square seat source 4:5');
-assert(live.includes('&width=540&height=1080&aspectratio=0.5'), 'live141 tall seat source seat-ratio');
+assert(live.includes('&width=720&height=960&aspectratio=0.75'), 'live145 tall seat wider source');
 assert(live.includes('&width=720&height=720&aspectratio=1'), 'live140 solo square source kept');
 console.log('live140 assertions ok');
 
@@ -176,3 +176,9 @@ assert(stageFix.includes('__sahatiLive144') && stageFix.includes('live144-mailbo
 assert(stageFix.includes('رسائلي') && stageFix.includes('دعوات وصلتني') && stageFix.includes('دعواتي للإرسال'), 'live144 mailbox three sections');
 assert(sahati.includes("['mail','✉️ البريد']") && !sahati.includes("['invites','🎟️ دعواتي']"), 'live144 menu mail after live, no standalone invites');
 console.log('live144 assertions ok');
+/* live145: وجه كامل بهواء + إطار أخضر أونلاين */
+const live145js = fs.readFileSync('public/live.js', 'utf8');
+assert(stageFix.includes('__sahatiLive145') && stageFix.includes('live145-nozoom-ring'), 'live145 marker');
+assert(live145js.includes('tall130 ? 70') && live145js.includes('aspectratio=0.75'), 'live145 tall seat 70% wider source');
+assert(stageFix.includes('live127-offline') && stageFix.includes('#22c55e'), 'live145 green online red offline ring');
+console.log('live145 assertions ok');

@@ -112,14 +112,16 @@
        تملأ صورته المستطيل كله طولاً وعرضاً؛ بمصدر مربع يقصّ cover
        جانبي الخلفية فقط وتبقى الجبهة والذقن كاملتين. المقعد المربع
        (واحد/أربعة وضيفا 3) يبقى contain ‏84% كما صار ممتازاً عند محمد. */
-    var tall130 = sh === '2' || (sh === '3' && role === 'host') || (sh === '10' && role === 'host');
+    var tall130 = sh === '2' || (sh === '3' && role === 'host'); /* live145: ضيف الاثنين طويل أيضاً */
+    var wide145 = sh === '10' && role === 'host';
     /* live140: المقعد المربع في 3/4 كان وجهه كبيراً مقصوصاً على هاتف
        محمد (08:11 CET) رغم contain 84%: مصدر مربع يُقصّ من كاميرا
        عمودية فيملأ الوجه الإطار. الآن مصدر 4:5 (dims140) وعنصر 64%
        متمركز على أسود فيظهر الوجه كاملاً طبيعياً؛ الواحد يبقى 84%
        كما أكده ممتازاً، والطويل cover كما هو. */
     var square140 = sh === '4' || (sh === '3' && role === 'guest');
-    var fit141 = 'contain'; var sz130 = tall130 ? 100 : (square140 ? 64 : 84); /* live141: contain في كل المقاعد، لا cover أبداً، فلا قفزة زوم عند تبدل المصدر */ var off130 = (100 - sz130) / 2;
+    /* live145: مصدر الكاميرا نفسه مقصوص مقرّب (وجه محمد 09:49 يملأ المقعد الطويل رغم contain)؛ عنصر الطويل 70% متمركز على أسود ومصدر أوسع 3:4 فيظهر الوجه كاملاً بهواء حوله. الواحد 76%. */
+    var fit141 = 'contain'; var sz130 = tall130 ? 70 : (wide145 ? 72 : (square140 ? 64 : 76)); var off130 = (100 - sz130) / 2;
     return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
       'video{position:absolute!important;left:' + off130 + '%!important;top:' + off130 + '%!important;width:' + sz130 + '%!important;height:' + sz130 + '%!important;max-width:' + sz130 + '%!important;max-height:' + sz130 + '%!important;object-fit:' + fit141 + '!important;object-position:center!important;transform:none!important;background:#000!important}');
   }
@@ -140,7 +142,8 @@
       var small130 = seat[3] <= 12.5;
       var tall130 = seat[3] >= 50 && seat[2] / seat[3] <= 0.75;
       var square140 = (sh === '4') || (sh === '3' && i > 0); /* live140: مقاعد 3/4 المربعة 64% contain، والواحد 84% */
-      var vh = (small130 || tall130) ? 100 : (square140 ? 64 : 84); var vw130 = vh;
+      var wide145 = sh === '10' && i < 2; /* live145: علويّا العشرة 72% */
+      var vh = small130 ? 100 : (tall130 ? 70 : (wide145 ? 72 : (square140 ? 64 : 76))); var vw130 = vh;
       var fit141 = 'contain'; /* live141 */
       var vt = (100 - vh) / 2; var vl130 = (100 - vw130) / 2;
       css += '.container_holder_video:nth-child(' + (i + 1) + '){left:' + seat[0] + '%!important;top:' + seat[1] +
@@ -159,8 +162,8 @@
      المربعة تبقى مربعة كما أكد محمد أنها ممتازة. */
   function dims132() {
     var sh = shape123();
-    if (sh === '2' || (sh === '3' && role === 'host')) return '&width=540&height=1080&aspectratio=0.5'; /* live141: نسبة المقعد الطويل نفسها */
-    if (sh === '10' && role === 'host') return '&width=720&height=1080&aspectratio=0.6667';
+    if (sh === '2' || (sh === '3' && role === 'host')) return '&width=720&height=960&aspectratio=0.75'; /* live145: مصدر أوسع 3:4 لا يقصّ جانبي الوجه من الكاميرا العمودية */
+    if (sh === '10' && role === 'host') return '&width=720&height=900&aspectratio=0.8'; /* live145 */
     /* live140 (dims140): مقعد مربع في 3/4 وضيوف العشرة مصدر 4:5
        أطول من المربع، فلا يُقصّ من الكاميرا العمودية مربعٌ يملأه
        الوجه؛ مع عنصر 64% contain يظهر كاملاً. الواحد مربع كما قُبل. */
