@@ -1,4 +1,5 @@
-/* live111: طبقة بث واحدة نظيفة بدل الطبقات المتراكمة.
+/* live120: إخفاء + عن المقاعد المشغولة (كان يبقى فوق وجه الضيف).
+   live111: طبقة بث واحدة نظيفة بدل الطبقات المتراكمة.
    - مقعد المضيف الأول يساراً: إطار دفع VDO نفسه ظاهر فيه (معاينة الكاميرا الحية)،
      ولا تفتح الصفحة الأم الكاميرا أبداً فلا تنافس على الكاميرا.
    - إطار المشهد خلف الشبكة بمقاعد الشكل المختار، فيجلس الضيف في المقعد الثاني.
@@ -6,8 +7,8 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive119) return;
-  window.__sahatiLive119 = true;
+  if (window.__sahatiLive120) return;
+  window.__sahatiLive120 = true;
   var FB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
   var DIMS = { 'solo': [1, 1], '4': [2, 2], 'duo': [4, 4], '9': [4, 4], '16': [4, 4] }; /* solo: بث أحادي، صورة المضيف وحدها تملأ المسرح المربع، بلا مقاعد + ولا دعوات */
 
@@ -16,7 +17,7 @@
     '#live88-cam-btn,[id*="invite-banner"],#global-invite-bar{animation:none!important;transition:none!important;filter:none!important}' +
     '#live77-invite-banner,#live99-invite-bar{display:none!important}' +
     'body[data-sahati-view="live"]{background:#06281c!important}' +
-    '#live-grid{pointer-events:none!important}#live-grid .live-fix-plus{pointer-events:auto!important}' +
+    '#live-grid{pointer-events:none!important}#live-grid .live-fix-plus{pointer-events:auto!important}#live-grid .live-fix-plus[aria-hidden="true"]{pointer-events:none!important}' +
     '#live-stage #live-push-frame{position:absolute!important;left:0!important;top:0!important;width:50%!important;height:50%!important;z-index:9!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;border:0!important;background:#000!important}' +
     '#live-stage #live-push-frame[src*="push=guest-"]{position:absolute!important;left:50%!important;top:0!important;width:50%!important;height:50%!important;z-index:9!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;border:0!important;background:#000!important}' +
     'body[data-live-mode="audio"] #live-stage iframe[src*="push="]{opacity:.01!important;pointer-events:none!important}' +
@@ -75,7 +76,11 @@
     if (!stage || !grid || stage.getBoundingClientRect().width < 80) return;
     var frameSig = '';
     stage.querySelectorAll('iframe').forEach(function (f) { frameSig += (f.getAttribute('src') || '') + ';'; });
-    var ensureSig = shape() + '|' + (audioMode() ? 'a' : 'v') + '|' + frameSig + '|' +
+    var stageGuests120 = (window.__sahatiStageGuests || '').split(',').filter(Boolean);
+    var isGuest120 = false;
+    try { isGuest120 = sessionStorage.getItem('liveGuestStarted') === '1'; } catch (e) {}
+    var occupied120 = stageGuests120.length + (isGuest120 ? 1 : 0);
+    var ensureSig = shape() + '|' + (audioMode() ? 'a' : 'v') + '|' + occupied120 + '|' + frameSig + '|' +
       (document.getElementById('live88-cam-btn') ? 'b' : '') + '|' +
       (document.getElementById('live-fix-host') ? 'h' : '');
     if (ensureSig === lastEnsureSig) return;
@@ -115,6 +120,19 @@
         }
       }
     }
+    /* + فقط في المقاعد الفارغة: المقعد المشغول بضيف (أو بصاحب الشاشة
+       نفسه إن كان ضيفاً في المقعد الثاني) يفقد العلامة والإطار والخلفية
+       فلا شيء فوق الوجه، ويعود + فوراً إن فرغ المقعد. */
+    grid.querySelectorAll('.live-fix-plus').forEach(function (btn, idx) {
+      var occupied = (idx + 1) <= occupied120;
+      btn.textContent = occupied ? '' : '+';
+      btn.style.background = occupied ? 'transparent' : '';
+      btn.style.borderColor = occupied ? 'transparent' : '';
+      btn.style.color = occupied ? 'transparent' : '';
+      btn.style.pointerEvents = occupied ? 'none' : '';
+      btn.setAttribute('aria-hidden', occupied ? 'true' : 'false');
+      if (occupied) btn.tabIndex = -1; else btn.removeAttribute('tabindex');
+    });
     var hostCell = document.getElementById('live-fix-host');
     var frames = stage.querySelectorAll('iframe');
     for (var j = 0; j < frames.length; j++) {
