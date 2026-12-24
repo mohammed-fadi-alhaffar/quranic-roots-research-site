@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live133/.test(sahati) && /live-stage-fix\.js\?v=20261224live133/.test(sahati) && /live-invite\.js\?v=20261224live133/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live134/.test(sahati) && /live-stage-fix\.js\?v=20261224live134/.test(sahati) && /live-invite\.js\?v=20261224live134/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -100,3 +100,12 @@ assert(stageFix.includes('__sahatiLive132'), 'live132 marker');
 assert(live.includes('live-toprow133'), 'live133 top row id');
 assert(live.includes('#live-room:fullscreen #live-toprow133') && live.includes('#live-room.live128-fs #live-toprow133{display:none!important}'), 'live133 row hidden only in fullscreen');
 assert(stageFix.includes('__sahatiLive133'), 'live133 marker');
+
+/* live134: بث مباشر مجدول */
+assert(stageFix.includes('__sahatiLive134') && stageFix.includes('live-sched134-box') && stageFix.includes('بث مباشر مجدول'), 'live134 scheduled box');
+assert(stageFix.includes('#live-shape-picker button[data-shape="10"]{grid-column:4}'), 'live134 ten icon far left under four');
+assert(stageFix.includes('sched134-title') && stageFix.includes('sched134-guests') && stageFix.includes('sched134-img') && stageFix.includes('sched134-tz'), 'live134 form: title guests image timezone');
+const sched134 = fs.readFileSync('public/scheduled.html', 'utf8');
+assert(sched134.includes('property="og:title"') && sched134.includes('property="og:image"') && sched134.includes('sched134-count'), 'live134 invite page OG + countdown');
+assert(sched134.includes('بدأ البث الآن') && sched134.includes('sahati.html#view-live'), 'live134 zero -> enter live');
+console.log('live134 assertions ok');
