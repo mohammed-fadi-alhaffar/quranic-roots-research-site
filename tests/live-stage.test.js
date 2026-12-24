@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live167/.test(sahati) && /live-stage-fix\.js\?v=20261224live167/.test(sahati) && /live-invite\.js\?v=20261224live167/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live168/.test(sahati) && /live-stage-fix\.js\?v=20261224live168/.test(sahati) && /live-invite\.js\?v=20261224live168/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -143,7 +143,7 @@ console.log('live139 assertions ok');
 assert(stageFix.includes('__sahatiLive140') && stageFix.includes('live140-empty-seats'), 'live140 marker');
 assert(stageFix.includes('.live-fix-plus[aria-hidden="false"]{background:#000!important;border:2px dashed #22c55e!important;color:#22c55e!important}'), 'live140 empty seat black, green frame and plus');
 assert(live.includes('live151-no-double-zoom'), 'live151 marker live.js');
-assert(live.includes('live162-tall-natural') && live.includes('live162-quality') && live.includes('maxBitrate:3500') && /&width=1440&height=1800/.test(live), 'live162 tall seat natural source');
+assert(live.includes('live168-frozen161') && !live.includes('maxBitrate:3500') && live.includes('width:720,height:1440') && live.includes('width:1152,height:1440'), 'live168 frozen161 camera');
 assert(live.includes('كاميرا') && live.includes('طبيعية'), 'live151 solo natural');
 assert(!live.includes('digitalzoom') && !live.includes('&zoom='), 'live156-fill-no-bars zoom 1x only');
 console.log('live140 assertions ok');
@@ -191,7 +191,7 @@ assert(!live145js.includes('? 125 : 100') && live145js.includes("var fit130 = 'c
 assert(!live145js.includes('degrade=') && !live145js.includes('scale=') && live145js.includes('live151-no-double-zoom'), 'live151 no adaptation');
 assert(stageFix.includes('live158-no-zoom-ui') && !stageFix.includes('تثبيت الزوم'), 'live158 no zoom slider/pin');
 assert(stageFix.includes('live151-zoom-shape') && stageFix.includes('live151-zoom-camera') && stageFix.includes('getUserMedia'), 'live151 preview shape right + live camera same measures');
-assert(live145js.includes('live158-natural-tv') && !/transform:scale\(/.test(live145js), 'live158 no transform zoom (live167 mirror scaleX only)');
+assert(live145js.includes('live158-natural-tv') && !/transform:scale\((?!X)/.test(live145js), 'live158 no transform zoom');
 assert(stageFix.includes('__sahatiLive152') && stageFix.includes('live152-no-donate-overlay') && stageFix.includes('live152-zoom-visible'), 'live152 markers');
 const install152 = fs.readFileSync('public/install.js', 'utf8');
 assert(install152.includes('live152-no-donate-overlay') && /sahati|arena/.test(install152), 'live152 donate excluded sahati/arena');
@@ -206,7 +206,7 @@ assert(!stageFix.includes("range.id = 'live151-zoom-range'"), 'live158 no zoom r
 assert(live145js.includes('&width=1280&height=720'), 'live160-natural-tv 16:9 seat source');
 assert(!live145js.includes('&cover&') && !live145js.includes('125%') && live145js.includes('live158-match-preview'), 'live158 single cover crop like preview');
 console.log('live158 assertions ok');
-assert(!/transform:scale\(/.test(live145js), 'live158 no seat zoom (live167 mirror scaleX only)');
+assert(!/transform:scale\((?!X)/.test(live145js), 'live158 no seat zoom');
 console.log('live153 assertions ok');
 assert(stageFix.includes('live156-fill-no-bars') && stageFix.includes('object-fit:cover'), 'live156 preview natural wide');
 
@@ -220,7 +220,7 @@ assert(stageFix.includes('#live151-zoom-shape,#live151-zoom-camera{aspect-ratio:
 assert(stageFix.includes('live160-preview-host-seat') && stageFix.includes('dims160(shape)'), 'live160 preview host seat/source match live');
 assert(live.includes('live161-square-stage'), 'live161 square stage sources');
 console.log('live160 assertions ok');
-assert(stageFix.includes('live165-tall-selfie'), 'live165 tall selfie marker kept');
+assert(stageFix.includes('live160-natural-source') && !stageFix.includes('aspectRatio: { ideal'), 'live160 natural source no exact ratio crop');
 
 /* live161 canvas crop */
 assert(live.includes('live161-canvas-crop')&&live.includes('captureStream(30)')&&live.includes('VDONinjaSDK'),'live161 canvas publish');
@@ -231,15 +231,7 @@ assert(stageFix.includes('__sahatiLive164')&&stageFix.includes('live164-seat-ord
 assert(live.includes('ownSeat164')&&live.includes('live164-seat-order'),'live164 own seat');
 assert(!live.includes("'guest-' + Math.random"),'live164 guest stream id without dash/underscore');
 console.log('live164 assertions ok');
-
-assert(stageFix.includes('__sahatiLive165')&&stageFix.includes('live165-tall-selfie'),'live165 tall selfie marker');
-assert(live.includes('aspect:0.5625'),'live165 tall 9:16 source');
-console.log('live165 assertions ok');
-assert(stageFix.includes('__sahatiLive166')&&stageFix.includes('live166-tall-natural'),'live166 tall natural marker');
-assert(stageFix.includes('__sahatiLive167')&&stageFix.includes('live167-tall-exact')&&live.includes('live167-tall-exact'),'live167 tall exact marker');
-assert(live.includes('width:{exact:720},height:{exact:1280}')&&stageFix.includes('width:{exact:720},height:{exact:1280}'),'live167 exact tall mode in first request');
-assert(!live.includes('applyConstraints({aspectRatio:{exact')&&!stageFix.includes('applyConstraints({aspectRatio:{exact'),'live167 no post-open aspect crop');
-assert(!live.includes('sw*0.78')&&!stageFix.includes('sw*0.78'),'live167 no stretch crop cap');
-assert(live.includes("mode:tall167?'tall167':'crop'")&&stageFix.includes("mode:tall167?'tall167':'crop'"),'live167 uniform-scale draw');
-assert(live.includes('live167-mirror')&&stageFix.includes('live167-mirror')&&live.includes('transform:scaleX(-1)')&&stageFix.includes('transform:scaleX(-1)'),'live167 mirror own view only');
-console.log('live167 assertions ok');
+assert(stageFix.includes('__sahatiLive168')&&stageFix.includes('live168-frozen161')&&live.includes('live168-frozen161'),'live168 frozen161 marker');
+assert(live.includes('live168-mirror')&&stageFix.includes('live168-mirror')&&live.includes('transform:scaleX(-1)')&&stageFix.includes('transform:scaleX(-1)'),'live168 mirror own view');
+assert(!live.includes('live165')&&!live.includes('live166')&&!live.includes('live167')&&!stageFix.includes('live165-tall')&&!stageFix.includes('live167-tall'),'live168 no post-164 camera solutions');
+console.log('live168 assertions ok');

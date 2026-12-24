@@ -5,7 +5,7 @@ const director = live.slice(live.indexOf('function directorSrc'), live.indexOf('
 const push = live.slice(live.indexOf('function addPush'), live.indexOf('function addDirector'));
 /* الكاميرا يفتحها إطار VDO push وحده: الصفحة الأم لا تطلبها أبداً،
    فلا يتنافس مستهلكان عليها في كروم أندرويد. */
-assert(live.includes('live161-canvas-crop') && live.includes('live162-tall-natural') && live.includes('live162-quality') && live.includes('maxBitrate:3500') && live.includes('captureStream(30)'), 'live162 tall natural canvas publish');
+assert(live.includes('live161-canvas-crop') && live.includes('live168-frozen161') && !live.includes('maxBitrate:3500') && live.includes('captureStream(30)'), 'live168 frozen161 canvas publish');
 assert(live.includes('&webcam&autostart&autoplay&playsinline&hidehome&nomirror'), 'push preview not mirrored, no cover-zoom (live123)');
 assert(!live.includes('&mirror'), 'no mirroring parameter');
 assert(live.includes('&scene') && live.includes('&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline') && live.includes('&view'), 'intro/hosting scene not mirrored (live114)');
