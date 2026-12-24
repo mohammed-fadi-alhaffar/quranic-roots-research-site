@@ -108,12 +108,14 @@
     if (videoOff()) {
       return btoa(base + 'video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}');
     }
-    /* live129: وجه طبيعي بلا زوم وبلا قصّ في كل التقسيمات. كان تقسيما
-       4 و1 يستعملان cover فيقصّان الجبهة والذقن من مصدر عمودي ضيّق
-       فيكبر الوجه. الآن contain دائماً وعنصر الفيديو 84% من المقعد
-       متمركزاً على أسود (fit129)، فيصغر الوجه ويظهر كاملاً. */
+    /* live130 (fit130): المقعد الطويل (شخصان، مضيف 3، علويّا العشرة)
+       تملأ صورته المستطيل كله طولاً وعرضاً؛ بمصدر مربع يقصّ cover
+       جانبي الخلفية فقط وتبقى الجبهة والذقن كاملتين. المقعد المربع
+       (واحد/أربعة وضيفا 3) يبقى contain ‏84% كما صار ممتازاً عند محمد. */
+    var tall130 = sh === '2' || (sh === '3' && role === 'host') || (sh === '10' && role === 'host');
+    var fit130 = tall130 ? 'cover' : 'contain'; var sz130 = tall130 ? 100 : 84; var off130 = (100 - sz130) / 2;
     return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
-      'video{position:absolute!important;left:8%!important;top:8%!important;width:84%!important;height:84%!important;max-width:84%!important;max-height:84%!important;object-fit:contain!important;object-position:center!important;background:#000!important}');
+      'video{position:absolute!important;left:' + off130 + '%!important;top:' + off130 + '%!important;width:' + sz130 + '%!important;height:' + sz130 + '%!important;max-width:' + sz130 + '%!important;max-height:' + sz130 + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;background:#000!important}');
   }
   /* مشهد VDO: كل حاوية فيديو تُفرض على مقعدها بالنسب الدقيقة، فلا
      شبكة منتظمة تكسر تقسيمي 3 و10. ترتيب الحاويات ترتيب view:
@@ -129,12 +131,15 @@
       '.holder{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;overflow:hidden!important}';
     seats.forEach(function (seat, i) {
       var wide = seat[2] > seat[3];
-      var small129 = seat[3] <= 12.5; var vh = small129 ? 100 : 84; var vw129 = small129 ? 100 : 84; var fit129 = 'contain';
-      var vt = (100 - vh) / 2; var vl129 = (100 - vw129) / 2;
+      var small130 = seat[3] <= 12.5;
+      var tall130 = seat[3] >= 50 && seat[2] / seat[3] <= 0.75;
+      var vh = (small130 || tall130) ? 100 : 84; var vw130 = (small130 || tall130) ? 100 : 84;
+      var fit130 = tall130 ? 'cover' : 'contain';
+      var vt = (100 - vh) / 2; var vl130 = (100 - vw130) / 2;
       css += '.container_holder_video:nth-child(' + (i + 1) + '){left:' + seat[0] + '%!important;top:' + seat[1] +
         '%!important;width:' + seat[2] + '%!important;height:' + seat[3] + '%!important}' +
-        '.container_holder_video:nth-child(' + (i + 1) + ') video{position:absolute!important;left:' + vl129 + '%!important;top:' + vt +
-        '%!important;width:' + vw129 + '%!important;height:' + vh + '%!important;max-width:' + vw129 + '%!important;max-height:' + vh + '%!important;object-fit:' + fit129 + '!important;object-position:center!important;background:#000!important}';
+        '.container_holder_video:nth-child(' + (i + 1) + ') video{position:absolute!important;left:' + vl130 + '%!important;top:' + vt +
+        '%!important;width:' + vw130 + '%!important;height:' + vh + '%!important;max-width:' + vw130 + '%!important;max-height:' + vh + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;background:#000!important}';
     });
     return btoa(css);
   }
@@ -160,7 +165,7 @@
       src = src.replace('&webcam', '&webcam&vd=0&ad=1') + '&novideo&audioonly';
       if (role === 'guest') src = src.replace('&view&', '&view=' + HOST_STREAM + '&').replace('&mutespeaker=1', '&mutespeaker=0');
     }
-    else src += '&facing=' + facingMode + '&width=1280&height=720'; /* live129: مصدر أعرض 16:9 فلا وجه مقصوص من عمودي ضيّق */
+    else src += '&facing=' + facingMode + '&width=720&height=720'; /* live130: مصدر مربع؛ الطويل يملأ بقصّ جانبي الخلفية فقط، والمربع يبقى كما هو ممتاز */
     return src;
   }
   function sceneSrc() {
@@ -279,7 +284,7 @@
     } else if (m.t === 'livelike' && m.id && !likeSeen124[m.id]) {
       likeSeen124[m.id] = 1;
       likeCount124++;
-      if (likeBtn124) likeBtn124.textContent = '❤️ إعجاب (' + likeCount124 + ')';
+      if (likeBtn124) likeBtn124.textContent = '❤️' + (likeCount124 ? ' ' + likeCount124 : '');
       addChat(m.from || 'مشاهد', '❤️ أعجب بالبث', m.ts || Date.now(), true);
     } else if (m.t === 'liveshape' && role && role !== 'host' && m.shape &&
         (m.ts || 0) >= channelStart124 - 5000 && String(m.shape) !== appliedShape124) {
@@ -469,13 +474,13 @@
     under.appendChild(chatLogEl);
 
     var chatRow = document.createElement('div'); chatRow.id = 'live-chat-row124';
-    chatRow.style.cssText = 'display:flex;gap:.4rem;margin-top:.45rem';
+    chatRow.style.cssText = 'display:flex;gap:.35rem;margin-top:.45rem;width:100%;box-sizing:border-box;align-items:stretch'; /* live130: حقل المداخلة يأخذ المساحة المتحررة من قلب الإعجاب الصغير */
     var input = document.createElement('input');
     input.id = 'live-chat-input';
     input.placeholder = 'اكتب مداخلتك…';
     input.setAttribute('aria-label', 'اكتب مداخلتك');
-    input.style.cssText = 'flex:1;min-width:0;padding:.6rem .8rem;border-radius:999px;border:1px solid #d4af37;font:inherit;background:#fff;color:#123';
-    var sendBtn = btn('إرسال', '#0b6e4f', function () {
+    input.style.cssText = 'flex:1 1 260px;min-width:200px;padding:.6rem .8rem;border-radius:999px;border:1px solid #d4af37;font:inherit;background:#fff;color:#123;box-sizing:border-box';
+    var sendBtn = btn('↩', 'transparent', function () {
       var text = input.value.trim();
       if (!text) return;
       input.value = '';
@@ -485,27 +490,34 @@
       addChat(m.from, m.text, m.ts);
       fbPut124(m.id, m);
     });
-    sendBtn.id = 'live-chat-send';
+    sendBtn.id = 'live-chat-send'; sendBtn.setAttribute('aria-label', 'إرسال'); sendBtn.title = 'إرسال';
+    /* live130: سهم إرسال معكوف فقط بلا كبسولة، والمساحة لحقل المداخلة */
+    sendBtn.style.cssText += ';flex:0 0 auto;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:.2rem .25rem!important;min-height:0!important;font-size:1.7rem!important;line-height:1!important;color:#22c55e!important';
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') sendBtn.click();
     });
-    likeBtn124 = btn('❤️ إعجاب (0)', '#7c2d12', function () {
+    likeBtn124 = btn('❤️', 'transparent', function () {
       var m = { t: 'livelike', id: 'livelike-' + session124 + '-' + Date.now().toString(36) +
         Math.random().toString(36).slice(2, 6), from: myChatName124(), ts: Date.now() };
       handleFbMsg124(m);
       fbPut124(m.id, m);
     });
     likeBtn124.id = 'live-like-btn';
+    likeBtn124.setAttribute('aria-label', 'إعجاب'); likeBtn124.title = 'إعجاب';
+    /* live130: قلب فقط بلا إطار/كبسولة، والعدد صغير بجانبه عند وجوده */
+    likeBtn124.style.cssText += ';background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:.2rem .15rem!important;min-height:0!important;font-size:1.35rem!important;line-height:1!important;flex:0 0 auto!important';
     chatRow.appendChild(input);
     chatRow.appendChild(sendBtn);
     chatRow.appendChild(likeBtn124);
-    var shareBtn128 = btn('🔗 مشاركة', '#14532d', function () {
+    var shareBtn128 = btn('🔗', 'transparent', function () {
       var url128 = location.origin + location.pathname + '#view-live';
       var data128 = { title: 'البث المباشر — محمد فادي الحفار', text: 'تعال شاهد البث المباشر وشارك بمداخلتك', url: url128 };
       if (navigator.share) { navigator.share(data128).catch(function () {}); }
-      else if (navigator.clipboard) { navigator.clipboard.writeText(url128).catch(function () {}); shareBtn128.textContent = '✓ نُسخ الرابط'; setTimeout(function () { shareBtn128.textContent = '🔗 مشاركة'; }, 1800); }
+      else if (navigator.clipboard) { navigator.clipboard.writeText(url128).catch(function () {}); shareBtn128.textContent = '✓'; setTimeout(function () { shareBtn128.textContent = '🔗'; }, 1800); }
     });
-    shareBtn128.id = 'live-share-btn128';
+    shareBtn128.id = 'live-share-btn128'; shareBtn128.setAttribute('aria-label', 'مشاركة'); shareBtn128.title = 'مشاركة';
+    /* live130: أيقونة مشاركة صغيرة فقط بلا كبسولة */
+    shareBtn128.style.cssText += ';flex:0 0 auto;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:.2rem .25rem!important;min-height:0!important;font-size:1.3rem!important;line-height:1!important';
     chatRow.appendChild(shareBtn128);
     under.appendChild(chatRow);
     /* حاوية مخفية تستقبل حقن طبقة الدعوات القديمة فلا تتكاثر أزرارها

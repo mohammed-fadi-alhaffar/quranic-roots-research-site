@@ -1,4 +1,4 @@
-/* live129: وجه طبيعي بلا قصّ، نقطة خضراء واحدة، شات ظاهر دائماً __sahatiLive129 (يبقي live128) */
+/* live130: مقعد طويل ممتلئ، نقطة خضراء واحدة فقط بلا حمراء، قلب إعجاب صغير __sahatiLive130 (يبقي live129) */
 /* live123: تقسيمات الشاشة المرئية الخمس وحدها بنسب رياضية صحيحة على
    الشاشة المربعة (1، 2، 3، 4، 10 — انظر LAYOUTS123)، والحد الأقصى
    للاستضافة المرئية عشرة أشخاص مع المضيف، فلا مقعد حادي عشر.
@@ -14,7 +14,7 @@
 (function () {
   'use strict';
   if (window.__sahatiLive127) return;
-  window.__sahatiLive129 = true;
+  window.__sahatiLive130 = true;
   window.__sahatiLive128 = true;
   window.__sahatiLive127 = true;
   window.__sahatiLive126 = true;
@@ -386,19 +386,16 @@
     wrap.appendChild(lab); wrap.appendChild(range); wrap.appendChild(reset);
     tools.appendChild(wrap);
   }
-  /* نقطة ضوء حمراء على يمين إطار مقعد كل مشارك كاميرته تعمل (مرئي فقط) */
-  var camDotOff126 = {};
-  window.__live126SetCamDot = function (seat, on) { camDotOff126[seat] = !on; lastEnsureSig = ''; ensure(); };
-  function redDots126(stage, seats, occupied) {
-    var olds129 = document.querySelectorAll('#live126-red-dots'); for (var oi129 = 1; oi129 < olds129.length; oi129++) olds129[oi129].remove();
-    var old = document.getElementById('live126-red-dots');
-    if (audioMode()) { if (old) old.remove(); return; }
-    var layer = old || document.createElement('div');
-    layer.id = 'live126-red-dots';
+  /* live130: نقطة خضراء واحدة فقط لحضور كل مشارك في مقعده، بلا نقطة
+     حمراء (قرار محمد يحكم)، والمقعد الفارغ بلا أي نقطة. */
+  window.__live126SetCamDot = function () {};
+  function greenDots130(stage, seats, occupied) {
+    var olds = document.querySelectorAll('#live126-red-dots,#live130-dots');
+    for (var oi = 0; oi < olds.length; oi++) olds[oi].remove();
+    if (audioMode()) return;
+    var layer = document.createElement('div');
+    layer.id = 'live130-dots';
     layer.style.cssText = 'position:absolute;inset:0;z-index:11;pointer-events:none;direction:ltr';
-    layer.innerHTML = '';
-    /* live127: نقطة حضور خضراء + نقطة كاميرا حمراء للمقعد المشغول فقط؛
-       المقعد الفارغ بلا أي نقطة (نقطة الاتصال الخضراء العامة مخفية أثناء البث). */
     var n = Math.min(seats.length, occupied + 1);
     for (var i = 0; i < n; i++) {
       var g = document.createElement('span');
@@ -410,18 +407,8 @@
       g.style.cssText = 'position:absolute;left:calc(' + seats[i][0] + '% + 8px);top:calc(' + seats[i][1] + '% + 8px);' +
         'width:12px;height:12px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px 2px rgba(34,197,94,.8);border:1px solid rgba(255,255,255,.8);box-sizing:border-box';
       layer.appendChild(g);
-      if (camDotOff126[i]) continue;
-      var d = document.createElement('span');
-      d.className = 'live126-cam-dot';
-      d.dataset.seat = String(i);
-      d.setAttribute('role', 'img');
-      d.setAttribute('aria-label', 'الكاميرا تعمل');
-      d.title = 'الكاميرا تعمل';
-      d.style.cssText = 'position:absolute;left:calc(' + (seats[i][0] + seats[i][2]) + '% - 20px);top:calc(' + seats[i][1] + '% + 8px);' +
-        'width:12px;height:12px;border-radius:50%;background:#ff2a1a;box-shadow:0 0 8px 2px rgba(255,42,26,.85);border:1px solid rgba(255,255,255,.8);box-sizing:border-box';
-      layer.appendChild(d);
     }
-    if (!old) stage.appendChild(layer);
+    stage.appendChild(layer);
   }
   /* live127: أثناء البث يختفي شريط القائمة/الصورة، وتصعد الشاشة السوداء
      لأعلى عند الخط الأخضر فيكبر الشات تحت. مكانه شريط صغير بصور دائرية
@@ -590,7 +577,7 @@
     document.querySelectorAll('#live-under124 .live-invite-btn,#live-under124 .live-mic-btn').forEach(function (x) { x.remove(); }); /* live124: لا أيقونات محقونة تحت البث */
     grid.style.visibility = audioMode() ? 'hidden' : '';
     audioOverlay(stage, s, occupied120, isGuest120);
-    redDots126(stage, seats, occupied120);
+    greenDots130(stage, seats, occupied120);
     topBar127(stage);
     ensureBrightness126();
     camButton(stage);
