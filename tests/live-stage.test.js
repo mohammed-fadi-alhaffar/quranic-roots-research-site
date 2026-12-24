@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live131/.test(sahati) && /live-stage-fix\.js\?v=20261224live131/.test(sahati) && /live-invite\.js\?v=20261224live131/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live132/.test(sahati) && /live-stage-fix\.js\?v=20261224live132/.test(sahati) && /live-invite\.js\?v=20261224live132/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -85,6 +85,13 @@ assert(!stageFix.includes('border:2px solid #22c55e'), 'live130 no duplicate gre
 assert(live.includes('flex:1 1 260px') && live.includes('min-width:200px') && live.includes('سهم إرسال معكوف فقط') && live.includes('أيقونة مشاركة صغيرة فقط') && live.includes('قلب فقط بلا إطار/كبسولة'), 'live130 wide chat input, heart-only like');
 
 /* live131 الشريط العلوي يختفي في ملء الشاشة فقط ويعود عند التصغير */
-assert(stageFix.includes('__sahatiLive131'), 'live131 marker');
+assert(stageFix.includes('__sahatiLive132'), 'live132 marker');
 assert(live.includes('#live-room:fullscreen #live127-topbar') && live.includes('#live-room.live128-fs #live127-topbar') && live.includes('#live-room:fullscreen #live127-members') && live.includes('#live-room.live128-fs #live127-members{display:none!important}'), 'live131 topbar and members hidden only in fullscreen');
 assert(!live.includes('#live127-topbar{flex:none!important}'), 'live131 topbar no longer kept in fullscreen');
+
+/* live132 زوم الوجه بعد الفتح: مصدر عمودي للمقعد الطويل، مربع للواحد/الأربعة */
+assert(live.includes('dims132') && live.includes('&width=540&height=1080&aspectratio=0.5625'), 'live132 portrait source for tall seats');
+assert(live.includes('&width=720&height=1080&aspectratio=0.6667'), 'live132 top-ten source');
+assert(live.includes('&width=720&height=720&aspectratio=1'), 'live132 square source kept for 1/4');
+assert(!live.includes("src += '&facing=' + facingMode + '&width=720&height=720'"), 'live132 square-only push removed');
+assert(stageFix.includes('__sahatiLive132'), 'live132 marker');
