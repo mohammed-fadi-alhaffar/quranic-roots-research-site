@@ -90,9 +90,9 @@
     /* live124 تصحيح محمد: المضيف والضيف العلوي ثلاثة أرباع الشاشة
        مناصفة (نصف العرض × ثلاثة أرباع الارتفاع)، والثمانية الباقون
        تحت في ربع الارتفاع (ربع العرض × ثُمن الارتفاع لكلٍّ). */
-    '10': [[0, 0, 50, 75], [50, 0, 50, 75],
-           [0, 75, 25, 12.5], [25, 75, 25, 12.5], [50, 75, 25, 12.5], [75, 75, 25, 12.5],
-           [0, 87.5, 25, 12.5], [25, 87.5, 25, 12.5], [50, 87.5, 25, 12.5], [75, 87.5, 25, 12.5]]
+    '10': [[0, 0, 50, 50], [50, 0, 50, 50], /* live162-ten-half: نصف علوي للاثنين ونصف سفلي للثمانية */
+           [0, 50, 25, 25], [25, 50, 25, 25], [50, 50, 25, 25], [75, 50, 25, 25],
+           [0, 75, 25, 25], [25, 75, 25, 25], [50, 75, 25, 25], [75, 75, 25, 25]]
   };
   var MAX_HOSTING123 = 10;
   window.__sahatiMaxHosting = MAX_HOSTING123;
@@ -186,8 +186,8 @@
        8:9، علويّا 10 بنسبة 32:27، وضيوف 10 السفليون 2:1 وسطاً
        لأن مقعدهم 32:9 ولا يُعرف ترتيب الضيف عند بدء الدفع. */
     var sh159=shape123();
-    if(sh159==='2'||(sh159==='3'&&role==='host'))return '&width=960&height=1080'; /* live160-natural-source: حدان أقصيان بلا قيد نسبة دقيق يقص الحساس */
-    if(sh159==='10')return role==='host'?'&width=1280&height=1080':'&width=1440&height=720';
+    if(sh159==='2'||(sh159==='3'&&role==='host'))return '&width=1440&height=1800'; /* live162-tall-natural */ /* live160-natural-source: حدان أقصيان بلا قيد نسبة دقيق يقص الحساس */
+    if(sh159==='10')return '&width=1440&height=1800'; /* live162-ten-half */
     return '&width=1280&height=720';
   }
   function zoom151Own() { try { localStorage.removeItem('live151Zoom'); } catch (e) {} return 1; } /* live158-natural-tv: لا زوم نهائياً */
@@ -199,22 +199,29 @@
      بنفسه ولا يقصّ الحساس بمعاملاته. أكبر مستطيل من المصدر بنسبة
      الإطار، مركزاً، زوم افتراضي 1، بلا contain/fill/transform. */
   function seatRatio161(){var sh=shape123();var seat=SEATS123[sh][role==='host'?0:(sh==='3'?1:0)];return seat[2]/seat[3]; /* live161-square-stage */}
-  function ideal161(){var sh=shape123();if(sh==='2'||(sh==='3'&&role==='host'))return{width:720,height:1440};if(sh==='10')return role==='host'?{width:960,height:1440}:{width:1280,height:720};return{width:1152,height:1440};} /* live161-square-stage */
+  function ideal161(){var sh=shape123();if(sh==='2'||(sh==='3'&&role==='host'))return{width:1440,height:1800}; /* live162-tall-natural: نفس مصدر المربع الطبيعي */if(sh==='10')return{width:1440,height:1800}; /* live162-ten-half */return{width:1440,height:1800};} /* live161-square-stage */
   function stopCanvas161(){if(raf161)cancelAnimationFrame(raf161);raf161=0;if(sdk161){try{sdk161.stopPublishing&&sdk161.stopPublishing();}catch(e){}try{sdk161.disconnect&&sdk161.disconnect();}catch(e){}sdk161=null;}if(srcStream161){srcStream161.getTracks().forEach(function(t){t.stop();});srcStream161=null;}}
   function loadSdk161(){return new Promise(function(res,rej){if(window.VDONinjaSDK)return res();var sc=document.createElement('script');sc.src='https://sdk.vdo.ninja/vdoninja-sdk.min.js';sc.onload=function(){window.VDONinjaSDK?res():rej(new Error('sdk missing'));};sc.onerror=rej;document.head.appendChild(sc);});}
   function startCanvas161(canvas,name,streamId){
-    stopCanvas161();canvas161=canvas;canvasState161='starting';window.__live161Canvas=canvasState161;
-    var R=seatRatio161(),W=960,H=Math.max(2,Math.round(W/R));canvas.width=W;canvas.height=H;
-    var ctx=canvas.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+    stopCanvas161();canvas161=canvas;canvasState161='starting';window.__live161Canvas=canvasState161;window.__live162Canvas=canvasState161;
+    var R=seatRatio161(),W=1200,H= /* live162-quality */Math.max(2,Math.round(W/R));canvas.width=W;canvas.height=H;
+    var ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle='#000'; /* live162-quality */ctx.fillRect(0,0,W,H);
     var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
     var ideal=ideal161();
-    navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height}},audio:true}).then(function(stream){
+    navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},frameRate:{ideal:30,max:30}},audio:true}) /* live162-quality */.then(function(stream){
       srcStream161=stream;vid.srcObject=stream;return vid.play();
     }).then(function(){
       var draw=function(){if(canvas161!==canvas)return;var sw=vid.videoWidth,sh=vid.videoHeight;
         if(sw&&sh){var cw,ch;if(sw/sh>R){ch=sh;cw=sh*R;}else{cw=sw;ch=sw/R;}
-          ctx.drawImage(vid,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H);
-          window.__live161Source={w:sw,h:sh,canvasW:W,canvasH:H,ratio:R};}
+          if(R<0.6){ /* live162-tall-natural: المقعد الطويل لا يقصّ جانبي المصدر الطبيعي فيضخّم الوجه؛ الصورة كاملة بعرض المقعد وخلفية مموّهة من الصورة نفسها تملأ الطول بلا أشرطة سوداء */
+            ctx.save();try{ctx.filter='blur(24px) brightness(0.62)';}catch(e){}
+            ctx.drawImage(vid,(sw-cw)/2,(sh-ch)/2,cw,ch,-48,-48,W+96,H+96);ctx.restore();
+            var fh162=Math.round(W*sh/sw),fy162=Math.round((H-fh162)/2);
+            ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=24;try{ctx.filter='contrast(1.06) saturate(1.05) brightness(1.02)';}catch(e){}ctx.drawImage(vid,0,0,sw,sh,0,fy162,W,fh162); /* live162-quality */ctx.restore();
+            window.__live162Source={w:sw,h:sh,canvasW:W,canvasH:H,ratio:R,mode:'tall-natural',fgH:fh162,fgY:fy162};
+          }else{ctx.save();try{ctx.filter='contrast(1.06) saturate(1.05) brightness(1.02)';}catch(e){}ctx.drawImage(vid,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H);ctx.restore(); /* live162-quality */
+            window.__live162Source={w:sw,h:sh,canvasW:W,canvasH:H,ratio:R,mode:'crop'};}
+          window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();
       var out=new MediaStream([canvas.captureStream(30).getVideoTracks()[0]]);
@@ -223,10 +230,10 @@
       return loadSdk161().then(function(){
         sdk161=new window.VDONinjaSDK({password:PASS,salt:'vdo.ninja'});
         return sdk161.connect().then(function(){return sdk161.joinRoom({room:ROOM});})
-          .then(function(){return sdk161.publish(out,{streamID:String(streamId).replace(/-/g,'_'),label:name});});
+          .then(function(){return sdk161.publish(out,{streamID:String(streamId).replace(/-/g,'_'),label:name,media:{video:{maxBitrate:3500,resolution:W+'x'+H+'@30',frameRate:30},audio:{maxBitrate:96}}}); /* live162-quality: سقف 3.5Mbps حماية للموارد */});
       });
-    }).then(function(){canvasState161='publishing';window.__live161Canvas=canvasState161;})
-    .catch(function(e){canvasState161='fallback:'+String(e&&e.message||e);window.__live161Canvas=canvasState161;
+    }).then(function(){canvasState161='publishing';window.__live161Canvas=canvasState161;window.__live162Canvas=canvasState161;})
+    .catch(function(e){canvasState161='fallback:'+String(e&&e.message||e);window.__live161Canvas=canvasState161;window.__live162Canvas=canvasState161;
       /* رجوع آمن لإطار VDO حتى لا ينكسر البث إن تعذر SDK */
       if(canvas.isConnected&&pushFrame===canvas){var f=frame('live-push-frame',pushSrc(name,streamId,pushQueued),'كاميرتي',canvas.style.cssText);canvas.replaceWith(f);pushFrame=f;}});
   }
