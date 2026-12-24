@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live136/.test(sahati) && /live-stage-fix\.js\?v=20261224live136/.test(sahati) && /live-invite\.js\?v=20261224live136/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live137/.test(sahati) && /live-stage-fix\.js\?v=20261224live137/.test(sahati) && /live-invite\.js\?v=20261224live137/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -116,15 +116,17 @@ assert(stageFix.includes('overflow-y:auto!important') && stageFix.includes('touc
 assert(stageFix.includes(':has(#live-stage) .sahati{overflow:hidden!important}'), 'live135 stage stays locked');
 console.log('live135 assertions ok');
 
-/* live136: رابط مجدول قصير + صورة مختارة في بطاقة المشاركة */
-assert(stageFix.includes('__sahatiLive136') && stageFix.includes("'#2' + b64u134"), 'live136 short invite link');
-assert(stageFix.includes('sched136-imgcode') && stageFix.includes('data-sched136-shareimg'), 'live136 preset image + share with image');
-assert(!stageFix.includes("t: 'sched134'"), 'live136 no Firebase invite PUT (proven 401)');
+/* live137: رابط مجدول قصير + صورة مختارة في بطاقة المشاركة */
+assert(stageFix.includes('__sahatiLive136') && stageFix.includes("'#2' + b64u134"), 'live137 short invite link');
+assert(stageFix.includes('sched136-imgcode') && stageFix.includes('data-sched136-shareimg'), 'live137 preset image + share with image');
+assert(!stageFix.includes("t: 'sched134'"), 'live137 no Firebase invite PUT (proven 401)');
 const sched136 = fs.readFileSync('public/scheduled.html', 'utf8');
-assert(sched136.includes('TZ136') && sched136.includes("charAt(0) === '2'"), 'live136 short decode, old long kept');
+assert(sched136.includes('TZ136') && sched136.includes("charAt(0) === '2'"), 'live137 short decode, old long kept');
 for (const [f, img] of [['public/s.html','mohammed-fadi-alhaffar.jpg'],['public/sa.html','images/angel-og.jpg'],['public/sy.html','images/ayat-allah.jpg'],['public/si.html','images/ism-allah.jpg']]) {
   const page = fs.readFileSync(f, 'utf8');
-  assert(page.includes('og:image" content="https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/' + img), 'live136 OG image ' + f);
-  assert(page.includes('sched134-count'), 'live136 countdown ' + f);
+  assert(page.includes('og:image" content="https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/' + img), 'live137 OG image ' + f);
+  assert(page.includes('sched134-count'), 'live137 countdown ' + f);
 }
-console.log('live136 assertions ok');
+console.log('live137 assertions ok');
+assert(stageFix.includes('__sahatiLive137') && stageFix.includes('live137-entry-fix'), 'live137 entry fix');
+console.log('live137 assertions ok');
