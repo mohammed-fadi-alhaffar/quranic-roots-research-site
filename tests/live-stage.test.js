@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live152/.test(sahati) && /live-stage-fix\.js\?v=20261224live152/.test(sahati) && /live-invite\.js\?v=20261224live152/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live153/.test(sahati) && /live-stage-fix\.js\?v=20261224live153/.test(sahati) && /live-invite\.js\?v=20261224live153/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -74,7 +74,7 @@ console.log('live126 assertions ok');
 /* live127 ملاحظات محمد من هاتفه */
 assert(stageFix.includes('__sahatiLive127') && stageFix.includes('live127-presence-dot') && stageFix.includes('المقعد الفارغ بلا أي نقطة'), 'live127 dots only on occupied seats');
 assert(stageFix.includes('live127-topbar') && stageFix.includes('live127-members') && stageFix.includes('صورة محمد الدائرية المعلَم'), 'live127 top bar circular faces, whole bar toggles');
-assert(live.includes("var fit130 = 'contain'; var sz130 = 100"), 'live151 contain100');
+assert(live.includes("var fit130 = 'cover'; var sz130 = 100"), 'live153 fixed frame cover');
 /* live128 ملء الشاشة يبقي الشريط والشات */
 assert(live.includes('live128-fs') && live.includes('live141-fs-layer') && !live.includes('requestFullscreen()'), 'live141 fullscreen fixed layer, no browser toast');
 assert(live.includes('live-share-btn128') && live.includes('#live-room:fullscreen #live-chat-log'), 'live128 chat/share stay open in fullscreen');
@@ -187,7 +187,7 @@ assert(stageFix.includes('__sahatiLive146') && stageFix.includes('live146-fullfr
 assert(live145js.includes('dims132') && !live145js.includes('&quality='), 'live148 8am no quality');
 assert(!/&(?:width|height|quality|scale|degrade|zoom|digitalzoom|ptz)=/.test(live145js), 'live151 links clean');
 assert(stageFix.includes('__sahatiLive151') && stageFix.includes('live151-no-double-zoom'), 'live151 marker');
-assert(live145js.includes('var vh = 100') && live145js.includes("var fit130 = 'contain'"), 'live151 element 100 contain');
+assert(live145js.includes('var vh = 100') && live145js.includes("var fit130 = 'cover'"), 'live153 element 100 cover fixed frame');
 assert(!live145js.includes('degrade=') && !live145js.includes('scale=') && live145js.includes('live151-no-double-zoom'), 'live151 no adaptation');
 assert(stageFix.includes('live151-preview-zoom') && stageFix.includes('live151-zoom-range') && stageFix.includes('تثبيت الزوم'), 'live151 preview zoom slider+pin');
 assert(stageFix.includes('live151-zoom-shape') && stageFix.includes('live151-zoom-camera') && stageFix.includes('getUserMedia'), 'live151 preview shape right + live camera same measures');
@@ -197,3 +197,11 @@ const install152 = fs.readFileSync('public/install.js', 'utf8');
 assert(install152.includes('live152-no-donate-overlay') && /sahati|arena/.test(install152), 'live152 donate excluded sahati/arena');
 assert(stageFix.includes('#live-preview.open{max-height:none'), 'live152 preview not clipped');
 console.log('live152 assertions ok');
+assert(stageFix.includes('__sahatiLive153') && stageFix.includes('live153-zoom-wysiwyg') && stageFix.includes('live153-no-extra-preview'), 'live153 markers');
+assert(stageFix.includes('#live-preview #live-preview-grid,#live-preview #live-preview-chat{display:none!important}'), 'live153 extra preview box removed');
+assert(!stageFix.includes("setTimeout(function () { pin.textContent = 'تثبيت الزوم'; }, 1600)"), 'live153 pin no flicker revert');
+assert(stageFix.includes("document.getElementById('live-stage') && window.__live151ApplyZoom"), 'live153 pin no iframe reload in preview');
+assert(stageFix.includes('width: { ideal: 720 }, height: { ideal: 1280 }'), 'live153 preview portrait matches push');
+assert(live145js.includes('live153-zoom-wysiwyg') && live145js.includes('transform-origin:center center'), 'live153 seat zoom exact');
+console.log('live153 assertions ok');
+assert(stageFix.includes('live153-fixed-frame') && stageFix.includes('object-fit:cover'), 'live153 preview fixed frame zoom inside');
