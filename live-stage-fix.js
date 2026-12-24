@@ -1652,7 +1652,8 @@ try{window.__sahatiLive148=true;}catch(e){}
     v = Math.min(2, Math.max(0.5, v || 1));
     try { localStorage.setItem('live151Zoom', String(v)); } catch (e) {}
     sendZoom151(v);
-    if (window.__live151ApplyZoom) window.__live151ApplyZoom();
+    /* live153-zoom-wysiwyg: لا إعادة تحميل إطارات عند التثبيت في المعاينة (وميض يثبت/يرجع يفتح)؛ التطبيق أثناء البث فقط وبقيمة متغيرة */
+    if (document.getElementById('live-stage') && window.__live151ApplyZoom) window.__live151ApplyZoom();
     return v;
   }
   window.__live151PinZoom = pinZoom151;
@@ -1685,7 +1686,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     var vid = document.createElement('video');
     vid.id = 'live151-zoom-video';
     vid.autoplay = true; vid.muted = true; vid.playsInline = true;
-    vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;transform:scale(' + draft + ')';
+    vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;transform:scale(' + draft + ')'; /* live153-fixed-frame: كادر ثابت على قد المربع، الزوم داخله */
     camBox.appendChild(vid);
     screens.appendChild(shapeBox); /* أقصى اليمين */
     screens.appendChild(camBox);   /* قدامها بنفس المقاييس */
@@ -1705,14 +1706,14 @@ try{window.__sahatiLive148=true;}catch(e){}
       draft = parseInt(range.value, 10) / 100;
       vid.style.transform = 'scale(' + draft + ')';
       val.textContent = range.value + '%';
+      var pinBtn = document.getElementById('live151-zoom-pin'); if (pinBtn) pinBtn.textContent = 'تثبيت الزوم';
     });
     var pin = document.createElement('button');
     pin.type = 'button'; pin.id = 'live151-zoom-pin'; pin.textContent = 'تثبيت الزوم';
     pin.style.cssText = 'background:#c9a227;color:#17351f;border:0;border-radius:999px;padding:.5rem 1rem;font:inherit;font-weight:900;cursor:pointer';
     pin.addEventListener('click', function () {
       pinZoom151(draft);
-      pin.textContent = 'ثُبّت ✓';
-      setTimeout(function () { pin.textContent = 'تثبيت الزوم'; }, 1600);
+      pin.textContent = 'الزوم ثابت ✓'; /* live153: يبقى مثبتاً بلا وميض */
     });
     var reset = document.createElement('button');
     reset.type = 'button'; reset.id = 'live151-zoom-reset'; reset.textContent = 'إعادة ضبط';
@@ -1727,7 +1728,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     panel.appendChild(row);
     if (host.id==='live-preview') host.insertBefore(panel, host.firstChild); else host.appendChild(panel); /* live152-zoom-visible */
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 1280 } }, audio: false }) /* live153-zoom-wysiwyg: اتجاه عمودي كدفع الهاتف فتطابق المعاينة المقعد */
         .then(function (stream) {
           vid.srcObject = stream;
           var stop151 = setInterval(function () {
@@ -1762,7 +1763,7 @@ try{window.__sahatiLive148=true;}catch(e){}
         var changed = false;
         Object.keys(d).forEach(function (k) {
           var m = d[k];
-          if (m && m.t === 'zoom151' && m.fromId && typeof m.v === 'number' &&
+          if (m && m.t === 'zoom151' && m.fromId && m.fromId !== myId151() && typeof m.v === 'number' &&
               window.__live151ZoomById[m.fromId] !== m.v) {
             window.__live151ZoomById[m.fromId] = m.v; changed = true;
           }
@@ -1785,3 +1786,10 @@ var st=document.createElement('style');st.id='live152-fix';st.textContent=
 (document.head||document.documentElement).appendChild(st);
 function clean152(){document.querySelectorAll('.donate-card,.donate-box').forEach(function(e){e.remove();});}
 clean152();setInterval(clean152,500);})();
+
+/* live153-zoom-wysiwyg live153-no-extra-preview live153-fixed-frame __sahatiLive153 */
+(function(){'use strict';if(window.__sahatiLive153Css)return;window.__sahatiLive153Css=true;window.__sahatiLive153=true;
+var st=document.createElement('style');st.id='live153-fix';st.textContent=
+/* صندوقا المعاينة والكاميرا فقط: حذف صندوق معاينة الشاشة الإضافي تحتها */
+'#live-preview #live-preview-grid,#live-preview #live-preview-chat{display:none!important}';
+(document.head||document.documentElement).appendChild(st);})();
