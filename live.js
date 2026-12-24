@@ -106,7 +106,7 @@
     var base = 'html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important}' +
       '#gridlayout,.vidcon,div{background-color:#000!important}';
     if (videoOff()) {
-      return btoa(base + 'video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}');
+      return btoa(base + 'video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important}');
     }
     /* live130 (fit130): المقعد الطويل (شخصان، مضيف 3، علويّا العشرة)
        تملأ صورته المستطيل كله طولاً وعرضاً؛ بمصدر مربع يقصّ cover
@@ -119,7 +119,7 @@
        متمركز على أسود فيظهر الوجه كاملاً طبيعياً؛ الواحد يبقى 84%
        كما أكده ممتازاً، والطويل cover كما هو. */
     var square140 = sh === '4' || (sh === '3' && role === 'guest');
-    var fit130 = 'cover'; var sz130 = 100; /* live153-fixed-frame: كادر على قد المقعد والزوم تقريب/تبعيد داخله */ var off130 = 0; /* live151-no-double-zoom: لا قص وجه أبدا، عنصر 100% contain أكبر حجم بالمقعد */
+    var fit130 = 'contain'; var sz130 /* live155-natural-wide: 100% لقطة طبيعية واسعة كاملة بلا قص */ = 100; /* live153-fixed-frame: كادر على قد المقعد والزوم تقريب/تبعيد داخله */ var off130 = 0; /* live151-no-double-zoom: لا قص وجه أبدا، عنصر 100% contain أكبر حجم بالمقعد */
     return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
       'video{position:absolute!important;left:' + off130 + '%!important;top:' + off130 + '%!important;width:' + sz130 + '%!important;height:' + sz130 + '%!important;max-width:' + sz130 + '%!important;max-height:' + sz130 + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;transform:scale(' + zoom151Own() + ')!important;transform-origin:center center!important;background:#000!important}');
   }
@@ -141,7 +141,7 @@
       var tall130 = seat[3] >= 50 && seat[2] / seat[3] <= 0.75;
       var square140 = (sh === '4') || (sh === '3' && i > 0); /* live140: مقاعد 3/4 المربعة 64% contain، والواحد 84% */
       var vh = 100; var vw130 = 100; /* live151-no-double-zoom */
-      var fit130 = 'cover'; /* live153-fixed-frame */
+      var fit130 = 'contain'; /* live155-natural-wide */
       var vt = (100 - vh) / 2; var vl130 = (100 - vw130) / 2;
       css += '.container_holder_video:nth-child(' + (i + 1) + '){left:' + seat[0] + '%!important;top:' + seat[1] +
         '%!important;width:' + seat[2] + '%!important;height:' + seat[3] + '%!important}' +
@@ -174,17 +174,17 @@
        تحجيم في الدفع والمشهد تبدّل الطبقة خطوة ثانية. العلاج: كاميرا
        طبيعية كما تفتح، بلا أي قيد أبعاد أو نسبة أو زوم أو تحجيم في
        رابطي الدفع والمشهد؛ العرض contain 100% بلا قصّ وجه. */
-    /* live154-fixed-frame-true-zoom: مصدر أوسع يملأ الكادر الثابت؛
+    /* live155-fixed-frame-true-zoom: مصدر أوسع يملأ الكادر الثابت؛
        مقعد مربع/عريض من مشهد أفقي كامل فالوجه أصغر ومشهد أوسع،
        ومقعد طويل من عمودي. حدّان أقصيان فقط بلا نسبة مفروضة. */
     var sh154 = shape123();
     var tall154 = sh154 === '2' || (sh154 === '3' && role === 'host') || (sh154 === '10' && role === 'host');
-    return tall154 ? '&width=720&height=1280' : '&width=1280&height=720';
+    var sh155=shape123();var tall155=sh155==='2'||(sh155==='3'&&role==='host')||(sh155==='10'&&role==='host');return tall155?'&width=720&height=1280':'&width=1280&height=720'; /* live155-natural-wide: مصدر أفقي واسع كالمعاينة للمقعد المربع، contain بلا قص فيطابق البث المعاينة */
   }
   function zoom151Own() {
     var v = 1;
     try { v = parseFloat(localStorage.getItem('live151Zoom') || '1') || 1; } catch (e) {}
-    return Math.min(2, Math.max(1, v)); /* live154-fixed-frame-true-zoom: أدنى زوم 100% أوسع مشهد يملأ الكادر، لا تصغير عنصر ولا أسود */
+    return Math.min(2, Math.max(1, v)); /* live155-fixed-frame-true-zoom: أدنى زوم 100% أوسع مشهد يملأ الكادر، لا تصغير عنصر ولا أسود */
   }
   function zoom151Seat(i) {
     var byId = window.__live151ZoomById || {};
@@ -194,7 +194,7 @@
     if (typeof v !== 'number') {
       try { if (id && id === localStorage.getItem('sahatiMemberId')) v = zoom151Own(); } catch (e) {}
     }
-    return Math.min(2, Math.max(1, v || 1)); /* live154-fixed-frame-true-zoom */
+    return Math.min(2, Math.max(1, v || 1)); /* live155-fixed-frame-true-zoom */
   }
   function pushSrc(name, streamId, queued) {
     /* live120: &view العارية = نشر فقط. بلا هذا كان إطار الدفع الظاهر في
