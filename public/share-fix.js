@@ -1,3 +1,4 @@
+// share125 (2026-12-24): رابط بطاقة المنشور مُصدَّر ?v=20261224 حتى يبني فيسبوك كائناً جديداً ببطاقة المنشور نفسه لا ببطاقة maqalat العامة.
 // share-fix.js — تعريف دوال المشاركة المفقودة التي يستدعيها install.js
 // (sharePageUrl / shareLabels / shareWhatsAppUrl لم تكن معرّفة في أي ملف،
 //  فكان زر مشاركة الموقع وأزرار مشاركة المنشورات/القصائد لا تُرسم أبداً).
@@ -16,7 +17,7 @@
   // ""          -> الصفحة الرئيسية بلغة الواجهة (بطاقة الموقع كله)
   window.sharePageUrl = function (hash) {
     var m = /^#(post|poem)-(\d+)$/.exec(hash || "");
-    if (m) return BASE + "share/" + m[1] + "-" + m[2] + ".html";
+    if (m) return BASE + "share/" + m[1] + "-" + m[2] + ".html" + (m[1] === "post" ? "?v=20261224" : "");
     var l = lang();
     return BASE + (LANG_PAGES[l] || "");
   };
