@@ -68,7 +68,17 @@
   function dismissed(id) {
     try { return sessionStorage.getItem('dismissedInvite') === id; } catch (e) { return false; }
   }
+  var shownId126 = '';
+  function ack126(v, me) {
+    try {
+      var key = String(v.id).replace(/[^A-Za-z0-9_-]/g, '') + '-ack';
+      fetch(FB.replace(/\/presence\.json$/, '/messages/') + encodeURIComponent(key) + '.json',
+        { method: 'PUT', headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ t: 'ack', id: v.id, from: ls('sahatiName') || ls('arenaName') || me, fromId: me, to: v.from || '', toId: v.fromId || '', ts: Date.now() }) }).catch(function () {});
+    } catch (e) {}
+  }
   function show(v, inv) {
+    shownId126 = v.id; ack126(v, identity());
     if (document.getElementById('global-invite-bar')) return;
     var bar = document.createElement('div');
     bar.id = 'global-invite-bar';
@@ -114,6 +124,11 @@
     fetch(FB + '?x=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
+        if (shownId126) {
+          var still = false;
+          if (d) for (var kk in d) if (d[kk] && d[kk].id === shownId126) still = true;
+          if (!still) { var bb = document.getElementById('global-invite-bar'); if (bb) bb.remove(); shownId126 = ''; }
+        }
         if (!d) return;
         for (var k in d) {
           var v = d[k];

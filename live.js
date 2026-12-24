@@ -233,7 +233,7 @@
     pushFrame = frame('live-push-frame', pushSrc(name, streamId, queued), 'كاميرتي',
       'position:absolute;inset:0;width:100%;height:100%;display:block;' +
       'border:0;background:transparent;z-index:3;opacity:0;pointer-events:none');if(streamId!==HOST_STREAM){var selfCss='position:fixed;right:12px;bottom:76px;width:min(28vw,180px);height:min(28vw,180px);aspect-ratio:1/1;display:block;border:2px solid #d4af37;border-radius:12px;background:#000;z-index:10000;opacity:1;pointer-events:none';pushFrame.style.cssText=selfCss;}
-    if (streamId === HOST_STREAM) pushFrame.setAttribute('aria-hidden', 'true'); pushFrame.tabIndex = -1; stage.appendChild(pushFrame); var tap = document.createElement('button'); tap.type = 'button'; tap.id = 'live-own-tap'; tap.setAttribute('aria-label', 'تكبير صورتي ملء الشاشة'); tap.setAttribute('aria-expanded', 'false'); tap.style.cssText = 'display:none;position:absolute;inset:0;width:100%;height:100%;z-index:4;background:transparent;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent'; var hint = document.createElement('span'); hint.textContent = '⛶ اضغط صورتك للتكبير'; hint.style.cssText = 'position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.75rem;font-weight:800;padding:.25rem .7rem;border-radius:999px;white-space:nowrap;pointer-events:none'; tap.appendChild(hint); var expanded = false; function setExpanded(next) { expanded = next; tap.setAttribute('aria-expanded', expanded ? 'true' : 'false'); hint.textContent = expanded ? '⛶ اضغط للتصغير' : '⛶ اضغط صورتك للتكبير'; pushFrame.style.left = '0'; pushFrame.style.width = '100%'; pushFrame.style.height = '100%'; pushFrame.style.zIndex = expanded ? '8' : '3'; tap.style.left = '0'; tap.style.width = '100%'; tap.style.height = '100%'; } tap.onclick = function () { var next = !expanded; setExpanded(next); if (next && stage.requestFullscreen) { var request = stage.requestFullscreen(); if (request && request.catch) request.catch(function () {}); } else if (!next && document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen(); } }; document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && expanded && stage.isConnected) setExpanded(false); }); stage.appendChild(tap);
+    if (streamId === HOST_STREAM) pushFrame.setAttribute('aria-hidden', 'true'); pushFrame.tabIndex = -1; stage.appendChild(pushFrame); var tap = document.createElement('button'); tap.type = 'button'; tap.id = 'live-own-tap'; tap.setAttribute('aria-label', 'تكبير صورتي ملء الشاشة'); tap.setAttribute('aria-expanded', 'false'); tap.style.cssText = 'display:block;position:absolute;top:8px;left:8px;z-index:12;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:.3rem .7rem;cursor:pointer;font:inherit;font-size:.78rem;font-weight:800;-webkit-tap-highlight-color:transparent'; tap.textContent = '⛶ تكبير'; var hint = document.createElement('span'); hint.textContent = ''; hint.style.cssText = 'display:none;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.75rem;font-weight:800;padding:.25rem .7rem;border-radius:999px;white-space:nowrap;pointer-events:none'; tap.appendChild(hint); var expanded = false; function setExpanded(next) { expanded = next; tap.setAttribute('aria-expanded', expanded ? 'true' : 'false'); tap.textContent = expanded ? '⛶ تصغير' : '⛶ تكبير'; stage.classList.toggle('live126-expanded', expanded); stage.style.width = expanded ? '100vw' : ''; stage.style.maxWidth = expanded ? '100vw' : ''; } tap.onclick = function () { var next = !expanded; setExpanded(next); if (next && stage.requestFullscreen) { var request = stage.requestFullscreen(); if (request && request.catch) request.catch(function () {}); } else if (!next && document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen(); } }; document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && expanded && stage.isConnected) setExpanded(false); }); stage.appendChild(tap);
   }
 
   function addDirector(box) {
@@ -284,6 +284,15 @@
     } else if (m.t === 'liveshape' && role && role !== 'host' && m.shape &&
         (m.ts || 0) >= channelStart124 - 5000 && String(m.shape) !== appliedShape124) {
       applyShapeLive124(String(m.shape));
+    } else if (m.t === 'rise126' && role === 'host' && m.id && !chatSeen124[m.id] &&
+        (m.ts || 0) >= channelStart124 - 5000) {
+      chatSeen124[m.id] = 1;
+      addChat(m.from || 'عضو', '✋ يطلب الصعود إلى المسرح', m.ts || Date.now(), true);
+      var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'live126-rise-accept';
+      rb.textContent = 'قبول صعود ' + (m.from || 'العضو');
+      rb.style.cssText = 'display:block;margin:.35rem auto;background:#0b6e4f;color:#fff;border:2px solid #d4af37;border-radius:999px;padding:.5rem 1rem;font:inherit;font-weight:900;cursor:pointer';
+      rb.onclick = function () { rb.remove(); if (window.liveInvite && m.fromId) window.liveInvite.invite(m.fromId); };
+      if (chatLogEl) chatLogEl.appendChild(rb);
     } else if (m.t === 'livehere' && m.session) {
       hereMap124[m.session] = { role: m.role || 'viewer', ts: m.ts || Date.now() };
       updateCount124();
@@ -635,7 +644,7 @@
     if (mode) setLiveMode(mode);
     if (role === nextRole && sceneFrame && document.body.contains(sceneFrame)) { var openBox = document.getElementById('live-room'); if (openBox) { if (nextRole === 'guest' || nextRole === 'viewer') openBox.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#000;color:#fff;overflow-y:auto;padding:10px;box-sizing:border-box;margin:0'; openBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     endLive(true);
-    role = nextRole || 'viewer';    if (role === 'host') setHostingOpen(false, true);
+    role = nextRole || 'viewer'; window.__live126Role = role;    if (role === 'host') setHostingOpen(false, true);
     micOn = true;
     admitted = {};
     guestMic = {};
@@ -677,11 +686,11 @@
         applyShapeLive124(sh);
       }
     }, 1500);
-    var sb=document.getElementById('live-start-btn'); if(sb)sb.style.display='none'; addControls(box);
+    var sb=document.getElementById('live-start-btn'); if(sb)sb.style.display='none'; addControls(box); if (role === 'host') setTimeout(function(){ if (window.__live126Role === 'host' && window.liveInvite && window.liveInvite.autoInviteAll126) window.liveInvite.autoInviteAll126(); }, 1500);
     window.scrollTo(0,0);
   }
 
-  function endLive(silent) {    if (role === 'host') setHostingOpen(false, true); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+  function endLive(silent) { var wasRole126 = role; if (role === 'host') setHostingOpen(false, true); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
     if (poll) clearInterval(poll);
     poll = null;
     [pushFrame, sceneFrame, directorFrame].forEach(function (f) {
@@ -696,7 +705,7 @@
     countEl = likeBtn124 = null; likeCount124 = 0; likeSeen124 = {}; chatSeen124 = {}; hereMap124 = {};
     admitted = {};
     guestMic = {};
-    var wasRole = role; var sb2=document.getElementById('live-start-btn'); if(sb2)sb2.style.display=''; var endBox = document.getElementById('live-room'); if (endBox) endBox.removeAttribute('style');
+    window.__live126Role = ''; if (wasRole126 === 'host' && window.liveInvite && window.liveInvite.endAutoInvite126) window.liveInvite.endAutoInvite126(); var wasRole = role; var sb2=document.getElementById('live-start-btn'); if(sb2)sb2.style.display=''; var endBox = document.getElementById('live-room'); if (endBox) endBox.removeAttribute('style');
     role = '';
     if (!silent && wasRole) {
       var box = document.getElementById('live-room');
