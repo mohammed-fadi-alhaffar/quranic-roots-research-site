@@ -873,12 +873,25 @@
   }
   window.__sched134TzEpoch = tzEpoch134;
 
+  /* live136: رابط قصير — بلا JSON ولا تكرار: عنوان/ضيوف/دقائق base36/
+     رقم التوقيت/رمز الصورة، وصفحة قصيرة s.html (أو sa/sy/si بصورة
+     جاهزة في بطاقة المشاركة نفسها). الروابط القديمة الطويلة تبقى عاملة
+     في scheduled.html. صورة مرفوعة من الجهاز لا تصل بطاقة الزاحف على
+     استضافة ثابتة وFirebase يرفض حفظها (401)، فتُشارك كملف صورة. */
+  var TZ136 = ['Africa/Cairo', 'Asia/Riyadh', 'Asia/Damascus', 'Europe/Rome',
+    'Europe/Berlin', 'Asia/Kuala_Lumpur', 'UTC'];
+  var IMG136 = { a: 'images/angel-og.jpg', y: 'images/ayat-allah.jpg',
+    i: 'images/ism-allah.jpg', m: 'mohammed-fadi-alhaffar.jpg' };
   function inviteLink134(inv) {
-    var d = b64u134(JSON.stringify({ t: inv.title, g: inv.guests, n: inv.count,
-      start: inv.start, tz: inv.tz, tzLabel: inv.tzLabel, host: inv.host, img: inv.img ? 1 : 0 }));
-    return location.origin + location.pathname.replace(/[^/]*$/, '') +
-      'scheduled.html?d=' + d + '&id=' + encodeURIComponent(inv.id);
+    var code = inv.imgCode || (inv.img ? 'u' : 'm');
+    var page = (code === 'a' || code === 'y' || code === 'i') ? 's' + code + '.html' : 's.html';
+    var parts = [inv.title, inv.guests || '', Math.round(inv.start / 60000).toString(36),
+      String(Math.max(0, TZ136.indexOf(inv.tz))), code];
+    if (inv.host && inv.host !== 'محمد فادي الحفار') parts.push(inv.host);
+    return location.origin + location.pathname.replace(/[^/]*$/, '') + page +
+      '#2' + b64u134(parts.join('\u001f'));
   }
+  window.__sahatiLive136 = true;
   function shareText134(inv) {
     var when = new Date(inv.start).toLocaleString('ar-EG', { timeZone: inv.tz,
       weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
@@ -890,7 +903,8 @@
   function cardHtml134(inv) {
     var link = inviteLink134(inv), text = shareText134(inv);
     return '<div class="sched134-card" data-sched134-card="' + esc134(inv.id) + '">' +
-      (inv.img ? '<img src="' + inv.img + '" alt="صورة الدعوة">' : '') +
+      (inv.img ? '<img src="' + inv.img + '" alt="صورة الدعوة">'
+        : (IMG136[inv.imgCode] ? '<img src="' + IMG136[inv.imgCode] + '" alt="صورة الدعوة">' : '')) +
       '<h3>🔴 ' + esc134(inv.title) + '</h3>' +
       (inv.guests ? '<div>الضيوف: ' + esc134(inv.guests) + '</div>' : '') +
       '<div>' + esc134(text.split('\n').slice(-2).join(' — ')) + '</div>' +
@@ -899,6 +913,7 @@
         encodeURIComponent(link) + '&quote=' + encodeURIComponent(text) + '">مشاركة فيسبوك</a>' +
       '<a target="_blank" rel="noopener" href="https://wa.me/?text=' +
         encodeURIComponent(text + '\n' + link) + '">مشاركة واتساب</a>' +
+      (inv.img ? '<button type="button" data-sched136-shareimg="' + esc134(inv.id) + '">مشاركة بالصورة</button>' : '') +
       '<button type="button" data-sched134-copy="' + esc134(link) + '">نسخ الرابط</button>' +
       '<a href="' + esc134(link) + '">فتح الدعوة</a>' +
       '</div></div>';
@@ -925,7 +940,13 @@
         '<label>عنوان البث / الحلقة<input id="sched134-title" type="text" placeholder="مثال: الجريمة" required></label>' +
         '<label>عدد الضيوف<input id="sched134-count" type="number" min="0" max="9" value="1"></label>' +
         '<label>أسماء الضيوف<input id="sched134-guests" type="text" placeholder="مثال: إيهاب عمر"></label>' +
-        '<label>صورة الدعوة<input id="sched134-img" type="file" accept="image/*"></label>' +
+        '<label>صورة الدعوة<select id="sched136-imgcode">' +
+        '<option value="a">ملاك بدء التكوين (الكرتون)</option>' +
+        '<option value="m">صورتي</option>' +
+        '<option value="y">آيات الله</option>' +
+        '<option value="i">اسم الله</option>' +
+        '</select></label>' +
+        '<label>أو صورة من جهازك<input id="sched134-img" type="file" accept="image/*"></label>' +
         '<img id="sched134-img-preview" alt="" style="display:none;max-width:100%;border-radius:12px;margin-top:.5rem">' +
         '<label>يوم البث<input id="sched134-date" type="date" required></label>' +
         '<label>ساعة البث<input id="sched134-time" type="time" required></label>' +
@@ -984,25 +1005,36 @@
           title: title, guests: document.getElementById('sched134-guests').value.trim(),
           count: +document.getElementById('sched134-count').value || 0,
           start: tzEpoch134(date, time, tzv[0]), tz: tzv[0], tzLabel: tzv[1],
-          host: host || 'محمد فادي الحفار', img: imgData134, ts: Date.now() };
+          host: host || 'محمد فادي الحفار', img: imgData134,
+          imgCode: imgData134 ? 'u' : document.getElementById('sched136-imgcode').value,
+          ts: Date.now() };
         var list = saved134(); list.unshift(inv);
         try { localStorage.setItem('sched134', JSON.stringify(list.slice(0, 20))); } catch (err) {}
         renderSaved134();
-        msg.textContent = '✓ حُفظت الدعوة — شاركها من البطاقة تحت';
-        /* الصورة لغيره: محاولة حفظ في Firebase، والرابط يعمل بلا صورة إن رُفضت */
-        fetch(FB134 + '/' + encodeURIComponent(inv.id) + '.json', { method: 'PUT',
-          headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify({ t: 'sched134', id: inv.id, from: inv.host, title: inv.title,
-            guests: inv.guests, start: inv.start, tz: inv.tz, tzLabel: inv.tzLabel,
-            img: inv.img || '', ts: Date.now() }) })
-          .then(function (r) {
-            msg.textContent = r.ok ? '✓ حُفظت الدعوة بصورتها — شاركها من البطاقة تحت'
-              : '✓ حُفظت الدعوة ورابطها يعمل، والصورة تبقى على جهازك فقط';
-          }).catch(function () {
-            msg.textContent = '✓ حُفظت الدعوة ورابطها يعمل، والصورة تبقى على جهازك فقط';
-          });
+        msg.textContent = inv.img
+          ? '✓ حُفظت الدعوة — شاركها بزر «مشاركة بالصورة» لتصل صورتك نفسها'
+          : '✓ حُفظت الدعوة بصورتها — شاركها من البطاقة تحت';
       });
-      box.addEventListener('click', function (e) {
+      /* live136: تفويض على document لأن بطاقة المحفوظة تُنقل خارج الصندوق بعد الحفظ */
+      document.addEventListener('click', function (e) {
+        var sb = e.target.closest ? e.target.closest('[data-sched136-shareimg]') : null;
+        if (sb) {
+          var inv2 = saved134().filter(function (x) { return x.id === sb.getAttribute('data-sched136-shareimg'); })[0];
+          if (!inv2 || !inv2.img) return;
+          var text2 = shareText134(inv2) + '\n' + inviteLink134(inv2);
+          fetch(inv2.img).then(function (r) { return r.blob(); }).then(function (blob) {
+            var file = new File([blob], 'dawa.jpg', { type: blob.type || 'image/jpeg' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              return navigator.share({ files: [file], text: text2 });
+            }
+            if (navigator.share) return navigator.share({ text: text2 });
+            var a = document.createElement('a');
+            a.href = inv2.img; a.download = 'dawa.jpg'; a.click();
+            if (navigator.clipboard) navigator.clipboard.writeText(text2);
+            sb.textContent = '✓ نزلت الصورة ونُسخ النص والرابط';
+          }).catch(function () {});
+          return;
+        }
         var b = e.target.closest ? e.target.closest('[data-sched134-copy]') : null;
         if (!b) return;
         var link = b.getAttribute('data-sched134-copy');
