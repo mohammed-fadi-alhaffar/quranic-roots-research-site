@@ -119,9 +119,9 @@
        متمركز على أسود فيظهر الوجه كاملاً طبيعياً؛ الواحد يبقى 84%
        كما أكده ممتازاً، والطويل cover كما هو. */
     var square140 = sh === '4' || (sh === '3' && role === 'guest');
-    var fit130 = tall130 ? 'cover' : 'contain'; var sz130 = tall130 ? 100 : (square140 ? 64 : 84); var off130 = (100 - sz130) / 2;
+    var fit141 = 'contain'; var sz130 = tall130 ? 100 : (square140 ? 64 : 84); /* live141: contain في كل المقاعد، لا cover أبداً، فلا قفزة زوم عند تبدل المصدر */ var off130 = (100 - sz130) / 2;
     return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
-      'video{position:absolute!important;left:' + off130 + '%!important;top:' + off130 + '%!important;width:' + sz130 + '%!important;height:' + sz130 + '%!important;max-width:' + sz130 + '%!important;max-height:' + sz130 + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;transform:none!important;background:#000!important}');
+      'video{position:absolute!important;left:' + off130 + '%!important;top:' + off130 + '%!important;width:' + sz130 + '%!important;height:' + sz130 + '%!important;max-width:' + sz130 + '%!important;max-height:' + sz130 + '%!important;object-fit:' + fit141 + '!important;object-position:center!important;transform:none!important;background:#000!important}');
   }
   /* مشهد VDO: كل حاوية فيديو تُفرض على مقعدها بالنسب الدقيقة، فلا
      شبكة منتظمة تكسر تقسيمي 3 و10. ترتيب الحاويات ترتيب view:
@@ -141,12 +141,12 @@
       var tall130 = seat[3] >= 50 && seat[2] / seat[3] <= 0.75;
       var square140 = (sh === '4') || (sh === '3' && i > 0); /* live140: مقاعد 3/4 المربعة 64% contain، والواحد 84% */
       var vh = (small130 || tall130) ? 100 : (square140 ? 64 : 84); var vw130 = vh;
-      var fit130 = tall130 ? 'cover' : 'contain';
+      var fit141 = 'contain'; /* live141 */
       var vt = (100 - vh) / 2; var vl130 = (100 - vw130) / 2;
       css += '.container_holder_video:nth-child(' + (i + 1) + '){left:' + seat[0] + '%!important;top:' + seat[1] +
         '%!important;width:' + seat[2] + '%!important;height:' + seat[3] + '%!important}' +
         '.container_holder_video:nth-child(' + (i + 1) + ') video{position:absolute!important;left:' + vl130 + '%!important;top:' + vt +
-        '%!important;width:' + vw130 + '%!important;height:' + vh + '%!important;max-width:' + vw130 + '%!important;max-height:' + vh + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;transform:none!important;background:#000!important}';
+        '%!important;width:' + vw130 + '%!important;height:' + vh + '%!important;max-width:' + vw130 + '%!important;max-height:' + vh + '%!important;object-fit:' + fit141 + '!important;object-position:center!important;transform:none!important;background:#000!important}';
     });
     return btoa(css);
   }
@@ -159,7 +159,7 @@
      المربعة تبقى مربعة كما أكد محمد أنها ممتازة. */
   function dims132() {
     var sh = shape123();
-    if (sh === '2' || (sh === '3' && role === 'host')) return '&width=540&height=1080&aspectratio=0.5625';
+    if (sh === '2' || (sh === '3' && role === 'host')) return '&width=540&height=1080&aspectratio=0.5'; /* live141: نسبة المقعد الطويل نفسها */
     if (sh === '10' && role === 'host') return '&width=720&height=1080&aspectratio=0.6667';
     /* live140 (dims140): مقعد مربع في 3/4 وضيوف العشرة مصدر 4:5
        أطول من المربع، فلا يُقصّ من الكاميرا العمودية مربعٌ يملأه
@@ -264,7 +264,7 @@
     pushFrame = frame('live-push-frame', pushSrc(name, streamId, queued), 'كاميرتي',
       'position:absolute;inset:0;width:100%;height:100%;display:block;' +
       'border:0;background:transparent;z-index:3;opacity:0;pointer-events:none');if(streamId!==HOST_STREAM){var selfCss='position:fixed;right:12px;bottom:76px;width:min(28vw,180px);height:min(28vw,180px);aspect-ratio:1/1;display:block;border:2px solid #d4af37;border-radius:12px;background:#000;z-index:10000;opacity:1;pointer-events:none';pushFrame.style.cssText=selfCss;}
-    if (streamId === HOST_STREAM) pushFrame.setAttribute('aria-hidden', 'true'); pushFrame.tabIndex = -1; stage.appendChild(pushFrame); var tap = document.createElement('button'); tap.type = 'button'; tap.id = 'live-own-tap'; tap.setAttribute('aria-label', 'تكبير صورتي ملء الشاشة'); tap.setAttribute('aria-expanded', 'false'); tap.style.cssText = 'display:block;position:absolute;top:8px;left:8px;z-index:12;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:.3rem .7rem;cursor:pointer;font:inherit;font-size:.78rem;font-weight:800;-webkit-tap-highlight-color:transparent'; tap.textContent = '⛶ تكبير'; var hint = document.createElement('span'); hint.textContent = ''; hint.style.cssText = 'display:none;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.75rem;font-weight:800;padding:.25rem .7rem;border-radius:999px;white-space:nowrap;pointer-events:none'; tap.appendChild(hint); var expanded = false; function fsBox128() { return stage.parentNode || stage; } function setExpanded(next) { expanded = next; tap.setAttribute('aria-expanded', expanded ? 'true' : 'false'); tap.textContent = expanded ? '⛶ تصغير' : '⛶ تكبير'; stage.classList.toggle('live126-expanded', expanded); fsBox128().classList.toggle('live128-fs', expanded); } tap.onclick = function () { var next = !expanded; setExpanded(next); var box128 = fsBox128(); if (next && box128.requestFullscreen) { var request = box128.requestFullscreen(); if (request && request.catch) request.catch(function () {}); } else if (!next && document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen(); } }; document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && expanded && stage.isConnected) setExpanded(false); }); stage.appendChild(tap);
+    if (streamId === HOST_STREAM) pushFrame.setAttribute('aria-hidden', 'true'); pushFrame.tabIndex = -1; stage.appendChild(pushFrame); var tap = document.createElement('button'); tap.type = 'button'; tap.id = 'live-own-tap'; tap.setAttribute('aria-label', 'تكبير صورتي ملء الشاشة'); tap.setAttribute('aria-expanded', 'false'); tap.style.cssText = 'display:block;position:absolute;top:8px;left:8px;z-index:12;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:.3rem .7rem;cursor:pointer;font:inherit;font-size:.78rem;font-weight:800;-webkit-tap-highlight-color:transparent'; tap.textContent = '⛶ تكبير'; var hint = document.createElement('span'); hint.textContent = ''; hint.style.cssText = 'display:none;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.75rem;font-weight:800;padding:.25rem .7rem;border-radius:999px;white-space:nowrap;pointer-events:none'; tap.appendChild(hint); var expanded = false; function fsBox128() { return stage.parentNode || stage; } function setExpanded(next) { expanded = next; tap.setAttribute('aria-expanded', expanded ? 'true' : 'false'); tap.textContent = expanded ? '⛶ تصغير' : '⛶ تكبير'; stage.classList.toggle('live126-expanded', expanded); fsBox128().classList.toggle('live128-fs', expanded); } tap.onclick = function () { var next = !expanded; setExpanded(next); if (!next && document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen(); } }; /* live141-fs-layer: تكبير بطبقة ثابتة فقط، بلا requestFullscreen فلا إشارة متصفح بيضاء طويلة باسم الموقع */ document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && expanded && stage.isConnected) setExpanded(false); }); stage.appendChild(tap);
   }
 
   function addDirector(box) {

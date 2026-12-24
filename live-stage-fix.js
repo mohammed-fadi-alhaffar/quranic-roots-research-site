@@ -1241,3 +1241,6 @@
     '#live-grid .live-fix-plus[aria-hidden="true"]{background:transparent!important;border-color:transparent!important;color:transparent!important}';
   (document.head || document.documentElement).appendChild(st);
 })();
+
+/* live141: لا cover في أي مقعد (contain دائماً) فلا قفزة زوم، وتكبير بطبقة ثابتة بلا إشارة متصفح __sahatiLive141 live141-nozoom */
+window.__sahatiLive141=true;
