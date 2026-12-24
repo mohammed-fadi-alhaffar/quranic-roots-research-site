@@ -79,6 +79,7 @@
   function mark142(key) { try { sessionStorage.setItem(key, '1'); } catch (e) {} }
   window.__sahatiLive142Receiver = true;
   var shownId126 = '';
+  var shownViaMessages143 = false; /* live143: شريط من messages لا يحذفه فحص presence */
   function ack126(v, me) {
     try {
       var key = String(v.id).replace(/[^A-Za-z0-9_-]/g, '') + '-ack';
@@ -136,7 +137,7 @@
     fetch(FB + '?x=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (shownId126) {
+        if (shownId126 && !shownViaMessages143) {
           var still = false;
           if (d) for (var kk in d) if (d[kk] && d[kk].id === shownId126) still = true;
           if (!still) { var bb = document.getElementById('global-invite-bar'); if (bb) bb.remove(); shownId126 = ''; }
@@ -160,6 +161,44 @@
         }
       }).catch(function () {});
   }
+  /* live143: الدعوة تصل عبر messages (كتابة presence بمفتاح
+     «المضيف-المدعو» مرفوضة 401). نفس قواعد live142: مرة واحدة،
+     ولا عرض لمن على المسرح. */
+  window.__sahatiLive143Receiver = true;
+  function pollMessages143() {
+    if (document.hidden) return;
+    var me = identity();
+    if (!me || onStage142()) return;
+    var url = FB.replace(/\/presence\.json$/, '/messages.json') +
+      '?orderBy=%22ts%22&startAt=' + (Date.now() - 300000);
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        var keys = Object.keys(d).sort(function (a, b) { return (d[a].ts || 0) - (d[b].ts || 0); });
+        for (var i = 0; i < keys.length; i++) {
+          var v = d[keys[i]];
+          if (!v || v.t !== 'invite' || !v.id) continue;
+          if (v.fromId === me) continue;
+          if (Date.now() - (v.ts || 0) > 300000) continue;
+          if (dismissed(v.id)) continue;
+          var inv = parseInvite(v.id);
+          var mode = inv ? inv.mode : String(v.mode || 'visual').split('-')[0];
+          var shape = inv ? inv.shape : String(v.shape || String(v.mode || '').split('-')[1] || '4');
+          var to = v.toId || (inv && inv.to) || '';
+          var mine = to === me || to.replace(/-/g, '') === me.replace(/-/g, '') ||
+            (to === 'ehab' && /ehab|ihab/.test(me));
+          if (!mine) continue;
+          if (onStage142()) return;
+          if (seen142(inviteKey142(v, { mode: mode, shape: shape }))) continue;
+          shownViaMessages143 = true;
+          show(v, { to: to, mode: mode, shape: shape });
+          return;
+        }
+      }).catch(function () {});
+  }
+  setInterval(pollMessages143, 2000);
+  pollMessages143();
   setInterval(poll, 2000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poll);
