@@ -1,4 +1,6 @@
-/* live121: الغرف الصوتية دوائر متساوية كلها (انظر AUDIO_DIMS أدناه).
+/* live122: استضافة شخصين بمستطيلين لا مربعين (شكل '2': المضيف يساراً
+   نصف العرض وكامل الارتفاع، والضيف يميناً مثله، بلا مقاعد فارغة).
+   live121: الغرف الصوتية دوائر متساوية كلها (انظر AUDIO_DIMS أدناه).
    live120: إخفاء + عن المقاعد المشغولة (كان يبقى فوق وجه الضيف).
    live111: طبقة بث واحدة نظيفة بدل الطبقات المتراكمة.
    - مقعد المضيف الأول يساراً: إطار دفع VDO نفسه ظاهر فيه (معاينة الكاميرا الحية)،
@@ -8,18 +10,19 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive121) return;
-  window.__sahatiLive121 = true;
+  if (window.__sahatiLive122) return;
+  window.__sahatiLive122 = true;
+  window.__sahatiLive121 = true; /* دوائر live121 الصوتية باقية كما هي */
   window.__sahatiLive120 = true; /* إصلاحات live120 باقية كما هي */
   var FB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
-  var DIMS = { 'solo': [1, 1], '4': [2, 2], 'duo': [4, 4], '9': [4, 4], '16': [4, 4] }; /* solo: بث أحادي، صورة المضيف وحدها تملأ المسرح المربع، بلا مقاعد + ولا دعوات */
+  var DIMS = { 'solo': [1, 1], '2': [2, 1], '4': [2, 2], 'duo': [4, 4], '9': [4, 4], '16': [4, 4] }; /* '2' مستطيلان: عمودان وصف واحد؛ الاسم الرقمي حتى تمرّ الدعوة/المزامنة القديمة (parseInt) بلا كسر، و'duo' يبقى ضيفين كبيرين+صغار مرئياً و10 دوائر صوتياً */ /* solo: بث أحادي، صورة المضيف وحدها تملأ المسرح المربع، بلا مقاعد + ولا دعوات */
   /* live121 صوتي فقط: كل الدوائر بالمقاس نفسه تماماً في كل شكل، مضيفاً
      وضيوفاً وفارغة، مهما اختلف عدد المقاعد بين الأشكال. لا مقعد مضيف
      ممتد على خانات (كان شكل 9 يمدّه 2×2 وشكل 16 نصف الشاشة فتكبر
      دائرته/تصير بيضاوية ومقصوصة)، ولا مربع، ولا مشهد فيديو خلف الدوائر.
      [أعمدة، صفوف، عدد الدوائر]: أحادي 1، رباعية 4، ضيفان 10، تسعة 9،
      الأكبر 16 (4×4) بما فيها المضيف. أشكال المرئي لا تتغير. */
-  var AUDIO_DIMS = { 'solo': [1, 1, 1], '4': [2, 2, 4], 'duo': [4, 3, 10], '9': [3, 3, 9], '16': [4, 4, 16] };
+  var AUDIO_DIMS = { 'solo': [1, 1, 1], '2': [2, 1, 2], '4': [2, 2, 4], 'duo': [4, 3, 10], '9': [3, 3, 9], '16': [4, 4, 16] };
   var audioPhotoById = {}, audioPhotosLoaded = false, audioPhotoVersion = 0;
   function loadAudioPhotos() {
     if (audioPhotosLoaded || !window.fetch) return;
@@ -156,6 +159,9 @@
     '#live88-cam-btn{animation:none!important;transition:none!important;transform:none!important}' +
     'body[data-live-shape="solo"] #live-stage #live-push-frame{left:0!important;top:0!important;width:100%!important;height:100%!important}' +
     '#live-shape-picker .shape-solo{grid-template-columns:1fr!important;grid-template-rows:1fr!important}' +
+    '#live-shape-picker .shape-2{grid-template-columns:1fr 1fr!important;grid-template-rows:1fr!important}' +
+    'body[data-live-shape="2"] #live-stage #live-push-frame{left:0!important;top:0!important;width:50%!important;height:100%!important}' +
+    'body[data-live-shape="2"] #live-stage #live-push-frame[src*="push=guest-"]{left:50%!important;top:0!important;width:50%!important;height:100%!important}' +
     /* شكل المضيف نصف الشاشة (16): المضيف يساراً من فوق لتحت، وثمانية مقاعد
        ضيوف في النصف الثاني. طبقة sahati كانت تكبّر الطفل الثاني وتخفي من
        العاشر، فظهرت سبعة مقاعد ونقص مقعد الزاوية تحت يمين. */
@@ -277,7 +283,7 @@
         try { isGuest = sessionStorage.getItem('liveGuestStarted') === '1'; } catch (e) {}
         if (isGuest && !audioMode()) {
           /* الضيف يرى نفسه في المقعد الثاني من إطار دفعه مباشرة */
-          setCss(f,'position:absolute;left:50%;top:0;width:50%;height:50%;border:0;z-index:9;background:#000;opacity:1;pointer-events:auto;');
+          setCss(f,'position:absolute;left:50%;top:0;width:50%;height:' + (s === '2' ? '100%' : '50%') + ';border:0;z-index:9;background:#000;opacity:1;pointer-events:auto;'); /* مستطيلا الشخصين: الضيف يميناً بكامل الارتفاع */
         } else if (!audioMode()) {
           /* المضيف يرى نفسه من إطار دفعه مباشرة في المقعد الأول ظاهراً تماماً:
              إخفاؤه بشفافية شبه صفر يجعل كروم أندرويد ينتج إطارات سوداء،
@@ -448,30 +454,52 @@
       }
       return;
     }
-    if (document.body.dataset.liveShape !== 'solo') return;
+    var cur = document.body.dataset.liveShape;
+    if (cur !== 'solo' && cur !== '2') return;
     var picker = document.getElementById('live-shape-picker');
     if (picker) picker.querySelectorAll('[data-shape]').forEach(function (x) {
-      x.setAttribute('aria-pressed', x.dataset.shape === 'solo' ? 'true' : 'false');
+      x.setAttribute('aria-pressed', x.dataset.shape === cur ? 'true' : 'false');
     });
     var g = document.getElementById('live-preview-grid');
     if (g) {
-      g.style.gridTemplateColumns = 'repeat(1,1fr)';
-      g.style.gridTemplateRows = 'repeat(1,1fr)';
-      g.innerHTML = '<span class="pv-spot">المضيف</span>';
+      if (cur === '2') { /* معاينة المستطيلين تطابق البث: نصف العرض × كامل الارتفاع لكلٍّ */
+        g.style.gridTemplateColumns = 'repeat(2,1fr)';
+        g.style.gridTemplateRows = 'repeat(1,1fr)';
+        g.innerHTML = '<span class="pv-spot">المضيف</span><span>+</span>';
+      } else {
+        g.style.gridTemplateColumns = 'repeat(1,1fr)';
+        g.style.gridTemplateRows = 'repeat(1,1fr)';
+        g.innerHTML = '<span class="pv-spot">المضيف</span>';
+      }
     }
   }
   function ensureSoloButton() {
     var picker = document.getElementById('live-shape-picker');
-    if (!picker || picker.querySelector('[data-shape="solo"]')) return;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('data-shape', 'solo');
-    b.setAttribute('aria-label', 'بث أحادي: صورتي وحدي تملأ الشاشة');
-    b.title = 'بث أحادي: صورتي وحدي تملأ الشاشة';
-    b.setAttribute('aria-pressed', document.body.dataset.liveShape === 'solo' ? 'true' : 'false');
-    b.innerHTML = '<span class="shape-grid shape-solo" aria-hidden="true"><i></i></span>';
-    var first = picker.querySelector('button[data-shape]');
-    if (first) picker.insertBefore(b, first); else picker.appendChild(b);
+    if (!picker) return;
+    if (!picker.querySelector('[data-shape="solo"]')) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-shape', 'solo');
+      b.setAttribute('aria-label', 'بث أحادي: صورتي وحدي تملأ الشاشة');
+      b.title = 'بث أحادي: صورتي وحدي تملأ الشاشة';
+      b.setAttribute('aria-pressed', document.body.dataset.liveShape === 'solo' ? 'true' : 'false');
+      b.innerHTML = '<span class="shape-grid shape-solo" aria-hidden="true"><i></i></span>';
+      var first = picker.querySelector('button[data-shape]');
+      if (first) picker.insertBefore(b, first); else picker.appendChild(b);
+    }
+    /* live122: شكل شخصين مستطيلين، أيقونته بمقاس بقية الأيقونات
+       (shape-grid ثابتة المقاس في sahati) وتلوّن عند الاختيار بـaria-pressed. */
+    if (!picker.querySelector('[data-shape="2"]')) {
+      var r = document.createElement('button');
+      r.type = 'button';
+      r.setAttribute('data-shape', '2');
+      r.setAttribute('aria-label', 'استضافة شخصين: مستطيلان، المضيف يساراً والضيف يميناً');
+      r.title = 'استضافة شخصين: مستطيلان، المضيف يساراً والضيف يميناً';
+      r.setAttribute('aria-pressed', document.body.dataset.liveShape === '2' ? 'true' : 'false');
+      r.innerHTML = '<span class="shape-grid shape-2" aria-hidden="true"><i></i><i></i></span>';
+      var four = picker.querySelector('button[data-shape="4"]');
+      if (four) picker.insertBefore(r, four); else picker.appendChild(r);
+    }
   }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button[data-shape],button[data-preview]') : null;

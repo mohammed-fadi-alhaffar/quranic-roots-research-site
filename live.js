@@ -77,10 +77,15 @@
     try { if (sessionStorage.getItem('liveGuestStarted') === '1') sh = localStorage.getItem('liveChosenShape') || '4'; } catch (e) {}
     var base = 'html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important}' +
       '#gridlayout,.vidcon,div{background-color:#000!important}';
-    if (sh !== '4' && sh !== 'solo') {
+    if (sh !== '4' && sh !== 'solo' && sh !== '2') { /* المستطيلان بتأطير live120 الطبيعي (75% ارتفاعاً) فلا زوم مفرط على الوجه */
       return btoa(base + 'video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}');
     }
     var h = sh === 'solo' ? 82 : 75, top = (100 - h) / 2;
+    if (sh === '2') { /* المستطيلان: ارتفاع الفيديو بوحدة الشاشة لا بنسبة حاوية VDO
+       (حاويتها تبقى 16:9 فيصير الوجه شريطاً صغيراً وسط المستطيل الطويل) */
+      return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
+        'video{position:absolute!important;left:0!important;top:12.5vh!important;width:100%!important;height:75vh!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#000!important}');
+    }
     return btoa(base + 'video{position:absolute!important;left:0!important;top:' + top + '%!important;width:100%!important;height:' + h + '%!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#000!important}');
   }
   function pushSrc(name, streamId, queued) {
@@ -110,7 +115,7 @@
   }
   /* مشهد الضيف يجلب بث المضيف صراحة بـ autoadd ويظهره بـ solo؛ scene=0 وحده لم يكن يظهر المضيف للضيف رغم سماعه. */ function sceneSrc() {
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
-      '&cleanoutput' + (function(){var sh=document.body.dataset.liveShape||'4';try{if(sessionStorage.getItem('liveGuestStarted')==='1')sh=localStorage.getItem('liveChosenShape')||'4';}catch(e){}return sh==='solo'?'&slots=1&rows=1&structure&square':(sh==='4'?'&slots=4&rows=2&structure&square':'&slots=16&rows=4&structure&square'); /* solo: مشهد بمقعد واحد فيرى المشاهد المضيف مالئاً المسرح */})() +      '&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +     '&base64css=' + frameCss();
+      '&cleanoutput' + (function(){var sh=document.body.dataset.liveShape||'4';try{if(sessionStorage.getItem('liveGuestStarted')==='1')sh=localStorage.getItem('liveChosenShape')||'4';}catch(e){}return sh==='solo'?'&slots=1&rows=1&structure&square':(sh==='2'?'&slots=2&rows=1&structure':(sh==='4'?'&slots=4&rows=2&structure&square':'&slots=16&rows=4&structure&square')); /* '2' مستطيلان: مقعدان في صف واحد بلا square فكل مقعد نصف العرض وكامل الارتفاع */ /* solo: مشهد بمقعد واحد فيرى المشاهد المضيف مالئاً المسرح */})() +      '&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +     '&base64css=' + frameCss();
     /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
     /* live119: بلا autoadd — كان يضيف بث المضيف ثانيةً في مقعد الضيف.
        view صريح بلا تكرار: المضيف/المشاهد يرى المضيف ثم الضيوف، والضيف
