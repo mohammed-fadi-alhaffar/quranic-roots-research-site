@@ -475,12 +475,7 @@
     panel.innerHTML = '';
     ids.forEach(function (id) {
       var label = /^guest_/.test(id) ? 'ضيف' : ((window.liveInvite && window.liveInvite.labelFor) ? window.liveInvite.labelFor(id) : id);
-      var row = document.createElement('div'); row.className = 'live127-row'; row.dataset.memberId = id;
-      row.appendChild(face127(id, label, inLive.indexOf(id) > -1, inLive.indexOf(id) < 0 && online.indexOf(id) < 0 && id !== myId())); /* live145 */
-      var t = document.createElement('span');
-      t.textContent = label + (inLive.indexOf(id) > -1 ? ' — في بث' : (online.indexOf(id) > -1 || id === myId() ? ' — متصل' : ' — غير متصل'));
-      row.appendChild(t);
-      panel.appendChild(row);
+      /* live157-natural-tv: لا شريط زوم ولا أزرار زوم نهائياً */
     });
   }
   function setCss(el, css) { if (el.dataset.fixCss !== css) { el.dataset.fixCss = css; el.style.cssText = css; } }
@@ -1634,11 +1629,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     '10': [[0,0,50,75],[50,0,50,75],[0,75,25,12.5],[25,75,25,12.5],[50,75,25,12.5],[75,75,25,12.5],[0,87.5,25,12.5],[25,87.5,25,12.5],[50,87.5,25,12.5],[75,87.5,25,12.5]]
   };
   function myId151() { try { return localStorage.getItem('sahatiMemberId') || ''; } catch (e) { return ''; } }
-  function pinned151() {
-    var v = 1;
-    try { v = parseFloat(localStorage.getItem('live151Zoom') || '1') || 1; } catch (e) {}
-    return Math.min(2, Math.max(1, v)); /* live156-fixed-frame-true-zoom */
-  }
+  function pinned151() { try { localStorage.removeItem('live151Zoom'); } catch (e) {} return 1; } /* live157-natural-tv */
   window.__live151ZoomById = window.__live151ZoomById || {};
   if (myId151()) window.__live151ZoomById[myId151()] = pinned151();
   function sendZoom151(v) {
@@ -1686,49 +1677,15 @@ try{window.__sahatiLive148=true;}catch(e){}
     var vid = document.createElement('video');
     vid.id = 'live151-zoom-video';
     vid.autoplay = true; vid.muted = true; vid.playsInline = true;
-    vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;transform:scale(' + draft + ')'; /* live156-fill-no-bars */ /* live153-fixed-frame: كادر ثابت على قد المربع، الزوم داخله */
+    vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000'; /* live157-natural-tv: معاينة كالبث تماماً، cover بلا تحويل */
     camBox.appendChild(vid);
     screens.appendChild(shapeBox); /* أقصى اليمين */
     screens.appendChild(camBox);   /* قدامها بنفس المقاييس */
     panel.appendChild(screens);
-    var row = document.createElement('div');
-    row.style.cssText = 'display:flex;align-items:center;gap:.5rem;justify-content:center;margin-top:.7rem;flex-wrap:wrap';
-    var lab = document.createElement('label'); lab.textContent = 'الزوم'; lab.htmlFor = 'live151-zoom-range';
-    var range = document.createElement('input');
-    range.type = 'range'; range.id = 'live151-zoom-range';
-    range.min = '100'; /* live156: 100% أوسع مشهد داخل كادر ثابت */ range.max = '200'; range.step = '5';
-    range.value = String(Math.round(draft * 100));
-    range.setAttribute('aria-label', 'الزوم');
-    range.style.cssText = 'flex:1 1 160px;max-width:280px';
-    var val = document.createElement('span'); val.id = 'live151-zoom-value';
-    val.textContent = Math.round(draft * 100) + '%';
-    range.addEventListener('input', function () {
-      draft = parseInt(range.value, 10) / 100;
-      vid.style.transform = 'scale(' + draft + ')';
-      val.textContent = range.value + '%';
-      var pinBtn = document.getElementById('live151-zoom-pin'); if (pinBtn) pinBtn.textContent = 'تثبيت الزوم';
-    });
-    var pin = document.createElement('button');
-    pin.type = 'button'; pin.id = 'live151-zoom-pin'; pin.textContent = 'تثبيت الزوم';
-    pin.style.cssText = 'background:#c9a227;color:#17351f;border:0;border-radius:999px;padding:.5rem 1rem;font:inherit;font-weight:900;cursor:pointer';
-    pin.addEventListener('click', function () {
-      pinZoom151(draft);
-      pin.textContent = 'الزوم ثابت ✓'; /* live153: يبقى مثبتاً بلا وميض */
-    });
-    var reset = document.createElement('button');
-    reset.type = 'button'; reset.id = 'live151-zoom-reset'; reset.textContent = 'إعادة ضبط';
-    reset.style.cssText = 'background:#14532d;color:#fff;border:1px solid #d4af37;border-radius:999px;padding:.5rem 1rem;font:inherit;font-weight:800;cursor:pointer';
-    reset.addEventListener('click', function () {
-      draft = 1; range.value = '100'; val.textContent = '100%';
-      vid.style.transform = 'scale(1)';
-      pinZoom151(1);
-    });
-    row.appendChild(lab); row.appendChild(range); row.appendChild(val);
-    row.appendChild(pin); row.appendChild(reset);
-    panel.appendChild(row);
+    /* live157-natural-tv: لا شريط زوم ولا أزرار زوم نهائياً */
     if (host.id==='live-preview') host.insertBefore(panel, host.firstChild); else host.appendChild(panel); /* live152-zoom-visible */
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1440 }, height: { ideal: 1440 }, aspectRatio: { ideal: 1 } }, audio: false }) /* live156-fill-no-bars: معاينة بنسبة المقعد نفسها كالدفع فتملأ بلا أشرطة وتطابق البث */
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1152 }, height: { ideal: 1440 }, aspectRatio: { ideal: 0.8 } }, audio: false }) /* live157-natural-tv: معاينة 4:5 كدفع المقعد المربع فتطابق البث */
         .then(function (stream) {
           vid.srcObject = stream;
           var stop151 = setInterval(function () {
@@ -1746,31 +1703,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     else buildPanel151(document.getElementById('live-preview124-tools'));
   }
   window.__live151EnsureZoom = ensureZoom151;
-  var sentStored151 = false;
-  function poll151() {
-    ensureZoom151();
-    var stage = document.getElementById('live-stage');
-    if (stage && !sentStored151) {
-      sentStored151 = true;
-      if (Math.abs(pinned151() - 1) >= 0.01) sendZoom151(pinned151());
-    }
-    if (!stage) sentStored151 = false;
-    if (!stage) return;
-    fetch(FB151 + '.json?orderBy=%22ts%22&startAt=' + (Date.now() - 600000), { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (!d) return;
-        var changed = false;
-        Object.keys(d).forEach(function (k) {
-          var m = d[k];
-          if (m && m.t === 'zoom151' && m.fromId && m.fromId !== myId151() && typeof m.v === 'number' &&
-              window.__live151ZoomById[m.fromId] !== m.v) {
-            window.__live151ZoomById[m.fromId] = m.v; changed = true;
-          }
-        });
-        if (changed && window.__live151ApplyZoom) window.__live151ApplyZoom();
-      }).catch(function () {});
-  }
+  function poll151() { ensureZoom151(); } /* live157-natural-tv: لا رسائل زوم */
   setInterval(poll151, 1500);
   poll151();
 })();
@@ -1799,3 +1732,10 @@ var st=document.createElement('style');st.id='live153-fix';st.textContent=
 (function(){'use strict';if(window.__sahatiLive156Css)return;window.__sahatiLive156Css=true;window.__sahatiLive156=true;
 function clean154(){document.querySelectorAll('#live-preview-grid,#live-preview-chat').forEach(function(e){e.remove();});}
 clean154();setInterval(clean154,500);})();
+
+
+/* live156-fill-no-bars live157-natural-tv live157-no-zoom-ui live157-no-extra-preview __sahatiLive157 */
+(function(){'use strict';if(window.__sahatiLive157Css)return;window.__sahatiLive157Css=true;window.__sahatiLive157=true;
+try{localStorage.removeItem('live151Zoom');}catch(e){}
+function clean157(){document.querySelectorAll('#live-preview-grid,#live-preview-chat,#live151-zoom-range,#live151-zoom-pin,#live151-zoom-reset,#live151-zoom-value').forEach(function(e){e.remove();});}
+clean157();setInterval(clean157,500);})();
