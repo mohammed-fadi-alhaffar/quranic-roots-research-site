@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live138/.test(sahati) && /live-stage-fix\.js\?v=20261224live138/.test(sahati) && /live-invite\.js\?v=20261224live138/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live139/.test(sahati) && /live-stage-fix\.js\?v=20261224live139/.test(sahati) && /live-invite\.js\?v=20261224live139/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -132,3 +132,9 @@ assert(stageFix.includes('__sahatiLive137') && stageFix.includes('live138-entry-
 assert(stageFix.includes('__sahatiLive138') && stageFix.includes('data-sched138-cancel') && stageFix.includes('إلغاء الدعوة وحذفها'), 'live138 cancel invite button');
 assert(stageFix.includes('body:has(#live-stage) #live-sched134-saved{display:none'), 'live138 saved card hidden during instant live');
 console.log('live138 assertions ok');
+
+/* live139: منتقي المعاينة يختفي متى بدأ البث */
+assert(stageFix.includes('__sahatiLive139') && stageFix.includes('live139-picker-hide'), 'live139 marker');
+assert(stageFix.includes('body:has(#live-stage) #live-shape-picker,'), 'live139 picker hidden during live');
+assert(stageFix.includes('body:has(#live-stage) #live-black-box,'), 'live139 black box hidden during live');
+console.log('live139 assertions ok');
