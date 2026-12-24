@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live151/.test(sahati) && /live-stage-fix\.js\?v=20261224live151/.test(sahati) && /live-invite\.js\?v=20261224live151/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live152/.test(sahati) && /live-stage-fix\.js\?v=20261224live152/.test(sahati) && /live-invite\.js\?v=20261224live152/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -192,4 +192,8 @@ assert(!live145js.includes('degrade=') && !live145js.includes('scale=') && live1
 assert(stageFix.includes('live151-preview-zoom') && stageFix.includes('live151-zoom-range') && stageFix.includes('تثبيت الزوم'), 'live151 preview zoom slider+pin');
 assert(stageFix.includes('live151-zoom-shape') && stageFix.includes('live151-zoom-camera') && stageFix.includes('getUserMedia'), 'live151 preview shape right + live camera same measures');
 assert(live145js.includes('zoom151Own') && live145js.includes('zoom151Seat') && live145js.includes('__live151ApplyZoom'), 'live151 zoom reaches both ends');
-console.log('live151 assertions ok');
+assert(stageFix.includes('__sahatiLive152') && stageFix.includes('live152-no-donate-overlay') && stageFix.includes('live152-zoom-visible'), 'live152 markers');
+const install152 = fs.readFileSync('public/install.js', 'utf8');
+assert(install152.includes('live152-no-donate-overlay') && /sahati|arena/.test(install152), 'live152 donate excluded sahati/arena');
+assert(stageFix.includes('#live-preview.open{max-height:none'), 'live152 preview not clipped');
+console.log('live152 assertions ok');
