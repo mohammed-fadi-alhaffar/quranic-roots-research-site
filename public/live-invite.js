@@ -355,6 +355,12 @@ function autoInviteAll126() {
   var me = myId();
   if (!me) { toast('⚠️ هويتك غير معروفة على هذا الجهاز، فلم تُرسل الدعوة التلقائية — سجّل اسمك في صفحتي أولاً'); return []; }
   if (autoInvited126) return autoInvited126;
+  /* live142: دعوة تلقائية واحدة لكل عضو في الجلسة ولو أُعيد فتح البث
+     أو حُمّلت الصفحة؛ الذاكرة وحدها كانت تنسى فتتولد معرّفات جديدة. */
+  try {
+    var prev142 = JSON.parse(sessionStorage.getItem('live142AutoInvited') || '[]');
+    if (prev142.length) { autoInvited126 = prev142; window.__live126AutoInvited = prev142.slice(); return autoInvited126; }
+  } catch (e) {}
   if ((window.__sahatiAdmittedCount || 0) >= 9) { toast('اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى'); return []; }
   var shape = parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4;
   var mode = (window.__liveMode || 'visual');
@@ -369,6 +375,7 @@ function autoInviteAll126() {
       { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(inv) }).catch(function () {});
   });
   window.__live126AutoInvited = autoInvited126.slice();
+  try { sessionStorage.setItem('live142AutoInvited', JSON.stringify(autoInvited126)); } catch (e) {}
   return autoInvited126;
 }
 function endAutoInvite126() {
@@ -377,7 +384,7 @@ function endAutoInvite126() {
     fetch(DB + '/' + LIVE_PATH + '/presence/' + encodeURIComponent(me + '-' + to) + '.json',
       { method: 'DELETE' }).catch(function () {});
   });
-  autoInvited126 = null; window.__live126AutoInvited = [];
+  autoInvited126 = null; window.__live126AutoInvited = []; try { sessionStorage.removeItem('live142AutoInvited'); } catch (e) {}
 }
 window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS, isOnline: isOnline, onlineIds: onlineIds, autoInviteAll126: autoInviteAll126, endAutoInvite126: endAutoInvite126 };
 })();

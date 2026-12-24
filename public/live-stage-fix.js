@@ -361,7 +361,7 @@
   window.__live126PlusTap = plusTap126;
   /* سطوع طبيعي: لا فلتر 1.3 يغسل الوجه؛ منزلق اختياري محفوظ على الجهاز */
   function applyBrightness126(v) {
-    v = Math.min(1.15, Math.max(0.7, v || 1));
+    v = Math.min(1.15, Math.max(0.4, v || 1));
     document.documentElement.style.setProperty('--live126-brightness', String(v));
     window.__live126Brightness = v;
     try { localStorage.setItem('live126Brightness', String(v)); } catch (e) {}
@@ -377,14 +377,14 @@
     var lab = document.createElement('label'); lab.textContent = 'سطوع الصورة'; lab.htmlFor = 'live126-brightness-range';
     var range = document.createElement('input');
     range.type = 'range'; range.id = 'live126-brightness-range';
-    range.min = '70'; range.max = '115'; range.step = '5';
+    range.min = '40'; range.max = '115'; range.step = '5';
     range.value = String(Math.round((window.__live126Brightness || 1) * 100));
     range.setAttribute('aria-label', 'سطوع الصورة');
-    range.addEventListener('input', function () { applyBrightness126(parseInt(range.value, 10) / 100); });
+    range.addEventListener('input', function () { applyBrightness126(parseInt(range.value, 10) / 100); if (window.__live142SendBrightness) window.__live142SendBrightness(window.__live126Brightness); });
     var reset = document.createElement('button');
     reset.type = 'button'; reset.id = 'live126-brightness-reset'; reset.textContent = 'إعادة ضبط السطوع';
     reset.style.cssText = 'background:#14532d;color:#fff;border:1px solid #d4af37;border-radius:999px;padding:.35rem .8rem;font:inherit;font-weight:800;cursor:pointer';
-    reset.addEventListener('click', function () { range.value = '100'; applyBrightness126(1); });
+    reset.addEventListener('click', function () { range.value = '100'; applyBrightness126(1); if (window.__live142SendBrightness) window.__live142SendBrightness(1); });
     wrap.appendChild(lab); wrap.appendChild(range); wrap.appendChild(reset);
     tools.appendChild(wrap);
   }
@@ -617,11 +617,9 @@
         try { body = JSON.parse(o.body); } catch (e) {}
         if (body && /^invite/.test(body.id || '')) {
           activeInvite = body; activeUntil = Date.now() + 300000;
-        } else if (activeInvite && Date.now() < activeUntil && body && body.fromId === activeInvite.fromId && url.indexOf('/presence/' + encodeURIComponent(activeInvite.fromId) + '.json') > -1) {
-          var inv = Object.assign({}, activeInvite, { ts: Date.now() });
-          o = Object.assign({}, o, { headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(inv) });
-          body = inv;
-        }
+        } /* live142: لا إعادة كتابة الدعوة مع نبض الحضور بختم زمني جديد
+             كل ثانية؛ كانت تبقي الدعوة «جديدة» للأبد فيصل إيهاب دعوة
+             كل ثانية ولو جلس على المسرح. الدعوة تُكتب مرة واحدة فقط. */
         var now = Date.now();
         var isInviteWrite = body && /^invite/.test(body.id || '');
         if (!isInviteWrite && now - lastWrite < 900) {
@@ -1244,3 +1242,128 @@
 
 /* live141: لا cover في أي مقعد (contain دائماً) فلا قفزة زوم، وتكبير بطبقة ثابتة بلا إشارة متصفح __sahatiLive141 live141-nozoom */
 window.__sahatiLive141=true;
+
+
+/* live142: دعوة واحدة لكل بث + سطوع صاحب الصورة عند الطرفين
+   __sahatiLive142 live142-invite-once live142-brightness
+   1) الدعوة: أُوقف أعلاه إعادة ختمها مع نبض الحضور؛ والمستقبِل
+      (live-receiver) لا يعرضها لمن على المسرح ولا يكررها.
+   2) السطوع: كان فلتر CSS على إطار المشهد كله عند صاحب المنزلق
+      فقط، فتخفيف إيهاب لم يصل محمداً أبداً. الآن قيمة السطوع تُبث
+      برسالة bright142، وكل عميل يضع طبقة تعتيم/تفتيح على مقعد
+      صاحبها وحده بهندسة المقاعد نفسها، فيخف عند الطرفين معاً.
+      الافتراضي 1 طبيعي بلا طبقة. */
+(function () {
+  'use strict';
+  if (window.__sahatiLive142) return;
+  window.__sahatiLive142 = true;
+  var FB142 = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/messages';
+  var LAYOUTS142 = {
+    '1': [[0,0,100,100]], '2': [[0,0,50,100],[50,0,50,100]],
+    '3': [[0,0,50,100],[50,0,50,50],[50,50,50,50]],
+    '4': [[0,0,50,50],[50,0,50,50],[0,50,50,50],[50,50,50,50]],
+    '10': [[0,0,50,75],[50,0,50,75],[0,75,25,12.5],[25,75,25,12.5],[50,75,25,12.5],[75,75,25,12.5],[0,87.5,25,12.5],[25,87.5,25,12.5],[50,87.5,25,12.5],[75,87.5,25,12.5]]
+  };
+  var bright142 = {}; /* memberId -> v */
+  function myId142() { try { return localStorage.getItem('sahatiMemberId') || ''; } catch (e) { return ''; } }
+  function seatOf142(id) {
+    if (!id) return -1;
+    if (id === 'mohammed-fadi-alhaffar') return 0;
+    var guests = String(window.__sahatiStageGuests || '').split(',').filter(Boolean);
+    var i = guests.indexOf(id);
+    if (i > -1) return i + 1;
+    if (id === myId142() && window.__live126Role === 'guest') return 1;
+    if (id === myId142() && window.__live126Role === 'host') return 0;
+    /* قائمة ضيوف المسرح تحمل معرّفات بث لا معرّفات أعضاء أحياناً:
+       أول ضيف غير المضيف يجلس ثانياً بترتيب الجلوس. */
+    var others = Object.keys(bright142).filter(function (x) { return x !== 'mohammed-fadi-alhaffar'; });
+    var oi = others.indexOf(id);
+    return oi > -1 ? oi + 1 : -1;
+  }
+  function paint142() {
+    var stage = document.getElementById('live-stage');
+    var old = document.getElementById('live142-bright-layer');
+    if (!stage) { if (old) old.remove(); return; }
+    var shape = document.body.dataset.liveShape || '4';
+    var seats = LAYOUTS142[shape] || LAYOUTS142['4'];
+    var layer = old || document.createElement('div');
+    layer.id = 'live142-bright-layer';
+    layer.style.cssText = 'position:absolute;inset:0;z-index:10;pointer-events:none;direction:ltr';
+    layer.innerHTML = '';
+    Object.keys(bright142).forEach(function (id) {
+      var v = bright142[id], idx = seatOf142(id);
+      if (idx < 0 || idx >= seats.length || !v || Math.abs(v - 1) < 0.01) return;
+      var d = document.createElement('div');
+      d.className = 'live142-bright-seat';
+      d.dataset.memberId = id; d.dataset.seat = String(idx); d.dataset.v = String(v);
+      var bg = v < 1 ? 'rgba(0,0,0,' + Math.min(0.85, (1 - v) * 0.95).toFixed(3) + ')'
+                     : 'rgba(255,255,255,' + Math.min(0.5, (v - 1) * 1.2).toFixed(3) + ')';
+      d.style.cssText = 'position:absolute;left:' + seats[idx][0] + '%;top:' + seats[idx][1] +
+        '%;width:' + seats[idx][2] + '%;height:' + seats[idx][3] + '%;background:' + bg;
+      layer.appendChild(d);
+    });
+    if (layer.parentNode !== stage) stage.appendChild(layer);
+    window.__live142Bright = Object.assign({}, bright142);
+  }
+  var sendTimer142 = null;
+  window.__live142SendBrightness = function (v) {
+    var me = myId142(); if (!me) return;
+    bright142[me] = v; paint142();
+    clearTimeout(sendTimer142);
+    sendTimer142 = setTimeout(function () {
+      var m = { t: 'bright142', id: 'bright142-' + me, fromId: me, v: v, ts: Date.now() };
+      fetch(FB142 + '/' + encodeURIComponent(m.id) + '.json',
+        { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(m) }).catch(function () {});
+    }, 250);
+  };
+  function poll142() {
+    if (!document.getElementById('live-stage')) return;
+    fetch(FB142 + '.json?orderBy=%22ts%22&startAt=' + (Date.now() - 600000), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        var changed = false;
+        Object.keys(d).forEach(function (k) {
+          var m = d[k];
+          if (m && m.t === 'bright142' && m.fromId && typeof m.v === 'number' && bright142[m.fromId] !== m.v) {
+            bright142[m.fromId] = m.v; changed = true;
+          }
+        });
+        if (changed) paint142();
+      }).catch(function () {});
+  }
+  /* منزلق سطوع أثناء البث أيضاً (كان في المعاينة فقط فلا يصله الضيف) */
+  function ensureSlider142() {
+    var under = document.getElementById('live-under124');
+    if (!under || document.getElementById('live142-brightness')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'live142-brightness';
+    wrap.style.cssText = 'flex-basis:100%;display:flex;align-items:center;gap:.5rem;justify-content:center;color:#fff;font-weight:800;padding:.2rem 0';
+    var lab = document.createElement('label'); lab.textContent = 'سطوع الصورة'; lab.htmlFor = 'live142-brightness-range';
+    var range = document.createElement('input');
+    range.type = 'range'; range.id = 'live142-brightness-range';
+    range.min = '40'; range.max = '115'; range.step = '5';
+    range.value = String(Math.round((window.__live126Brightness || 1) * 100));
+    range.setAttribute('aria-label', 'سطوع الصورة');
+    range.addEventListener('input', function () {
+      var v = parseInt(range.value, 10) / 100;
+      document.documentElement.style.setProperty('--live126-brightness', String(v));
+      window.__live126Brightness = v;
+      try { localStorage.setItem('live126Brightness', String(v)); } catch (e) {}
+      window.__live142SendBrightness(v);
+    });
+    var reset = document.createElement('button');
+    reset.type = 'button'; reset.id = 'live142-brightness-reset'; reset.textContent = 'إعادة ضبط السطوع';
+    reset.style.cssText = 'background:#14532d;color:#fff;border:1px solid #d4af37;border-radius:999px;padding:.35rem .8rem;font:inherit;font-weight:800;cursor:pointer';
+    reset.addEventListener('click', function () {
+      range.value = '100'; window.__live126Brightness = 1;
+      document.documentElement.style.setProperty('--live126-brightness', '1');
+      try { localStorage.setItem('live126Brightness', '1'); } catch (e) {}
+      window.__live142SendBrightness(1);
+    });
+    wrap.appendChild(lab); wrap.appendChild(range); wrap.appendChild(reset);
+    under.appendChild(wrap);
+  }
+  setInterval(function () { ensureSlider142(); paint142(); poll142(); }, 1500);
+  ensureSlider142(); paint142(); poll142();
+})();
