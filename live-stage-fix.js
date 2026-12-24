@@ -193,7 +193,7 @@
     'body[data-sahati-view="live"]{background:#06281c!important}' +
     '#live-grid{pointer-events:none!important}#live-grid .live-fix-plus{pointer-events:auto!important}#live-grid .live-fix-plus[aria-hidden="true"]{pointer-events:none!important}' +
     '#live-stage #live-push-frame{position:absolute!important;left:0!important;top:0!important;width:50%!important;height:50%!important;z-index:9!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;border:0!important;background:#000!important}' +
-    '#live-stage #live-push-frame[src*="push=guest-"]{position:absolute!important;left:50%!important;top:0!important;width:50%!important;height:50%!important;z-index:9!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;border:0!important;background:#000!important}' +
+    '#live-stage #live-push-frame[data-seat164="guest"] /* live164-seat-order */{position:absolute!important;left:50%!important;top:0!important;width:50%!important;height:50%!important;z-index:9!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;border:0!important;background:#000!important}' +
     'body[data-live-mode="audio"] #live-stage iframe[src*="push="]{opacity:.01!important;pointer-events:none!important}' +
     '#live88-cam-btn{animation:none!important;transition:none!important;transform:none!important}' +
     'body[data-live-shape="solo"] #live-stage #live-push-frame{left:0!important;top:0!important;width:100%!important;height:100%!important}' +
@@ -208,12 +208,12 @@
     '#live-preview-grid{position:relative!important;gap:0!important}' +
     '#live-preview-grid>span{position:absolute!important;box-sizing:border-box!important;margin:0!important}' +
     'body[data-live-shape="2"] #live-stage #live-push-frame{left:0!important;top:0!important;width:50%!important;height:100%!important}' +
-    'body[data-live-shape="2"] #live-stage #live-push-frame[src*="push=guest-"]{left:50%!important;top:0!important;width:50%!important;height:100%!important}' +
+    'body[data-live-shape="2"] #live-stage #live-push-frame[data-seat164="guest"] /* live164-seat-order */{left:50%!important;top:0!important;width:50%!important;height:100%!important}' +
     'body[data-live-shape="3"] #live-stage #live-push-frame{left:0!important;top:0!important;width:50%!important;height:100%!important}' +
     'body[data-live-shape="1"] #live-stage #live-push-frame{left:0!important;top:0!important;width:100%!important;height:100%!important}' +
-    'body[data-live-shape="3"] #live-stage #live-push-frame[src*="push=guest-"]{left:50%!important;top:0!important;width:50%!important;height:50%!important}' +
+    'body[data-live-shape="3"] #live-stage #live-push-frame[data-seat164="guest"] /* live164-seat-order */{left:50%!important;top:0!important;width:50%!important;height:50%!important}' +
     'body[data-live-shape="10"] #live-stage #live-push-frame{left:0!important;top:0!important;width:50%!important;height:50%!important} /* live162-ten-half */' +
-    'body[data-live-shape="10"] #live-stage #live-push-frame[src*="push=guest-"]{left:50%!important;top:0!important;width:50%!important;height:50%!important}' +
+    'body[data-live-shape="10"] #live-stage #live-push-frame[data-seat164="guest"] /* live164-seat-order */{left:50%!important;top:0!important;width:50%!important;height:50%!important}' +
     'body:has(#live-stage) .live-invite-btn,body:has(#live-stage) .live-mic-btn,body:has(#live-stage) button[aria-label="دعوة الأعضاء"],body:has(#live-stage) #live88-cam-btn,#live-layout-arrow,#live-layout-menu,#live-controls{display:none!important}' +
     '#live-chat-log p{background:transparent!important;color:#fff!important}' +
     'body.live127-on .sahati-menu-wrap,body.live127-on #sahati-inline-menu,body.live127-on .topbar,body.live127-on header,body.live127-on .site-header,body.live127-on #invite-conn-status{display:none!important}' +
@@ -684,6 +684,7 @@
 
   window.__live163ClearInvite = function () { activeInvite = null; activeUntil = 0; };
   window.__sahatiLive163 = true; /* live163-presence-invite */
+  window.__sahatiLive164 = true; /* live164-seat-order */
   function clearInviteOverlays() {
     document.querySelectorAll('#live77-invite-banner,#live99-invite-bar,[id*="invite-banner"]:not(#global-invite-bar)').forEach(function (x) { x.remove(); }); /* شريط المستقبِل العام لا يُمسّ: حذفه كان يخفي الدعوة عن العضو في صفحتي */
     document.querySelectorAll('div').forEach(function (d) {
@@ -1685,7 +1686,7 @@ try{window.__sahatiLive148=true;}catch(e){}
   }
   window.__live151PinZoom = pinZoom151;
   function dims160(shape) { /* live160-stage-16x9: مصدر المعاينة بنسبة مقعد المضيف داخل مسرح 16:9 كالدفع تماماً */
-    if (shape === '2' || shape === '3') return { width: 1440, height: 1800, aspectRatio: 0.8 }; /* live162-tall-natural */
+    if (shape === '2' || shape === '3') return { width: 720, height: 1440, aspectRatio: 0.5 }; /* live164-tall-full */
     if (shape === '10') return { width: 1440, height: 1800, aspectRatio: 0.8 }; /* live162-ten-half */
     return { width: 1440, height: 1800, aspectRatio: 0.8 };
   }
@@ -1749,13 +1750,7 @@ try{window.__sahatiLive148=true;}catch(e){}
           var R=SEATS151[shape][0][2]/SEATS151[shape][0][3],ctx=vid.getContext('2d'),raf=0;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'; /* live162-quality */
           var draw=function(){if(!panel.isConnected)return;var sw=srcVid.videoWidth,sh=srcVid.videoHeight;
             if(sw&&sh){var cw,ch;if(sw/sh>R){ch=sh;cw=sh*R;}else{cw=sw;ch=sw/R;}
-              if(R<0.6){ /* live162-tall-natural: المعاينة نفس تركيب البث الطويل */
-                ctx.save();try{ctx.filter='blur(24px) brightness(0.62)';}catch(e){}
-                ctx.drawImage(srcVid,(sw-cw)/2,(sh-ch)/2,cw,ch,-48,-48,vid.width+96,vid.height+96);ctx.restore();
-                var fh162=Math.round(vid.width*sh/sw),fy162=Math.round((vid.height-fh162)/2);
-                ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=24;try{ctx.filter='contrast(1.06) saturate(1.05) brightness(1.02)';}catch(e){}ctx.drawImage(srcVid,0,0,sw,sh,0,fy162,vid.width,fh162); /* live162-quality */ctx.restore();
-                window.__live162PreviewSource={w:sw,h:sh,canvasW:vid.width,canvasH:vid.height,ratio:R,mode:'tall-natural',fgH:fh162,fgY:fy162};
-              }else{ctx.save();try{ctx.filter='contrast(1.06) saturate(1.05) brightness(1.02)';}catch(e){}ctx.drawImage(srcVid,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,vid.width,vid.height);ctx.restore(); /* live162-quality */
+              { /* live164-tall-full: معاينة صورة واحدة كاملة كالبث */ctx.save();try{ctx.filter='contrast(1.06) saturate(1.05) brightness(1.02)';}catch(e){}ctx.drawImage(srcVid,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,vid.width,vid.height);ctx.restore(); /* live162-quality */
                 window.__live162PreviewSource={w:sw,h:sh,canvasW:vid.width,canvasH:vid.height,ratio:R,mode:'crop'};}
               window.__live161PreviewSource=window.__live162PreviewSource;}
             raf=requestAnimationFrame(draw);};
@@ -1826,7 +1821,7 @@ try{localStorage.removeItem('live151Zoom');}catch(e){}
 function clean159(){document.querySelectorAll('#live-preview-grid,#live-preview-chat,#live151-zoom-range,#live151-zoom-pin,#live151-zoom-reset,#live151-zoom-value,.donate-card,.donate-box').forEach(function(e){if(e.closest('#live-preview,#live-room,#live-panel'))e.remove();});}
 clean159();setInterval(clean159,500);})();
 
-/* live162-tall-natural live162-ten-half live162-quality live161-canvas-crop live161-square-stage live161-no-zoom-ui live161-no-extra-preview __sahatiLive162 __sahatiLive161 */ window.__sahatiLive162=true;
+/* live164-tall-full live162-tall-natural live162-ten-half live162-quality live161-canvas-crop live161-square-stage live161-no-zoom-ui live161-no-extra-preview __sahatiLive162 __sahatiLive161 */ window.__sahatiLive162=true;
 (function(){'use strict';if(window.__sahatiLive161Css)return;window.__sahatiLive161Css=true;window.__sahatiLive161=true;
 var st=document.createElement('style');st.id='live161-fix';st.textContent=
 '#live-stage{aspect-ratio:1/1!important;max-height:none!important}'+
