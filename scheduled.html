@@ -45,11 +45,30 @@ h1{color:#e8c766;font-size:1.9rem;margin:.3rem 0;line-height:1.5}
   var FB134 = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/messages';
   var q = new URLSearchParams(location.search);
   var inv = null;
-  try {
-    var d = q.get('d') || '';
+  /* live136: رابط قصير #2... وروابط قديمة طويلة ?d=... كلاهما يعمل */
+  var TZ136 = [['Africa/Cairo','بتوقيت القاهرة'],['Asia/Riyadh','بتوقيت الرياض'],
+    ['Asia/Damascus','بتوقيت دمشق'],['Europe/Rome','بتوقيت روما'],
+    ['Europe/Berlin','بتوقيت برلين'],['Asia/Kuala_Lumpur','بتوقيت كوالالمبور'],
+    ['UTC','بتوقيت غرينتش']];
+  var IMG136 = { a: 'images/angel-og.jpg', y: 'images/ayat-allah.jpg',
+    i: 'images/ism-allah.jpg', m: 'mohammed-fadi-alhaffar.jpg' };
+  function b64d136(d) {
     d = d.replace(/-/g, '+').replace(/_/g, '/');
     while (d.length % 4) d += '=';
-    inv = JSON.parse(decodeURIComponent(escape(atob(d))));
+    return decodeURIComponent(escape(atob(d)));
+  }
+  try {
+    var h = (location.hash || '').slice(1);
+    if (h.charAt(0) === '2') {
+      var f = b64d136(h.slice(1)).split('\u001f');
+      var tz = TZ136[+f[3]] || TZ136[0];
+      inv = { t: f[0], g: f[1], start: parseInt(f[2], 36) * 60000,
+        tz: tz[0], tzLabel: tz[1], imgCode: f[4] || 'm',
+        host: f[5] || 'محمد فادي الحفار' };
+    }
+  } catch (e) { inv = null; }
+  if (!inv) try {
+    inv = JSON.parse(b64d136(q.get('d') || ''));
   } catch (e) { inv = null; }
   if (!inv) inv = { t: 'بث مباشر مجدول', g: '', start: Date.now(), tz: 'Africa/Cairo', tzLabel: 'بتوقيت القاهرة', host: 'محمد فادي الحفار' };
   var title = '🔴 بث مباشر مجدول: ' + inv.t;
@@ -77,6 +96,9 @@ h1{color:#e8c766;font-size:1.9rem;margin:.3rem 0;line-height:1.5}
     if (navigator.clipboard) navigator.clipboard.writeText(location.href);
     this.textContent = '✓ نُسخ الرابط';
   });
+  if (inv.imgCode && IMG136[inv.imgCode]) {
+    document.getElementById('sched134-img').src = IMG136[inv.imgCode];
+  }
   /* صورة الدعوة من Firebase إن حُفظت، وإلا الافتراضية */
   var id = q.get('id') || '';
   if (id) {
