@@ -96,7 +96,15 @@
     if (queued) src += '&queue';
     /* المضيف يسمع الضيف من المشهد غير المكتوم، فلا يكرر الصوت هنا؛ والضيف يسمع المضيف من push غير المكتوم وميكروفونه مفتوح. */
     /* صوت المضيف يخرج من push (بلا noaudio)؛ كتم السماعة يمنع الصدى والسماع من المشهد */
-    if (videoOff()) src = src.replace('&webcam','').replace('','').replace('','') + '&novideo&audioonly';
+    /* live121: الصوتي ينشر صوتاً فقط فعلاً: vd=0 يعطّل الكاميرا وad=1 يختار
+       الميكروفون الافتراضي، وبقاء &webcam&autostart هو ما يبدأ النشر
+       (إزالة webcam كانت تترك إطار الدفع واقفاً بلا ميكروفون ولا صوت).
+       الضيف يسمع المضيف من إطار دفعه نفسه (المشهد لا يعرض الصوت-فقط)،
+       والمضيف يسمع الضيف من إطار الإدارة غير المكتوم في الصوتي. */
+    if (videoOff()) {
+      src = src.replace('&webcam', '&webcam&vd=0&ad=1') + '&novideo&audioonly';
+      if (role === 'guest') src = src.replace('&view&', '&view=' + HOST_STREAM + '&').replace('&mutespeaker=1', '&mutespeaker=0');
+    }
     else src += '&facing=' + facingMode;
     return src;
   }
@@ -110,12 +118,13 @@
     var stageGuests = (window.__sahatiStageGuests || '').split(',').filter(Boolean);
     var viewList = [HOST_STREAM].concat(stageGuests).filter(function (id, i, a) { return id && a.indexOf(id) === i && !(role === 'guest' && id === pushStreamId); });
     src += '&view=' + viewList.join(',') + '&autoplay&playsinline';
-    if (role === 'guest' && pushStreamId) src += '&exclude=' + pushStreamId + '&excludeaudio=' + pushStreamId;
-    if (role === 'host') src += '&excludeaudio=' + HOST_STREAM;
+    if (role === 'guest' && pushStreamId) src += '&exclude=' + pushStreamId + '&excludeaudio=' + pushStreamId + (videoOff() ? ',' + HOST_STREAM : '');
+    if (role === 'host') src += '&excludeaudio=' + HOST_STREAM + (videoOff() && stageGuests.length ? ',' + stageGuests.join(',') : '');
     return src;
   }
   /* بلا queue هنا: وجودها على المخرج والضيف معاً وضع فرز يمنع التفعيل البسيط؛ queue على دفع الضيف وحده. */ function directorSrc() {
-    return VDO + '?director=' + ROOM + '&password=' + PASS + '&codirector=' + PASS + '&cleanoutput';
+    return VDO + '?director=' + ROOM + '&password=' + PASS + '&codirector=' + PASS + '&cleanoutput' +
+      (videoOff() ? '&mutespeaker=0&autoplay&playsinline&volume=100&exclude=' + HOST_STREAM : ''); /* صوتي: المضيف يسمع الضيف من هنا، فالمشهد لا يعرض الصوت-فقط؛ واستبعاد بثه نفسه حتى لا يسمع صدى صوته */
   }
 
   /* Intro: host alone fills the whole square stage. «افتح الاستضافة» shrinks the host into the first of six small boxes (slots=6, rows=3) with five empty + boxes in front for guests; «كبر الصورة» returns to the full stage. Layout is synced via live/layout so viewers and guests see the same stage as the host. */   function updateLayoutBtn() { if (layoutBtn) layoutBtn.textContent = hostingOpen ? '⛶ كبر الصورة' : '👥 افتح الاستضافة'; }   function applyLayout() { var __k=hostingOpen?'open':'solo'; if(window.__layoutKey===__k&&sceneFrame&&sceneFrame.style.width)return; window.__layoutKey=__k; var open = true; /* الضيف/المشاهد يرى المسرح كاملاً دائماً؛ قصّ المقدمة 300% للمضيف فقط، لأن مزامنة hostingOpen للضيف غير مضمونة وكان القصّ يخفي المضيف عنه */ /* لا إعادة تحميل للمشهد أبداً عند الدعوة أو فتح الاستضافة: نفس اتصال البث يبقى حياً ويتغير حجمه فقط، فلا يختفي */     if (gridEl) gridEl.style.display = open ? 'grid' : 'none'; if (stageEl) { stageEl.style.width = 'min(100%,560px)'; stageEl.style.aspectRatio = '1/1'; } if (sceneFrame) { sceneFrame.style.width = open ? '100%' : '300%'; sceneFrame.style.height = open ? '100%' : '300%'; sceneFrame.style.opacity = '1'; sceneFrame.style.visibility = 'visible'; }      if (photoEl) { photoEl.style.display = videoOff() ? 'block' : 'none'; photoEl.style.width = open ? (document.body.dataset.liveShape==='16'?'25%':'50%') : '100%'; photoEl.style.height = open ? (document.body.dataset.liveShape==='16'?'25%':'50%') : '100%'; }     updateLayoutBtn(); var guestBtn = document.getElementById('live-guest-btn'); if (guestBtn && role !== 'host') { guestBtn.disabled = !open; guestBtn.style.opacity = hostingOpen ? '1' : '.55'; guestBtn.title = hostingOpen ? 'اطلب الانضمام إلى المسرح' : 'الاستضافة لم تُفتح بعد'; } /* المشهد 3×3 منذ البداية: قبل الاستضافة يُكبَّر الإطار 300% فتملأ خانة المضيف المسرح، وعندها يعود 100% فتظهر المربعات التسعة بلا أي إعادة تحميل */   }   function setHostingOpen(open, publish) {     var changed = hostingOpen !== !!open;     hostingOpen = !!open;     applyLayout(changed);     if (publish && typeof db !== 'undefined') { try { db.ref('live/layout').set({ hostingOpen: hostingOpen, at: Date.now() }); } catch (e) {} }   }   function listenLayout() {     if (layoutListening || typeof db === 'undefined') return;     layoutListening = true;     try { db.ref('live/layout').on('value', function (snap) { var v = snap.val(); setHostingOpen(!!(v && v.hostingOpen), false); }); } catch (e) {}   }   function buildStage(box) {
@@ -272,6 +281,7 @@
   function admitGuest(slot) {
     admitted[slot] = true; guestMic[slot] = true; post(sceneFrame, { speaker: true }); post(sceneFrame, { mute: false });
     post(directorFrame, { action: 'activateQueuedGuest', target: slot });
+    if (videoOff()) post(directorFrame, { mute: false });
     post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { action: 'mic', target: slot, value: guestMic[slot] !== false }); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { action: 'mic', target: slot, value: guestMic[slot] !== false }); }, 2500); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { action: 'mic', target: slot, value: guestMic[slot] !== false }); }, 6000);
     requestGuestList();
   }

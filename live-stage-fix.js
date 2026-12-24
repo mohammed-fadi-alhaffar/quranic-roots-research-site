@@ -1,4 +1,5 @@
-/* live120: إخفاء + عن المقاعد المشغولة (كان يبقى فوق وجه الضيف).
+/* live121: الغرف الصوتية دوائر متساوية كلها (انظر AUDIO_DIMS أدناه).
+   live120: إخفاء + عن المقاعد المشغولة (كان يبقى فوق وجه الضيف).
    live111: طبقة بث واحدة نظيفة بدل الطبقات المتراكمة.
    - مقعد المضيف الأول يساراً: إطار دفع VDO نفسه ظاهر فيه (معاينة الكاميرا الحية)،
      ولا تفتح الصفحة الأم الكاميرا أبداً فلا تنافس على الكاميرا.
@@ -7,10 +8,141 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive120) return;
-  window.__sahatiLive120 = true;
+  if (window.__sahatiLive121) return;
+  window.__sahatiLive121 = true;
+  window.__sahatiLive120 = true; /* إصلاحات live120 باقية كما هي */
   var FB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
   var DIMS = { 'solo': [1, 1], '4': [2, 2], 'duo': [4, 4], '9': [4, 4], '16': [4, 4] }; /* solo: بث أحادي، صورة المضيف وحدها تملأ المسرح المربع، بلا مقاعد + ولا دعوات */
+  /* live121 صوتي فقط: كل الدوائر بالمقاس نفسه تماماً في كل شكل، مضيفاً
+     وضيوفاً وفارغة، مهما اختلف عدد المقاعد بين الأشكال. لا مقعد مضيف
+     ممتد على خانات (كان شكل 9 يمدّه 2×2 وشكل 16 نصف الشاشة فتكبر
+     دائرته/تصير بيضاوية ومقصوصة)، ولا مربع، ولا مشهد فيديو خلف الدوائر.
+     [أعمدة، صفوف، عدد الدوائر]: أحادي 1، رباعية 4، ضيفان 10، تسعة 9،
+     الأكبر 16 (4×4) بما فيها المضيف. أشكال المرئي لا تتغير. */
+  var AUDIO_DIMS = { 'solo': [1, 1, 1], '4': [2, 2, 4], 'duo': [4, 3, 10], '9': [3, 3, 9], '16': [4, 4, 16] };
+  var audioPhotoById = {}, audioPhotosLoaded = false, audioPhotoVersion = 0;
+  function loadAudioPhotos() {
+    if (audioPhotosLoaded || !window.fetch) return;
+    audioPhotosLoaded = true;
+    var done = function () { audioPhotoVersion++; lastEnsureSig = ''; ensure(); };
+    fetch('members-feed.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
+      (j.members || []).forEach(function (m) { if (m.slug && m.photo) audioPhotoById[m.slug] = m.photo; });
+      done();
+    }).catch(function () {});
+    /* صور الأعضاء عبر الأجهزة كما في لوحة الدعوات (live-invite) */
+    fetch(FB.replace(/\/presence$/, '/members') + '.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
+      Object.keys(j || {}).forEach(function (k) {
+        var m = j[k];
+        if (m && m.photo) {
+          var id = (window.liveInvite && window.liveInvite.idForName) ? window.liveInvite.idForName(m.name || '') : '';
+          if (id) audioPhotoById[id] = m.photo;
+          if (/^[a-z0-9-]+$/.test(k)) audioPhotoById[k] = m.photo;
+        }
+      });
+      done();
+    }).catch(function () {});
+  }
+  function guestIdsForAudio() {
+    var ids = [];
+    var m = activeInvite && String(activeInvite.id || '').match(/^invite\.([a-z0-9-]+)\./);
+    if (m) ids.push(m[1]);
+    try {
+      if (window.liveInvite && window.liveInvite.onlineIds) {
+        window.liveInvite.onlineIds().forEach(function (id) {
+          if (id && id !== 'mohammed-fadi-alhaffar' && id !== myId() && ids.indexOf(id) < 0) ids.push(id);
+        });
+      }
+    } catch (e) {}
+    return ids;
+  }
+  /* طبقة الدوائر الصوتية: تغطي المسرح كله بخلفية معتمة فلا يظهر مشهد
+     فيديو مربع خلفها، وقطر كل دائرة محسوب بالبكسل من مقاس المسرح
+     فيتساوى الجميع ولا يُقصّ شيء عند الحواف. */
+  function audioOverlay(stage, s, occupiedGuests, isGuest) {
+    var old = document.getElementById('live-audio-grid');
+    if (!audioMode()) { if (old) old.remove(); return; }
+    loadAudioPhotos();
+    var d = AUDIO_DIMS[s] || AUDIO_DIMS['4'], cols = d[0], rows = d[1], total = d[2];
+    var rect = stage.getBoundingClientRect();
+    var dia = Math.max(24, Math.floor(Math.min(rect.width / cols, rect.height / rows) * 0.86));
+    var guestIds = guestIdsForAudio();
+    var sig = s + '|' + occupiedGuests + '|' + (isGuest ? 'g' : 'h') + '|' + dia + '|' +
+      audioPhotoVersion + '|' + guestIds.join(',') + '|' + myName();
+    if (old && old.dataset.audioSig === sig && old.parentNode === stage) return;
+    if (old) old.remove();
+    var grid = document.createElement('div');
+    grid.id = 'live-audio-grid';
+    grid.dataset.audioSig = sig;
+    grid.setAttribute('aria-label', 'مقاعد البث الصوتي');
+    grid.style.cssText = 'position:absolute;inset:0;z-index:7;display:grid;direction:ltr;' +
+      'grid-template-columns:repeat(' + cols + ',1fr);grid-template-rows:repeat(' + rows + ',1fr);' +
+      'background:#101613;box-sizing:border-box;';
+    var hp = document.getElementById('live-host-photo');
+    var hostSrc = hp ? (hp.getAttribute('src') || '') : '';
+    if (!hostSrc && myName().indexOf('محمد فادي') === 0) hostSrc = 'mohammed-fadi-alhaffar.jpg';
+    var ownPhoto = '';
+    try { ownPhoto = localStorage.getItem('sahatiPhoto') || ''; } catch (e) {}
+    for (var i = 0; i < total; i++) {
+      var cell = document.createElement('div');
+      cell.className = 'live-audio-seat';
+      cell.style.cssText = 'display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;';
+      if (s === 'duo' && i >= 8) cell.style.gridColumn = String(i - 6); /* آخر دائرتين في الوسط */
+      var occupied = i === 0 || i <= occupiedGuests;
+      var circle = document.createElement(occupied ? 'div' : 'button');
+      circle.className = 'live-audio-circle';
+      circle.dataset.seat = String(i);
+      circle.style.cssText = 'width:' + dia + 'px;height:' + dia + 'px;border-radius:50%;' +
+        'overflow:hidden;position:relative;box-sizing:border-box;padding:0;margin:0;' +
+        'display:flex;align-items:center;justify-content:center;background:#000;color:#fff;' +
+        'font:inherit;font-weight:300;flex:0 0 auto;' +
+        (occupied ? 'border:2px solid #d4af37;' : 'border:2px dashed rgba(255,255,255,.45);cursor:pointer;font-size:' + Math.round(dia * 0.42) + 'px;');
+      if (!occupied) {
+        circle.type = 'button';
+        circle.textContent = '+';
+        circle.setAttribute('aria-label', 'دعوة عضو أونلاين للمقعد الصوتي ' + i);
+        circle.addEventListener('click', function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          if (window.liveInvite && window.liveInvite.openPanel) window.liveInvite.openPanel();
+        });
+      } else {
+        var src = '', label = '', initial = '';
+        if (i === 0) { src = hostSrc; label = 'المضيف'; initial = 'م'; }
+        else if (isGuest && i === 1) {
+          src = ownPhoto; label = myName() || 'أنت';
+          initial = (myName() || 'أ').trim().charAt(0);
+        } else {
+          var gid = guestIds[i - 1] || '';
+          src = gid ? (audioPhotoById[gid] || '') : '';
+          label = gid && window.liveInvite && window.liveInvite.labelFor ? window.liveInvite.labelFor(gid) : 'ضيف';
+          initial = (label || 'ض').trim().charAt(0);
+        }
+        if (src) {
+          var img = document.createElement('img');
+          img.className = 'live-audio-photo';
+          img.src = src;
+          img.alt = label;
+          img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' +
+            'object-position:center;border-radius:50%;display:block;';
+          circle.appendChild(img);
+        } else {
+          var ini = document.createElement('span');
+          ini.className = 'live-audio-initial';
+          ini.textContent = initial;
+          ini.style.cssText = 'font-size:' + Math.round(dia * 0.4) + 'px;font-weight:800;color:#e8c766;';
+          circle.appendChild(ini);
+        }
+        var nm = document.createElement('span');
+        nm.textContent = label;
+        nm.style.cssText = 'position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:2;' +
+          'background:rgba(0,0,0,.55);color:#fff;font-size:' + Math.max(9, Math.round(dia * 0.13)) + 'px;' +
+          'padding:1px 7px;border-radius:99px;direction:rtl;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;';
+        circle.appendChild(nm);
+      }
+      cell.appendChild(circle);
+      grid.appendChild(cell);
+    }
+    stage.appendChild(grid);
+  }
 
   var st = document.createElement('style');
   st.textContent =
@@ -80,9 +212,9 @@
     var isGuest120 = false;
     try { isGuest120 = sessionStorage.getItem('liveGuestStarted') === '1'; } catch (e) {}
     var occupied120 = stageGuests120.length + (isGuest120 ? 1 : 0);
-    var ensureSig = shape() + '|' + (audioMode() ? 'a' : 'v') + '|' + occupied120 + '|' + frameSig + '|' +
+    var ensureSig = shape() + '|' + (audioMode() ? 'a' : 'v') + '|' + occupied120 + '|' + Math.round(stage.getBoundingClientRect().width) + '|' + audioPhotoVersion + '|' + frameSig + '|' +
       (document.getElementById('live88-cam-btn') ? 'b' : '') + '|' +
-      (document.getElementById('live-fix-host') ? 'h' : '');
+      (document.getElementById('live-fix-host') ? 'h' : '') + '|' + (document.getElementById('live-audio-grid') ? 'ag' : '');
     if (ensureSig === lastEnsureSig) return;
     lastEnsureSig = ensureSig;
     var s = shape(), d = DIMS[s], cols = d[0], rows = d[1], total = cols * rows;
@@ -154,17 +286,22 @@
           setCss(f,'position:absolute;left:0;top:0;width:' + w + '%;height:' + h + '%;border:0;z-index:9;background:#000;opacity:1;pointer-events:auto;');
         } else {
           setCss(f,'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:0;background:transparent;opacity:0.01;pointer-events:none;');
+          f.style.setProperty('opacity', '0.01', 'important'); /* طبقة sahati تفرض opacity:1!important على إطارات المسرح فكان إطار الدفع الأسود يغطي الدوائر */
+          f.style.setProperty('z-index', '0', 'important');
         }
+        if (!audioMode()) f.style.setProperty('opacity', '1', 'important');
       } else if (/scene/.test(src)) {
-        setCss(f,'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;background:transparent;opacity:1;pointer-events:none;');
+        setCss(f,'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;background:transparent;opacity:' + (audioMode() ? '0' : '1') + ';pointer-events:none;'); f.style.setProperty('opacity', audioMode() ? '0' : '1', 'important'); /* صوتي: لا مشهد فيديو مربع خلف الدوائر، وطبقة sahati تفرض opacity:1!important على الإطارات */
       } else {
         setCss(f,'position:absolute;width:1px;height:1px;opacity:0;border:0;pointer-events:none;');
       }
     }
     var hp = document.getElementById('live-host-photo');
     if (hp && hostCell && hp.parentNode !== hostCell) hostCell.insertBefore(hp, hostCell.firstChild);
-    if (hp) hp.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:' + (audioMode() ? 'block' : 'none') + ';';
+    if (hp) hp.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:none;'; /* live121: صورة المضيف الصوتية مدوّرة داخل دائرته في طبقة الدوائر، لا مربع خلفها */
     var stale=document.getElementById('live-parent-preview'); if(stale)stale.remove();
+    grid.style.visibility = audioMode() ? 'hidden' : '';
+    audioOverlay(stage, s, occupied120, isGuest120);
     camButton(stage);
   }
 
