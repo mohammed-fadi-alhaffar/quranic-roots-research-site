@@ -1612,7 +1612,7 @@ window.__sahatiLive141=true;
 })();
 
 /* live148-8am-camera __sahatiLive148 */
-  window.__sahatiLive155 = true; window.__sahatiLive151 = true; window.__sahatiLive152 = true; /* live152-no-donate-overlay live152-zoom-visible */ /* live151-no-double-zoom: كاميرا طبيعية بلا قيود/تحجيم، contain 100% */
+  window.__sahatiLive156 = true; window.__sahatiLive151 = true; window.__sahatiLive152 = true; /* live152-no-donate-overlay live152-zoom-visible */ /* live151-no-double-zoom: كاميرا طبيعية بلا قيود/تحجيم، contain 100% */
   window.__sahatiLive150 = true;
 try{window.__sahatiLive148=true;}catch(e){}
 
@@ -1637,7 +1637,7 @@ try{window.__sahatiLive148=true;}catch(e){}
   function pinned151() {
     var v = 1;
     try { v = parseFloat(localStorage.getItem('live151Zoom') || '1') || 1; } catch (e) {}
-    return Math.min(2, Math.max(1, v)); /* live155-fixed-frame-true-zoom */
+    return Math.min(2, Math.max(1, v)); /* live156-fixed-frame-true-zoom */
   }
   window.__live151ZoomById = window.__live151ZoomById || {};
   if (myId151()) window.__live151ZoomById[myId151()] = pinned151();
@@ -1649,7 +1649,7 @@ try{window.__sahatiLive148=true;}catch(e){}
       { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(m) }).catch(function () {});
   }
   function pinZoom151(v) {
-    v = Math.min(2, Math.max(1, v || 1)); /* live155-fixed-frame-true-zoom */
+    v = Math.min(2, Math.max(1, v || 1)); /* live156-fixed-frame-true-zoom */
     try { localStorage.setItem('live151Zoom', String(v)); } catch (e) {}
     sendZoom151(v);
     /* live153-zoom-wysiwyg: لا إعادة تحميل إطارات عند التثبيت في المعاينة (وميض يثبت/يرجع يفتح)؛ التطبيق أثناء البث فقط وبقيمة متغيرة */
@@ -1686,7 +1686,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     var vid = document.createElement('video');
     vid.id = 'live151-zoom-video';
     vid.autoplay = true; vid.muted = true; vid.playsInline = true;
-    vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;transform:scale(' + draft + ')'; /* live155-natural-wide */ /* live153-fixed-frame: كادر ثابت على قد المربع، الزوم داخله */
+    vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;transform:scale(' + draft + ')'; /* live156-fill-no-bars */ /* live153-fixed-frame: كادر ثابت على قد المربع، الزوم داخله */
     camBox.appendChild(vid);
     screens.appendChild(shapeBox); /* أقصى اليمين */
     screens.appendChild(camBox);   /* قدامها بنفس المقاييس */
@@ -1696,7 +1696,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     var lab = document.createElement('label'); lab.textContent = 'الزوم'; lab.htmlFor = 'live151-zoom-range';
     var range = document.createElement('input');
     range.type = 'range'; range.id = 'live151-zoom-range';
-    range.min = '100'; /* live155: 100% أوسع مشهد داخل كادر ثابت */ range.max = '200'; range.step = '5';
+    range.min = '100'; /* live156: 100% أوسع مشهد داخل كادر ثابت */ range.max = '200'; range.step = '5';
     range.value = String(Math.round(draft * 100));
     range.setAttribute('aria-label', 'الزوم');
     range.style.cssText = 'flex:1 1 160px;max-width:280px';
@@ -1728,7 +1728,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     panel.appendChild(row);
     if (host.id==='live-preview') host.insertBefore(panel, host.firstChild); else host.appendChild(panel); /* live152-zoom-visible */
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: (shape==='2'||shape==='3'||shape==='10') ? 720 : 1280 }, height: { ideal: (shape==='2'||shape==='3'||shape==='10') ? 1280 : 720 } }, audio: false }) /* live155-natural-wide: بلا أي قيد أبعاد/نسبة */ /* live153-zoom-wysiwyg: مشهد أفقي أوسع كدفع المقعد المربع فتطابق المعاينة البث live155-fixed-frame-true-zoom */
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1440 }, height: { ideal: 1440 }, aspectRatio: { ideal: 1 } }, audio: false }) /* live156-fill-no-bars: معاينة بنسبة المقعد نفسها كالدفع فتملأ بلا أشرطة وتطابق البث */
         .then(function (stream) {
           vid.srcObject = stream;
           var stop151 = setInterval(function () {
@@ -1795,7 +1795,7 @@ var st=document.createElement('style');st.id='live153-fix';st.textContent=
 (document.head||document.documentElement).appendChild(st);})();
 
 
-/* live155-fixed-frame-true-zoom live155-no-extra-preview __sahatiLive155 */
-(function(){'use strict';if(window.__sahatiLive155Css)return;window.__sahatiLive155Css=true;window.__sahatiLive155=true;
+/* live156-fixed-frame-true-zoom live156-no-extra-preview __sahatiLive156 */
+(function(){'use strict';if(window.__sahatiLive156Css)return;window.__sahatiLive156Css=true;window.__sahatiLive156=true;
 function clean154(){document.querySelectorAll('#live-preview-grid,#live-preview-chat').forEach(function(e){e.remove();});}
 clean154();setInterval(clean154,500);})();
