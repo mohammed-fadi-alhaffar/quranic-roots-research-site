@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live169/.test(sahati) && /live-stage-fix\.js\?v=20261224live169/.test(sahati) && /live-invite\.js\?v=20261224live169/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live170/.test(sahati) && /live-stage-fix\.js\?v=20261224live170/.test(sahati) && /live-invite\.js\?v=20261224live170/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -143,7 +143,7 @@ console.log('live139 assertions ok');
 assert(stageFix.includes('__sahatiLive140') && stageFix.includes('live140-empty-seats'), 'live140 marker');
 assert(stageFix.includes('.live-fix-plus[aria-hidden="false"]{background:#000!important;border:2px dashed #22c55e!important;color:#22c55e!important}'), 'live140 empty seat black, green frame and plus');
 assert(live.includes('live151-no-double-zoom'), 'live151 marker live.js');
-assert(live.includes('live168-frozen161') && !live.includes('maxBitrate:3500') && live.includes('width:720,height:1440') && live.includes('width:1152,height:1440'), 'live168 frozen161 camera');
+assert(live.includes('live168-frozen161') && !live.includes('maxBitrate:3500') && live.includes('live170-tall-wide-source') && live.includes('width:1152,height:1440'), 'live168 frozen161 camera');
 assert(live.includes('كاميرا') && live.includes('طبيعية'), 'live151 solo natural');
 assert(!live.includes('digitalzoom') && !live.includes('&zoom='), 'live156-fill-no-bars zoom 1x only');
 console.log('live140 assertions ok');
@@ -237,4 +237,5 @@ assert(!live.includes('live165')&&!live.includes('live166')&&!live.includes('liv
 console.log('live168 assertions ok');
 assert(stageFix.includes('__sahatiLive169')&&stageFix.includes('live169-remote-retry')&&live.includes('live169-remote-retry')&&live.includes('live169-count'),'live169 remote retry marker');
 assert(!live.includes('live164-online-guests'),'live169 no remote placeholder for merely online members');
-console.log('live169 assertions ok');
+assert(stageFix.includes('__sahatiLive170')&&stageFix.includes('live170-tall-natural')&&live.includes('live170-tall-wide-source')&&stageFix.includes('live170-member-host-plus')&&live.includes('live170-member-host-plus'),'live170 tall/member-host marker');
+console.log('live170 assertions ok');
