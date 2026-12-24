@@ -219,6 +219,7 @@
       '#live-room:fullscreen,#live-room.live128-fs{width:100%!important;height:100dvh!important;max-height:none!important;background:#000!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;margin:0!important;box-sizing:border-box!important}' +
       '#live-room.live128-fs{position:fixed!important;inset:0!important;z-index:9999!important}' +
       '#live-room:fullscreen #live127-topbar,#live-room.live128-fs #live127-topbar,#live-room:fullscreen #live127-members,#live-room.live128-fs #live127-members{display:none!important}' +
+      '#live-room:fullscreen #live-toprow133,#live-room.live128-fs #live-toprow133{display:none!important}' + /* live133: صف العودة للمعاينة والعدد يختفي في التكبير فقط، والشات يكبر مكانه */
       '#live-room:fullscreen #live-stage,#live-room.live128-fs #live-stage{width:min(100vw,50dvh,560px)!important;flex:none!important;margin:0 auto!important;border-radius:0!important}' +
       '#live-room:fullscreen #live-under124,#live-room.live128-fs #live-under124{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;width:100%!important;max-width:560px!important;margin:0 auto!important;padding:0 6px 6px!important;box-sizing:border-box!important}' +
       '#live-room:fullscreen #live-chat-log,#live-room.live128-fs #live-chat-log{flex:1 1 auto!important;height:auto!important;min-height:56px!important;max-height:none!important}'; stage.appendChild(fsStyle);     gridEl = document.createElement('div'); gridEl.id = 'live-grid'; gridEl.setAttribute('aria-hidden', 'true');     gridEl.style.cssText = 'position:absolute;inset:0;display:none;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);background:#000;z-index:5';     for (var slotIndex = 0; slotIndex < 10; slotIndex++) { var cell = document.createElement('span'); cell.style.cssText = 'display:flex;align-items:center;justify-content:center;color:#52525b;font-size:2rem;font-weight:300;border:1px solid rgba(255,255,255,.16);box-sizing:border-box;background:#000'; if (slotIndex > 0) cell.textContent = '+'; gridEl.appendChild(cell); }     stage.appendChild(gridEl);
@@ -469,7 +470,7 @@
     var under = document.createElement('div');
     under.id = 'live-under124';
     under.style.cssText = 'max-width:560px;margin:.45rem auto 0;box-sizing:border-box';
-    var topRow = document.createElement('div');
+    var topRow = document.createElement('div'); topRow.id = 'live-toprow133'; /* live133 */
     topRow.style.cssText = 'display:flex;align-items:center;gap:.5rem;justify-content:space-between;margin:.2rem 0 .45rem';
     var backBtn = btn(videoOff() ? 'الإعدادات' : 'العودة للمعاينة', '#14532d', openPreview124);
     backBtn.id = 'live-back-preview-btn';
