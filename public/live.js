@@ -108,18 +108,12 @@
     if (videoOff()) {
       return btoa(base + 'video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}');
     }
-    /* تأطير صاحب المقعد في إطار دفعه: مقعد طويل (2، ومضيف 3) بارتفاع
-       75vh كما في live122 فلا شريط صغير ولا زوم؛ مقعد عريض قصير
-       (شريط العشرة العلوي) يملأ مقعده؛ غير ذلك 75% (82% للأحادي). */
-    if (sh === '2' || (sh === '3' && role !== 'guest')) {
-      return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
-        'video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100vh!important;max-width:100%!important;max-height:none!important;object-fit:contain!important;object-position:center!important;background:#000!important}');
-    }
-    if (sh === '10') {
-      return btoa(base + 'video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:none!important;object-fit:contain!important;object-position:center!important;background:#000!important}');
-    }
-    var h = sh === '1' ? 82 : 75, top = (100 - h) / 2;
-    return btoa(base + 'video{position:absolute!important;left:0!important;top:' + top + '%!important;width:100%!important;height:' + h + '%!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#000!important}');
+    /* live129: وجه طبيعي بلا زوم وبلا قصّ في كل التقسيمات. كان تقسيما
+       4 و1 يستعملان cover فيقصّان الجبهة والذقن من مصدر عمودي ضيّق
+       فيكبر الوجه. الآن contain دائماً وعنصر الفيديو 84% من المقعد
+       متمركزاً على أسود (fit129)، فيصغر الوجه ويظهر كاملاً. */
+    return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
+      'video{position:absolute!important;left:8%!important;top:8%!important;width:84%!important;height:84%!important;max-width:84%!important;max-height:84%!important;object-fit:contain!important;object-position:center!important;background:#000!important}');
   }
   /* مشهد VDO: كل حاوية فيديو تُفرض على مقعدها بالنسب الدقيقة، فلا
      شبكة منتظمة تكسر تقسيمي 3 و10. ترتيب الحاويات ترتيب view:
@@ -135,12 +129,12 @@
       '.holder{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;overflow:hidden!important}';
     seats.forEach(function (seat, i) {
       var wide = seat[2] > seat[3];
-      var tall127 = seat[3] > seat[2]; var vh = sh === '1' ? 82 : (wide || tall127 ? 100 : 75); var fit127 = tall127 ? 'contain' : 'cover';
-      var vt = (100 - vh) / 2;
+      var small129 = seat[3] <= 12.5; var vh = small129 ? 100 : 84; var vw129 = small129 ? 100 : 84; var fit129 = 'contain';
+      var vt = (100 - vh) / 2; var vl129 = (100 - vw129) / 2;
       css += '.container_holder_video:nth-child(' + (i + 1) + '){left:' + seat[0] + '%!important;top:' + seat[1] +
         '%!important;width:' + seat[2] + '%!important;height:' + seat[3] + '%!important}' +
-        '.container_holder_video:nth-child(' + (i + 1) + ') video{position:absolute!important;left:0!important;top:' + vt +
-        '%!important;width:100%!important;height:' + vh + '%!important;max-width:100%!important;max-height:none!important;object-fit:' + fit127 + '!important;object-position:center!important;background:#000!important}';
+        '.container_holder_video:nth-child(' + (i + 1) + ') video{position:absolute!important;left:' + vl129 + '%!important;top:' + vt +
+        '%!important;width:' + vw129 + '%!important;height:' + vh + '%!important;max-width:' + vw129 + '%!important;max-height:' + vh + '%!important;object-fit:' + fit129 + '!important;object-position:center!important;background:#000!important}';
     });
     return btoa(css);
   }
@@ -166,7 +160,7 @@
       src = src.replace('&webcam', '&webcam&vd=0&ad=1') + '&novideo&audioonly';
       if (role === 'guest') src = src.replace('&view&', '&view=' + HOST_STREAM + '&').replace('&mutespeaker=1', '&mutespeaker=0');
     }
-    else src += '&facing=' + facingMode;
+    else src += '&facing=' + facingMode + '&width=1280&height=720'; /* live129: مصدر أعرض 16:9 فلا وجه مقصوص من عمودي ضيّق */
     return src;
   }
   function sceneSrc() {
@@ -474,7 +468,7 @@
     chatLogEl.style.cssText = 'height:150px;overflow:auto;text-align:start;background:rgba(6,40,28,.92);border:1px solid #d4af37;border-radius:14px;padding:.55rem .7rem;color:#fff;box-sizing:border-box';
     under.appendChild(chatLogEl);
 
-    var chatRow = document.createElement('div');
+    var chatRow = document.createElement('div'); chatRow.id = 'live-chat-row124';
     chatRow.style.cssText = 'display:flex;gap:.4rem;margin-top:.45rem';
     var input = document.createElement('input');
     input.id = 'live-chat-input';
