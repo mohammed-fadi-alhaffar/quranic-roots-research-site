@@ -1611,5 +1611,6 @@ window.__sahatiLive141=true;
   setInterval(function () { build144(); poll144(); badge144(); }, 3000);
 })();
 
-/* live148-8am-camera __sahatiLive148: إعدادات كاميرا 8 الصبح live140 */
+/* live148-8am-camera __sahatiLive148 */
+  window.__sahatiLive149 = true; /* live149-tall-contain: لا قص وجه، contain 100% كل المقاعد */
 try{window.__sahatiLive148=true;}catch(e){}
