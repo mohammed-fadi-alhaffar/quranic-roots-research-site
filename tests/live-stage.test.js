@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live141/.test(sahati) && /live-stage-fix\.js\?v=20261224live141/.test(sahati) && /live-invite\.js\?v=20261224live141/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live142/.test(sahati) && /live-stage-fix\.js\?v=20261224live142/.test(sahati) && /live-invite\.js\?v=20261224live142/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -153,3 +153,12 @@ assert(stageFix.includes('__sahatiLive141') && stageFix.includes('live141-nozoom
 assert(!live.includes("'cover' : 'contain'"), 'live141 no cover in tall seats');
 assert(live.includes('live141-fs-layer') && !/box128\.requestFullscreen/.test(live), 'live141 fullscreen layer only, no browser toast');
 console.log('live141 assertions ok');
+
+/* live142: دعوة واحدة لكل بث + سطوع صاحب الصورة عند الطرفين */
+assert(stageFix.includes('__sahatiLive142') && stageFix.includes('live142-invite-once') && stageFix.includes('live142-brightness'), 'live142 marker');
+assert(!stageFix.includes("Object.assign({}, activeInvite, { ts: Date.now() })"), 'live142 no invite heartbeat re-stamp');
+const receiver142 = fs.readFileSync('public/live-receiver.js', 'utf8');
+assert(receiver142.includes('__sahatiLive142Receiver') && receiver142.includes('onStage142'), 'live142 receiver dedupe/on-stage');
+const invite142 = fs.readFileSync('public/live-invite.js', 'utf8');
+assert(invite142.includes('live142AutoInvited'), 'live142 auto-invite persisted once');
+console.log('live142 assertions ok');
