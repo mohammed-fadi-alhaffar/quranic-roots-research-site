@@ -119,9 +119,9 @@
        متمركز على أسود فيظهر الوجه كاملاً طبيعياً؛ الواحد يبقى 84%
        كما أكده ممتازاً، والطويل cover كما هو. */
     var square140 = sh === '4' || (sh === '3' && role === 'guest');
-    var fit130 = 'cover'; var sz130 /* live156-fill-no-bars: مصدر بنسبة المقعد وcover يملأ بلا أشرطة */ /* live156-natural-wide: 100% لقطة طبيعية واسعة كاملة بلا قص */ = 100; /* live153-fixed-frame: كادر على قد المقعد والزوم تقريب/تبعيد داخله */ var off130 = 0; /* live151-no-double-zoom: لا قص وجه أبدا، عنصر 100% contain أكبر حجم بالمقعد */
+    var fit130 = 'cover'; var sq157 = sh === '1' || sh === '4' || (sh === '3' && role === 'guest'); var sz130 = sq157 ? 125 : 100; var szH157 = sq157 ? 125 : 100; var off130 = sq157 ? -12.5 : 0; var offT157 = sq157 ? -12.5 : 0; /* live157-natural-tv: عنصر أطول 125% للمربع فيملأ العرض ويقصّ فوق/تحت فقط، بلا أشرطة جانبية */
     return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
-      'video{position:absolute!important;left:' + off130 + '%!important;top:' + off130 + '%!important;width:' + sz130 + '%!important;height:' + sz130 + '%!important;max-width:' + sz130 + '%!important;max-height:' + sz130 + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;transform:scale(' + zoom151Own() + ')!important;transform-origin:center center!important;background:#000!important}');
+      'video{position:absolute!important;left:' + off130 + '%!important;top:' + offT157 + '%!important;width:' + sz130 + '%!important;height:' + szH157 + '%!important;max-width:' + sz130 + '%!important;max-height:' + szH157 + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;background:#000!important}');
   }
   /* مشهد VDO: كل حاوية فيديو تُفرض على مقعدها بالنسب الدقيقة، فلا
      شبكة منتظمة تكسر تقسيمي 3 و10. ترتيب الحاويات ترتيب view:
@@ -140,13 +140,13 @@
       var small130 = seat[3] <= 12.5;
       var tall130 = seat[3] >= 50 && seat[2] / seat[3] <= 0.75;
       var square140 = (sh === '4') || (sh === '3' && i > 0); /* live140: مقاعد 3/4 المربعة 64% contain، والواحد 84% */
-      var vh = 100; var vw130 = 100; /* live151-no-double-zoom */
+      var vh = Math.abs(seat[2] - seat[3]) < 0.01 ? 125 : 100; var vw130 = vh; /* live157-natural-tv */
       var fit130 = 'cover'; /* live156-fill-no-bars */
       var vt = (100 - vh) / 2; var vl130 = (100 - vw130) / 2;
       css += '.container_holder_video:nth-child(' + (i + 1) + '){left:' + seat[0] + '%!important;top:' + seat[1] +
         '%!important;width:' + seat[2] + '%!important;height:' + seat[3] + '%!important}' +
         '.container_holder_video:nth-child(' + (i + 1) + ') video{position:absolute!important;left:' + vl130 + '%!important;top:' + vt +
-        '%!important;width:' + vw130 + '%!important;height:' + vh + '%!important;max-width:' + vw130 + '%!important;max-height:' + vh + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;transform:scale(' + zoom151Seat(i) + ')!important;transform-origin:center center!important;background:#000!important}';
+        '%!important;width:' + vw130 + '%!important;height:' + vh + '%!important;max-width:' + vw130 + '%!important;max-height:' + vh + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;background:#000!important}';
     });
     return btoa(css);
   }
@@ -179,23 +179,10 @@
        ومقعد طويل من عمودي. حدّان أقصيان فقط بلا نسبة مفروضة. */
     var sh154 = shape123();
     var tall154 = sh154 === '2' || (sh154 === '3' && role === 'host') || (sh154 === '10' && role === 'host');
-    var sh156=shape123();if(sh156==='2'||(sh156==='3'&&role==='host'))return '&width=720&height=1440&aspectratio=0.5';if(sh156==='10')return role==='host'?'&width=960&height=1440&aspectratio=0.6667':'&width=1440&height=720&aspectratio=2';return '&width=1440&height=1440&aspectratio=1'; /* live156-fill-no-bars: مصدر بنسبة المقعد نفسها بأوسع مجال فلا أشرطة ولا قص عرض */
+    var sh156=shape123();if(sh156==='2'||(sh156==='3'&&role==='host'))return '&width=720&height=1440&aspectratio=0.5';if(sh156==='10')return role==='host'?'&width=960&height=1440&aspectratio=0.6667':'&width=1440&height=720&aspectratio=2';return '&width=1152&height=1440&aspectratio=0.8'; /* live157-natural-tv: مقعد مربع بمصدر 4:5 (سلام) قصّ عمودي صغير فقط، وجه طبيعي يملأ بلا أشرطة وبلا زوم */
   }
-  function zoom151Own() {
-    var v = 1;
-    try { v = parseFloat(localStorage.getItem('live151Zoom') || '1') || 1; } catch (e) {}
-    return Math.min(2, Math.max(1, v)); /* live156-fixed-frame-true-zoom: أدنى زوم 100% أوسع مشهد يملأ الكادر، لا تصغير عنصر ولا أسود */
-  }
-  function zoom151Seat(i) {
-    var byId = window.__live151ZoomById || {};
-    var id = i === 0 ? 'mohammed-fadi-alhaffar'
-      : String(window.__sahatiStageGuests || '').split(',').filter(Boolean)[i - 1];
-    var v = byId[id];
-    if (typeof v !== 'number') {
-      try { if (id && id === localStorage.getItem('sahatiMemberId')) v = zoom151Own(); } catch (e) {}
-    }
-    return Math.min(2, Math.max(1, v || 1)); /* live156-fixed-frame-true-zoom */
-  }
+  function zoom151Own() { try { localStorage.removeItem('live151Zoom'); } catch (e) {} return 1; } /* live157-natural-tv: لا زوم نهائياً */
+  function zoom151Seat(i) { return 1; } /* live157-natural-tv */
   function pushSrc(name, streamId, queued) {
     /* live120: &view العارية = نشر فقط. بلا هذا كان إطار الدفع الظاهر في
        مقعد صاحبه يعرض أيضاً فيديو الطرف الآخر مكدّساً فوق/تحت معاينته
@@ -204,7 +191,7 @@
        المقعد وحده في إطار الدفع، والطرف الآخر من المشهد وحده، والصوت
        من المشهد وحده (سماعة الدفع مكتومة دائماً فلا صدى ولا ازدواج). */
     var src = VDO + '?room=' + ROOM + '&push=' + streamId + '&view' +
-      '&password=' + PASS + '&webcam&autostart&autoplay&playsinline&hidehome&nomirror&cleanoutput&nocontrols&hideheader&hidemenu&nosettings&mutemic=0&mutespeaker=1&base64css=' + frameCss() +
+      '&password=' + PASS + '&webcam&autostart&autoplay&playsinline&hidehome&nomirror&cleanoutput&cover&nocontrols /* live157-natural-tv */&hideheader&hidemenu&nosettings&mutemic=0&mutespeaker=1&base64css=' + frameCss() +
       '&label=' + encodeURIComponent(name);
     if (queued) src += '&queue';
     /* المضيف يسمع الضيف من المشهد غير المكتوم، فلا يكرر الصوت هنا؛ والضيف يسمع المضيف من push غير المكتوم وميكروفونه مفتوح. */
@@ -225,7 +212,7 @@
     var sh123 = shape123();
     var stageGuests = Object.keys(admitted).filter(function (k) { return admitted[k]; });
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
-      '&cleanoutput&slots=' + SEATS123[sh123].length + '&rows=1&structure' +
+      '&cleanoutput&cover&slots=' /* live157-natural-tv */ + SEATS123[sh123].length + '&rows=1&structure' +
       '&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +
       '&base64css=' + sceneCss(); /* live151-no-double-zoom: مشهد بلا تحجيم/تكيّف */ /* live123: مقاعد المشهد بهندسة التقسيم الدقيقة عبر sceneCss، لا شبكة منتظمة */
     /* live123: ترتيب صريح للمشهد: المضيف أولاً ثم الضيوف بترتيب قبولهم،
