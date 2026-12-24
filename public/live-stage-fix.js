@@ -12,7 +12,8 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive126) return;
+  if (window.__sahatiLive127) return;
+  window.__sahatiLive127 = true;
   window.__sahatiLive126 = true;
   window.__sahatiLive124 = true;
   window.__sahatiLive123 = true; /* تقسيمات live123 الخمس باقية */
@@ -210,6 +211,18 @@
     'body[data-live-shape="10"] #live-stage #live-push-frame[src*="push=guest-"]{left:50%!important;top:0!important;width:50%!important;height:75%!important}' +
     'body:has(#live-stage) .live-invite-btn,body:has(#live-stage) .live-mic-btn,body:has(#live-stage) button[aria-label="دعوة الأعضاء"],body:has(#live-stage) #live88-cam-btn,#live-layout-arrow,#live-layout-menu,#live-controls{display:none!important}' +
     '#live-chat-log p{background:transparent!important;color:#fff!important}' +
+    'body.live127-on .sahati-menu-wrap,body.live127-on #sahati-inline-menu,body.live127-on .topbar,body.live127-on header,body.live127-on .site-header,body.live127-on #invite-conn-status{display:none!important}' +
+    'body.live127-on main{padding:0!important;margin:0!important}body.live127-on .sahati{margin:0!important;padding:0!important;border-radius:0!important;position:relative!important;top:0!important}body.live127-on #live-panel,body.live127-on #live-room{margin:0!important;padding:0!important;gap:0!important}body.live127-on main{gap:0!important;align-items:flex-start!important;overflow:visible!important;height:auto!important}' +
+    'body.live127-on #live-chat-log{height:min(58vh,560px)!important;max-height:none!important}' +
+    '#live127-topbar{display:flex;position:relative;z-index:50;pointer-events:auto!important;align-items:center;gap:.45rem;width:100%;box-sizing:border-box;background:#06281c;border:0;border-bottom:3px solid #1e6b4a;color:#fff;padding:.35rem .6rem;cursor:pointer;font:inherit;text-align:right}' +
+    '#live127-topbar .live127-face{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #d4af37;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:#14532d;font-weight:900}' +
+    '#live127-topbar .live127-face.live127-inlive{border-color:#ff2a1a;box-shadow:0 0 0 2px rgba(255,42,26,.55)}' +
+    '#live127-topbar .live127-arrow{margin-inline-start:auto;font-size:1.2rem;transition:transform .2s}' +
+    'body.live127-open #live127-topbar .live127-arrow{transform:rotate(180deg)}' +
+    '#live127-members{display:none;position:relative;z-index:50;pointer-events:auto;background:#0a1f16;color:#fff;padding:.5rem .7rem;box-sizing:border-box}' +
+    'body.live127-open #live127-members{display:block}' +
+    '#live127-members .live127-row{display:flex;align-items:center;gap:.6rem;padding:.3rem 0}' +
+    '#live127-members .live127-face{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #22c55e;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:#14532d;font-weight:900}' +
     '#live-preview-exit{display:block;width:100%;margin:0 0 .7rem;padding:.85rem;border:3px solid #c9a227;border-radius:12px;background:#14532d;color:#fff;font-size:1.15rem;font-weight:900;cursor:pointer;position:sticky;top:8px;z-index:6;box-shadow:0 4px 18px rgba(0,0,0,.45)}';
   (document.head || document.documentElement).appendChild(st);
 
@@ -373,8 +386,19 @@
     layer.id = 'live126-red-dots';
     layer.style.cssText = 'position:absolute;inset:0;z-index:11;pointer-events:none;direction:ltr';
     layer.innerHTML = '';
+    /* live127: نقطة حضور خضراء + نقطة كاميرا حمراء للمقعد المشغول فقط؛
+       المقعد الفارغ بلا أي نقطة (نقطة الاتصال الخضراء العامة مخفية أثناء البث). */
     var n = Math.min(seats.length, occupied + 1);
     for (var i = 0; i < n; i++) {
+      var g = document.createElement('span');
+      g.className = 'live127-presence-dot';
+      g.dataset.seat = String(i);
+      g.setAttribute('role', 'img');
+      g.setAttribute('aria-label', 'موجود على المسرح');
+      g.title = 'موجود على المسرح';
+      g.style.cssText = 'position:absolute;left:calc(' + seats[i][0] + '% + 8px);top:calc(' + seats[i][1] + '% + 8px);' +
+        'width:12px;height:12px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px 2px rgba(34,197,94,.8);border:1px solid rgba(255,255,255,.8);box-sizing:border-box';
+      layer.appendChild(g);
       if (camDotOff126[i]) continue;
       var d = document.createElement('span');
       d.className = 'live126-cam-dot';
@@ -387,6 +411,76 @@
       layer.appendChild(d);
     }
     if (!old) stage.appendChild(layer);
+  }
+  /* live127: أثناء البث يختفي شريط القائمة/الصورة، وتصعد الشاشة السوداء
+     لأعلى عند الخط الأخضر فيكبر الشات تحت. مكانه شريط صغير بصور دائرية
+     للمتصلين/من هم في بث، صورة محمد الدائرية هي المعلَم، ومنطقة الشريط
+     كلها (صورته والسهم وأي جزء منه) كبسة واحدة للفتح/الإغلاق دون قطع البث. */
+  function face127(id, label, inLive) {
+    var src = '';
+    if (id === 'mohammed-fadi-alhaffar') src = 'mohammed-fadi-alhaffar.jpg';
+    else if (audioPhotoById[id]) src = audioPhotoById[id];
+    if (id === myId()) { try { src = localStorage.getItem('sahatiPhoto') || src; } catch (e) {} }
+    var el;
+    if (src) { el = document.createElement('img'); el.src = src; el.alt = label; }
+    else { el = document.createElement('span'); el.textContent = (label || '؟').trim().charAt(0); }
+    el.className = 'live127-face' + (inLive ? ' live127-inlive' : '');
+    el.dataset.memberId = id;
+    el.title = label + (inLive ? ' — في بث' : ' — متصل');
+    return el;
+  }
+  function topBar127(stage) {
+    document.body.classList.add('live127-on');
+    loadAudioPhotos();
+    var bar = document.getElementById('live127-topbar');
+    var panel = document.getElementById('live127-members');
+    if (!bar) {
+      bar = document.createElement('button');
+      bar.type = 'button'; bar.id = 'live127-topbar';
+      bar.setAttribute('aria-label', 'المتصلون ومن هم في بث — كبسة للفتح أو الإغلاق');
+      bar.addEventListener('click', function () {
+        document.body.classList.toggle('live127-open');
+        bar.setAttribute('aria-expanded', document.body.classList.contains('live127-open') ? 'true' : 'false');
+      });
+      panel = document.createElement('div');
+      panel.id = 'live127-members';
+      panel.setAttribute('aria-label', 'الأعضاء المتصلون ومن هم في بث');
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+    if (stage.parentNode && bar.parentNode !== stage.parentNode) {
+      stage.parentNode.insertBefore(bar, stage);
+      stage.parentNode.insertBefore(panel, stage);
+    }
+    var online = [];
+    try { online = (window.liveInvite && window.liveInvite.onlineIds) ? window.liveInvite.onlineIds() : []; } catch (e) {}
+    var stageGuests = (window.__sahatiStageGuests || '').split(',').filter(Boolean);
+    var inLive = ['mohammed-fadi-alhaffar'].concat(stageGuests);
+    var ids = [];
+    /* صورة محمد الدائرية المعلَم أولاً دائماً، ثم من هم في بث، ثم المتصلون */
+    ['mohammed-fadi-alhaffar'].concat(inLive, online, [myId()]).forEach(function (id) {
+      if (id && ids.indexOf(id) < 0) ids.push(id);
+    });
+    var sig = ids.join(',') + '|' + inLive.join(',') + '|' + audioPhotoVersion;
+    if (bar.dataset.sig127 === sig) return;
+    bar.dataset.sig127 = sig;
+    bar.innerHTML = '';
+    ids.slice(0, 8).forEach(function (id) {
+      var label = (window.liveInvite && window.liveInvite.labelFor) ? window.liveInvite.labelFor(id) : id;
+      bar.appendChild(face127(id, label, inLive.indexOf(id) > -1));
+    });
+    var arrow = document.createElement('span');
+    arrow.className = 'live127-arrow'; arrow.textContent = '▾'; arrow.setAttribute('aria-hidden', 'true');
+    bar.appendChild(arrow);
+    panel.innerHTML = '';
+    ids.forEach(function (id) {
+      var label = /^guest_/.test(id) ? 'ضيف' : ((window.liveInvite && window.liveInvite.labelFor) ? window.liveInvite.labelFor(id) : id);
+      var row = document.createElement('div'); row.className = 'live127-row'; row.dataset.memberId = id;
+      row.appendChild(face127(id, label, inLive.indexOf(id) > -1));
+      var t = document.createElement('span');
+      t.textContent = label + (inLive.indexOf(id) > -1 ? ' — في بث 🔴' : ' — متصل 🟢');
+      row.appendChild(t);
+      panel.appendChild(row);
+    });
   }
   function setCss(el, css) { if (el.dataset.fixCss !== css) { el.dataset.fixCss = css; el.style.cssText = css; } }
   var lastEnsureSig = '';
@@ -486,6 +580,7 @@
     grid.style.visibility = audioMode() ? 'hidden' : '';
     audioOverlay(stage, s, occupied120, isGuest120);
     redDots126(stage, seats, occupied120);
+    topBar127(stage);
     ensureBrightness126();
     camButton(stage);
   }
@@ -694,6 +789,7 @@
     ensureSoloButton();
     ensure();
     ensureBrightness126();
+    var stg127 = document.getElementById('live-stage'); if (stg127 && stg127.getBoundingClientRect().width >= 80) topBar127(stg127);
     /* تثبيت الأحمر فوق وتحت: طبقات قديمة تخفي الزر/شريط الدعوة وتظهرهما
        بالتناوب فيومضان ويهتزان. نعيد فرض الحالة الصحيحة كل مرة بلا إعادة رسم. */
     var stg0 = document.getElementById('live-stage');
