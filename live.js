@@ -200,7 +200,7 @@
      الإطار، مركزاً، زوم افتراضي 1، بلا contain/fill/transform. */
   function ownSeat164(){var seats=SEATS123[shape123()];return seats[role==='host'?0:Math.min(1,seats.length-1)];} /* live164-seat-order: المضيف أولاً يساراً عند الجميع والضيف في المقعد التالي يميناً */
   function seatRatio161(){var seat=ownSeat164();return seat[2]/seat[3]; /* live161-square-stage */}
-  function ideal161(){var sh=shape123();if(sh==='2'||(sh==='3'&&role==='host'))return{width:720,height:1440}; /* live164-tall-full: مصدر بنسبة المقعد الطويل */if(sh==='10')return{width:1440,height:1800}; /* live162-ten-half */return{width:1440,height:1800};} /* live161-square-stage */
+  function ideal161(){var sh=shape123();if(sh==='2'||(sh==='3'&&role==='host'))return{width:720,height:1280,aspect:0.5625}; /* live165-tall-selfie: وضع فيديو عمودي 9:16 كسيلفي، لا 720x1440 غير الموجود فيسلّم الهاتف نسبة أعرض */if(sh==='10')return{width:1440,height:1800}; /* live162-ten-half */return{width:1440,height:1800};} /* live161-square-stage */
   function stopCanvas161(){if(raf161)cancelAnimationFrame(raf161);raf161=0;if(sdk161){try{sdk161.stopPublishing&&sdk161.stopPublishing();}catch(e){}try{sdk161.disconnect&&sdk161.disconnect();}catch(e){}sdk161=null;}if(srcStream161){srcStream161.getTracks().forEach(function(t){t.stop();});srcStream161=null;}}
   function loadSdk161(){return new Promise(function(res,rej){if(window.VDONinjaSDK)return res();var sc=document.createElement('script');sc.src='https://sdk.vdo.ninja/vdoninja-sdk.min.js';sc.onload=function(){window.VDONinjaSDK?res():rej(new Error('sdk missing'));};sc.onerror=rej;document.head.appendChild(sc);});}
   function startCanvas161(canvas,name,streamId){
@@ -209,13 +209,13 @@
     var ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle='#000'; /* live162-quality */ctx.fillRect(0,0,W,H);
     var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
     var ideal=ideal161();
-    navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},frameRate:{ideal:30,max:30}},audio:true}) /* live162-quality */.then(function(stream){
-      srcStream161=stream;vid.srcObject=stream;return vid.play();
+    navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},frameRate:{ideal:30,max:30}} /* live165: مقاسات مثالية لاختيار وضع 9:16 بلا قيد نسبة يقصّ المصدر */,audio:true}) /* live165-tall-selfie */ /* live162-quality */.then(function(stream){
+      srcStream161=stream;vid.srcObject=stream;return vid.play().then(function(){try{var vt=stream.getVideoTracks()[0],st=vt&&vt.getSettings?vt.getSettings():{};var ar=(st.width&&st.height)?st.width/st.height:(vid.videoWidth&&vid.videoHeight?vid.videoWidth/vid.videoHeight:0);window.__live165Track={w:st.width||vid.videoWidth,h:st.height||vid.videoHeight,ratio:ar};}catch(e){}}); /* live165-tall-selfie: تسجيل نسبة المسار فقط، بلا قيد يقصّ المصدر */
     }).then(function(){
       var draw=function(){if(canvas161!==canvas)return;var sw=vid.videoWidth,sh=vid.videoHeight;
-        if(sw&&sh){var cw,ch;if(sw/sh>R){ch=sh;cw=sh*R;}else{cw=sw;ch=sw/R;}
-          { /* live164-tall-full: صورة واحدة كاملة تملأ المقعد بلا خلفية مموّهة */ctx.save();try{ctx.filter='contrast(1.06) saturate(1.05) brightness(1.02)';}catch(e){}ctx.drawImage(vid,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H);ctx.restore(); /* live162-quality */
-            window.__live162Source={w:sw,h:sh,canvasW:W,canvasH:H,ratio:R,mode:'crop'};}
+        if(sw&&sh){var cw,ch,tall165=(R<0.6);if(tall165){ch=sh;cw=Math.min(sw,Math.max(sh*R,sw*0.78));}else if(sw/sh>R){ch=sh;cw=sh*R;}else{cw=sw;ch=sw/R;}
+          { /* live165-tall-selfie: مستطيل واحد كامل، سقف قصّ 78% من عرض المصدر فلا زوم وجه ولو سلّم الهاتف 0.8، والارتفاع كامل سقفاً وجسماً */ctx.save();try{ctx.filter='contrast(1.06) saturate(1.05) brightness(1.02)';}catch(e){}ctx.drawImage(vid,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H);ctx.restore(); /* live162-quality */
+            window.__live162Source={w:sw,h:sh,canvasW:W,canvasH:H,ratio:R,mode:tall165?'tall165':'crop',cropFrac:cw/sw,stretch:(cw/ch)/R};}
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();
