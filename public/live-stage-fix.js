@@ -1606,7 +1606,10 @@ window.__sahatiLive141=true;
   window.__sahatiLive144 = true; /* live144-mailbox */
   window.__sahatiLive145 = true; /* live145-nozoom-ring: إطار أخضر أونلاين أحمر أوفلاين فقط */
   window.__sahatiLive146 = true; /* live146-fullframe-fill */
-  window.__sahatiLive147 = true; /* live147-pin-source: مصدر عمودي طبيعي مثبّت من أول ثانية، لا قفزة زوم بعد ثانيتين */
+  window.__sahatiLive147 = true; /* live148-pin-source: مصدر عمودي طبيعي مثبّت من أول ثانية، لا قفزة زوم بعد ثانيتين */
   build144(); poll144();
   setInterval(function () { build144(); poll144(); badge144(); }, 3000);
 })();
+
+/* live148-8am-camera __sahatiLive148: إعدادات كاميرا 8 الصبح live140 */
+try{window.__sahatiLive148=true;}catch(e){}

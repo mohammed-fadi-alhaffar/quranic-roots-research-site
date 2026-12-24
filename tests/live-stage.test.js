@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live147/.test(sahati) && /live-stage-fix\.js\?v=20261224live147/.test(sahati) && /live-invite\.js\?v=20261224live147/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live148/.test(sahati) && /live-stage-fix\.js\?v=20261224live148/.test(sahati) && /live-invite\.js\?v=20261224live148/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -74,12 +74,12 @@ console.log('live126 assertions ok');
 /* live127 ملاحظات محمد من هاتفه */
 assert(stageFix.includes('__sahatiLive127') && stageFix.includes('live127-presence-dot') && stageFix.includes('المقعد الفارغ بلا أي نقطة'), 'live127 dots only on occupied seats');
 assert(stageFix.includes('live127-topbar') && stageFix.includes('live127-members') && stageFix.includes('صورة محمد الدائرية المعلَم'), 'live127 top bar circular faces, whole bar toggles');
-assert(live.includes('live146-fullframe-fill'), 'live146 seats fill 100% cover');
+assert(live.includes('square140 ? 64'), 'live148 8am square 64 contain');
 /* live128 ملء الشاشة يبقي الشريط والشات */
 assert(live.includes('live128-fs') && live.includes('live141-fs-layer') && !live.includes('requestFullscreen()'), 'live141 fullscreen fixed layer, no browser toast');
 assert(live.includes('live-share-btn128') && live.includes('#live-room:fullscreen #live-chat-log'), 'live128 chat/share stay open in fullscreen');
 /* live130 مقعد طويل ممتلئ/خضراء فقط/قلب صغير وحقل واسع */
-assert(live.includes('width=720&height=1280'), 'live146 tall seat full portrait frame bounds');
+assert(live.includes('&width=540&height=1080&aspectratio=0.5625'), 'live148 8am tall dims');
 assert(stageFix.includes('__sahatiLive130') && stageFix.includes('body.live127-open #live-stage') && stageFix.includes('#live-chat-row124'), 'live130 chat stays on screen with members open');
 assert(!stageFix.includes('border:2px solid #22c55e'), 'live130 no duplicate green ring');
 assert(live.includes('flex:1 1 260px') && live.includes('min-width:200px') && live.includes('سهم إرسال معكوف فقط') && live.includes('أيقونة مشاركة صغيرة فقط') && live.includes('قلب فقط بلا إطار/كبسولة'), 'live130 wide chat input, heart-only like');
@@ -90,10 +90,10 @@ assert(live.includes('#live-room:fullscreen #live127-topbar') && live.includes('
 assert(!live.includes('#live127-topbar{flex:none!important}'), 'live131 topbar no longer kept in fullscreen');
 
 /* live132 زوم الوجه بعد الفتح: مصدر عمودي للمقعد الطويل، مربع للواحد/الأربعة */
-assert(live.includes('dims146') && live.includes('&width=720&height=1280'), 'live146 tall full-frame bounds, no crop');
-assert(live.includes('live147-pin-source'), 'live147 pinned source');
-assert(!live.includes('&width=1280&height=720'), 'live147 no landscape bounds causing renegotiation zoom');
-assert(!live.includes('&aspectratio'), 'live146 no aspectratio crop parameter anywhere');
+assert(live.includes('dims132') && live.includes('&width=540&height=1080'), 'live148 8am dims132');
+assert(live.includes('live148-8am-camera'), 'live148 pinned source');
+assert(!live.includes('&width=1280&height=720'), 'live148 no landscape bounds causing renegotiation zoom');
+assert(live.includes('&aspectratio=1'), 'live148 8am solo aspectratio');
 assert(stageFix.includes('__sahatiLive132'), 'live132 marker');
 
 /* live133: صف العودة للمعاينة والعدد يختفي في التكبير فقط */
@@ -142,15 +142,15 @@ console.log('live139 assertions ok');
 /* live140: وجه طبيعي في المقعد المربع + مقاعد فارغة سوداء */
 assert(stageFix.includes('__sahatiLive140') && stageFix.includes('live140-empty-seats'), 'live140 marker');
 assert(stageFix.includes('.live-fix-plus[aria-hidden="false"]{background:#000!important;border:2px dashed #22c55e!important;color:#22c55e!important}'), 'live140 empty seat black, green frame and plus');
-assert(!live.includes('square140 ? 64'), 'live146 shrunk square element removed');
-assert(live.includes('&width=720&height=1280&quality=1&framerate=30'), 'live147 square pinned portrait');
-assert(live.includes('&width=720&height=1280'), 'live146 tall full frame');
-assert(live.includes('&width=720&height=1280&quality=1&framerate=30'), 'live147 solo pinned portrait');
+assert(live.includes('square140 ? 64'), 'live148 8am square element');
+assert(live.includes('&width=720&height=900&aspectratio=0.8'), 'live148 square pinned portrait');
+assert(live.includes('&width=720&height=720&aspectratio=1'), 'live148 8am solo dims');
+assert(live.includes('&width=720&height=900&aspectratio=0.8'), 'live148 solo pinned portrait');
 console.log('live140 assertions ok');
 
 /* live141: لا قفزة زوم + تكبير بلا إشارة متصفح */
 assert(stageFix.includes('__sahatiLive141') && stageFix.includes('live141-nozoom'), 'live141 marker');
-assert(!live.includes("'cover' : 'contain'"), 'live141 no cover in tall seats');
+assert(live.includes("'cover' : 'contain'"), 'live148 8am tall cover square contain');
 assert(live.includes('live141-fs-layer') && !/box128\.requestFullscreen/.test(live), 'live141 fullscreen layer only, no browser toast');
 console.log('live141 assertions ok');
 
@@ -179,13 +179,13 @@ console.log('live144 assertions ok');
 /* live145: وجه كامل بهواء + إطار أخضر أونلاين */
 const live145js = fs.readFileSync('public/live.js', 'utf8');
 assert(stageFix.includes('__sahatiLive145') && stageFix.includes('live145-nozoom-ring'), 'live145 marker');
-assert(!live145js.includes('tall130 ? 70') && !live145js.includes('&aspectratio'), 'live146 live145 shrink and crop removed');
+assert(!live145js.includes('tall130 ? 70') && live145js.includes('&aspectratio=0.8'), 'live148 8am dims');
 assert(stageFix.includes('live127-offline') && stageFix.includes('#22c55e'), 'live145 green online red offline ring');
 console.log('live145 assertions ok');
 /* live146: صورة تملأ مقعدها + مصدر إطار كامل بلا قصّ */
 assert(stageFix.includes('__sahatiLive146') && stageFix.includes('live146-fullframe-fill'), 'live146 marker');
-assert(live145js.includes('dims146') && !live145js.includes('&aspectratio'), 'live146 no aspectratio crop');
-assert(live145js.includes('&width=720&height=1280&quality=1&framerate=30') && !live145js.includes('&width=1280&height=720'), 'live147 pinned portrait bounds all shapes');
-assert(stageFix.includes('__sahatiLive147') && stageFix.includes('live147-pin-source'), 'live147 marker');
-assert(!live145js.includes('tall130 ? 70') && !live145js.includes('square140 ? 64'), 'live146 no shrunk element');
-console.log('live147 assertions ok');
+assert(live145js.includes('dims132') && !live145js.includes('&quality='), 'live148 8am no quality');
+assert(live145js.includes('&width=540&height=1080&aspectratio=0.5625') && !live145js.includes('&quality='), 'live148 pinned portrait bounds all shapes');
+assert(stageFix.includes('__sahatiLive148') && stageFix.includes('live148-8am-camera'), 'live148 marker');
+assert(live145js.includes('square140 ? 64') && live145js.includes('tall130 ? 100'), 'live148 8am element sizes');
+console.log('live148 assertions ok');
