@@ -31,6 +31,13 @@
   var pushName = '';
   var pushStreamId = '';
   var pushQueued = false;  var hostingOpen = true;  var layoutBtn = null;  var gridEl = null;  var photoEl = null;  var layoutListening = false; var stageEl = null;
+  /* live124: تحت البث نظيف — عودة للمعاينة + عدد + شات + إعجاب فقط.
+     الشات/الإعجاب/الحضور عبر عقدة messages في Firebase (القابلة للكتابة
+     كالدعوات)، فتصل المضيف والضيف والمشاهد معاً. */
+  var FB124 = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/messages';
+  var countEl = null, likeBtn124 = null, likeCount124 = 0, likeSeen124 = {};
+  var chatSeen124 = {}, hereMap124 = {}, session124 = 's' + Math.random().toString(36).slice(2, 10);
+  var fbEs124 = null, heartbeat124 = null, appliedShape124 = '', previewEl124 = null, channelStart124 = 0;
 
   function myName() {
     try { return localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || ''; }
@@ -79,9 +86,12 @@
     '2': [[0, 0, 50, 100], [50, 0, 50, 100]],
     '3': [[0, 0, 50, 100], [50, 0, 50, 50], [50, 50, 50, 50]],
     '4': [[0, 0, 50, 50], [50, 0, 50, 50], [0, 50, 50, 50], [50, 50, 50, 50]],
-    '10': [[0, 0, 50, 25], [50, 0, 50, 25],
-           [0, 25, 25, 37.5], [25, 25, 25, 37.5], [50, 25, 25, 37.5], [75, 25, 25, 37.5],
-           [0, 62.5, 25, 37.5], [25, 62.5, 25, 37.5], [50, 62.5, 25, 37.5], [75, 62.5, 25, 37.5]]
+    /* live124 تصحيح محمد: المضيف والضيف العلوي ثلاثة أرباع الشاشة
+       مناصفة (نصف العرض × ثلاثة أرباع الارتفاع)، والثمانية الباقون
+       تحت في ربع الارتفاع (ربع العرض × ثُمن الارتفاع لكلٍّ). */
+    '10': [[0, 0, 50, 75], [50, 0, 50, 75],
+           [0, 75, 25, 12.5], [25, 75, 25, 12.5], [50, 75, 25, 12.5], [75, 75, 25, 12.5],
+           [0, 87.5, 25, 12.5], [25, 87.5, 25, 12.5], [50, 87.5, 25, 12.5], [75, 87.5, 25, 12.5]]
   };
   var MAX_HOSTING123 = 10;
   window.__sahatiMaxHosting = MAX_HOSTING123;
@@ -172,7 +182,9 @@
     var viewList = [HOST_STREAM].concat(knownGuests.filter(function (g) {
       return g && g !== HOST_STREAM && g !== pushStreamId;
     }));
-    if (!videoOff()) src += '&view=' + viewList.join(',');
+    if (!videoOff() && role !== 'viewer') src += '&view=' + viewList.join(',');
+    /* live124: المشاهد يرى كل الناشرين على المسرح كما هم، بلا قائمة عرض
+       تحجب الضيف عنه؛ المشاركة على المسرح للمعتمدين وحدهم. */
     if (role === 'guest' && pushStreamId) src += '&exclude=' + pushStreamId + '&excludeaudio=' + pushStreamId + (videoOff() ? ',' + HOST_STREAM : '');
     if (role === 'host') src += '&excludeaudio=' + HOST_STREAM + (videoOff() && stageGuests.length ? ',' + stageGuests.join(',') : '');
     return src;
@@ -207,7 +219,7 @@
     sceneFrame = frame('live-scene-frame', sceneSrc(), 'مسرح البث',
       'position:absolute;inset:0;width:100%;height:100%;display:block;border:0;overflow:hidden;background:transparent;z-index:2');
     if(videoOff()){sceneFrame.style.opacity='0';sceneFrame.style.pointerEvents='none';}stage.appendChild(sceneFrame);
-    box.appendChild(stage); if (role === 'guest') { box.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#000;color:#fff;overflow-y:auto;padding:10px;box-sizing:border-box;margin:0'; } listenLayout(); applyLayout();
+    box.appendChild(stage); if (role === 'guest' || role === 'viewer') { box.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#000;color:#fff;overflow-y:auto;padding:10px;box-sizing:border-box;margin:0'; } listenLayout(); applyLayout();
     return stage;
   }
 
@@ -233,66 +245,285 @@
   }
   function requestGuestList() { post(directorFrame, { getGuestList: true }); }
 
-  function addControls(box) {
+  /* live124: ما تحت المسرح — لا أيقونات، لا شريط كاميرا، لا قائمة/صفحتي.
+     فقط: عودة للمعاينة، عدد الحاضرين، الشات، كتابة مداخلة، إعجاب.
+     الإعدادات (ميكروفون/كاميرا/دعوة/إنهاء/تغيير الشكل) في صفحة المعاينة. */
+  function fbPut124(key, obj) {
+    try {
+      return fetch(FB124 + '/' + encodeURIComponent(key) + '.json', {
+        method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(obj)
+      }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  }
+  function myChatName124() {
+    return myName() || (role === 'host' ? HOST : (role === 'viewer' ? 'مشاهد' : 'ضيف'));
+  }
+  function updateCount124() {
+    if (!countEl) return;
+    var now = Date.now(), stage = 0, viewers = 0;
+    Object.keys(hereMap124).forEach(function (k) {
+      var h = hereMap124[k];
+      if (!h || now - h.ts > 20000) { delete hereMap124[k]; return; }
+      if (h.role === 'viewer') viewers++; else stage++;
+    });
+    if (!stage && role) stage = 1;
+    countEl.textContent = 'على المسرح: ' + stage + ' • المشاهدون: ' + viewers;
+    countEl.dataset.stage = String(stage);
+    countEl.dataset.viewers = String(viewers);
+  }
+  function handleFbMsg124(m) {
+    if (!m || !m.t) return;
+    if (m.t === 'livechat' && m.id && !chatSeen124[m.id]) {
+      chatSeen124[m.id] = 1;
+      addChat(m.from || 'مشاهد', m.text || '', m.ts || Date.now());
+    } else if (m.t === 'livelike' && m.id && !likeSeen124[m.id]) {
+      likeSeen124[m.id] = 1;
+      likeCount124++;
+      if (likeBtn124) likeBtn124.textContent = '❤️ إعجاب (' + likeCount124 + ')';
+      addChat(m.from || 'مشاهد', '❤️ أعجب بالبث', m.ts || Date.now(), true);
+    } else if (m.t === 'liveshape' && role && role !== 'host' && m.shape &&
+        (m.ts || 0) >= channelStart124 - 5000 && String(m.shape) !== appliedShape124) {
+      applyShapeLive124(String(m.shape));
+    } else if (m.t === 'livehere' && m.session) {
+      hereMap124[m.session] = { role: m.role || 'viewer', ts: m.ts || Date.now() };
+      updateCount124();
+    }
+  }
+  function startChatChannel124() {
+    stopChatChannel124();
+    channelStart124 = Date.now();
+    var beat = function () {
+      var m = { t: 'livehere', id: 'livehere-' + session124, session: session124,
+        role: role || 'viewer', from: myChatName124(), ts: Date.now() };
+      hereMap124[session124] = { role: m.role, ts: m.ts };
+      updateCount124();
+      fbPut124(m.id, m);
+    };
+    beat();
+    heartbeat124 = setInterval(function () {
+      beat(); updateCount124();
+      /* احتياط إن انقطع البث الحي للأحداث: جلب آخر دقيقتين، والتكرار ممنوع بالمعرّف */
+      try {
+        fetch(FB124 + '.json?orderBy=%22ts%22&startAt=' + (Date.now() - 120000))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data) return;
+            Object.keys(data).sort(function (a, b) { return (data[a].ts || 0) - (data[b].ts || 0); })
+              .forEach(function (k) { handleFbMsg124(data[k]); });
+          }).catch(function () {});
+      } catch (e) {}
+    }, 5000);
+    try {
+      fetch(FB124 + '.json?orderBy=%22ts%22&startAt=' + (Date.now() - 600000))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data) return;
+          Object.keys(data).sort(function (a, b) { return (data[a].ts || 0) - (data[b].ts || 0); })
+            .forEach(function (k) { handleFbMsg124(data[k]); });
+        }).catch(function () {});
+    } catch (e) {}
+    try {
+      fbEs124 = new EventSource(FB124 + '.json');
+      var onEv = function (e) {
+        try {
+          var d = JSON.parse(e.data);
+          if (!d || !d.data) return;
+          if (d.path && d.path !== '/') handleFbMsg124(d.data);
+          else Object.keys(d.data).forEach(function (k) { handleFbMsg124(d.data[k]); });
+        } catch (err) {}
+      };
+      fbEs124.addEventListener('put', onEv);
+      fbEs124.addEventListener('patch', onEv);
+    } catch (e) {}
+  }
+  function stopChatChannel124() {
+    if (heartbeat124) clearInterval(heartbeat124);
+    heartbeat124 = null;
+    if (fbEs124) { try { fbEs124.close(); } catch (e) {} fbEs124 = null; }
+  }
+  function applyShapeLive124(sh) {
+    document.body.dataset.liveShape = sh;
+    try { localStorage.setItem('liveChosenShape', sh); } catch (e) {}
+    appliedShape124 = sh;
+    if (role === 'host') {
+      fbPut124('liveshape-' + session124 + '-' + Date.now().toString(36),
+        { t: 'liveshape', id: 'liveshape-' + session124 + '-' + Date.now().toString(36),
+          shape: sh, mode: liveMode, from: myChatName124(), ts: Date.now() });
+    }
+    if (sceneFrame) sceneFrame.src = sceneSrc();
+    window.dispatchEvent(new Event('resize'));
+  }
+  function closePreview124() {
+    if (previewEl124) { previewEl124.remove(); previewEl124 = null; }
+  }
+  /* العودة للمعاينة أثناء البث: طبقة فوق الصفحة، إطارات البث لا تُنقل
+     ولا تُعاد تحميلها فتستمر الصورة والصوت؛ تغيير الشكل يعيد تحميل
+     المشهد وحده بالهندسة الجديدة، والشات يبقى كما هو. */
+  function openPreview124() {
+    closePreview124();
+    var ov = document.createElement('div');
+    ov.id = 'live-preview124';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:10002;background:#06281c;color:#fff;overflow-y:auto;padding:18px 14px 28px;box-sizing:border-box;text-align:center';
+    var h = document.createElement('h2');
+    h.textContent = videoOff() ? 'إعدادات البث الصوتي' : 'المعاينة واختيار الشكل';
+    h.style.cssText = 'color:#e8c766;margin:.2rem 0 .4rem;font-size:1.5rem';
+    ov.appendChild(h);
+    var note = document.createElement('p');
+    note.id = 'live-preview124-note';
+    note.textContent = videoOff() ? 'البث الصوتي مستمر: عشرة أعضاء في دوائر متساوية، ولا وضع معاينة له.' : 'البث مستمر صورة وصوت. غيّر الشكل أو ادعُ ضيفاً ثم ارجع إلى البث.';
+    note.style.cssText = 'margin:.2rem 0 1rem;line-height:1.8';
+    ov.appendChild(note);
+    var shapes = videoOff() ? [] : ['1', '2', '3', '4', '10']; /* الصوتي حالة واحدة: لا اختيار شكل ولا معاينة */
+    var labels = { '1': 'واحد', '2': 'اثنان', '3': 'ثلاثة', '4': 'أربعة', '10': 'عشرة',
+      'solo': 'دائرة واحدة', 'duo': 'عشر دوائر', '9': 'تسع دوائر', '16': 'ست عشرة دائرة' };
+    if (videoOff()) { labels['2'] = 'دائرتان'; labels['4'] = 'أربع دوائر'; }
     var row = document.createElement('div');
-    row.id = 'live-controls';var toolStyle=document.createElement('style');toolStyle.textContent='#live-controls>button{flex:1 1 0!important;min-width:0!important;padding:.35rem .1rem!important;font-size:1.35rem!important;color:#fff!important;overflow:hidden!important;white-space:nowrap!important;min-height:40px!important;background:#117a43!important;border:1px solid rgba(212,175,55,.85)!important;border-radius:10px!important}#live-controls>button::first-letter{font-size:1.35rem}';document.head.appendChild(toolStyle);var toolBar=document.createElement('button');toolBar.type='button';toolBar.textContent='🎛️ الأدوات ▾';toolBar.style.cssText='width:100%;height:30px;margin:.35rem 0 0;background:#0b6b3a;color:#fff;border:2px solid #d4af37;border-radius:10px;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;text-align:start;padding:0 .7rem;box-sizing:border-box';toolBar.onclick=function(){var open=row.style.display!=='none';row.style.display=open?'none':'flex';toolBar.textContent=open?'🎛️ الأدوات ▾':'🎛️ الأدوات ▴';};box.appendChild(toolBar);setTimeout(function(){toolBar.style.display='none';row.style.display='flex';var toolLabel=document.createElement('div');toolLabel.style.cssText='height:26px;text-align:center;color:#fff;font-weight:800;font-size:1rem;line-height:26px';row.after(toolLabel);row.querySelectorAll('button').forEach(function(b){b.addEventListener('pointerdown',function(){toolLabel.textContent=b.textContent.replace(/^[^\u0600-\u06FF]+/,'').trim();});b.addEventListener('pointerup',function(){setTimeout(function(){toolLabel.textContent='';},700);});b.addEventListener('pointerleave',function(){toolLabel.textContent='';});});},0); row.style.cssText = 'display:flex;flex-wrap:nowrap;background:#0b6b3a;border:2px solid #d4af37;border-radius:14px;padding:.35rem;gap:.3rem;align-items:center;justify-content:center;gap:.4rem;margin:.55rem auto;max-width:480px;padding:0 .4rem';
+    row.id = 'live-preview124-shapes';
+    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:.6rem auto 1.1rem;max-width:520px';
+    shapes.forEach(function (sh) {
+      var b = btn(labels[sh] || sh, document.body.dataset.liveShape === sh ? '#c9a227' : '#0b6e4f', function () {
+        applyShapeLive124(sh);
+        row.querySelectorAll('button').forEach(function (x) {
+          x.style.background = x.dataset.shape124 === sh ? '#c9a227' : '#0b6e4f';
+          x.setAttribute('aria-pressed', x.dataset.shape124 === sh ? 'true' : 'false');
+        });
+      });
+      b.dataset.shape124 = sh;
+      b.setAttribute('aria-pressed', document.body.dataset.liveShape === sh ? 'true' : 'false');
+      b.style.minWidth = '5.2rem';
+      row.appendChild(b);
+    });
+    ov.appendChild(row);
+    var tools = document.createElement('div');
+    tools.id = 'live-preview124-tools';
+    tools.style.cssText = 'display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;max-width:520px;margin:0 auto';
     if (role !== 'viewer') {
-      layoutBtn = btn(hostingOpen ? '⛶ كبر الصورة' : '👥 افتح الاستضافة', '#7c2d12', function () { setHostingOpen(!hostingOpen, true); });       layoutBtn.id = 'live-layout-btn'; layoutBtn.title = 'فتح الاستضافة بتسع مربعات أو تكبير الصورة إلى المسرح الكامل';       if (role === 'host') row.appendChild(layoutBtn);       micBtn = btn('🎙️ الميكروفون', '#0b6e4f', toggleMic); micBtn.title = 'كتم الميكروفون أو تشغيله';
-      row.appendChild(micBtn); {
-      frontCamBtn = btn('📷 أمامية', '#0b6e4f', function () { setFacingMode('user'); });
-      frontCamBtn.id = 'live-front-camera-btn'; frontCamBtn.disabled = false; frontCamBtn.title = 'الكاميرا الأمامية'; frontCamBtn.setAttribute('aria-label', 'الكاميرا الأمامية');
-      row.appendChild(frontCamBtn);
-      backCamBtn = btn('📷 خلفية', '#2f5d50', function () { setFacingMode('environment'); });
-      backCamBtn.id = 'live-back-camera-btn'; backCamBtn.disabled = false; backCamBtn.title = 'الكاميرا الخلفية'; backCamBtn.setAttribute('aria-label', 'الكاميرا الخلفية');
-      row.appendChild(backCamBtn);
-      updateFacingButtons();
+      micBtn = btn(micOn ? '🎙️ الميكروفون' : '🔇 صامت', micOn ? '#0b6e4f' : '#b00020', toggleMic);
+      micBtn.id = 'live-mic-btn124';
+      tools.appendChild(micBtn);
+      if (!videoOff()) {
+        frontCamBtn = btn('📷 أمامية', '#0b6e4f', function () { setFacingMode('user'); });
+        frontCamBtn.id = 'live-front-camera-btn';
+        backCamBtn = btn('📷 خلفية', '#2f5d50', function () { setFacingMode('environment'); });
+        backCamBtn.id = 'live-back-camera-btn';
+        tools.appendChild(frontCamBtn);
+        tools.appendChild(backCamBtn);
+        updateFacingButtons();
+      }
+      var inviteBtn = btn('📩 دعوة عضو', '#b45309', function () {
+        if (window.liveInvite && window.liveInvite.openPanel) window.liveInvite.openPanel();
+      });
+      inviteBtn.id = 'live-invite-btn124';
+      tools.appendChild(inviteBtn);
     }
-    }
-    if (false) row.appendChild(btn('🎛️ تفعيل الضيوف', '#7c2d12', function () { if (!directorFrame) return; var open = directorFrame.style.width !== '2px'; directorFrame.style.cssText = open ? 'position:absolute;width:2px;height:2px;opacity:.01;border:0;pointer-events:none' : 'position:relative;width:100%;height:100%;opacity:1;border:0;background:#111'; })); row.appendChild(btn('⏹️ إنهاء', '#b00020', endLive));
-    box.appendChild(row);(function(){var lab=document.createElement('div');lab.style.cssText='height:26px;text-align:center;color:#fff;font-weight:700;font-size:15px;line-height:26px';row.after(lab);function strip(){row.querySelectorAll('button').forEach(function(b){var t=b.textContent||'';var m=t.match(/^([^\u0600-\u06FF]+)\s*([\u0600-\u06FF].*)$/);if(m){b.dataset.label=m[2].trim();b.textContent=m[1].trim();}});}strip();setInterval(strip,600);row.addEventListener('pointerdown',function(e){var b=e.target.closest('button');if(b&&b.dataset.label)lab.textContent=b.dataset.label;});row.addEventListener('pointerup',function(){setTimeout(function(){lab.textContent='';},700);});row.addEventListener('pointerleave',function(){lab.textContent='';});})();
+    var endBtn = btn(role === 'viewer' ? '⏹️ مغادرة المشاهدة' : '⏹️ إنهاء البث', '#b00020', function () {
+      closePreview124();
+      endLive();
+    });
+    endBtn.id = 'live-end-btn124';
+    tools.appendChild(endBtn);
+    ov.appendChild(tools);
+    var back = btn('الرجوع إلى البث', '#14532d', closePreview124);
+    back.id = 'live-preview124-back';
+    back.style.cssText += ';display:block;width:min(100%,520px);margin:1.2rem auto 0;padding:.9rem;font-size:1.15rem;border:2px solid #c9a227';
+    ov.appendChild(back);
+    document.body.appendChild(ov);
+    previewEl124 = ov;
+  }
+  function addControls(box) {
+    var under = document.createElement('div');
+    under.id = 'live-under124';
+    under.style.cssText = 'max-width:560px;margin:.45rem auto 0;box-sizing:border-box';
+    var topRow = document.createElement('div');
+    topRow.style.cssText = 'display:flex;align-items:center;gap:.5rem;justify-content:space-between;margin:.2rem 0 .45rem';
+    var backBtn = btn(videoOff() ? 'الإعدادات' : 'العودة للمعاينة', '#14532d', openPreview124);
+    backBtn.id = 'live-back-preview-btn';
+    backBtn.style.border = '2px solid #c9a227';
+    topRow.appendChild(backBtn);
+    countEl = document.createElement('span');
+    countEl.id = 'live-count124';
+    countEl.style.cssText = 'color:#fff;font-weight:800;font-size:.92rem;background:rgba(6,40,24,.9);border:1px solid rgba(212,175,55,.7);border-radius:999px;padding:.35rem .8rem;white-space:nowrap';
+    countEl.textContent = 'على المسرح: 1 • المشاهدون: 0';
+    topRow.appendChild(countEl);
+    under.appendChild(topRow);
 
     if (role === 'host') {
       guestsEl = document.createElement('template');
       guestsEl.id = 'live-guests';
-      box.appendChild(guestsEl);
+      under.appendChild(guestsEl);
     }
 
     chatLogEl = document.createElement('div');
     chatLogEl.id = 'live-chat-log';
-    chatLogEl.style.cssText = 'height:150px;overflow:auto;text-align:start;margin:.4rem 0;background:rgba(6,40,24,.9);border:1px solid rgba(212,175,55,.7);border-radius:14px;padding:.5rem;color:#fff;box-sizing:border-box';
-    box.appendChild(chatLogEl);
+    chatLogEl.setAttribute('aria-label', 'شات البث');
+    chatLogEl.style.cssText = 'height:150px;overflow:auto;text-align:start;background:rgba(6,40,28,.92);border:1px solid #d4af37;border-radius:14px;padding:.55rem .7rem;color:#fff;box-sizing:border-box';
+    under.appendChild(chatLogEl);
 
     var chatRow = document.createElement('div');
-    chatRow.style.cssText = 'display:flex;gap:.4rem';
+    chatRow.style.cssText = 'display:flex;gap:.4rem;margin-top:.45rem';
     var input = document.createElement('input');
     input.id = 'live-chat-input';
-    input.placeholder = 'اكتب سؤالك أو مداخلتك…';
-    input.style.cssText = 'flex:1;padding:.6rem;border-radius:999px;border:1px solid #ccc;font:inherit';
+    input.placeholder = 'اكتب مداخلتك…';
+    input.setAttribute('aria-label', 'اكتب مداخلتك');
+    input.style.cssText = 'flex:1;min-width:0;padding:.6rem .8rem;border-radius:999px;border:1px solid #d4af37;font:inherit;background:#fff;color:#123';
     var sendBtn = btn('إرسال', '#0b6e4f', function () {
       var text = input.value.trim();
       if (!text) return;
       input.value = '';
-      [directorFrame, pushFrame, sceneFrame].forEach(function (f) { if (f) post(f, { sendChat: text }); });
-      addChat(myName() || (role === 'host' ? HOST : 'أنا'), text);
+      var m = { t: 'livechat', id: 'livechat-' + session124 + '-' + Date.now().toString(36) +
+        Math.random().toString(36).slice(2, 6), from: myChatName124(), text: text.slice(0, 500), ts: Date.now() };
+      chatSeen124[m.id] = 1;
+      addChat(m.from, m.text, m.ts);
+      fbPut124(m.id, m);
     });
+    sendBtn.id = 'live-chat-send';
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') sendBtn.click();
     });
+    likeBtn124 = btn('❤️ إعجاب (0)', '#7c2d12', function () {
+      var m = { t: 'livelike', id: 'livelike-' + session124 + '-' + Date.now().toString(36) +
+        Math.random().toString(36).slice(2, 6), from: myChatName124(), ts: Date.now() };
+      handleFbMsg124(m);
+      fbPut124(m.id, m);
+    });
+    likeBtn124.id = 'live-like-btn';
     chatRow.appendChild(input);
     chatRow.appendChild(sendBtn);
-    box.appendChild(chatRow);
+    chatRow.appendChild(likeBtn124);
+    under.appendChild(chatRow);
+    /* حاوية مخفية تستقبل حقن طبقة الدعوات القديمة فلا تتكاثر أزرارها
+       ولا يظهر منها شيء تحت البث. */
+    var sink124 = document.createElement('div');
+    sink124.id = 'live-controls';
+    sink124.setAttribute('aria-hidden', 'true');
+    sink124.style.cssText = 'display:none!important';
+    under.appendChild(sink124);
+    box.appendChild(under);
+    appliedShape124 = document.body.dataset.liveShape || '4';
+    startChatChannel124();
   }
 
-  function addChat(name, text) {
+  function addChat(name, text, ts, isLike) {
     if (!chatLogEl || !text) return;
     var line = document.createElement('p');
-    line.style.cssText = 'margin:.2rem 0';
+    line.className = isLike ? 'live-chat-like' : 'live-chat-line';
+    line.dataset.ts = String(ts || Date.now());
+    line.style.cssText = 'margin:.25rem 0;line-height:1.55' + (isLike ? ';color:#fda4af;font-weight:800' : '');
     var who = document.createElement('b');
-    who.textContent = (name || 'ضيف') + ': ';
+    who.textContent = (name || 'مشاهد') + ': ';
+    who.style.color = '#e8c766';
     line.appendChild(who);
     line.appendChild(document.createTextNode(String(text)));
-    chatLogEl.appendChild(line);
-    chatLogEl.style.cssText = 'position:relative;height:150px;background:rgba(6,40,24,.9);border:1px solid rgba(212,175,55,.7);border-radius:14px;padding:.5rem;overflow:auto;background:rgba(6,40,28,.88);color:#fff;border:1px solid #d4af37;border-radius:12px;padding:.5rem .7rem;z-index:10001;display:block'; chatLogEl.scrollTop = chatLogEl.scrollHeight;
+    var inserted = false;
+    for (var i = 0; i < chatLogEl.children.length; i++) {
+      if (+chatLogEl.children[i].dataset.ts > +line.dataset.ts) {
+        chatLogEl.insertBefore(line, chatLogEl.children[i]);
+        inserted = true;
+        break;
+      }
+    }
+    if (!inserted) chatLogEl.appendChild(line);
+    chatLogEl.scrollTop = chatLogEl.scrollHeight;
   }
 
   function updateFacingButtons() {
@@ -336,7 +567,7 @@
   function admitGuest(slot) {
     /* live123: عشرة أشخاص مع المضيف هو الحد الأقصى للاستضافة المرئية؛
        الحادي عشر لا يُقبل على المسرح ويظهر سبب واضح بدل كسر التقسيم. */
-    if (!videoOff() && !admitted[slot] &&
+    if (!admitted[slot] &&
         Object.keys(admitted).filter(function (k) { return admitted[k]; }).length >= MAX_HOSTING123) {
       window.__sahatiHostingCapBlocked = 'اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى'; document.body.dataset.hostingCapBlocked = window.__sahatiHostingCapBlocked;
       setStatus(window.__sahatiHostingCapBlocked);
@@ -402,7 +633,7 @@
 
   function startLive(nextRole, mode, admittedGuest) {
     if (mode) setLiveMode(mode);
-    if (role === nextRole && sceneFrame && document.body.contains(sceneFrame)) { var openBox = document.getElementById('live-room'); if (openBox) { if (nextRole === 'guest') openBox.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#000;color:#fff;overflow-y:auto;padding:10px;box-sizing:border-box;margin:0'; openBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+    if (role === nextRole && sceneFrame && document.body.contains(sceneFrame)) { var openBox = document.getElementById('live-room'); if (openBox) { if (nextRole === 'guest' || nextRole === 'viewer') openBox.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#000;color:#fff;overflow-y:auto;padding:10px;box-sizing:border-box;margin:0'; openBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     endLive(true);
     role = nextRole || 'viewer';    if (role === 'host') setHostingOpen(false, true);
     micOn = true;
@@ -427,7 +658,25 @@
       [4000].forEach(function (ms) { setTimeout(function () { if (role === 'guest' && sceneFrame && document.body.contains(sceneFrame)){} }, ms); }); setStatus(admittedGuest ? 'قبلت الدعوة؛ أنت الآن على المسرح مع المضيف.' : 'أنت في قائمة الانتظار؛ سيقبلك المضيف على المسرح. ستظهر صورتك على المسرح عند قبولك.');
     } else {
       setStatus('أنت تشاهد المسرح.');
+      if (videoOff()) {
+        /* مشاهد الصوتي يسمع المضيف من إطار استماع مخفي، والدوائر أمامه. */
+        var listen = frame('live-listen-frame', VDO + '?view=' + HOST_STREAM + '&room=' + ROOM +
+          '&password=' + PASS + '&audioonly&novideo&autoplay&playsinline&cleanoutput&nocontrols&hideheader&hidemenu&mutespeaker=0&volume=100',
+          'الاستماع إلى البث', 'position:absolute;width:1px;height:1px;opacity:0;border:0;pointer-events:none');
+        stage.appendChild(listen);
+      }
     }
+    /* مزامنة شكل المضيف عند الضيف/المشاهد: إن غيّر المضيف الشكل أثناء
+       البث (نبض الحضور يحدّث dataset) يُطبَّق هنا دون قطع البث. */
+    if (window.__live124ShapeTimer) clearInterval(window.__live124ShapeTimer);
+    window.__live124ShapeTimer = setInterval(function () {
+      if (!role || role === 'host') return;
+      var sh = document.body.dataset.liveShape || '';
+      if (sh && appliedShape124 && sh !== appliedShape124 &&
+          (SEATS123[sh] || ['solo', 'duo', '9', '16'].indexOf(sh) > -1)) {
+        applyShapeLive124(sh);
+      }
+    }, 1500);
     var sb=document.getElementById('live-start-btn'); if(sb)sb.style.display='none'; addControls(box);
     window.scrollTo(0,0);
   }
@@ -441,6 +690,10 @@
     });
     pushFrame = sceneFrame = directorFrame = null;
     statusEl = guestsEl = chatLogEl = micBtn = layoutBtn = gridEl = photoEl = null;
+    stopChatChannel124(); closePreview124();
+    if (window.__live124ShapeTimer) { clearInterval(window.__live124ShapeTimer); window.__live124ShapeTimer = null; }
+    try { fetch(FB124 + '/' + encodeURIComponent('livehere-' + session124) + '.json', { method: 'DELETE' }).catch(function () {}); } catch (e) {}
+    countEl = likeBtn124 = null; likeCount124 = 0; likeSeen124 = {}; chatSeen124 = {}; hereMap124 = {};
     admitted = {};
     guestMic = {};
     var wasRole = role; var sb2=document.getElementById('live-start-btn'); if(sb2)sb2.style.display=''; var endBox = document.getElementById('live-room'); if (endBox) endBox.removeAttribute('style');
@@ -453,7 +706,14 @@
 
   function setLiveMode(mode) {
     liveMode = mode === 'audio' ? 'audio' : 'visual';
+    /* قاعدة محمد 24 كانون الأول 03:59: البث الصوتي حالة واحدة فقط —
+       عشرة أعضاء بما فيهم صاحب البث في دوائر متساوية، ولا معاينة له.
+       الشكل الصوتي ثابت '10' دائماً بلا اختيار. */
+    if (liveMode === 'audio') {
+      try { document.body.dataset.liveShape = '10'; } catch (e) {}
+    }
     window.liveMode = liveMode;
+  window.openLivePreview124 = openPreview124;
     window.__liveMode = liveMode;
     try { document.body.dataset.liveMode = liveMode; } catch (e) {}
     var audio = liveMode === 'audio'; if(sceneFrame){sceneFrame.style.opacity=audio?'0':'1';sceneFrame.style.pointerEvents=audio?'none':'auto';} if(pushFrame&&pushStreamId){var __ps=pushSrc(pushName,pushStreamId,pushQueued);if(pushFrame.src!==__ps)pushFrame.src=__ps;}
@@ -485,6 +745,30 @@
       });
     });
     setLiveMode(window.__liveMode || window.liveMode || 'visual');
+    /* live124: دخول المشاهد ببساطة — زر مشاهدة واحد، بلا تسجيل ولا رابط.
+       المشاهد يشاهد/يسمع ويكتب مداخلات؛ المسرح للمعتمدين وحدهم. */
+    var panel124 = document.getElementById('live-panel');
+    if (panel124 && !document.getElementById('live-watch-btn')) {
+      var watchBtn = btn('👁 مشاهدة البث المباشر', '#14532d', function () {
+        startLive('viewer', window.__liveMode || window.liveMode || 'visual');
+      });
+      watchBtn.id = 'live-watch-btn';
+      watchBtn.style.cssText += ';display:block;width:min(100%,520px);margin:.7rem auto;padding:.85rem;font-size:1.1rem;border:2px solid #c9a227';
+      if (isHost) watchBtn.style.display = 'none';
+      panel124.appendChild(watchBtn);
+    }
+    /* كبسة واحدة على القائمة فوق أثناء البث ترجع للمعاينة دون الخروج منه. */
+    if (!window.__live124MenuBound) {
+      window.__live124MenuBound = true;
+      document.addEventListener('click', function (e) {
+        if (!role || !document.getElementById('live-stage')) return;
+        var mb = e.target && e.target.closest ?
+          e.target.closest('#sahati-menu-btn,#sahati-inline-menu>button') : null;
+        if (!mb) return;
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        openPreview124();
+      }, true);
+    }
   }
 
   window.startLive = startLive;
@@ -493,6 +777,7 @@
   window.liveAdmitGuest = admitGuest;
   window.liveToggleGuestMic = toggleGuestMic;
   window.liveMode = liveMode;
+  window.openLivePreview124 = openPreview124;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
   else setup();

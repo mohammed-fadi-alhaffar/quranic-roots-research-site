@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live123/.test(sahati) && /live-stage-fix\.js\?v=20261224live123/.test(sahati) && /live-invite\.js\?v=20261223live119/.test(sahati), 'cache version bumped (live123)');
+assert(/live\.js\?v=20261224live124/.test(sahati) && /live-stage-fix\.js\?v=20261224live124/.test(sahati) && /live-invite\.js\?v=20261224live124/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -42,14 +42,22 @@ assert(stageFix.includes("border-radius:50%") && stageFix.includes('audioOverlay
 console.log('live-stage ok');
 
 assert(stageFix.includes('__sahatiLive123') && stageFix.includes('LAYOUTS123'), 'live123 five visual layouts');
-assert(stageFix.includes("'10': [[0, 0, 50, 25], [50, 0, 50, 25]"), 'live123 ten: top quarter split in half');
-assert(stageFix.includes('[0, 62.5, 25, 37.5]'), 'live123 ten: eight below in remaining three quarters');
+assert(stageFix.includes("'10': [[0, 0, 50, 75], [50, 0, 50, 75]"), 'live124 ten corrected: top two three quarters split in half');
+assert(stageFix.includes('[0, 87.5, 25, 12.5]') && live.includes('[0, 75, 25, 12.5]'), 'live124 ten corrected: eight below in remaining quarter');
+assert(!stageFix.includes('[0, 25, 25, 37.5]') && !live.includes('[0, 25, 25, 37.5]'), 'live124 old inverted ten geometry gone');
 assert(stageFix.includes("'3': [[0, 0, 50, 100], [50, 0, 50, 50], [50, 50, 50, 50]]"), 'live123 three: host half, guests other half equally');
 assert(stageFix.includes("VISUAL_SHAPES123 = ['1', '2', '3', '4', '10']"), 'live123 visual picker five shapes only');
-assert(stageFix.includes("AUDIO_SHAPES121 = ['solo', '2', '4', 'duo', '9', '16']"), 'live123 audio picker unchanged');
+assert(live.includes("document.body.dataset.liveShape = '10'") && stageFix.includes('audio124'), 'live124 audio single state: ten equal circles, no preview');
 assert(!sahati.includes('data-shape="duo"') && !sahati.includes('data-shape="9"') && !sahati.includes('data-shape="16"'), 'live123 old visual shapes removed from picker');
 assert(sahati.includes('data-shape="1"') && sahati.includes('data-shape="3"') && sahati.includes('data-shape="10"'), 'live123 new visual shape buttons');
 assert(live.includes('SEATS123') && live.includes('sceneCss') && live.includes("slots=' + SEATS123[sh123].length"), 'live123 scene seats exact geometry');
 assert(live.includes('MAX_HOSTING123 = 10') && live.includes('__sahatiHostingCapBlocked'), 'live123 hosting cap ten with host');
 assert(stageFix.includes('MAX_HOSTING123 = 10') && stageFix.includes('hostingFull123'), 'live123 invite cap ten with host');
 assert(sahati.includes('الخروج من المعاينة') || stageFix.includes('الخروج من المعاينة'), 'live123 preview exit button');
+assert(stageFix.includes('__sahatiLive124') && live.includes('live-under124'), 'live124 marker');
+assert(live.includes('live-under124') && live.includes('live-back-preview-btn') && live.includes('live-count124'), 'live124 under stage: return + count only');
+assert(live.includes('live-chat-log') && live.includes('live-like-btn') && live.includes("'livechat'") && live.includes("'livelike'") && live.includes("'livehere'"), 'live124 chat/like/presence channel');
+assert(live.includes('live-preview124') && live.includes('الرجوع إلى البث') && live.includes('applyShapeLive124'), 'live124 return to preview without cutting broadcast');
+assert(live.includes('live-watch-btn') && live.includes("startLive('viewer'"), 'live124 viewer entry');
+assert(live.includes("sink124.id = 'live-controls'") && stageFix.includes('#live-controls{display:none!important}'), 'live124 icon sink hidden, no camera strip under stage');
+assert(!sahati.includes('⌄ قائمة صفحتي'), 'live124 preview has no bottom menu');
