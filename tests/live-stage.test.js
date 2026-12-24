@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live163/.test(sahati) && /live-stage-fix\.js\?v=20261224live163/.test(sahati) && /live-invite\.js\?v=20261224live163/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live164/.test(sahati) && /live-stage-fix\.js\?v=20261224live164/.test(sahati) && /live-invite\.js\?v=20261224live164/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -226,3 +226,8 @@ assert(stageFix.includes('live160-natural-source') && !stageFix.includes('aspect
 assert(live.includes('live161-canvas-crop')&&live.includes('captureStream(30)')&&live.includes('VDONinjaSDK'),'live161 canvas publish');
 assert(stageFix.includes('__sahatiLive162')&&stageFix.includes('live162-tall-natural'),'live162 preview tall natural');
 console.log('live162 assertions ok');
+
+assert(stageFix.includes('__sahatiLive164')&&stageFix.includes('live164-seat-order'),'live164 seat order marker');
+assert(live.includes('ownSeat164')&&live.includes('live164-seat-order'),'live164 own seat');
+assert(!live.includes("'guest-' + Math.random"),'live164 guest stream id without dash/underscore');
+console.log('live164 assertions ok');
