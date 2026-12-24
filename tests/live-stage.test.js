@@ -12,7 +12,7 @@ assert(live.includes('&push='), 'host/guest publish through a push frame');
 assert(live.includes('&webcam&autostart&autoplay&playsinline&hidehome&nomirror'), 'push opens webcam automatically (live122)');
 assert(live.includes("&push=' + streamId + '&view'"), 'live120 push is publish-only: no remote video stacked in own seat');
 assert(scene.includes('?scene=0&room='), 'stage is the director scene with explicit view order');
-assert(scene.includes('&structure') && scene.includes('&cover') && scene.includes('viewList') && scene.includes('exclude=') && !live.includes('&autoadd'), 'live123 scene structure without cover-zoom, viewList exclude, no autoadd');
+assert(scene.includes('&structure') && !scene.includes('&cover') && scene.includes('viewList') && scene.includes('exclude=') && !live.includes('&autoadd'), 'live123 scene structure without cover-zoom, viewList exclude, no autoadd');
 assert(scene.includes('viewList') && scene.includes('HOST_STREAM') && scene.includes('&mutespeaker') && scene.includes('&autoplay'), 'guest scene must show and hear the host without solo muting/hiding it'); assert(live.includes("var open = true"), 'guest/viewer stage must be full, never the 300% intro crop'); assert(!live.includes("&noaudio"), 'no frame may mute the host mic or guest scene audio'); assert(live.includes('&mutemic=0&mutespeaker='), 'push sends mic with speaker muted to avoid echo'); assert(live.includes('addPush(stage, name, streamId, !admittedGuest)'), 'accepted invited guest bypasses queue so host sees them'); assert(invite.includes("window.startLive('guest', msg.mode || 'visual', true)"), 'invite acceptance passes admitted flag');
 assert(director.includes('?director='), 'director frame manages the queue'); assert(director.includes('&codirector='), 'hidden director keeps control even if room was claimed earlier'); assert(!scene.includes('showall'), 'showall fills guest stage slots with data-only connections'); assert(!director.includes('&queue'), 'director without queue so activateQueuedGuest is simple activation'); assert(live.includes("if (queued) src += '&queue'"), 'guest push alone waits in queue'); assert(live.includes("{ function: 'activateQueuedGuest', target: slot }"), 'director activate message');
 assert(!director.includes('webcam'), 'director must not open a camera');
@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live157/.test(sahati) && /live-stage-fix\.js\?v=20261224live157/.test(sahati) && /live-invite\.js\?v=20261224live157/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live158/.test(sahati) && /live-stage-fix\.js\?v=20261224live158/.test(sahati) && /live-invite\.js\?v=20261224live158/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -92,8 +92,8 @@ assert(!live.includes('#live127-topbar{flex:none!important}'), 'live131 topbar n
 /* live132 زوم الوجه بعد الفتح: مصدر عمودي للمقعد الطويل، مربع للواحد/الأربعة */
 assert(live.includes('dims132') && live.includes('live156-fill-no-bars'), 'live156 natural wide');
 assert(live.includes('live151-no-double-zoom'), 'live151 natural camera');
-assert(/&width=1152&height=1440&aspectratio=0.8/.test(live), 'live157-natural-tv square seat 4:5 source');
-assert(live.includes('aspectratio=0.8'), 'live157 seat ratio');
+assert(/&width=1152&height=1440&aspectratio=0.8/.test(live), 'live158-natural-tv square seat 4:5 source');
+assert(live.includes('aspectratio=0.8'), 'live158 seat ratio');
 assert(stageFix.includes('__sahatiLive132'), 'live132 marker');
 
 /* live133: صف العودة للمعاينة والعدد يختفي في التكبير فقط */
@@ -187,11 +187,11 @@ assert(stageFix.includes('__sahatiLive146') && stageFix.includes('live146-fullfr
 assert(live145js.includes('dims132') && !live145js.includes('&quality='), 'live148 8am no quality');
 assert(!/&(?:quality|scale|degrade|digitalzoom|ptz)=/.test(live145js), 'live156-fill-no-bars links clean');
 assert(stageFix.includes('__sahatiLive151') && stageFix.includes('live151-no-double-zoom'), 'live151 marker');
-assert(live145js.includes('? 125 : 100') && live145js.includes("var fit130 = 'cover'"), 'live156-fill-no-bars element 100 contain');
+assert(!live145js.includes('? 125 : 100') && live145js.includes("var fit130 = 'cover'"), 'live158 element 100 cover single crop');
 assert(!live145js.includes('degrade=') && !live145js.includes('scale=') && live145js.includes('live151-no-double-zoom'), 'live151 no adaptation');
-assert(stageFix.includes('live157-no-zoom-ui') && !stageFix.includes('تثبيت الزوم'), 'live157 no zoom slider/pin');
+assert(stageFix.includes('live158-no-zoom-ui') && !stageFix.includes('تثبيت الزوم'), 'live158 no zoom slider/pin');
 assert(stageFix.includes('live151-zoom-shape') && stageFix.includes('live151-zoom-camera') && stageFix.includes('getUserMedia'), 'live151 preview shape right + live camera same measures');
-assert(live145js.includes('live157-natural-tv') && !live145js.includes('transform:scale'), 'live157 no transform zoom');
+assert(live145js.includes('live158-natural-tv') && !live145js.includes('transform:scale'), 'live158 no transform zoom');
 assert(stageFix.includes('__sahatiLive152') && stageFix.includes('live152-no-donate-overlay') && stageFix.includes('live152-zoom-visible'), 'live152 markers');
 const install152 = fs.readFileSync('public/install.js', 'utf8');
 assert(install152.includes('live152-no-donate-overlay') && /sahati|arena/.test(install152), 'live152 donate excluded sahati/arena');
@@ -202,11 +202,12 @@ assert(stageFix.includes('#live-preview #live-preview-grid,#live-preview #live-p
 assert(!stageFix.includes("setTimeout(function () { pin.textContent = 'تثبيت الزوم'; }, 1600)"), 'live153 pin no flicker revert');
 assert(stageFix.includes("document.getElementById('live-stage') && window.__live151ApplyZoom"), 'live153 pin no iframe reload in preview');
 assert(stageFix.includes('__sahatiLive156') && stageFix.includes('live156-fill-no-bars') && stageFix.includes('live156-no-extra-preview'), 'live156 markers');
-assert(!stageFix.includes("range.id = 'live151-zoom-range'"), 'live157 no zoom range');
-assert(live145js.includes('&width=1152&height=1440&aspectratio=0.8'), 'live157-natural-tv 4:5');
-console.log('live157 assertions ok');
-assert(!live145js.includes('transform:scale'), 'live157 no seat zoom');
+assert(!stageFix.includes("range.id = 'live151-zoom-range'"), 'live158 no zoom range');
+assert(live145js.includes('&width=1152&height=1440&aspectratio=0.8'), 'live158-natural-tv 4:5');
+assert(!live145js.includes('&cover&') && !live145js.includes('125%') && live145js.includes('live158-match-preview'), 'live158 single cover crop like preview');
+console.log('live158 assertions ok');
+assert(!live145js.includes('transform:scale'), 'live158 no seat zoom');
 console.log('live153 assertions ok');
 assert(stageFix.includes('live156-fill-no-bars') && stageFix.includes('object-fit:cover'), 'live156 preview natural wide');
 
-assert(stageFix.includes('__sahatiLive157') && stageFix.includes('live157-natural-tv') && stageFix.includes('live157-no-zoom-ui'), 'live157 markers');
+assert(stageFix.includes('__sahatiLive158') && stageFix.includes('live158-natural-tv') && stageFix.includes('live158-no-zoom-ui'), 'live158 markers');

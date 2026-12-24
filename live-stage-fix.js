@@ -475,7 +475,7 @@
     panel.innerHTML = '';
     ids.forEach(function (id) {
       var label = /^guest_/.test(id) ? 'ضيف' : ((window.liveInvite && window.liveInvite.labelFor) ? window.liveInvite.labelFor(id) : id);
-      /* live157-natural-tv: لا شريط زوم ولا أزرار زوم نهائياً */
+      /* live158-natural-tv: لا شريط زوم ولا أزرار زوم نهائياً */
     });
   }
   function setCss(el, css) { if (el.dataset.fixCss !== css) { el.dataset.fixCss = css; el.style.cssText = css; } }
@@ -1629,7 +1629,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     '10': [[0,0,50,75],[50,0,50,75],[0,75,25,12.5],[25,75,25,12.5],[50,75,25,12.5],[75,75,25,12.5],[0,87.5,25,12.5],[25,87.5,25,12.5],[50,87.5,25,12.5],[75,87.5,25,12.5]]
   };
   function myId151() { try { return localStorage.getItem('sahatiMemberId') || ''; } catch (e) { return ''; } }
-  function pinned151() { try { localStorage.removeItem('live151Zoom'); } catch (e) {} return 1; } /* live157-natural-tv */
+  function pinned151() { try { localStorage.removeItem('live151Zoom'); } catch (e) {} return 1; } /* live158-natural-tv */
   window.__live151ZoomById = window.__live151ZoomById || {};
   if (myId151()) window.__live151ZoomById[myId151()] = pinned151();
   function sendZoom151(v) {
@@ -1677,15 +1677,15 @@ try{window.__sahatiLive148=true;}catch(e){}
     var vid = document.createElement('video');
     vid.id = 'live151-zoom-video';
     vid.autoplay = true; vid.muted = true; vid.playsInline = true;
-    vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000'; /* live157-natural-tv: معاينة كالبث تماماً، cover بلا تحويل */
+    vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000'; /* live158-natural-tv: معاينة كالبث تماماً، cover بلا تحويل */
     camBox.appendChild(vid);
     screens.appendChild(shapeBox); /* أقصى اليمين */
     screens.appendChild(camBox);   /* قدامها بنفس المقاييس */
     panel.appendChild(screens);
-    /* live157-natural-tv: لا شريط زوم ولا أزرار زوم نهائياً */
+    /* live158-natural-tv: لا شريط زوم ولا أزرار زوم نهائياً */
     if (host.id==='live-preview') host.insertBefore(panel, host.firstChild); else host.appendChild(panel); /* live152-zoom-visible */
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1152 }, height: { ideal: 1440 }, aspectRatio: { ideal: 0.8 } }, audio: false }) /* live157-natural-tv: معاينة 4:5 كدفع المقعد المربع فتطابق البث */
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1152 }, height: { ideal: 1440 }, aspectRatio: { ideal: 0.8 } }, audio: false }) /* live158-natural-tv: معاينة 4:5 كدفع المقعد المربع فتطابق البث */
         .then(function (stream) {
           vid.srcObject = stream;
           var stop151 = setInterval(function () {
@@ -1703,7 +1703,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     else buildPanel151(document.getElementById('live-preview124-tools'));
   }
   window.__live151EnsureZoom = ensureZoom151;
-  function poll151() { ensureZoom151(); } /* live157-natural-tv: لا رسائل زوم */
+  function poll151() { ensureZoom151(); } /* live158-natural-tv: لا رسائل زوم */
   setInterval(poll151, 1500);
   poll151();
 })();
@@ -1734,8 +1734,8 @@ function clean154(){document.querySelectorAll('#live-preview-grid,#live-preview-
 clean154();setInterval(clean154,500);})();
 
 
-/* live156-fill-no-bars live157-natural-tv live157-no-zoom-ui live157-no-extra-preview __sahatiLive157 */
-(function(){'use strict';if(window.__sahatiLive157Css)return;window.__sahatiLive157Css=true;window.__sahatiLive157=true;
+/* live156-fill-no-bars live158-natural-tv live158-match-preview live158-no-zoom-ui live158-no-extra-preview __sahatiLive158 */
+(function(){'use strict';if(window.__sahatiLive158Css)return;window.__sahatiLive158Css=true;window.__sahatiLive158=true;
 try{localStorage.removeItem('live151Zoom');}catch(e){}
 function clean157(){document.querySelectorAll('#live-preview-grid,#live-preview-chat,#live151-zoom-range,#live151-zoom-pin,#live151-zoom-reset,#live151-zoom-value').forEach(function(e){e.remove();});}
 clean157();setInterval(clean157,500);})();
