@@ -9,7 +9,7 @@ const scene = live.slice(live.indexOf('function sceneSrc'), live.indexOf('functi
 assert(!fs.existsSync('public/live-fix.js'), 'live-fix hacks file must be gone');
 assert(!sahati.includes('live-fix'), 'page must not load live-fix hacks');
 assert(live.includes('&push='), 'host/guest publish through a push frame');
-assert(live.includes('&webcam&autostart&autoplay&playsinline&hidehome&nomirror'), 'push opens webcam automatically (live121)');
+assert(live.includes('&webcam&autostart&autoplay&playsinline&hidehome&nomirror'), 'push opens webcam automatically (live122)');
 assert(live.includes("&push=' + streamId + '&view'"), 'live120 push is publish-only: no remote video stacked in own seat');
 assert(scene.includes('?scene=0&room='), 'stage is the director scene with explicit view order');
 assert(scene.includes('structure&square') && !scene.includes('&cover') && scene.includes('viewList') && scene.includes('exclude=') && !live.includes('&autoadd'), 'live120 scene structure square without cover-zoom, viewList exclude, no autoadd');
@@ -28,15 +28,15 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live121/.test(sahati) && /live-invite\.js\?v=20261223live119/.test(sahati), 'cache version bumped (live121)');
+assert(/live\.js\?v=20261224live122/.test(sahati) && /live-invite\.js\?v=20261223live119/.test(sahati), 'cache version bumped (live122)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
 assert(sahati.includes('#live-stage:fullscreen{width:min(100vw,100dvh)!important;height:min(100vw,100dvh)!important}'), 'enlarged stage square');
 assert(live.includes("9/16")===false)
 assert(sahati.includes("#live-stage{width:min(100%,560px)"));
-assert(stageFix.includes('__sahatiLive121') && stageFix.includes('occupied120'), 'live121 keeps live120 occupied-seat fix');
-assert(stageFix.includes("var AUDIO_DIMS = { 'solo': [1, 1, 1], '4': [2, 2, 4], 'duo': [4, 3, 10], '9': [3, 3, 9], '16': [4, 4, 16] }"), 'live121 audio shapes: equal circles, max 16');
-assert(stageFix.includes('live-audio-grid') && stageFix.includes('live-audio-circle') && stageFix.includes('live-audio-photo'), 'live121 audio circles with round photos');
-assert(stageFix.includes("border-radius:50%") && stageFix.includes('audioOverlay(stage, s, occupied120, isGuest120)'), 'live121 audio overlay wired into ensure');
+assert(stageFix.includes('__sahatiLive121') && stageFix.includes('occupied120'), 'live122 keeps live120 occupied-seat fix');
+assert(stageFix.includes("var AUDIO_DIMS = { 'solo': [1, 1, 1], '2': [2, 1, 2], '4': [2, 2, 4], 'duo': [4, 3, 10], '9': [3, 3, 9], '16': [4, 4, 16] }"), 'live122 audio shapes: equal circles, max 16');
+assert(stageFix.includes('live-audio-grid') && stageFix.includes('live-audio-circle') && stageFix.includes('live-audio-photo'), 'live122 audio circles with round photos');
+assert(stageFix.includes("border-radius:50%") && stageFix.includes('audioOverlay(stage, s, occupied120, isGuest120)'), 'live122 audio overlay wired into ensure');
 console.log('live-stage ok');
