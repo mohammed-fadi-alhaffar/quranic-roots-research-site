@@ -6,7 +6,7 @@ const push = live.slice(live.indexOf('function addPush'), live.indexOf('function
 /* الكاميرا يفتحها إطار VDO push وحده: الصفحة الأم لا تطلبها أبداً،
    فلا يتنافس مستهلكان عليها في كروم أندرويد. */
 assert.strictEqual((live.match(/getUserMedia/g) || []).length, 0, 'no parent-page camera request');
-assert(live.includes('&webcam&autostart&autoplay&playsinline&hidehome&cover&nomirror'), 'large portrait push preview fills stage, not mirrored (live114)');
+assert(live.includes('&webcam&autostart&autoplay&playsinline&hidehome&nomirror'), 'push preview not mirrored, no cover-zoom (live120)');
 assert(!live.includes('&mirror'), 'no mirroring parameter');
 assert(live.includes('&scene') && live.includes('&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline') && live.includes('&view'), 'intro/hosting scene not mirrored (live114)');
 assert(live.includes('&push='), 'camera publishes through push');
