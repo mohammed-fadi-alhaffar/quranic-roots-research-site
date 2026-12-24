@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live146/.test(sahati) && /live-stage-fix\.js\?v=20261224live146/.test(sahati) && /live-invite\.js\?v=20261224live146/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live147/.test(sahati) && /live-stage-fix\.js\?v=20261224live147/.test(sahati) && /live-invite\.js\?v=20261224live147/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -91,8 +91,8 @@ assert(!live.includes('#live127-topbar{flex:none!important}'), 'live131 topbar n
 
 /* live132 زوم الوجه بعد الفتح: مصدر عمودي للمقعد الطويل، مربع للواحد/الأربعة */
 assert(live.includes('dims146') && live.includes('&width=720&height=1280'), 'live146 tall full-frame bounds, no crop');
-assert(live.includes('&width=720&height=1080'), 'live146 ten full-frame bounds');
-assert(live.includes('&width=1280&height=720'), 'live146 square seat full landscape frame bounds');
+assert(live.includes('live147-pin-source'), 'live147 pinned source');
+assert(!live.includes('&width=1280&height=720'), 'live147 no landscape bounds causing renegotiation zoom');
 assert(!live.includes('&aspectratio'), 'live146 no aspectratio crop parameter anywhere');
 assert(stageFix.includes('__sahatiLive132'), 'live132 marker');
 
@@ -143,9 +143,9 @@ console.log('live139 assertions ok');
 assert(stageFix.includes('__sahatiLive140') && stageFix.includes('live140-empty-seats'), 'live140 marker');
 assert(stageFix.includes('.live-fix-plus[aria-hidden="false"]{background:#000!important;border:2px dashed #22c55e!important;color:#22c55e!important}'), 'live140 empty seat black, green frame and plus');
 assert(!live.includes('square140 ? 64'), 'live146 shrunk square element removed');
-assert(live.includes('&width=1280&height=720'), 'live146 square full frame');
+assert(live.includes('&width=720&height=1280&quality=1&framerate=30'), 'live147 square pinned portrait');
 assert(live.includes('&width=720&height=1280'), 'live146 tall full frame');
-assert(live.includes('&width=1280&height=720'), 'live146 solo full frame');
+assert(live.includes('&width=720&height=1280&quality=1&framerate=30'), 'live147 solo pinned portrait');
 console.log('live140 assertions ok');
 
 /* live141: لا قفزة زوم + تكبير بلا إشارة متصفح */
@@ -185,6 +185,7 @@ console.log('live145 assertions ok');
 /* live146: صورة تملأ مقعدها + مصدر إطار كامل بلا قصّ */
 assert(stageFix.includes('__sahatiLive146') && stageFix.includes('live146-fullframe-fill'), 'live146 marker');
 assert(live145js.includes('dims146') && !live145js.includes('&aspectratio'), 'live146 no aspectratio crop');
-assert(live145js.includes('&width=720&height=1280') && live145js.includes('&width=1280&height=720'), 'live146 full-frame max bounds');
+assert(live145js.includes('&width=720&height=1280&quality=1&framerate=30') && !live145js.includes('&width=1280&height=720'), 'live147 pinned portrait bounds all shapes');
+assert(stageFix.includes('__sahatiLive147') && stageFix.includes('live147-pin-source'), 'live147 marker');
 assert(!live145js.includes('tall130 ? 70') && !live145js.includes('square140 ? 64'), 'live146 no shrunk element');
-console.log('live146 assertions ok');
+console.log('live147 assertions ok');
