@@ -1605,7 +1605,8 @@ window.__sahatiLive141=true;
   }
   window.__sahatiLive144 = true; /* live144-mailbox */
   window.__sahatiLive145 = true; /* live145-nozoom-ring: إطار أخضر أونلاين أحمر أوفلاين فقط */
-  window.__sahatiLive146 = true; /* live146-fullframe-fill: صورة تملأ مقعدها 100% ومصدر إطار كامل بلا قصّ من المنبع */
+  window.__sahatiLive146 = true; /* live146-fullframe-fill */
+  window.__sahatiLive147 = true; /* live147-pin-source: مصدر عمودي طبيعي مثبّت من أول ثانية، لا قفزة زوم بعد ثانيتين */
   build144(); poll144();
   setInterval(function () { build144(); poll144(); badge144(); }, 3000);
 })();

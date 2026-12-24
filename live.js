@@ -114,7 +114,7 @@
        100%×100% من مقعده وcover يملؤه، والوجه طبيعي لأن المصدر
        إطار كامل غير مقصوص من المنبع (dims146 بلا aspectratio). */
     return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
-      'video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important;transform:none!important;background:#000!important}');
+      'video,.vidcon video,.holder video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;transform:none!important;background:#000!important}');
   }
   /* مشهد VDO: كل حاوية فيديو تُفرض على مقعدها بالنسب الدقيقة، فلا
      شبكة منتظمة تكسر تقسيمي 3 و10. ترتيب الحاويات ترتيب view:
@@ -127,12 +127,13 @@
     var css = base +
       '#gridlayout{position:relative!important;width:100%!important;height:100%!important}' +
       '.container_holder_video{position:absolute!important;transition:none!important;overflow:hidden!important;background:#000!important}' +
-      '.holder{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;overflow:hidden!important}';
+      '.holder{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;overflow:hidden!important}' +
+      '.container_holder_video video,.vidcon video,.holder video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;transform:none!important;background:#000!important}';
     seats.forEach(function (seat, i) {
       /* live146: كل مقعد يمتلئ كاملاً بصورته 100%×100% cover، بلا
          تصغير وبلا هواء أسود حول صورة صغيرة؛ المصدر إطار كامل. */
       var vh = 100; var vw130 = 100;
-      var fit141 = 'cover'; /* live146-fullframe-fill */
+      var fit141 = 'cover'; /* live146-fullframe-fill live147-pin-source */
       var vt = 0; var vl130 = 0;
       css += '.container_holder_video:nth-child(' + (i + 1) + '){left:' + seat[0] + '%!important;top:' + seat[1] +
         '%!important;width:' + seat[2] + '%!important;height:' + seat[3] + '%!important}' +
@@ -151,15 +152,16 @@
      (maximum) لا أبعاد دقيقة، بحدود توافق اتجاه المقعد، فيصل
      الإطار الكامل كما تراه كاميرا الهاتف بلا قصّ، ثم يملأ العنصر
      مقعده 100% cover فيقصّ العرضُ فقط فرقَ نسبة المقعد الصغير. */
+  /* live147-pin-source: قفزة الزوم بعد ثانيتين (هاتف محمد 11:24، شكل 4):
+     وجه طبيعي أولاً ثم زوم يثبت. السبب: حدود أفقية 1280x720 للمقاعد
+     المربعة تطلب من كاميرا هاتف عمودية إطاراً أفقياً، فيبدأ المسار
+     عمودياً طبيعياً ثم يعيد المتصفح/VDO التفاوض بعد ~ثانيتين إلى
+     وضع مقصوص فيكبر الوجه. التثبيت من أول ثانية: حدود عمودية طبيعية
+     واحدة لكل الأشكال 1/2/3/4/10 كما يظهر أولاً، وجودة ومعدل إطارات
+     ثابتان، فلا تبديل طبقة/أبعاد ولا إعادة تفاوض. الصورة تملأ مقعدها
+     كاملة cover كما live146، بلا تصغير عنصر. */
   function dims146() {
-    var sh = shape123();
-    /* مقعد طويل (اثنان، مضيف 3): حدود عمودية كاملة 9:16 بلا قصّ */
-    if (sh === '2' || (sh === '3' && role === 'host')) return '&width=720&height=1280';
-    /* العشرة: حدود عمودية أخف، إطار كامل */
-    if (sh === '10') return '&width=720&height=1080';
-    /* واحد/أربعة/ضيفا 3 (مقاعد مربعة): حدود أفقية كاملة كما يرى
-       الحساس المشهد، بلا قصّ مربع من المنبع */
-    return '&width=1280&height=720';
+    return '&width=720&height=1280&quality=1&framerate=30';
   }
   function pushSrc(name, streamId, queued) {
     /* live120: &view العارية = نشر فقط. بلا هذا كان إطار الدفع الظاهر في
@@ -191,7 +193,7 @@
     var stageGuests = Object.keys(admitted).filter(function (k) { return admitted[k]; });
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
       '&cleanoutput&slots=' + SEATS123[sh123].length + '&rows=1&structure' +
-      '&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +
+      '&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100&quality=1&videobitrate=2500' +
       '&base64css=' + sceneCss(); /* live123: مقاعد المشهد بهندسة التقسيم الدقيقة عبر sceneCss، لا شبكة منتظمة */
     /* live123: ترتيب صريح للمشهد: المضيف أولاً ثم الضيوف بترتيب قبولهم،
        وصاحب المقعد لا يظهر في مشهده (صورته من إطار دفعه) فلا تكرار. */
