@@ -12,8 +12,9 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive123) return;
-  window.__sahatiLive123 = true;
+  if (window.__sahatiLive124) return;
+  window.__sahatiLive124 = true;
+  window.__sahatiLive123 = true; /* تقسيمات live123 الخمس باقية */
   window.__sahatiLive122 = true; /* مستطيلا live122 باقيان ضمن التقسيمات الخمس */
   window.__sahatiLive121 = true; /* دوائر live121 الصوتية باقية كما هي */
   window.__sahatiLive120 = true; /* إصلاحات live120 باقية كما هي */
@@ -32,9 +33,11 @@
     '2': [[0, 0, 50, 100], [50, 0, 50, 100]],
     '3': [[0, 0, 50, 100], [50, 0, 50, 50], [50, 50, 50, 50]],
     '4': [[0, 0, 50, 50], [50, 0, 50, 50], [0, 50, 50, 50], [50, 50, 50, 50]],
-    '10': [[0, 0, 50, 25], [50, 0, 50, 25],
-           [0, 25, 25, 37.5], [25, 25, 25, 37.5], [50, 25, 25, 37.5], [75, 25, 25, 37.5],
-           [0, 62.5, 25, 37.5], [25, 62.5, 25, 37.5], [50, 62.5, 25, 37.5], [75, 62.5, 25, 37.5]]
+    /* live124 تصحيح محمد: العلويان ثلاثة أرباع الارتفاع مناصفة،
+       والثمانية في الربع المتبقي تحت بالتساوي. */
+    '10': [[0, 0, 50, 75], [50, 0, 50, 75],
+           [0, 75, 25, 12.5], [25, 75, 25, 12.5], [50, 75, 25, 12.5], [75, 75, 25, 12.5],
+           [0, 87.5, 25, 12.5], [25, 87.5, 25, 12.5], [50, 87.5, 25, 12.5], [75, 87.5, 25, 12.5]]
   };
   var VISUAL_SHAPES123 = ['1', '2', '3', '4', '10'];
   var AUDIO_SHAPES121 = ['solo', '2', '4', 'duo', '9', '16']; /* منتقي الصوتي كما كان في live121 تماماً */
@@ -194,7 +197,7 @@
     '#live-shape-picker .shape-3{grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important;direction:ltr!important}' +
     '#live-shape-picker .shape-3 i:first-child{grid-row:span 2!important}' +
     '#live-shape-picker .shape-4{grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important;direction:ltr!important}' +
-    '#live-shape-picker .shape-10{grid-template-columns:repeat(4,1fr)!important;grid-template-rows:2fr 3fr 3fr!important;direction:ltr!important}' +
+    '#live-shape-picker .shape-10{grid-template-columns:repeat(4,1fr)!important;grid-template-rows:6fr 1fr 1fr!important;direction:ltr!important}' +
     '#live-shape-picker .shape-10 i:nth-child(-n+2){grid-column:span 2!important}' +
     '#live-preview-grid{position:relative!important;gap:0!important}' +
     '#live-preview-grid>span{position:absolute!important;box-sizing:border-box!important;margin:0!important}' +
@@ -203,9 +206,11 @@
     'body[data-live-shape="3"] #live-stage #live-push-frame{left:0!important;top:0!important;width:50%!important;height:100%!important}' +
     'body[data-live-shape="1"] #live-stage #live-push-frame{left:0!important;top:0!important;width:100%!important;height:100%!important}' +
     'body[data-live-shape="3"] #live-stage #live-push-frame[src*="push=guest-"]{left:50%!important;top:0!important;width:50%!important;height:50%!important}' +
-    'body[data-live-shape="10"] #live-stage #live-push-frame{left:0!important;top:0!important;width:50%!important;height:25%!important}' +
-    'body[data-live-shape="10"] #live-stage #live-push-frame[src*="push=guest-"]{left:50%!important;top:0!important;width:50%!important;height:25%!important}' +
-    '#live-preview-exit{display:block;width:100%;margin:.7rem 0 0;padding:.8rem;border:2px solid #c9a227;border-radius:12px;background:#14532d;color:#fff;font-size:1.1rem;font-weight:800;cursor:pointer}';
+    'body[data-live-shape="10"] #live-stage #live-push-frame{left:0!important;top:0!important;width:50%!important;height:75%!important}' +
+    'body[data-live-shape="10"] #live-stage #live-push-frame[src*="push=guest-"]{left:50%!important;top:0!important;width:50%!important;height:75%!important}' +
+    'body:has(#live-stage) .live-invite-btn,body:has(#live-stage) .live-mic-btn,body:has(#live-stage) button[aria-label="دعوة الأعضاء"],body:has(#live-stage) #live88-cam-btn,#live-layout-arrow,#live-layout-menu,#live-controls{display:none!important}' +
+    '#live-chat-log p{background:transparent!important;color:#fff!important}' +
+    '#live-preview-exit{display:block;width:100%;margin:0 0 .7rem;padding:.85rem;border:3px solid #c9a227;border-radius:12px;background:#14532d;color:#fff;font-size:1.15rem;font-weight:900;cursor:pointer;position:sticky;top:8px;z-index:6;box-shadow:0 4px 18px rgba(0,0,0,.45)}';
   (document.head || document.documentElement).appendChild(st);
 
   function shape() {
@@ -241,7 +246,7 @@
     return guests + 1 + (isGuest && !guests ? 1 : 0);
   }
   function hostingFull123() {
-    return !audioMode() && occupiedNow123() >= MAX_HOSTING123;
+    return occupiedNow123() >= MAX_HOSTING123; /* حد العشرة للمرئي والصوتي معاً */
   }
   function myId() { try { return localStorage.getItem('sahatiMemberId') || ''; } catch (e) { return ''; } }
   function myName() { try { return localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || ''; } catch (e) { return ''; } }
@@ -251,22 +256,41 @@
      وزرّي البث الأحمر المرئي والأخضر الصوتي كما طلب محمد. */
   function ensurePreviewExit() {
     var pv = document.getElementById('live-preview');
-    if (!pv) return;
+    var picker = document.getElementById('live-shape-picker');
+    if (!pv || !picker) return;
+    var previewBtn = picker.querySelector('button[data-preview]');
+    var row = document.getElementById('live-preview-row124');
+    if (!row) {
+      row = document.createElement('div');
+      row.id = 'live-preview-row124';
+      row.style.cssText = 'display:flex;gap:.5rem;width:100%;margin:.6rem 0;box-sizing:border-box';
+      if (previewBtn && previewBtn.parentNode === picker) picker.insertBefore(row, previewBtn);
+      else picker.appendChild(row);
+    }
     var b = document.getElementById('live-preview-exit');
-    if (b && b.dataset.bound123) return;
     if (!b) {
       b = document.createElement('button');
       b.type = 'button'; b.id = 'live-preview-exit';
-      b.textContent = 'الخروج من المعاينة';
-      pv.appendChild(b);
     }
-    b.dataset.bound123 = '1';
-    b.onclick = function () {
-      pv.classList.remove('open');
-      pv.style.display = 'none';
-      var picker = document.getElementById('live-shape-picker');
-      if (picker) picker.scrollIntoView({ block: 'start' });
-    };
+    if (b.textContent !== 'الخروج من معاينة الصفحة') b.textContent = 'الخروج من معاينة الصفحة';
+    /* موضع محمد حرفياً: صف واحد، «معاينة صفحة البث» على اليمين
+       و«الخروج من معاينة الصفحة» على يسارها، كلاهما كامل دون تمرير. */
+    if (previewBtn && previewBtn.parentNode !== row) row.appendChild(previewBtn);
+    if (b.parentNode !== row) row.appendChild(b);
+    [previewBtn, b].forEach(function (x) {
+      if (!x) return;
+      x.style.cssText = 'flex:1 1 0;min-width:0;margin:0;padding:.85rem .4rem;border:3px solid #c9a227;' +
+        'border-radius:12px;background:#14532d;color:#fff;font:inherit;font-size:1.05rem;font-weight:900;cursor:pointer;box-sizing:border-box';
+    });
+    if (!b.dataset.bound124) {
+      b.dataset.bound124 = '1';
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        pv.classList.remove('open');
+        pv.style.display = 'none';
+        picker.scrollIntoView({ block: 'start' });
+      });
+    }
   }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button[data-shape]') : null;
@@ -287,6 +311,7 @@
   function setCss(el, css) { if (el.dataset.fixCss !== css) { el.dataset.fixCss = css; el.style.cssText = css; } }
   var lastEnsureSig = '';
   function ensure() {
+    window.__ensure124 = (window.__ensure124 || 0) + 1;
     var stage = document.getElementById('live-stage');
     var grid = document.getElementById('live-grid');
     if (!stage || !grid || stage.getBoundingClientRect().width < 80) return;
@@ -296,7 +321,8 @@
     var isGuest120 = false;
     try { isGuest120 = sessionStorage.getItem('liveGuestStarted') === '1'; } catch (e) {}
     var occupied120 = stageGuests120.length + (isGuest120 ? 1 : 0);
-    var ensureSig = shape() + '|' + (audioMode() ? 'a' : 'v') + '|' + occupied120 + '|' + Math.round(stage.getBoundingClientRect().width) + '|' + audioPhotoVersion + '|' + frameSig + '|' +
+    if (!grid.__fixId124) grid.__fixId124 = 'g' + Math.random().toString(36).slice(2, 8);
+    var ensureSig = grid.__fixId124 + '|' + shape() + '|' + (audioMode() ? 'a' : 'v') + '|' + occupied120 + '|' + Math.round(stage.getBoundingClientRect().width) + '|' + audioPhotoVersion + '|' + frameSig + '|' +
       (document.getElementById('live88-cam-btn') ? 'b' : '') + '|' +
       (document.getElementById('live-fix-host') ? 'h' : '') + '|' + (document.getElementById('live-audio-grid') ? 'ag' : '');
     if (ensureSig === lastEnsureSig) return;
@@ -378,6 +404,7 @@
     if (hp && hostCell && hp.parentNode !== hostCell) hostCell.insertBefore(hp, hostCell.firstChild);
     if (hp) hp.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:none;'; /* live121: صورة المضيف الصوتية مدوّرة داخل دائرته في طبقة الدوائر، لا مربع خلفها */
     var stale=document.getElementById('live-parent-preview'); if(stale)stale.remove();
+    document.querySelectorAll('#live-under124 .live-invite-btn,#live-under124 .live-mic-btn').forEach(function (x) { x.remove(); }); /* live124: لا أيقونات محقونة تحت البث */
     grid.style.visibility = audioMode() ? 'hidden' : '';
     audioOverlay(stage, s, occupied120, isGuest120);
     camButton(stage);
@@ -390,30 +417,10 @@
      إطار الدفع الظاهر في المقعد، وهو معاينة المضيف وبثّه معاً. */
   var camStarted = false;
   function camButton(stage) {
+    /* live124: لا شريط «الكاميرا تعمل» الأحمر تحت البث إطلاقاً؛
+       الكاميرا تفتح من إطار الدفع نفسه، والإعدادات في المعاينة. */
     var b = document.getElementById('live88-cam-btn');
-    if (!b) {
-      b = document.createElement('button');
-      b.id = 'live88-cam-btn';
-      b.type = 'button';
-      b.textContent = '🎥 افتح الكاميرا والصوت'; /* لا «تشغيل الكاميرا»: طبقة في sahati تخفي كل عنصر يحملها كل 400ms فكان الزر يومض */
-      b.addEventListener('click', function () {
-        var f = document.querySelector('#live-stage iframe[src*="push="]');
-        if (!f) { b.textContent = 'ابدأ البث المرئي أولاً'; return; }
-        if (b.textContent !== '🎥 اسمح بالكاميرا، ثم اكبس مقعدك') b.textContent = '🎥 اسمح بالكاميرا، ثم اكبس مقعدك';
-        if (true) {
-          camStarted = true;
-          /* لا إعادة تحميل للإطار: على الهاتف الحقيقي تفقد إعادة التحميل
-             إذن الكاميرا/إيماءة المستخدم فتبقى سوداء، بينما الكاميرا
-             الافتراضية تُمنح تلقائياً. نطلب البدء برسالة فقط. */
-          try { f.focus(); } catch (err) {}
-          try { f.contentWindow.postMessage({ camera: true }, '*'); } catch (err) {}
-          try { f.contentWindow.postMessage({ mic: true }, '*'); } catch (err) {}
-        }
-        ensure();
-      });
-    }
-    if (!b.isConnected && stage.parentElement) stage.insertAdjacentElement('afterend', b);
-    setCss(b, 'display:' + (audioMode() ? 'none' : 'block') + ';width:min(100%,560px);margin:8px auto 0;background:#c62828;color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-size:16px;font-weight:900;cursor:pointer;animation:none;transition:none;transform:none;');
+    if (b) b.remove();
   }
   window.addEventListener('message', function (e) {
     if (!/vdo\.ninja/.test(e.origin || '')) return;
@@ -421,7 +428,7 @@
     try { s = JSON.stringify(e.data); } catch (x) {}
     if (/started|publishing/i.test(s)) { vdoStarted = true;
       var b = document.getElementById('live88-cam-btn');
-      if (b && b.textContent !== '🎥 الكاميرا تعمل ✓') b.textContent = '🎥 الكاميرا تعمل ✓';
+      if (b) b.remove(); /* live124: لا شريط كاميرا تحت البث */
     }
   });
 
@@ -528,7 +535,7 @@
     '2': 'شخصان: يتقاسمان الشاشة مناصفة، المضيف يساراً والضيف يميناً',
     '3': 'ثلاثة: المضيف نصف الشاشة والضيفان نصفها الآخر بالتساوي',
     '4': 'أربعة: يتقاسمون الشاشة بالتساوي',
-    '10': 'عشرة: اثنان في الربع العلوي مناصفة وثمانية تحتهما بالتساوي',
+    '10': 'عشرة: اثنان في ثلاثة الأرباع العلوية مناصفة وثمانية تحتهما في الربع بالتساوي',
     'solo': 'بث صوتي أحادي: دائرة واحدة',
     'duo': 'بث صوتي: عشر دوائر متساوية',
     '9': 'بث صوتي: تسع دوائر متساوية',
@@ -556,12 +563,25 @@
   function ensureSoloButton() {
     var picker = document.getElementById('live-shape-picker');
     if (!picker) return;
+    /* الصوتي حالة واحدة (عشرة دوائر متساوية) ولا معاينة له: في وضع
+       الصوت تختفي أزرار الأشكال وصف المعاينة/الخروج من المنتقي. */
+    var audio124 = audioMode();
+    if (audio124 && document.body.dataset.liveShape !== '10') document.body.dataset.liveShape = '10';
+    picker.querySelectorAll('button[data-shape]').forEach(function (x) {
+      x.style.display = audio124 ? 'none' : '';
+    });
+    var prow = document.getElementById('live-preview-row124');
+    if (prow) prow.style.display = audio124 ? 'none' : 'flex';
+    var pv124 = document.getElementById('live-preview');
+    if (audio124 && pv124) { pv124.classList.remove('open'); pv124.style.display = 'none'; }
+    var ph = picker.querySelector('h2');
+    if (ph) ph.style.display = audio124 ? 'none' : '';
     var want = audioMode() ? AUDIO_SHAPES121 : VISUAL_SHAPES123;
     var have = Array.prototype.map.call(picker.querySelectorAll('button[data-shape]'),
       function (b) { return b.dataset.shape; });
     if (have.join(',') !== want.join(',')) {
       picker.querySelectorAll('button[data-shape]').forEach(function (b) { b.remove(); });
-      var anchor = picker.querySelector('button[data-preview]') || picker.querySelector('br');
+      var anchor = document.getElementById('live-preview-row124') || picker.querySelector('button[data-preview]') || picker.querySelector('br');
       want.forEach(function (sh) {
         var b = document.createElement('button');
         b.type = 'button';
@@ -600,10 +620,7 @@
       var bar = document.getElementById('global-invite-bar');
       if (bar) bar.remove();
       var cb = document.getElementById('live88-cam-btn');
-      if (cb) {
-        var want = audioMode() ? 'none' : 'block';
-        if (cb.style.display !== want) cb.style.setProperty('display', want, 'important');
-      }
+      if (cb) cb.remove(); /* live124: لا شريط كاميرا تحت البث */
       var pf = stg0.querySelector('iframe[src*="push="]');
       if (pf && !audioMode() && parseFloat(getComputedStyle(pf).opacity) < 0.9) {
         delete pf.dataset.fixCss; lastEnsureSig = ''; ensure();

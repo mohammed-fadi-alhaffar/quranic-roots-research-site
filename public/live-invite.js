@@ -302,7 +302,7 @@ function onMessage(msg) {
   var me = myId();
   var fromId = idForName(msg.fromId) || idForName(msg.from) || msg.fromId; /* الاسم المعروف يغلب معرّفاً مسموماً: حضور فوزان ملص كان يصل بمعرّف المضيف */
   var toId = msg.toId || idForName(msg.to);
-  if (msg.t === 'offline' && fromId) { delete presence[fromId]; refreshDots(); } else if (msg.t === 'ping') { if (!isHost() && msg.mode && String(msg.mode).indexOf('-') > -1) { try { document.body.dataset.liveShape = String(parseInt(msg.shape || String(msg.mode).split('-')[1], 10) || 4); document.body.dataset.liveMode = (String(msg.mode).indexOf('audio') === 0 ? 'audio' : 'video'); window.__liveShape = document.body.dataset.liveShape; } catch (e) {} }
+  if (msg.t === 'offline' && fromId) { delete presence[fromId]; refreshDots(); } else if (msg.t === 'ping') { if (!isHost() && msg.mode && String(msg.mode).indexOf('-') > -1) { try { document.body.dataset.liveShape = String(parseInt(msg.shape || String(msg.mode).split('-')[1], 10) || 4); document.body.dataset.liveMode = (String(msg.mode).indexOf('audio') === 0 ? 'audio' : 'video'); window.__liveShape = document.body.dataset.liveShape; localStorage.setItem('liveChosenShape', document.body.dataset.liveShape); } catch (e) {} } /* live124: شكل المضيف الجديد يصل الضيف أثناء البث */
     if (me && me !== fromId) pingPresence(true); /* المضيف يرد أيضاً فيظهر متصلاً عند الأعضاء */
   } else if (msg.t === 'presence' && fromId) {
     if (msg.ts && Date.now() - msg.ts < 90000 && msg.ts - Date.now() < 60000) presence[fromId] = Math.min(Date.now(), msg.ts); refreshDots();
