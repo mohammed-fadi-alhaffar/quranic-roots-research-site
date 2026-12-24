@@ -154,11 +154,11 @@ function presenceFresh(id) { return id === myId() || !!(presence[id] && Date.now
       if(dot.parentNode){dot.parentNode.style.opacity=presenceFresh(def.id) ? '1' : '.55';dot.parentNode.title=def.label+(on?' — متصل':' — غير متصل');} });
     refreshGridPresence(); emitPresence();
   }
-function invite(nameOrId) {
+function invite(nameOrId, presetId126) {
   var id = defFor(nameOrId) ? nameOrId : idForName(nameOrId);
   var def = defFor(id);
   if (!def) { toast('عضو غير معروف لقناة الدعوات: ' + nameOrId); return; }
-  var inviteId = 'inv' + Date.now() + Math.floor(Math.random() * 1e6);
+  var inviteId = presetId126 || ('inv' + Date.now() + Math.floor(Math.random() * 1e6));
   delete acked[id];
   setStatus(id, '📨 جارٍ إرسال الدعوة إلى ' + def.label + '…');
   publish({ t: 'invite', id: inviteId, to: def.label, toId: id, from: myDisplayName() || HOST, fromId: myId() || HOST_ID, mode: (window.__liveMode || 'visual') + '-' + (parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4), shape: parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4 }).then(function () {
@@ -205,7 +205,7 @@ function openPanel() {
 }
   function onSeatTap(){ if(isHost()){openPanel();return;}
     if(document.getElementById('live-push-frame')){toast('أنت على المسرح');return;} if(window.startLive)window.startLive('guest'); }
-  function ensureSeats(){ var stage=document.getElementById('live-stage'),grid=document.getElementById('live-grid'); if(!stage||!grid)return;
+  function ensureSeats(){ var oldLayer=document.getElementById('live-seat-layer'); if(oldLayer)oldLayer.remove(); return; /* live126: طبقة مقاعد شفافة 4x4 كانت تعترض اللمس فوق المسرح وتكسر + والتكبير */ var stage=document.getElementById('live-stage'),grid=document.getElementById('live-grid'); if(!stage||!grid)return;
     var layer=document.getElementById('live-seat-layer');
     if(!layer){ layer=document.createElement('div');layer.id='live-seat-layer';
       layer.style.cssText='position:absolute;inset:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);pointer-events:none';
@@ -348,5 +348,36 @@ setInterval(function () {
 }, 3000);
 window.addEventListener('storage', function () { refreshIndicator(); placeButtons(); pingPresence(false); });
 new MutationObserver(placeButtons).observe(document.documentElement, { childList: true, subtree: true });
-window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, invite: invite, openPanel: openPanel }; setInterval(function () { try { var st = document.getElementById('live-stage'); if (isHost() && st && st.getBoundingClientRect().width > 80) publishQuiet({ t: 'ping', id: 'shape' + Date.now(), to: 'all', toId: 'all', shape: parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4, mode: (window.__liveMode || 'visual') + '-' + (parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4), from: myDisplayName() || HOST, fromId: myId() || HOST_ID }); } catch (e) {} }, 5000); window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, refresh: refreshDots }; window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS, isOnline: isOnline, onlineIds: onlineIds };
+window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, invite: invite, openPanel: openPanel }; setInterval(function () { try { var st = document.getElementById('live-stage'); if (isHost() && st && st.getBoundingClientRect().width > 80) publishQuiet({ t: 'ping', id: 'shape' + Date.now(), to: 'all', toId: 'all', shape: parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4, mode: (window.__liveMode || 'visual') + '-' + (parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4), from: myDisplayName() || HOST, fromId: myId() || HOST_ID }); } catch (e) {} }, 5000); window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, refresh: refreshDots }; 
+/* live126: دعوة تلقائية للأعضاء جميعاً المعتمدين مرة واحدة عند فتح البث */
+var autoInvited126 = null;
+function autoInviteAll126() {
+  var me = myId();
+  if (!me) { toast('⚠️ هويتك غير معروفة على هذا الجهاز، فلم تُرسل الدعوة التلقائية — سجّل اسمك في صفحتي أولاً'); return []; }
+  if (autoInvited126) return autoInvited126;
+  if ((window.__sahatiAdmittedCount || 0) >= 9) { toast('اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى'); return []; }
+  var shape = parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4;
+  var mode = (window.__liveMode || 'visual');
+  autoInvited126 = [];
+  DEFS.forEach(function (def) {
+    if (def.id === me) return;
+    var invId = 'invite.' + def.id + '.' + mode + '.' + shape + '.' + Date.now().toString(36);
+    autoInvited126.push(def.id);
+    invite(def.id, invId);
+    var inv = { t: 'presence', id: invId, from: myDisplayName() || HOST, fromId: me, ts: Date.now(), auto126: true };
+    fetch(DB + '/' + LIVE_PATH + '/presence/' + encodeURIComponent(me + '-' + def.id) + '.json',
+      { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(inv) }).catch(function () {});
+  });
+  window.__live126AutoInvited = autoInvited126.slice();
+  return autoInvited126;
+}
+function endAutoInvite126() {
+  var me = myId();
+  if (me && autoInvited126) autoInvited126.forEach(function (to) {
+    fetch(DB + '/' + LIVE_PATH + '/presence/' + encodeURIComponent(me + '-' + to) + '.json',
+      { method: 'DELETE' }).catch(function () {});
+  });
+  autoInvited126 = null; window.__live126AutoInvited = [];
+}
+window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS, isOnline: isOnline, onlineIds: onlineIds, autoInviteAll126: autoInviteAll126, endAutoInvite126: endAutoInvite126 };
 })();
