@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live162/.test(sahati) && /live-stage-fix\.js\?v=20261224live162/.test(sahati) && /live-invite\.js\?v=20261224live162/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live163/.test(sahati) && /live-stage-fix\.js\?v=20261224live163/.test(sahati) && /live-invite\.js\?v=20261224live163/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
