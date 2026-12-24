@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live124/.test(sahati) && /live-stage-fix\.js\?v=20261224live124/.test(sahati) && /live-invite\.js\?v=20261224live124/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live126/.test(sahati) && /live-stage-fix\.js\?v=20261224live126/.test(sahati) && /live-invite\.js\?v=20261224live126/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -61,3 +61,12 @@ assert(live.includes('live-preview124') && live.includes('الرجوع إلى ا
 assert(live.includes('live-watch-btn') && live.includes("startLive('viewer'"), 'live124 viewer entry');
 assert(live.includes("sink124.id = 'live-controls'") && stageFix.includes('#live-controls{display:none!important}'), 'live124 icon sink hidden, no camera strip under stage');
 assert(!sahati.includes('⌄ قائمة صفحتي'), 'live124 preview has no bottom menu');
+
+/* live126 ملاحظات إيهاب عبر سلام */
+assert(stageFix.includes('__sahatiLive126') && stageFix.includes('plusTap126') && stageFix.includes('rise126'), 'live126 plus: host picker, viewer rise request');
+assert(stageFix.includes('live126-cam-dot') && stageFix.includes('الكاميرا تعمل'), 'live126 red camera dot on seat frame');
+assert(!sahati.includes('brightness(1.3)') && sahati.includes('--live126-brightness,1') && stageFix.includes('live126-brightness-range'), 'live126 natural brightness + slider/reset');
+assert(live.includes('live-own-tap') && live.includes('⛶ تكبير') && live.includes('requestFullscreen'), 'live126 enlarge pill toggles fullscreen');
+assert(invite.includes('autoInviteAll126') && invite.includes('endAutoInvite126') && live.includes('autoInviteAll126'), 'live126 auto-invite all members once, ends on close');
+assert(invite.includes('live-seat-layer') && invite.includes('تعترض اللمس'), 'live126 transparent seat layer removed');
+console.log('live126 assertions ok');
