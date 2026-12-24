@@ -632,7 +632,8 @@
           var clean = { t: body.t || 'presence', id: body.id || ('p' + now.toString(36)), from: body.from || '', fromId: body.fromId || '', ts: now };
           if (/^invite/.test(clean.id)) { clean.t = 'presence'; clean.ts = body.ts || now; }
           else if (activeInvite && now < activeUntil && body.fromId && body.fromId === activeInvite.fromId) {
-            clean = { t: 'presence', id: activeInvite.id, from: activeInvite.from || '', fromId: activeInvite.fromId, ts: activeInvite.ts || now };
+            activeUntil = now + 300000; /* live172-sticky-invite-bar: ما دام البث مفتوحاً تبقى الدعوة حية والشريط ثابتاً، وإغلاقه يمسحها فوراً */
+            clean = { t: 'presence', id: activeInvite.id, from: activeInvite.from || '', fromId: activeInvite.fromId, ts: now };
           }
           o = Object.assign({}, o, { headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(clean) });
         }
@@ -706,11 +707,15 @@
     if (sessionStorage.getItem('liveGuestAccept') === '1') {
       sessionStorage.removeItem('liveGuestAccept');
       sessionStorage.setItem('liveGuestStarted', '1');
-      setTimeout(function () {
+      var tries172 = 0;
+      var startGuest172 = function () {
         document.body.dataset.sahatiView = 'live';
-        if (window.startLive) window.startLive('guest', sessionStorage.getItem('liveGuestMode') || 'visual', true);
+        if (document.getElementById('live-stage')) { clearInviteOverlays(); return; }
+        if (window.startLive && !window.__live172GuestStarted) { window.__live172GuestStarted = true; window.startLive('guest', sessionStorage.getItem('liveGuestMode') || 'visual', true); }
         clearInviteOverlays();
-      }, 700);
+        if (++tries172 < 20 && !document.getElementById('live-stage')) setTimeout(startGuest172, 700); /* live172-sticky-invite-bar: القبول من أي صفحة يدخل تلقائياً ولو تأخر تحميل صفحتي */
+      };
+      setTimeout(startGuest172, 700);
     }
   } catch (e) {}
 
@@ -1834,7 +1839,7 @@ try{localStorage.removeItem('live151Zoom');}catch(e){}
 function clean159(){document.querySelectorAll('#live-preview-grid,#live-preview-chat,#live151-zoom-range,#live151-zoom-pin,#live151-zoom-reset,#live151-zoom-value,.donate-card,.donate-box').forEach(function(e){if(e.closest('#live-preview,#live-room,#live-panel'))e.remove();});}
 clean159();setInterval(clean159,500);})();
 
-/* live168-frozen161 live168-mirror __sahatiLive168 live164-tall-full live162-tall-natural live162-ten-half live162-quality live161-canvas-crop live161-square-stage live161-no-zoom-ui live161-no-extra-preview __sahatiLive162 __sahatiLive161 */ window.__sahatiLive162=true;window.__sahatiLive168=true;window.__sahatiLive169=true;window.__sahatiLive170=true;window.__sahatiLive171=true; /* live171-tall-single live171-no-tilt live170-tall-natural live170-member-host-plus */ /* live169-remote-retry live169-count */
+/* live168-frozen161 live168-mirror __sahatiLive168 live164-tall-full live162-tall-natural live162-ten-half live162-quality live161-canvas-crop live161-square-stage live161-no-zoom-ui live161-no-extra-preview __sahatiLive162 __sahatiLive161 */ window.__sahatiLive162=true;window.__sahatiLive168=true;window.__sahatiLive169=true;window.__sahatiLive170=true;window.__sahatiLive171=true;window.__sahatiLive172=true; /* live172-sticky-invite-bar live172-online-everywhere */ /* live171-tall-single live171-no-tilt live170-tall-natural live170-member-host-plus */ /* live169-remote-retry live169-count */
 (function(){'use strict';if(window.__sahatiLive161Css)return;window.__sahatiLive161Css=true;window.__sahatiLive161=true;
 var st=document.createElement('style');st.id='live161-fix';st.textContent=
 '#live-stage{aspect-ratio:1/1!important;max-height:none!important}'+

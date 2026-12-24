@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live171/.test(sahati) && /live-stage-fix\.js\?v=20261224live171/.test(sahati) && /live-invite\.js\?v=20261224live171/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live172/.test(sahati) && /live-stage-fix\.js\?v=20261224live172/.test(sahati) && /live-invite\.js\?v=20261224live172/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -238,5 +238,6 @@ console.log('live168 assertions ok');
 assert(stageFix.includes('__sahatiLive169')&&stageFix.includes('live169-remote-retry')&&live.includes('live169-remote-retry')&&live.includes('live169-count'),'live169 remote retry marker');
 assert(!live.includes('live164-online-guests'),'live169 no remote placeholder for merely online members');
 assert(stageFix.includes('__sahatiLive170')&&stageFix.includes('live170-tall-natural')&&live.includes('live170-tall-wide-source')&&stageFix.includes('live170-member-host-plus')&&live.includes('live170-member-host-plus'),'live170 tall/member-host marker');
-assert(stageFix.includes('__sahatiLive171')&&stageFix.includes('live171-tall-single')&&stageFix.includes('live171-no-tilt')&&live.includes('live171-tall-single')&&live.includes('live171-no-tilt')&&!live.includes('scale(1,-1)')&&!stageFix.includes('scale(1,-1)'),'live171 single tall no mirror extension');
-console.log('live171 assertions ok');
+assert(stageFix.includes('__sahatiLive171')&&stageFix.includes('live171-tall-single')&&stageFix.includes('live171-no-tilt')&&live.includes('live171-tall-single')&&live.includes('live171-no-tilt')&&!live.includes('scale(1,-1)')&&!stageFix.includes('scale(1,-1)'),'live172 single tall no mirror extension');
+assert(stageFix.includes('__sahatiLive172')&&stageFix.includes('live172-sticky-invite-bar'),'live172 sticky');
+console.log('live172 assertions ok');

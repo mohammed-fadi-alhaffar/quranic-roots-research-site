@@ -192,8 +192,8 @@ function invite(nameOrId, presetId126) {
     }).catch(function(){}); }
 function buildPanel(){ if(panel) return panel; panel=document.createElement('div'); panel.id='live-invite-panel';panel.dataset.forId=myId()||'';
     panel.setAttribute('role','dialog'); panel.setAttribute('aria-label','دعوة عضو');
-    panel.style.cssText='position:fixed;inset-inline-end:.6rem;bottom:.6rem;z-index:99999;width:min(320px,calc(100vw - 1.2rem));overflow:hidden;background:rgba(8,30,20,.96);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:4px 10px 6px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:inherit;direction:rtl;display:none';
-    var list=document.createElement('div'); list.style.cssText='display:flex;flex-wrap:wrap;gap:2px;align-items:flex-start;justify-content:space-between;flex-wrap:nowrap';
+    panel.style.cssText='position:fixed;inset-inline-end:.6rem;bottom:.6rem;z-index:99999;width:min(380px,calc(100vw - 1.2rem));overflow:visible; /* live172-online-everywhere: القائمة لا تُقصّ */background:rgba(8,30,20,.96);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:4px 10px 6px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:inherit;direction:rtl;display:none';
+    var list=document.createElement('div'); list.style.cssText='display:flex;flex-wrap:wrap;gap:2px;align-items:flex-start;justify-content:space-between;';
     DEFS.filter(function(d){return d.id!==myId();}).forEach(function(def){
       var btn=document.createElement('button'); btn.type='button'; btn.dataset.forId=def.id; btn.setAttribute('aria-label','دعوة '+def.label); btn.title=def.label;
       btn.style.cssText='position:relative;flex:0 0 auto;width:48px;min-width:48px;padding:2px 0 0;margin:0;background:none;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit';
@@ -394,6 +394,9 @@ function autoInviteAll126() {
 }
 function endAutoInvite126() {
   if (window.__live163ClearInvite) window.__live163ClearInvite(); /* live163 */
+  /* live172-sticky-invite-bar: إغلاق البث يمسح الدعوة من خانة المضيف
+     فوراً فيروح الشريط الأحمر من عند الأعضاء، لا بعد نبض الحضور. */
+  try { var me172 = myId(); if (me172) fetch(dbUrl('presence/' + encodeURIComponent(me172)), { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ t: 'presence', id: 'p' + Date.now().toString(36), from: myDisplayName() || HOST, fromId: me172, ts: Date.now() }) }).catch(function () {}); } catch (e) {}
   autoInvited126 = null; window.__live126AutoInvited = []; try { sessionStorage.removeItem('live142AutoInvited'); } catch (e) {}
 }
 window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS, isOnline: isOnline, onlineIds: onlineIds, autoInviteAll126: autoInviteAll126, endAutoInvite126: endAutoInvite126 };
