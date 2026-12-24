@@ -72,21 +72,67 @@
      الحل الوسط: عنصر الفيديو بارتفاع 75% من المقعد (82% في الأحادي)
      متمركزاً على خلفية سوداء، فيُقصّ جانباً أقل ويصغر الوجه ربعاً،
      بلا أشرطة بيضاء وبلا تصغير الصورة إلى 56% كما في contain الكامل. */
-  function frameCss() {
+  /* live123: هندسة المقاعد المرئية الخمس بالنسب المئوية (المضيف أولاً)،
+     والحد الأقصى للاستضافة المرئية عشرة أشخاص مع المضيف. */
+  var SEATS123 = {
+    '1': [[0, 0, 100, 100]],
+    '2': [[0, 0, 50, 100], [50, 0, 50, 100]],
+    '3': [[0, 0, 50, 100], [50, 0, 50, 50], [50, 50, 50, 50]],
+    '4': [[0, 0, 50, 50], [50, 0, 50, 50], [0, 50, 50, 50], [50, 50, 50, 50]],
+    '10': [[0, 0, 50, 25], [50, 0, 50, 25],
+           [0, 25, 25, 37.5], [25, 25, 25, 37.5], [50, 25, 25, 37.5], [75, 25, 25, 37.5],
+           [0, 62.5, 25, 37.5], [25, 62.5, 25, 37.5], [50, 62.5, 25, 37.5], [75, 62.5, 25, 37.5]]
+  };
+  var MAX_HOSTING123 = 10;
+  window.__sahatiMaxHosting = MAX_HOSTING123;
+  function shape123() {
     var sh = document.body.dataset.liveShape || '4';
     try { if (sessionStorage.getItem('liveGuestStarted') === '1') sh = localStorage.getItem('liveChosenShape') || '4'; } catch (e) {}
+    if (sh === 'solo') sh = '1';
+    return SEATS123[sh] ? sh : '4';
+  }
+  function frameCss() {
+    var sh = shape123();
     var base = 'html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important}' +
       '#gridlayout,.vidcon,div{background-color:#000!important}';
-    if (sh !== '4' && sh !== 'solo' && sh !== '2') { /* المستطيلان بتأطير live120 الطبيعي (75% ارتفاعاً) فلا زوم مفرط على الوجه */
+    if (videoOff()) {
       return btoa(base + 'video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}');
     }
-    var h = sh === 'solo' ? 82 : 75, top = (100 - h) / 2;
-    if (sh === '2') { /* المستطيلان: ارتفاع الفيديو بوحدة الشاشة لا بنسبة حاوية VDO
-       (حاويتها تبقى 16:9 فيصير الوجه شريطاً صغيراً وسط المستطيل الطويل) */
+    /* تأطير صاحب المقعد في إطار دفعه: مقعد طويل (2، ومضيف 3) بارتفاع
+       75vh كما في live122 فلا شريط صغير ولا زوم؛ مقعد عريض قصير
+       (شريط العشرة العلوي) يملأ مقعده؛ غير ذلك 75% (82% للأحادي). */
+    if (sh === '2' || (sh === '3' && role !== 'guest')) {
       return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
         'video{position:absolute!important;left:0!important;top:12.5vh!important;width:100%!important;height:75vh!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#000!important}');
     }
+    if (sh === '10') {
+      return btoa(base + 'video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#000!important}');
+    }
+    var h = sh === '1' ? 82 : 75, top = (100 - h) / 2;
     return btoa(base + 'video{position:absolute!important;left:0!important;top:' + top + '%!important;width:100%!important;height:' + h + '%!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#000!important}');
+  }
+  /* مشهد VDO: كل حاوية فيديو تُفرض على مقعدها بالنسب الدقيقة، فلا
+     شبكة منتظمة تكسر تقسيمي 3 و10. ترتيب الحاويات ترتيب view:
+     المضيف ثم الضيوف بترتيب قبولهم. */
+  function sceneCss() {
+    var base = 'html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important}' +
+      '#gridlayout,.vidcon,div{background-color:#000!important}';
+    if (videoOff()) return frameCss();
+    var sh = shape123(), seats = SEATS123[sh];
+    var css = base +
+      '#gridlayout{position:relative!important;width:100%!important;height:100%!important}' +
+      '.container_holder_video{position:absolute!important;transition:none!important;overflow:hidden!important;background:#000!important}' +
+      '.holder{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;overflow:hidden!important}';
+    seats.forEach(function (seat, i) {
+      var wide = seat[2] > seat[3];
+      var vh = sh === '1' ? 82 : (wide ? 100 : 75);
+      var vt = (100 - vh) / 2;
+      css += '.container_holder_video:nth-child(' + (i + 1) + '){left:' + seat[0] + '%!important;top:' + seat[1] +
+        '%!important;width:' + seat[2] + '%!important;height:' + seat[3] + '%!important}' +
+        '.container_holder_video:nth-child(' + (i + 1) + ') video{position:absolute!important;left:0!important;top:' + vt +
+        '%!important;width:100%!important;height:' + vh + '%!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#000!important}';
+    });
+    return btoa(css);
   }
   function pushSrc(name, streamId, queued) {
     /* live120: &view العارية = نشر فقط. بلا هذا كان إطار الدفع الظاهر في
@@ -113,16 +159,20 @@
     else src += '&facing=' + facingMode;
     return src;
   }
-  /* مشهد الضيف يجلب بث المضيف صراحة بـ autoadd ويظهره بـ solo؛ scene=0 وحده لم يكن يظهر المضيف للضيف رغم سماعه. */ function sceneSrc() {
+  function sceneSrc() {
+    var sh123 = shape123();
+    var stageGuests = Object.keys(admitted).filter(function (k) { return admitted[k]; });
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
-      '&cleanoutput' + (function(){var sh=document.body.dataset.liveShape||'4';try{if(sessionStorage.getItem('liveGuestStarted')==='1')sh=localStorage.getItem('liveChosenShape')||'4';}catch(e){}return sh==='solo'?'&slots=1&rows=1&structure&square':(sh==='2'?'&slots=2&rows=1&structure':(sh==='4'?'&slots=4&rows=2&structure&square':'&slots=16&rows=4&structure&square')); /* '2' مستطيلان: مقعدان في صف واحد بلا square فكل مقعد نصف العرض وكامل الارتفاع */ /* solo: مشهد بمقعد واحد فيرى المشاهد المضيف مالئاً المسرح */})() +      '&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +     '&base64css=' + frameCss();
-    /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
-    /* live119: بلا autoadd — كان يضيف بث المضيف ثانيةً في مقعد الضيف.
-       view صريح بلا تكرار: المضيف/المشاهد يرى المضيف ثم الضيوف، والضيف
-       يرى المضيف والضيوف الآخرين فقط (صورته من إطار دفعه في المقعد الثاني). */
-    var stageGuests = (window.__sahatiStageGuests || '').split(',').filter(Boolean);
-    var viewList = [HOST_STREAM].concat(stageGuests).filter(function (id, i, a) { return id && a.indexOf(id) === i && !(role === 'guest' && id === pushStreamId); });
-    src += '&view=' + viewList.join(',') + '&autoplay&playsinline';
+      '&cleanoutput&slots=' + SEATS123[sh123].length + '&rows=1&structure' +
+      '&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +
+      '&base64css=' + sceneCss(); /* live123: مقاعد المشهد بهندسة التقسيم الدقيقة عبر sceneCss، لا شبكة منتظمة */
+    /* live123: ترتيب صريح للمشهد: المضيف أولاً ثم الضيوف بترتيب قبولهم،
+       وصاحب المقعد لا يظهر في مشهده (صورته من إطار دفعه) فلا تكرار. */
+    var knownGuests = String(window.__sahatiStageGuests || '').split(',').filter(Boolean);
+    var viewList = [HOST_STREAM].concat(knownGuests.filter(function (g) {
+      return g && g !== HOST_STREAM && g !== pushStreamId;
+    }));
+    if (!videoOff()) src += '&view=' + viewList.join(',');
     if (role === 'guest' && pushStreamId) src += '&exclude=' + pushStreamId + '&excludeaudio=' + pushStreamId + (videoOff() ? ',' + HOST_STREAM : '');
     if (role === 'host') src += '&excludeaudio=' + HOST_STREAM + (videoOff() && stageGuests.length ? ',' + stageGuests.join(',') : '');
     return src;
@@ -132,7 +182,7 @@
       (videoOff() ? '&mutespeaker=0&autoplay&playsinline&volume=100&exclude=' + HOST_STREAM : ''); /* صوتي: المضيف يسمع الضيف من هنا، فالمشهد لا يعرض الصوت-فقط؛ واستبعاد بثه نفسه حتى لا يسمع صدى صوته */
   }
 
-  /* Intro: host alone fills the whole square stage. «افتح الاستضافة» shrinks the host into the first of six small boxes (slots=6, rows=3) with five empty + boxes in front for guests; «كبر الصورة» returns to the full stage. Layout is synced via live/layout so viewers and guests see the same stage as the host. */   function updateLayoutBtn() { if (layoutBtn) layoutBtn.textContent = hostingOpen ? '⛶ كبر الصورة' : '👥 افتح الاستضافة'; }   function applyLayout() { var __k=hostingOpen?'open':'solo'; if(window.__layoutKey===__k&&sceneFrame&&sceneFrame.style.width)return; window.__layoutKey=__k; var open = true; /* الضيف/المشاهد يرى المسرح كاملاً دائماً؛ قصّ المقدمة 300% للمضيف فقط، لأن مزامنة hostingOpen للضيف غير مضمونة وكان القصّ يخفي المضيف عنه */ /* لا إعادة تحميل للمشهد أبداً عند الدعوة أو فتح الاستضافة: نفس اتصال البث يبقى حياً ويتغير حجمه فقط، فلا يختفي */     if (gridEl) gridEl.style.display = open ? 'grid' : 'none'; if (stageEl) { stageEl.style.width = 'min(100%,560px)'; stageEl.style.aspectRatio = '1/1'; } if (sceneFrame) { sceneFrame.style.width = open ? '100%' : '300%'; sceneFrame.style.height = open ? '100%' : '300%'; sceneFrame.style.opacity = '1'; sceneFrame.style.visibility = 'visible'; }      if (photoEl) { photoEl.style.display = videoOff() ? 'block' : 'none'; photoEl.style.width = open ? (document.body.dataset.liveShape==='16'?'25%':'50%') : '100%'; photoEl.style.height = open ? (document.body.dataset.liveShape==='16'?'25%':'50%') : '100%'; }     updateLayoutBtn(); var guestBtn = document.getElementById('live-guest-btn'); if (guestBtn && role !== 'host') { guestBtn.disabled = !open; guestBtn.style.opacity = hostingOpen ? '1' : '.55'; guestBtn.title = hostingOpen ? 'اطلب الانضمام إلى المسرح' : 'الاستضافة لم تُفتح بعد'; } /* المشهد 3×3 منذ البداية: قبل الاستضافة يُكبَّر الإطار 300% فتملأ خانة المضيف المسرح، وعندها يعود 100% فتظهر المربعات التسعة بلا أي إعادة تحميل */   }   function setHostingOpen(open, publish) {     var changed = hostingOpen !== !!open;     hostingOpen = !!open;     applyLayout(changed);     if (publish && typeof db !== 'undefined') { try { db.ref('live/layout').set({ hostingOpen: hostingOpen, at: Date.now() }); } catch (e) {} }   }   function listenLayout() {     if (layoutListening || typeof db === 'undefined') return;     layoutListening = true;     try { db.ref('live/layout').on('value', function (snap) { var v = snap.val(); setHostingOpen(!!(v && v.hostingOpen), false); }); } catch (e) {}   }   function buildStage(box) {
+  /* Intro: host alone fills the whole square stage. «افتح الاستضافة» shrinks the host into the first of six small boxes (slots=6, rows=3) with five empty + boxes in front for guests; «كبر الصورة» returns to the full stage. Layout is synced via live/layout so viewers and guests see the same stage as the host. */   function updateLayoutBtn() { if (layoutBtn) layoutBtn.textContent = hostingOpen ? '⛶ كبر الصورة' : '👥 افتح الاستضافة'; }   function applyLayout() { var __k=hostingOpen?'open':'solo'; if(window.__layoutKey===__k&&sceneFrame&&sceneFrame.style.width)return; window.__layoutKey=__k; var open = true; /* الضيف/المشاهد يرى المسرح كاملاً دائماً؛ قصّ المقدمة 300% للمضيف فقط، لأن مزامنة hostingOpen للضيف غير مضمونة وكان القصّ يخفي المضيف عنه */ /* لا إعادة تحميل للمشهد أبداً عند الدعوة أو فتح الاستضافة: نفس اتصال البث يبقى حياً ويتغير حجمه فقط، فلا يختفي */     if (gridEl) gridEl.style.display = open ? 'grid' : 'none'; if (stageEl) { stageEl.style.width = 'min(100%,560px)'; stageEl.style.aspectRatio = '1/1'; } if (sceneFrame) { sceneFrame.style.width = open ? '100%' : '300%'; sceneFrame.style.height = open ? '100%' : '300%'; sceneFrame.style.opacity = '1'; sceneFrame.style.visibility = 'visible'; }      if (photoEl) { photoEl.style.display = videoOff() ? 'block' : 'none'; photoEl.style.width = open ? SEATS123[shape123()][0][2] + '%' : '100%'; photoEl.style.height = open ? SEATS123[shape123()][0][3] + '%' : '100%'; }     updateLayoutBtn(); var guestBtn = document.getElementById('live-guest-btn'); if (guestBtn && role !== 'host') { guestBtn.disabled = !open; guestBtn.style.opacity = hostingOpen ? '1' : '.55'; guestBtn.title = hostingOpen ? 'اطلب الانضمام إلى المسرح' : 'الاستضافة لم تُفتح بعد'; } /* المشهد 3×3 منذ البداية: قبل الاستضافة يُكبَّر الإطار 300% فتملأ خانة المضيف المسرح، وعندها يعود 100% فتظهر المربعات التسعة بلا أي إعادة تحميل */   }   function setHostingOpen(open, publish) {     var changed = hostingOpen !== !!open;     hostingOpen = !!open;     applyLayout(changed);     if (publish && typeof db !== 'undefined') { try { db.ref('live/layout').set({ hostingOpen: hostingOpen, at: Date.now() }); } catch (e) {} }   }   function listenLayout() {     if (layoutListening || typeof db === 'undefined') return;     layoutListening = true;     try { db.ref('live/layout').on('value', function (snap) { var v = snap.val(); setHostingOpen(!!(v && v.hostingOpen), false); }); } catch (e) {}   }   function buildStage(box) {
     box.innerHTML = '';
     statusEl = document.createElement('template');
     statusEl.id = 'live-status';
@@ -141,7 +191,7 @@
 
     var stage = document.createElement('div');
     stage.id='live-stage';stage.dir='ltr'; stageEl = stage;
-    stage.style.cssText = 'position:relative;width:min(98vw,560px);aspect-ratio:1/1;box-sizing:border-box;margin:0 auto;direction:ltr;background:#000;border-radius:16px;overflow:hidden'; var fsStyle = document.createElement('style'); fsStyle.textContent = '#live-stage:fullscreen{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0}'; stage.appendChild(fsStyle);     gridEl = document.createElement('div'); gridEl.id = 'live-grid'; gridEl.setAttribute('aria-hidden', 'true');     gridEl.style.cssText = 'position:absolute;inset:0;display:none;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);background:#000;z-index:5';     for (var slotIndex = 0; slotIndex < 16; slotIndex++) { var cell = document.createElement('span'); cell.style.cssText = 'display:flex;align-items:center;justify-content:center;color:#52525b;font-size:2rem;font-weight:300;border:1px solid rgba(255,255,255,.16);box-sizing:border-box;background:#000'; if (slotIndex > 0) cell.textContent = '+'; gridEl.appendChild(cell); }     stage.appendChild(gridEl);
+    stage.style.cssText = 'position:relative;width:min(98vw,560px);aspect-ratio:1/1;box-sizing:border-box;margin:0 auto;direction:ltr;background:#000;border-radius:16px;overflow:hidden'; var fsStyle = document.createElement('style'); fsStyle.textContent = '#live-stage:fullscreen{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0}'; stage.appendChild(fsStyle);     gridEl = document.createElement('div'); gridEl.id = 'live-grid'; gridEl.setAttribute('aria-hidden', 'true');     gridEl.style.cssText = 'position:absolute;inset:0;display:none;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);background:#000;z-index:5';     for (var slotIndex = 0; slotIndex < 10; slotIndex++) { var cell = document.createElement('span'); cell.style.cssText = 'display:flex;align-items:center;justify-content:center;color:#52525b;font-size:2rem;font-weight:300;border:1px solid rgba(255,255,255,.16);box-sizing:border-box;background:#000'; if (slotIndex > 0) cell.textContent = '+'; gridEl.appendChild(cell); }     stage.appendChild(gridEl);
       /* Full stage by default; six-slot hosting grid appears only after «افتح الاستضافة». */
 
     /* صورة المضيف خلفية دائمة خلف المسرح الشفاف: تظهر قبل فتح
@@ -284,7 +334,15 @@
   }
 
   function admitGuest(slot) {
-    admitted[slot] = true; guestMic[slot] = true; post(sceneFrame, { speaker: true }); post(sceneFrame, { mute: false });
+    /* live123: عشرة أشخاص مع المضيف هو الحد الأقصى للاستضافة المرئية؛
+       الحادي عشر لا يُقبل على المسرح ويظهر سبب واضح بدل كسر التقسيم. */
+    if (!videoOff() && !admitted[slot] &&
+        Object.keys(admitted).filter(function (k) { return admitted[k]; }).length >= MAX_HOSTING123) {
+      window.__sahatiHostingCapBlocked = 'اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى'; document.body.dataset.hostingCapBlocked = window.__sahatiHostingCapBlocked;
+      setStatus(window.__sahatiHostingCapBlocked);
+      return;
+    }
+    admitted[slot] = true; window.__sahatiAdmittedCount = Object.keys(admitted).filter(function (k) { return admitted[k]; }).length; guestMic[slot] = true; post(sceneFrame, { speaker: true }); post(sceneFrame, { mute: false });
     post(directorFrame, { action: 'activateQueuedGuest', target: slot });
     if (videoOff()) post(directorFrame, { mute: false });
     post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { action: 'mic', target: slot, value: guestMic[slot] !== false }); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { action: 'mic', target: slot, value: guestMic[slot] !== false }); }, 2500); setTimeout(function () { post(directorFrame, { function: 'activateQueuedGuest', target: slot }); post(directorFrame, { action: 'mic', target: slot, value: guestMic[slot] !== false }); }, 6000);

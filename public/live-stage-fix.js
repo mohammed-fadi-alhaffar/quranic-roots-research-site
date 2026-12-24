@@ -1,5 +1,7 @@
-/* live122: استضافة شخصين بمستطيلين لا مربعين (شكل '2': المضيف يساراً
-   نصف العرض وكامل الارتفاع، والضيف يميناً مثله، بلا مقاعد فارغة).
+/* live123: تقسيمات الشاشة المرئية الخمس وحدها بنسب رياضية صحيحة على
+   الشاشة المربعة (1، 2، 3، 4، 10 — انظر LAYOUTS123)، والحد الأقصى
+   للاستضافة المرئية عشرة أشخاص مع المضيف، فلا مقعد حادي عشر.
+   live122: استضافة شخصين بمستطيلين لا مربعين (شكل '2').
    live121: الغرف الصوتية دوائر متساوية كلها (انظر AUDIO_DIMS أدناه).
    live120: إخفاء + عن المقاعد المشغولة (كان يبقى فوق وجه الضيف).
    live111: طبقة بث واحدة نظيفة بدل الطبقات المتراكمة.
@@ -10,12 +12,35 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive122) return;
-  window.__sahatiLive122 = true;
+  if (window.__sahatiLive123) return;
+  window.__sahatiLive123 = true;
+  window.__sahatiLive122 = true; /* مستطيلا live122 باقيان ضمن التقسيمات الخمس */
   window.__sahatiLive121 = true; /* دوائر live121 الصوتية باقية كما هي */
   window.__sahatiLive120 = true; /* إصلاحات live120 باقية كما هي */
   var FB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
-  var DIMS = { 'solo': [1, 1], '2': [2, 1], '4': [2, 2], 'duo': [4, 4], '9': [4, 4], '16': [4, 4] }; /* '2' مستطيلان: عمودان وصف واحد؛ الاسم الرقمي حتى تمرّ الدعوة/المزامنة القديمة (parseInt) بلا كسر، و'duo' يبقى ضيفين كبيرين+صغار مرئياً و10 دوائر صوتياً */ /* solo: بث أحادي، صورة المضيف وحدها تملأ المسرح المربع، بلا مقاعد + ولا دعوات */
+  /* live123: هندسة المقاعد المرئية بالنسب المئوية من الشاشة المربعة
+     [يسار، فوق، عرض، ارتفاع] لكل مقعد بترتيب الجلوس (المضيف أولاً):
+     1: الشاشة كلها. 2: مناصفة نصف العرض × كامل الارتفاع.
+     3: المضيف نصف الشاشة يساراً كامل الارتفاع، والضيفان النصف اليمين
+     بالتساوي (نصف العرض × نصف الارتفاع لكلٍّ).
+     4: أرباع متساوية 2×2. 10: المضيف وأول ضيف في الربع العلوي مناصفة
+     (نصف العرض × ربع الارتفاع)، والثمانية تحت في ثلاثة الأرباع
+     (4 أعمدة × صفّان، ربع العرض × ثلاثة أثمان الارتفاع لكلٍّ).
+     لا أشكال مرئية أخرى: duo/9/16 حُذفت من المرئي. */
+  var LAYOUTS123 = {
+    '1': [[0, 0, 100, 100]],
+    '2': [[0, 0, 50, 100], [50, 0, 50, 100]],
+    '3': [[0, 0, 50, 100], [50, 0, 50, 50], [50, 50, 50, 50]],
+    '4': [[0, 0, 50, 50], [50, 0, 50, 50], [0, 50, 50, 50], [50, 50, 50, 50]],
+    '10': [[0, 0, 50, 25], [50, 0, 50, 25],
+           [0, 25, 25, 37.5], [25, 25, 25, 37.5], [50, 25, 25, 37.5], [75, 25, 25, 37.5],
+           [0, 62.5, 25, 37.5], [25, 62.5, 25, 37.5], [50, 62.5, 25, 37.5], [75, 62.5, 25, 37.5]]
+  };
+  var VISUAL_SHAPES123 = ['1', '2', '3', '4', '10'];
+  var AUDIO_SHAPES121 = ['solo', '2', '4', 'duo', '9', '16']; /* منتقي الصوتي كما كان في live121 تماماً */
+  var MAX_HOSTING123 = 10; /* عشرة أشخاص مع المضيف هو الحد الأقصى للاستضافة المرئية */
+  window.__sahatiMaxHosting = MAX_HOSTING123;
+  var DIMS = { '1': [1, 1], '2': [2, 1], '3': [2, 2], '4': [2, 2], '10': [4, 3] };
   /* live121 صوتي فقط: كل الدوائر بالمقاس نفسه تماماً في كل شكل، مضيفاً
      وضيوفاً وفارغة، مهما اختلف عدد المقاعد بين الأشكال. لا مقعد مضيف
      ممتد على خانات (كان شكل 9 يمدّه 2×2 وشكل 16 نصف الشاشة فتكبر
@@ -23,6 +48,11 @@
      [أعمدة، صفوف، عدد الدوائر]: أحادي 1، رباعية 4، ضيفان 10، تسعة 9،
      الأكبر 16 (4×4) بما فيها المضيف. أشكال المرئي لا تتغير. */
   var AUDIO_DIMS = { 'solo': [1, 1, 1], '2': [2, 1, 2], '4': [2, 2, 4], 'duo': [4, 3, 10], '9': [3, 3, 9], '16': [4, 4, 16] };
+  /* أسماء المنتقي المرئي الجديد إن بدأ الصوتي منها مباشرة: الدوائر
+     المتساوية نفسها بعدد الشكل، دون تغيير أي شكل صوتي قائم أعلاه. */
+  AUDIO_DIMS['1'] = AUDIO_DIMS['solo'];
+  AUDIO_DIMS['3'] = [3, 1, 3];
+  AUDIO_DIMS['10'] = AUDIO_DIMS['duo'];
   var audioPhotoById = {}, audioPhotosLoaded = false, audioPhotoVersion = 0;
   function loadAudioPhotos() {
     if (audioPhotosLoaded || !window.fetch) return;
@@ -159,16 +189,23 @@
     '#live88-cam-btn{animation:none!important;transition:none!important;transform:none!important}' +
     'body[data-live-shape="solo"] #live-stage #live-push-frame{left:0!important;top:0!important;width:100%!important;height:100%!important}' +
     '#live-shape-picker .shape-solo{grid-template-columns:1fr!important;grid-template-rows:1fr!important}' +
+    '#live-shape-picker .shape-1{grid-template-columns:1fr!important;grid-template-rows:1fr!important}' +
     '#live-shape-picker .shape-2{grid-template-columns:1fr 1fr!important;grid-template-rows:1fr!important}' +
+    '#live-shape-picker .shape-3{grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important;direction:ltr!important}' +
+    '#live-shape-picker .shape-3 i:first-child{grid-row:span 2!important}' +
+    '#live-shape-picker .shape-4{grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important;direction:ltr!important}' +
+    '#live-shape-picker .shape-10{grid-template-columns:repeat(4,1fr)!important;grid-template-rows:2fr 3fr 3fr!important;direction:ltr!important}' +
+    '#live-shape-picker .shape-10 i:nth-child(-n+2){grid-column:span 2!important}' +
+    '#live-preview-grid{position:relative!important;gap:0!important}' +
+    '#live-preview-grid>span{position:absolute!important;box-sizing:border-box!important;margin:0!important}' +
     'body[data-live-shape="2"] #live-stage #live-push-frame{left:0!important;top:0!important;width:50%!important;height:100%!important}' +
     'body[data-live-shape="2"] #live-stage #live-push-frame[src*="push=guest-"]{left:50%!important;top:0!important;width:50%!important;height:100%!important}' +
-    /* شكل المضيف نصف الشاشة (16): المضيف يساراً من فوق لتحت، وثمانية مقاعد
-       ضيوف في النصف الثاني. طبقة sahati كانت تكبّر الطفل الثاني وتخفي من
-       العاشر، فظهرت سبعة مقاعد ونقص مقعد الزاوية تحت يمين. */
-    'body[data-live-shape="16"] #live-grid>*:nth-child(1){grid-column:1/span 2!important;grid-row:1/span 4!important}' +
-    'body[data-live-shape="16"] #live-grid>*:nth-child(2){grid-column:auto!important;grid-row:auto!important}' +
-    'body[data-live-shape="16"] #live-grid>*:nth-child(n+10){display:none!important}' +
-    'body[data-live-shape="16"] #live-stage #live-push-frame:not([src*="push=guest-"]){left:0!important;top:0!important;width:50%!important;height:100%!important}';
+    'body[data-live-shape="3"] #live-stage #live-push-frame{left:0!important;top:0!important;width:50%!important;height:100%!important}' +
+    'body[data-live-shape="1"] #live-stage #live-push-frame{left:0!important;top:0!important;width:100%!important;height:100%!important}' +
+    'body[data-live-shape="3"] #live-stage #live-push-frame[src*="push=guest-"]{left:50%!important;top:0!important;width:50%!important;height:50%!important}' +
+    'body[data-live-shape="10"] #live-stage #live-push-frame{left:0!important;top:0!important;width:50%!important;height:25%!important}' +
+    'body[data-live-shape="10"] #live-stage #live-push-frame[src*="push=guest-"]{left:50%!important;top:0!important;width:50%!important;height:25%!important}' +
+    '#live-preview-exit{display:block;width:100%;margin:.7rem 0 0;padding:.8rem;border:2px solid #c9a227;border-radius:12px;background:#14532d;color:#fff;font-size:1.1rem;font-weight:800;cursor:pointer}';
   (document.head || document.documentElement).appendChild(st);
 
   function shape() {
@@ -176,25 +213,66 @@
     try {
       if (sessionStorage.getItem('liveGuestStarted') === '1') {
         var chosen = localStorage.getItem('liveChosenShape') || '4';
-        if (DIMS[chosen]) { document.body.dataset.liveShape = chosen; return chosen; }
+        if (chosen === 'solo') chosen = '1';
+        if (LAYOUTS123[chosen] || AUDIO_DIMS[chosen]) { document.body.dataset.liveShape = chosen; return chosen; }
       }
     } catch (e) {}
-    if (!DIMS[s]) {
+    if (s === 'solo' && !audioMode()) s = '1';
+    var ok = audioMode() ? !!AUDIO_DIMS[s] : !!LAYOUTS123[s];
+    if (!ok) {
       try { s = localStorage.getItem('liveChosenShape') || '4'; } catch (e) { s = '4'; }
-      if (!DIMS[s]) s = '4';
-      document.body.dataset.liveShape = s;
+      if (s === 'solo' && !audioMode()) s = '1';
+      ok = audioMode() ? !!AUDIO_DIMS[s] : !!LAYOUTS123[s];
+      if (!ok) s = '4'; /* شكل مرئي قديم محفوظ (duo/9/16) يعود للرباعية */
     }
+    document.body.dataset.liveShape = s;
     return s;
+  }
+  function seats123(s) {
+    if (LAYOUTS123[s]) return LAYOUTS123[s];
+    var d = AUDIO_DIMS[s] || AUDIO_DIMS['4'], cols = d[0], rows = d[1], total = d[2], out = [];
+    for (var i = 0; i < total; i++) out.push([(i % cols) * 100 / cols, Math.floor(i / cols) * 100 / rows, 100 / cols, 100 / rows]);
+    return out; /* شبكة الصوتي المخفية خلف الدوائر كما كانت */
+  }
+  function occupiedNow123() {
+    var guests = (window.__sahatiStageGuests || '').split(',').filter(Boolean).length;
+    var isGuest = false;
+    try { isGuest = sessionStorage.getItem('liveGuestStarted') === '1'; } catch (e) {}
+    return guests + 1 + (isGuest && !guests ? 1 : 0);
+  }
+  function hostingFull123() {
+    return !audioMode() && occupiedNow123() >= MAX_HOSTING123;
   }
   function myId() { try { return localStorage.getItem('sahatiMemberId') || ''; } catch (e) { return ''; } }
   function myName() { try { return localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || ''; } catch (e) { return ''; } }
   function audioMode() { var m = window.__liveMode || window.liveMode || document.body.dataset.liveMode; return m === 'audio'; } /* وضع النافذة هو الحقيقة: dataset قديم/من دعوة كان يقلب مقاعد المرئي دوائر */
 
+  /* live123: زر واضح للخروج من المعاينة يعيد صفحة اختيار الشكل
+     وزرّي البث الأحمر المرئي والأخضر الصوتي كما طلب محمد. */
+  function ensurePreviewExit() {
+    var pv = document.getElementById('live-preview');
+    if (!pv) return;
+    var b = document.getElementById('live-preview-exit');
+    if (b && b.dataset.bound123) return;
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button'; b.id = 'live-preview-exit';
+      b.textContent = 'الخروج من المعاينة';
+      pv.appendChild(b);
+    }
+    b.dataset.bound123 = '1';
+    b.onclick = function () {
+      pv.classList.remove('open');
+      pv.style.display = 'none';
+      var picker = document.getElementById('live-shape-picker');
+      if (picker) picker.scrollIntoView({ block: 'start' });
+    };
+  }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button[data-shape]') : null;
     if (b) {
       var s = b.getAttribute('data-shape');
-      if (DIMS[s]) {
+      if (LAYOUTS123[s] || AUDIO_DIMS[s]) {
         document.body.dataset.liveShape = s;
         try { localStorage.setItem('liveChosenShape', s); } catch (err) {}
         setTimeout(ensure, 60);
@@ -223,10 +301,10 @@
       (document.getElementById('live-fix-host') ? 'h' : '') + '|' + (document.getElementById('live-audio-grid') ? 'ag' : '');
     if (ensureSig === lastEnsureSig) return;
     lastEnsureSig = ensureSig;
-    var s = shape(), d = DIMS[s], cols = d[0], rows = d[1], total = cols * rows;
+    var s = shape(), seats = seats123(s), total = seats.length;
     if (!stage.dataset.fixStyled) { stage.dataset.fixStyled = '1'; stage.style.cssText += ';position:relative!important;direction:ltr!important;width:min(100%,560px)!important;aspect-ratio:1/1!important;height:auto!important;margin:0 auto!important;background:#101613!important;overflow:hidden!important;border-radius:14px!important;'; }
     var sig = s + '|' + (audioMode() ? 'a' : 'v');
-    if (grid.dataset.fixGridSig !== sig) { grid.dataset.fixGridSig = sig; grid.style.cssText += ';position:absolute!important;inset:0!important;display:grid!important;direction:ltr!important;grid-template-columns:repeat(' + cols + ',1fr)!important;grid-template-rows:repeat(' + rows + ',1fr)!important;gap:3px!important;z-index:6!important;background:transparent!important;'; }
+    if (grid.dataset.fixGridSig !== sig) { grid.dataset.fixGridSig = sig; grid.style.cssText += ';position:absolute!important;inset:0!important;display:block!important;direction:ltr!important;z-index:6!important;background:transparent!important;'; }
     if (grid.dataset.fixSig !== sig) {
       grid.dataset.fixSig = sig;
       grid.innerHTML = '';
@@ -234,9 +312,7 @@
         if (i === 0) {
           var host = document.createElement('div');
           host.id = 'live-fix-host';
-          host.style.cssText = 'position:relative;overflow:hidden;background:transparent;grid-column:1;grid-row:1;' +
-            (s === '9' ? 'grid-column:1/span 2;grid-row:1/span 2;' : '') +
-            (audioMode() && s !== 'solo' ? 'border-radius:50%;width:78%;height:78%;margin:auto;' : '');
+          host.style.cssText = 'position:absolute;left:' + seats[0][0] + '%;top:' + seats[0][1] + '%;width:' + seats[0][2] + '%;height:' + seats[0][3] + '%;box-sizing:border-box;overflow:hidden;background:transparent;';
           var nm = document.createElement('span');
           nm.textContent = 'المضيف';
           nm.style.cssText = 'position:absolute;left:6px;bottom:6px;z-index:3;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:2px 8px;border-radius:99px;direction:rtl;pointer-events:none;';
@@ -248,10 +324,10 @@
           btn.className = 'live-fix-plus';
           btn.textContent = '+';
           btn.setAttribute('aria-label', 'دعوة عضو أونلاين للمقعد ' + i);
-          btn.style.cssText = 'border:2px dashed rgba(255,255,255,.45);color:#fff;font-size:34px;font-weight:300;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(29,43,34,.55);border-radius:10px;width:100%;height:100%;' +
-            (audioMode() ? 'background:#000;border-radius:50%;width:78%;height:78%;margin:auto;' : '');
+          btn.style.cssText = 'position:absolute;left:' + seats[i][0] + '%;top:' + seats[i][1] + '%;width:' + seats[i][2] + '%;height:' + seats[i][3] + '%;box-sizing:border-box;border:2px dashed rgba(255,255,255,.45);color:#fff;font-size:34px;font-weight:300;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(29,43,34,.55);border-radius:10px;';
           btn.addEventListener('click', function (ev) {
             ev.preventDefault(); ev.stopPropagation();
+            if (hostingFull123()) { toast('اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى', false); return; }
             if (window.liveInvite && window.liveInvite.openPanel) window.liveInvite.openPanel();
           });
           grid.appendChild(btn);
@@ -281,15 +357,11 @@
         f.allow = 'camera *; microphone *; autoplay; fullscreen; display-capture';
         var isGuest = false;
         try { isGuest = sessionStorage.getItem('liveGuestStarted') === '1'; } catch (e) {}
-        if (isGuest && !audioMode()) {
-          /* الضيف يرى نفسه في المقعد الثاني من إطار دفعه مباشرة */
-          setCss(f,'position:absolute;left:50%;top:0;width:50%;height:' + (s === '2' ? '100%' : '50%') + ';border:0;z-index:9;background:#000;opacity:1;pointer-events:auto;'); /* مستطيلا الشخصين: الضيف يميناً بكامل الارتفاع */
-        } else if (!audioMode()) {
-          /* المضيف يرى نفسه من إطار دفعه مباشرة في المقعد الأول ظاهراً تماماً:
-             إخفاؤه بشفافية شبه صفر يجعل كروم أندرويد ينتج إطارات سوداء،
-             ومشهد VDO قد لا يعيد بث المضيف لنفسه. */
-          var w = 100 / cols, h = 100 / rows;
-          setCss(f,'position:absolute;left:0;top:0;width:' + w + '%;height:' + h + '%;border:0;z-index:9;background:#000;opacity:1;pointer-events:auto;');
+        if (!audioMode()) {
+          /* صاحب الشاشة في مقعده بالهندسة الدقيقة: المضيف أولاً،
+             والضيف الأول ثانياً، من إطار دفعه مباشرة ظاهراً تماماً. */
+          var seat = seats[isGuest && seats.length > 1 ? 1 : 0];
+          setCss(f,'position:absolute;left:' + seat[0] + '%;top:' + seat[1] + '%;width:' + seat[2] + '%;height:' + seat[3] + '%;border:0;z-index:9;background:#000;opacity:1;pointer-events:auto;');
         } else {
           setCss(f,'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:0;background:transparent;opacity:0.01;pointer-events:none;');
           f.style.setProperty('opacity', '0.01', 'important'); /* طبقة sahati تفرض opacity:1!important على إطارات المسرح فكان إطار الدفع الأسود يغطي الدوائر */
@@ -395,6 +467,11 @@
   document.addEventListener('click', function (e) {
     var el = e.target && e.target.closest ? e.target.closest('[data-for-id],[aria-label^="دعوة "]') : null;
     if (!el) return;
+    if (hostingFull123()) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      toast('اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى، فلا دعوة جديدة', false);
+      return;
+    }
     var to = el.getAttribute('data-for-id') || '';
     if (!to) {
       var lab = el.getAttribute('aria-label') || '';
@@ -443,70 +520,76 @@
   } catch (e) {}
 
 
-  /* بث أحادي: زر شكل أول في «اختر شكل الشاشة» (مربع واحد ممتلئ)،
-     ومعاينة بمقعد واحد. يُحقن هنا حتى لا نلمس طبقات sahati المتراكمة. */
+  /* live123: منتقي الأشكال — مرئياً التقسيمات الخمس وحدها (1،2،3،4،10)،
+     وصوتياً أشكال الدوائر كما كانت في live121 تماماً (solo،2،4،duo،9،16)
+     فلا يتغير الصوتي. المعاينة بهندسة المقاعد نفسها خلية بخلية. */
+  var SHAPE_LABELS123 = {
+    '1': 'شخص واحد: صورته على الشاشة كلها',
+    '2': 'شخصان: يتقاسمان الشاشة مناصفة، المضيف يساراً والضيف يميناً',
+    '3': 'ثلاثة: المضيف نصف الشاشة والضيفان نصفها الآخر بالتساوي',
+    '4': 'أربعة: يتقاسمون الشاشة بالتساوي',
+    '10': 'عشرة: اثنان في الربع العلوي مناصفة وثمانية تحتهما بالتساوي',
+    'solo': 'بث صوتي أحادي: دائرة واحدة',
+    'duo': 'بث صوتي: عشر دوائر متساوية',
+    '9': 'بث صوتي: تسع دوائر متساوية',
+    '16': 'بث صوتي: ست عشرة دائرة متساوية'
+  };
   function fixSoloPreview() {
-    if (document.body.dataset.liveShape === '16') {
-      var g16 = document.getElementById('live-preview-grid');
-      if (g16 && g16.children.length >= 2) {
-        g16.children[0].textContent = 'المضيف';
-        g16.children[1].textContent = '+';
-      }
-      return;
-    }
     var cur = document.body.dataset.liveShape;
-    if (cur !== 'solo' && cur !== '2') return;
+    if (cur === 'solo') cur = '1';
     var picker = document.getElementById('live-shape-picker');
     if (picker) picker.querySelectorAll('[data-shape]').forEach(function (x) {
       x.setAttribute('aria-pressed', x.dataset.shape === cur ? 'true' : 'false');
     });
+    if (!LAYOUTS123[cur]) return;
     var g = document.getElementById('live-preview-grid');
-    if (g) {
-      if (cur === '2') { /* معاينة المستطيلين تطابق البث: نصف العرض × كامل الارتفاع لكلٍّ */
-        g.style.gridTemplateColumns = 'repeat(2,1fr)';
-        g.style.gridTemplateRows = 'repeat(1,1fr)';
-        g.innerHTML = '<span class="pv-spot">المضيف</span><span>+</span>';
-      } else {
-        g.style.gridTemplateColumns = 'repeat(1,1fr)';
-        g.style.gridTemplateRows = 'repeat(1,1fr)';
-        g.innerHTML = '<span class="pv-spot">المضيف</span>';
-      }
-    }
+    if (!g) return;
+    g.style.display = 'block';
+    g.style.position = 'relative';
+    g.innerHTML = LAYOUTS123[cur].map(function (seat, i) {
+      return '<span' + (i === 0 ? ' class="pv-spot"' : '') +
+        ' style="position:absolute;left:' + seat[0] + '%;top:' + seat[1] +
+        '%;width:' + seat[2] + '%;height:' + seat[3] + '%">' +
+        (i === 0 ? 'المضيف' : '+') + '</span>';
+    }).join('');
   }
   function ensureSoloButton() {
     var picker = document.getElementById('live-shape-picker');
     if (!picker) return;
-    if (!picker.querySelector('[data-shape="solo"]')) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('data-shape', 'solo');
-      b.setAttribute('aria-label', 'بث أحادي: صورتي وحدي تملأ الشاشة');
-      b.title = 'بث أحادي: صورتي وحدي تملأ الشاشة';
-      b.setAttribute('aria-pressed', document.body.dataset.liveShape === 'solo' ? 'true' : 'false');
-      b.innerHTML = '<span class="shape-grid shape-solo" aria-hidden="true"><i></i></span>';
-      var first = picker.querySelector('button[data-shape]');
-      if (first) picker.insertBefore(b, first); else picker.appendChild(b);
+    var want = audioMode() ? AUDIO_SHAPES121 : VISUAL_SHAPES123;
+    var have = Array.prototype.map.call(picker.querySelectorAll('button[data-shape]'),
+      function (b) { return b.dataset.shape; });
+    if (have.join(',') !== want.join(',')) {
+      picker.querySelectorAll('button[data-shape]').forEach(function (b) { b.remove(); });
+      var anchor = picker.querySelector('button[data-preview]') || picker.querySelector('br');
+      want.forEach(function (sh) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('data-shape', sh);
+        var label = SHAPE_LABELS123[sh] || sh;
+        if (audioMode() && sh === '2') label = 'بث صوتي: دائرتان متساويتان';
+        if (audioMode() && sh === '4') label = 'بث صوتي: أربع دوائر متساوية';
+        b.setAttribute('aria-label', label);
+        b.title = label;
+        var n = LAYOUTS123[sh] ? LAYOUTS123[sh].length : AUDIO_DIMS[sh][2];
+        var cells = '';
+        for (var i = 0; i < n; i++) cells += '<i></i>';
+        b.innerHTML = '<span class="shape-grid shape-' + sh + '" aria-hidden="true">' + cells + '</span>';
+        if (anchor) picker.insertBefore(b, anchor); else picker.appendChild(b);
+      });
     }
-    /* live122: شكل شخصين مستطيلين، أيقونته بمقاس بقية الأيقونات
-       (shape-grid ثابتة المقاس في sahati) وتلوّن عند الاختيار بـaria-pressed. */
-    if (!picker.querySelector('[data-shape="2"]')) {
-      var r = document.createElement('button');
-      r.type = 'button';
-      r.setAttribute('data-shape', '2');
-      r.setAttribute('aria-label', 'استضافة شخصين: مستطيلان، المضيف يساراً والضيف يميناً');
-      r.title = 'استضافة شخصين: مستطيلان، المضيف يساراً والضيف يميناً';
-      r.setAttribute('aria-pressed', document.body.dataset.liveShape === '2' ? 'true' : 'false');
-      r.innerHTML = '<span class="shape-grid shape-2" aria-hidden="true"><i></i><i></i></span>';
-      var four = picker.querySelector('button[data-shape="4"]');
-      if (four) picker.insertBefore(r, four); else picker.appendChild(r);
-    }
+    var cur = document.body.dataset.liveShape;
+    if (cur === 'solo' && !audioMode()) cur = '1';
+    picker.querySelectorAll('button[data-shape]').forEach(function (x) {
+      x.setAttribute('aria-pressed', x.dataset.shape === cur ? 'true' : 'false');
+    });
   }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button[data-shape],button[data-preview]') : null;
     if (b) setTimeout(fixSoloPreview, 90);
   }, true);
 
-  new MutationObserver(function () { ensureSoloButton(); ensure(); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(function () { ensureSoloButton(); ensurePreviewExit(); ensure(); }).observe(document.documentElement, { childList: true, subtree: true });
   setInterval(function () {
     ensureSoloButton();
     ensure();
