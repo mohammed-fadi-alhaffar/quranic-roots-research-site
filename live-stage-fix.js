@@ -1,4 +1,4 @@
-/* live128: ملء الشاشة يبقي الشريط العلوي والشات __sahatiLive128 */
+/* live129: وجه طبيعي بلا قصّ، نقطة خضراء واحدة، شات ظاهر دائماً __sahatiLive129 (يبقي live128) */
 /* live123: تقسيمات الشاشة المرئية الخمس وحدها بنسب رياضية صحيحة على
    الشاشة المربعة (1، 2، 3، 4، 10 — انظر LAYOUTS123)، والحد الأقصى
    للاستضافة المرئية عشرة أشخاص مع المضيف، فلا مقعد حادي عشر.
@@ -14,6 +14,8 @@
 (function () {
   'use strict';
   if (window.__sahatiLive127) return;
+  window.__sahatiLive129 = true;
+  window.__sahatiLive128 = true;
   window.__sahatiLive127 = true;
   window.__sahatiLive126 = true;
   window.__sahatiLive124 = true;
@@ -214,7 +216,14 @@
     '#live-chat-log p{background:transparent!important;color:#fff!important}' +
     'body.live127-on .sahati-menu-wrap,body.live127-on #sahati-inline-menu,body.live127-on .topbar,body.live127-on header,body.live127-on .site-header,body.live127-on #invite-conn-status{display:none!important}' +
     'body.live127-on main{padding:0!important;margin:0!important}body.live127-on .sahati{margin:0!important;padding:0!important;border-radius:0!important;position:relative!important;top:0!important}body.live127-on #live-panel,body.live127-on #live-room{margin:0!important;padding:0!important;gap:0!important}body.live127-on main{gap:0!important;align-items:flex-start!important;overflow:visible!important;height:auto!important}' +
-    'body.live127-on #live-chat-log{height:min(58vh,560px)!important;max-height:none!important}' +
+    'body.live127-on #live-room{display:flex!important;flex-direction:column!important;height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;box-sizing:border-box!important}' +
+    'body.live127-on #live127-topbar,body.live127-on #live127-members{flex:none!important}' +
+    'body.live127-open #live127-members{max-height:20dvh!important;overflow-y:auto!important}' +
+    'body.live127-on #live-stage{flex:none!important;width:min(98vw,560px,56dvh)!important}' +
+    'body.live127-open #live-stage{width:min(98vw,560px,42dvh)!important}' +
+    'body.live127-on #live-under124{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;width:100%!important;max-width:560px!important;margin:0 auto!important;padding:0 6px 6px!important;box-sizing:border-box!important}' +
+    'body.live127-on #live-chat-log{flex:1 1 auto!important;height:auto!important;min-height:44px!important;max-height:none!important}' +
+    'body.live127-on #live-chat-row124{flex:none!important}' +
     '#live127-topbar{display:flex;position:relative;z-index:50;pointer-events:auto!important;align-items:center;gap:.45rem;width:100%;box-sizing:border-box;background:#06281c;border:0;border-bottom:3px solid #1e6b4a;color:#fff;padding:.35rem .6rem;cursor:pointer;font:inherit;text-align:right}' +
     '#live127-topbar .live127-face{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #d4af37;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:#14532d;font-weight:900}' +
     '#live127-topbar .live127-face.live127-inlive{border-color:#ff2a1a;box-shadow:0 0 0 2px rgba(255,42,26,.55)}' +
@@ -223,7 +232,7 @@
     '#live127-members{display:none;position:relative;z-index:50;pointer-events:auto;background:#0a1f16;color:#fff;padding:.5rem .7rem;box-sizing:border-box}' +
     'body.live127-open #live127-members{display:block}' +
     '#live127-members .live127-row{display:flex;align-items:center;gap:.6rem;padding:.3rem 0}' +
-    '#live127-members .live127-face{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #22c55e;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:#14532d;font-weight:900}' +
+    '#live127-members .live127-face.live127-inlive{border-color:#ff2a1a!important}#live127-members .live127-face{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #d4af37;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:#14532d;font-weight:900}' +
     '#live-preview-exit{display:block;width:100%;margin:0 0 .7rem;padding:.85rem;border:3px solid #c9a227;border-radius:12px;background:#14532d;color:#fff;font-size:1.15rem;font-weight:900;cursor:pointer;position:sticky;top:8px;z-index:6;box-shadow:0 4px 18px rgba(0,0,0,.45)}';
   (document.head || document.documentElement).appendChild(st);
 
@@ -381,6 +390,7 @@
   var camDotOff126 = {};
   window.__live126SetCamDot = function (seat, on) { camDotOff126[seat] = !on; lastEnsureSig = ''; ensure(); };
   function redDots126(stage, seats, occupied) {
+    var olds129 = document.querySelectorAll('#live126-red-dots'); for (var oi129 = 1; oi129 < olds129.length; oi129++) olds129[oi129].remove();
     var old = document.getElementById('live126-red-dots');
     if (audioMode()) { if (old) old.remove(); return; }
     var layer = old || document.createElement('div');
@@ -478,7 +488,7 @@
       var row = document.createElement('div'); row.className = 'live127-row'; row.dataset.memberId = id;
       row.appendChild(face127(id, label, inLive.indexOf(id) > -1));
       var t = document.createElement('span');
-      t.textContent = label + (inLive.indexOf(id) > -1 ? ' — في بث 🔴' : ' — متصل 🟢');
+      t.textContent = label + (inLive.indexOf(id) > -1 ? ' — في بث' : ' — متصل');
       row.appendChild(t);
       panel.appendChild(row);
     });
