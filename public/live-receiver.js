@@ -82,14 +82,24 @@
   var shownViaMessages143 = false; /* live144: شريط من messages لا يحذفه فحص presence */
   function ack126(v, me) {
     try {
-      var key = String(v.id).replace(/[^A-Za-z0-9_-]/g, '') + '-ack';
-      fetch(FB.replace(/\/presence\.json$/, '/messages/') + encodeURIComponent(key) + '.json',
+      fetch(FB.replace(/\/presence\.json$/, '/presence/') + encodeURIComponent(me) + '.json',
         { method: 'PUT', headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify({ t: 'ack', id: v.id, from: ls('sahatiName') || ls('arenaName') || me, fromId: me, to: v.from || '', toId: v.fromId || '', ts: Date.now() }) }).catch(function () {});
+          body: JSON.stringify({ t: 'ack', id: v.id, from: ls('sahatiName') || ls('arenaName') || me, fromId: me, ts: Date.now() }) }).catch(function () {}); /* live163 */
+    } catch (e) {}
+  }
+  function save163(v, inv) {
+    try {
+      var me163 = identity();
+      var arr = JSON.parse(localStorage.getItem('invites163') || '[]');
+      if (!arr.some(function (x) { return x.id === v.id; })) {
+        arr.push({ t: 'invite', id: v.id, from: v.from || 'المضيف', fromId: v.fromId, toId: me163, mode: inv.mode + '-' + inv.shape, shape: parseInt(inv.shape, 10) || 4, ts: v.ts });
+        localStorage.setItem('invites163', JSON.stringify(arr.slice(-20)));
+      }
     } catch (e) {}
   }
   function show(v, inv) {
-    if (onStage142()) return; /* live142: على المسرح فلا دعوة */
+    save163(v, inv); /* live163: تبقى في «دعوات وصلتني» */
+    if (onStage142()) { mark142(inviteKey142(v, inv)); return; } /* على المسرح فلا شريط ولا تكرار بعده */
     mark142(inviteKey142(v, inv));
     shownId126 = v.id; ack126(v, identity());
     if (document.getElementById('global-invite-bar')) return;
@@ -153,9 +163,10 @@
           if (!inv) continue;
           if (onStage142()) continue; /* live142 */
           if (seen142(inviteKey142(v, inv))) continue; /* live142: واحدة فقط */
-          var mine = inv.to === me || inv.to.replace(/-/g, '') === me.replace(/-/g, '') ||
+          var mine = inv.to === 'all' || inv.to === me || inv.to.replace(/-/g, '') === me.replace(/-/g, '') ||
             (inv.to === 'ehab' && /ehab|ihab/.test(me));
           if (!mine) continue;
+          if (onStage142()) { save163(v, inv); mark142(inviteKey142(v, inv)); continue; }
           show(v, inv);
           return;
         }

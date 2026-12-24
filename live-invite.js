@@ -154,6 +154,17 @@ function presenceFresh(id) { return id === myId() || !!(presence[id] && Date.now
       if(dot.parentNode){dot.parentNode.style.opacity=presenceFresh(def.id) ? '1' : '.55';dot.parentNode.title=def.label+(on?' — متصل':' — غير متصل');} });
     refreshGridPresence(); emitPresence();
   }
+/* live163: الدعوة تُكتب في presence/<المضيف> بخمسة حقول الحضور نفسها؛
+   كتابتها في messages رُفضت 401 على هاتف محمد (18:35) فلم تصل إيهاب. */
+function sendPresenceInvite163(inviteId, toId163) {
+  var shape163 = parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4;
+  var mode163 = (window.__liveMode || 'visual');
+  var id163 = /^invite\./.test(inviteId || '') ? inviteId : ('invite.' + (toId163 || 'all') + '.' + mode163 + '.' + shape163 + '.' + Date.now().toString(36));
+  var from163 = myId() || HOST_ID;
+  return fetch(dbUrl('presence/' + encodeURIComponent(from163)), { method: 'PUT', headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ t: 'presence', id: id163, from: myDisplayName() || HOST, fromId: from163, ts: Date.now() }) })
+    .then(function (r) { if (!r.ok) throw new Error('http' + r.status); return true; });
+}
 function invite(nameOrId, presetId126) {
   var id = defFor(nameOrId) ? nameOrId : idForName(nameOrId);
   var def = defFor(id);
@@ -161,7 +172,7 @@ function invite(nameOrId, presetId126) {
   var inviteId = presetId126 || ('inv' + Date.now() + Math.floor(Math.random() * 1e6));
   delete acked[id];
   setStatus(id, '📨 جارٍ إرسال الدعوة إلى ' + def.label + '…');
-  publish({ t: 'invite', id: inviteId, to: def.label, toId: id, from: myDisplayName() || HOST, fromId: myId() || HOST_ID, mode: (window.__liveMode || 'visual') + '-' + (parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4), shape: parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4 }).then(function () {
+  sendPresenceInvite163(inviteId, id).then(function () {
     if (acked[id] === inviteId) return;
     setStatus(id, '📨 أُرسلت الدعوة إلى ' + def.label + ' — بانتظار تأكيد الوصول…');
     if (ackTimers[id]) clearTimeout(ackTimers[id]);
@@ -304,6 +315,14 @@ function onMessage(msg) {
   var toId = msg.toId || idForName(msg.to);
   if (msg.t === 'offline' && fromId) { delete presence[fromId]; refreshDots(); } else if (msg.t === 'ping') { if (!isHost() && msg.mode && String(msg.mode).indexOf('-') > -1) { try { document.body.dataset.liveShape = String(parseInt(msg.shape || String(msg.mode).split('-')[1], 10) || 4); document.body.dataset.liveMode = (String(msg.mode).indexOf('audio') === 0 ? 'audio' : 'video'); window.__liveShape = document.body.dataset.liveShape; localStorage.setItem('liveChosenShape', document.body.dataset.liveShape); } catch (e) {} } /* live124: شكل المضيف الجديد يصل الضيف أثناء البث */
     if (me && me !== fromId) pingPresence(true); /* المضيف يرد أيضاً فيظهر متصلاً عند الأعضاء */
+  } else if (msg.t === 'presence' && /^invite\./.test(msg.id || '') && fromId && fromId !== me) {
+    var mm163 = String(msg.id).match(/^invite\.([a-z0-9-]+)\.(visual|audio)\.([a-z0-9]+)\./);
+    if (mm163 && (mm163[1] === 'all' || mm163[1] === me) && !alreadySeen(msg.id) && Date.now() - (msg.ts || 0) <= 300000
+        && !document.getElementById('live-stage')) {
+      markSeen(msg.id);
+      showInvite({ t: 'invite', id: msg.id, from: msg.from, fromId: fromId, toId: me, mode: mm163[2] + '-' + mm163[3], shape: parseInt(mm163[3], 10) || 4, ts: msg.ts });
+    }
+    if (msg.ts && Date.now() - msg.ts < 90000) presence[fromId] = Math.min(Date.now(), msg.ts); refreshDots();
   } else if (msg.t === 'presence' && fromId) {
     if (msg.ts && Date.now() - msg.ts < 90000 && msg.ts - Date.now() < 60000) presence[fromId] = Math.min(Date.now(), msg.ts); refreshDots();
   } else if (msg.t === 'invite') {
@@ -364,21 +383,17 @@ function autoInviteAll126() {
   if ((window.__sahatiAdmittedCount || 0) >= 9) { toast('اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى'); return []; }
   var shape = parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4;
   var mode = (window.__liveMode || 'visual');
-  autoInvited126 = [];
-  DEFS.forEach(function (def) {
-    if (def.id === me) return;
-    var invId = 'invite.' + def.id + '.' + mode + '.' + shape + '.' + Date.now().toString(36);
-    autoInvited126.push(def.id);
-    /* live144: invite() وحدها تكتب الدعوة في messages؛ كتابة presence
-       بمفتاح «المضيف-المدعو» مرفوضة 401 فحُذفت. */
-    invite(def.id, invId);
-  });
+  autoInvited126 = DEFS.filter(function (def) { return def.id !== me; }).map(function (def) { return def.id; });
+  /* live163: دعوة تلقائية واحدة «all» في presence المضيف؛ خانة واحدة
+     لا تتسع لدعوة لكل عضو، وكل معتمد يراها مرة واحدة. */
+  sendPresenceInvite163('invite.all.' + mode + '.' + shape + '.' + Date.now().toString(36), 'all')
+    .catch(function () { toast('تعذّر إرسال الدعوة التلقائية — جرّب دعوة عضو من القائمة', false); });
   window.__live126AutoInvited = autoInvited126.slice();
   try { sessionStorage.setItem('live142AutoInvited', JSON.stringify(autoInvited126)); } catch (e) {}
   return autoInvited126;
 }
 function endAutoInvite126() {
-  /* live144: لا حذف لمفاتيح presence لم تُكتب أصلاً (401) */
+  if (window.__live163ClearInvite) window.__live163ClearInvite(); /* live163 */
   autoInvited126 = null; window.__live126AutoInvited = []; try { sessionStorage.removeItem('live142AutoInvited'); } catch (e) {}
 }
 window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS, isOnline: isOnline, onlineIds: onlineIds, autoInviteAll126: autoInviteAll126, endAutoInvite126: endAutoInvite126 };

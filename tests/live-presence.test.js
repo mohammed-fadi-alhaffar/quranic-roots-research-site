@@ -2,6 +2,7 @@ const fs = require('fs');
 const assert = require('assert');
 const invite = fs.readFileSync('public/live-invite.js', 'utf8');
 const live = fs.readFileSync('public/live.js', 'utf8');
+const stageFix = fs.readFileSync('public/live-stage-fix.js', 'utf8');
 const sahati = fs.readFileSync('public/sahati.html', 'utf8');
 ['lain', 'ehab', 'abu-mohannad', 'fawzan', 'fusion', 'deniz', 'nouf'].forEach((id) => {
 assert.ok(invite.includes("id: '" + id + "'"), 'missing member ' + id);
@@ -23,8 +24,8 @@ assert.ok(invite.includes("presenceFresh(def.id) ? '1' : '.55'"), 'offline membe
 assert.ok(invite.includes('panel.dataset.forId'), 'panel must rebuild on identity change');
 assert.ok(invite.includes('|| idForName(g.label))'), 'invite auto-admit for known member missing');
 assert.ok(live.includes('window.SahatiPresence.idForName(g.label)'), 'stage auto-admit for known member missing');
-assert.ok(/live\.js\?v=20261224live162/.test(sahati), 'live.js cache version (live124)');
-assert.ok(/live-invite\.js\?v=20261224live162/.test(sahati), 'live-invite.js cache version');
+assert.ok(/live\.js\?v=20261224live163/.test(sahati), 'live.js cache version (live124)');
+assert.ok(/live-invite\.js\?v=20261224live163/.test(sahati), 'live-invite.js cache version');
 assert(!invite.includes('كل الأعضاء') && !invite.includes('دعوة إلى الساحة'), 'picker must be photos only, no text rows');
 assert(invite.includes('live-presence-dot') && invite.includes('#22c55e') && invite.includes('#5b6b60'), 'presence dot green online dim offline');
 assert(invite.includes('width:40px;height:40px;border-radius:50%') && invite.includes('font-size:10px'), 'small photo, tiny name');
@@ -32,3 +33,7 @@ assert(invite.includes('members-feed.json') && invite.includes('photoById[def.id
 assert(invite.includes('live-empty-seat') && invite.includes('onSeatTap'), 'empty + seats clickable');
 assert(invite.includes('if(isHost()){openPanel();return;}'), 'host seat tap opens invite picker');
 assert(invite.includes("window.startLive('guest')"),'guest seat tap requests stage');const cards=fs.readFileSync('public/invitation-cards.js','utf8');const members=fs.readFileSync('public/sahati-members.js','utf8');const feed=JSON.parse(fs.readFileSync('public/members-feed.json','utf8'));assert(cards.includes('wa.me')&&cards.includes('رسالة خاصة لك فقط')&&!cards.includes('navigator.share'),'invite share must be private message');['leen','deniz','nouf'].forEach((id)=>assert(cards.includes(id),'missing invite cards '+id));['lain','deniz','nouf'].forEach((slug)=>assert(feed.members.find((m)=>m.slug===slug).inviteCards===10,'10 cards '+slug));assert(members.includes('يزيد')&&members.includes('نوف')&&members.includes('عضو معتمد'),'Yazid/Nouf approved');assert(sahati.includes('member-chip{flex:0 0 72px'),'compact members list');assert(invite.includes('sahatiLive/members.json'),'cross-device photos');
+
+assert(stageFix.includes('live163-presence-invite')&&stageFix.includes('__sahatiLive163'),'live163 invite via host presence');
+assert(!stageFix.includes("messages') + '/' + encodeURIComponent(inv.id"),'live163 no messages invite write (401)');
+console.log('live163 assertions ok');
