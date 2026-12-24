@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live142/.test(sahati) && /live-stage-fix\.js\?v=20261224live142/.test(sahati) && /live-invite\.js\?v=20261224live142/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live143/.test(sahati) && /live-stage-fix\.js\?v=20261224live143/.test(sahati) && /live-invite\.js\?v=20261224live143/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -162,3 +162,12 @@ assert(receiver142.includes('__sahatiLive142Receiver') && receiver142.includes('
 const invite142 = fs.readFileSync('public/live-invite.js', 'utf8');
 assert(invite142.includes('live142AutoInvited'), 'live142 auto-invite persisted once');
 console.log('live142 assertions ok');
+
+/* live143: لا سطوع على صفحة الشات + دعوة عبر messages بلا 401 */
+assert(stageFix.includes('__sahatiLive143') && stageFix.includes('live143-chat-only') && stageFix.includes('live143-invite-messages'), 'live143 marker');
+assert(!stageFix.includes('ensureSlider142') && !stageFix.includes("wrap.id = 'live142-brightness'"), 'live143 no brightness slider on live/chat page');
+assert(stageFix.includes('ensureBrightness126') && stageFix.includes('live-preview124-tools'), 'live143 brightness stays in preview/settings');
+assert(!stageFix.includes("encodeURIComponent(fromId + '-' + to)"), 'live143 no presence invite write (401)');
+assert(!invite142.includes("encodeURIComponent(me + '-' + def.id)") && !invite142.includes("encodeURIComponent(me + '-' + to)"), 'live143 auto-invite no presence write/delete');
+assert(receiver142.includes('__sahatiLive143Receiver') && receiver142.includes('pollMessages143'), 'live143 receiver reads invite messages');
+console.log('live143 assertions ok');
