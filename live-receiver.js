@@ -8,13 +8,13 @@
   'use strict';
   if (window.__sahatiInviteReceiver118) return;
   window.__sahatiInviteReceiver118 = true;
-  window.__sahatiInviteReceiver = true;
+  window.__sahatiInviteReceiver = true; window.__sahatiLive172Receiver = true; /* live172-sticky-invite-bar */
   var FB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence.json';
   var ALIASES = [
     ['mohammed-fadi-alhaffar', ['محمد فادي الحفار', 'محمد فادي', 'فادي', 'mohammed-fadi-alhaffar']],
     ['ehab', ['إيهاب عمر', 'ايهاب عمر', 'إيهاب عيسى', 'ايهاب عيسى', 'إيهاب', 'ايهاب', 'ehab', 'ihab']],
     ['lain', ['لين', 'lain']],
-    ['abu-mohannad', ['أبو مهند', 'ابو مهند', 'أبومهند', 'ابومهند', 'abu-mohannad']],
+    ['abu-mohannad', ['أبو مهند', 'ابو مهند', 'أبومهند', 'ابومهند', 'عصام أبو مهند', 'عصام ابو مهند', 'abu-mohannad', 'abu muhannad']],
     ['fawzan', ['فوزان ملص', 'فوزان ملاس', 'فوزان', 'fawzan']],
     ['deniz', ['Deniz', 'دينيز', 'deniz']],
     ['nouf', ['نوف', 'nouf']],
@@ -99,12 +99,15 @@
   }
   function show(v, inv) {
     save163(v, inv); /* live163: تبقى في «دعوات وصلتني» */
-    if (onStage142()) { mark142(inviteKey142(v, inv)); return; } /* على المسرح فلا شريط ولا تكرار بعده */
-    mark142(inviteKey142(v, inv));
+    if (onStage142()) { var oldStage172 = document.getElementById('global-invite-bar'); if (oldStage172) oldStage172.remove(); return; }
+    /* live172-sticky-invite-bar: لا «شوهد» يخفيه؛ ثابت فوق كل صفحة
+       ما دام البث مفتوحاً حتى قبول أو رفض أو إغلاق المضيف البث. */
+    var existing172 = document.getElementById('global-invite-bar');
+    if (existing172 && existing172.dataset.inviteId === v.id) { shownId126 = v.id; return; }
+    if (existing172) existing172.remove();
     shownId126 = v.id; ack126(v, identity());
-    if (document.getElementById('global-invite-bar')) return;
     var bar = document.createElement('div');
-    bar.id = 'global-invite-bar';
+    bar.id = 'global-invite-bar'; bar.dataset.inviteId = v.id; bar.dataset.live172Sticky = '1';
     bar.setAttribute('role', 'alert');
     bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#c0392b;color:#fff;padding:14px;text-align:center;font-weight:700;font-size:16px;direction:rtl;animation:none;transition:none';
     var txt = document.createElement('span');
@@ -140,8 +143,7 @@
     (document.body || document.documentElement).appendChild(bar);
     try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
   }
-  function poll() {
-    if (document.hidden) return;
+  function poll() { /* live172: إغلاق البث يزيل الشريط ولو الصفحة بالخلفية */
     var me = identity();
     if (!me) return;
     fetch(FB + '?x=' + Date.now(), { cache: 'no-store' })
@@ -149,7 +151,7 @@
       .then(function (d) {
         if (shownId126 && !shownViaMessages143) {
           var still = false;
-          if (d) for (var kk in d) if (d[kk] && d[kk].id === shownId126) still = true;
+          if (d) for (var kk in d) if (kk !== me && d[kk] && d[kk].t === 'presence' && d[kk].id === shownId126) still = true; /* live172: تأكيد الوصول في خانة المدعو نفسه لا يُبقي الشريط بعد إغلاق البث */
           if (!still) { var bb = document.getElementById('global-invite-bar'); if (bb) bb.remove(); shownId126 = ''; }
         }
         if (!d) return;
@@ -161,12 +163,11 @@
           if (dismissed(v.id)) continue;
           var inv = parseInvite(v.id);
           if (!inv) continue;
-          if (onStage142()) continue; /* live142 */
-          if (seen142(inviteKey142(v, inv))) continue; /* live142: واحدة فقط */
+          if (onStage142()) continue; /* live172: على المسرح لا شريط */
           var mine = inv.to === 'all' || inv.to === me || inv.to.replace(/-/g, '') === me.replace(/-/g, '') ||
             (inv.to === 'ehab' && /ehab|ihab/.test(me));
           if (!mine) continue;
-          if (onStage142()) { save163(v, inv); mark142(inviteKey142(v, inv)); continue; }
+          if (onStage142()) { save163(v, inv); continue; }
           show(v, inv);
           return;
         }
@@ -201,13 +202,28 @@
             (to === 'ehab' && /ehab|ihab/.test(me));
           if (!mine) continue;
           if (onStage142()) return;
-          if (seen142(inviteKey142(v, { mode: mode, shape: shape }))) continue;
+          /* live172: الشريط ثابت لا يختفي لأنه شوهد */
           shownViaMessages143 = true;
           show(v, { to: to, mode: mode, shape: shape });
           return;
         }
       }).catch(function () {});
   }
+  /* live172-online-everywhere: العضو الأونلاين في أي صفحة ينشر حضوره
+     فيظهر بقائمة المضيف (أبو مهند كان أونلاين ولا يراه محمد لأن الحضور
+     كان يُنشر من صفحتي فقط). لا نكتب فوق دعوة حية في خانة المضيف نفسه. */
+  function heartbeat172() {
+    if (document.hidden || /sahati\.html$/.test(location.pathname)) return;
+    var me = identity(); if (!me) return;
+    var slot = FB.replace(/\/presence\.json$/, '/presence/') + encodeURIComponent(me) + '.json';
+    fetch(slot + '?x=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (cur) {
+      if (cur && cur.t === 'presence' && /^invite\./.test(cur.id || '') && Date.now() - (cur.ts || 0) < 300000) return;
+      return fetch(slot, { method: 'PUT', headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ t: 'presence', id: 'p' + Date.now().toString(36), from: ls('sahatiName') || ls('arenaName') || me, fromId: me, ts: Date.now() }) });
+    }).catch(function () {});
+  }
+  heartbeat172(); setInterval(heartbeat172, 15000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) heartbeat172(); });
   setInterval(pollMessages143, 2000);
   pollMessages143();
   setInterval(poll, 2000);
