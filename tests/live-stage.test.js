@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live164/.test(sahati) && /live-stage-fix\.js\?v=20261224live164/.test(sahati) && /live-invite\.js\?v=20261224live164/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live165/.test(sahati) && /live-stage-fix\.js\?v=20261224live165/.test(sahati) && /live-invite\.js\?v=20261224live165/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -220,7 +220,7 @@ assert(stageFix.includes('#live151-zoom-shape,#live151-zoom-camera{aspect-ratio:
 assert(stageFix.includes('live160-preview-host-seat') && stageFix.includes('dims160(shape)'), 'live160 preview host seat/source match live');
 assert(live.includes('live161-square-stage'), 'live161 square stage sources');
 console.log('live160 assertions ok');
-assert(stageFix.includes('live160-natural-source') && !stageFix.includes('aspectRatio: { ideal'), 'live160 natural source no exact ratio crop');
+assert(stageFix.includes('live165-tall-selfie') && !stageFix.includes('aspectRatio: { ideal'), 'live165 tall selfie no ratio crop constraint');
 
 /* live161 canvas crop */
 assert(live.includes('live161-canvas-crop')&&live.includes('captureStream(30)')&&live.includes('VDONinjaSDK'),'live161 canvas publish');
@@ -231,3 +231,8 @@ assert(stageFix.includes('__sahatiLive164')&&stageFix.includes('live164-seat-ord
 assert(live.includes('ownSeat164')&&live.includes('live164-seat-order'),'live164 own seat');
 assert(!live.includes("'guest-' + Math.random"),'live164 guest stream id without dash/underscore');
 console.log('live164 assertions ok');
+
+assert(stageFix.includes('__sahatiLive165')&&stageFix.includes('live165-tall-selfie'),'live165 tall selfie marker');
+assert(live.includes('live165-tall-selfie')&&live.includes('sw*0.78')&&live.includes('aspect:0.5625'),'live165 tall crop cap 78%');
+assert(stageFix.includes('sw*0.78'),'live165 preview crop cap 78%');
+console.log('live165 assertions ok');
