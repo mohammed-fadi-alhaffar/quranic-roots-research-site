@@ -845,7 +845,11 @@
     '.sched134-card img{max-width:100%;border-radius:12px;display:block;margin:0 auto .6rem}' +
     '.sched134-card h3{margin:.2rem 0;color:#e8c766;font-size:1.4rem}' +
     '.sched134-share{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:.7rem}' +
-    '.sched134-share a,.sched134-share button{flex:1 1 30%;padding:.7rem .3rem;border-radius:999px;border:0;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;color:#fff;background:#14532d;box-sizing:border-box}';
+    '.sched134-share a,.sched134-share button{flex:1 1 30%;padding:.7rem .3rem;border-radius:999px;border:0;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;color:#fff;background:#14532d;box-sizing:border-box}' +
+    '.sched138-cancel{width:100%;margin-top:.7rem;padding:.8rem;border-radius:999px;border:2px solid #e05252;font:inherit;font-weight:900;cursor:pointer;color:#fff;background:#7a1f1f;box-sizing:border-box}' +
+    '.sched138-cancel.armed{background:#b91c1c;border-color:#fff}' +
+    '.sched138-note{display:none;margin-top:.5rem;color:#f7f1da;font-weight:800}' +
+    '.sched138-note.show{display:block}';
   (document.head || document.documentElement).appendChild(st);
 
   function esc134(s) {
@@ -892,6 +896,7 @@
       '#2' + b64u134(parts.join('\u001f'));
   }
   window.__sahatiLive136 = true;
+  window.__sahatiLive138 = true; /* live138: زر إلغاء/حذف الدعوة المحفوظة sched138-cancel */
   function shareText134(inv) {
     var when = new Date(inv.start).toLocaleString('ar-EG', { timeZone: inv.tz,
       weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
@@ -916,7 +921,10 @@
       (inv.img ? '<button type="button" data-sched136-shareimg="' + esc134(inv.id) + '">مشاركة بالصورة</button>' : '') +
       '<button type="button" data-sched134-copy="' + esc134(link) + '">نسخ الرابط</button>' +
       '<a href="' + esc134(link) + '">فتح الدعوة</a>' +
-      '</div></div>';
+      '</div>' +
+      '<button type="button" class="sched138-cancel" data-sched138-cancel="' + esc134(inv.id) + '">🗑️ إلغاء الدعوة وحذفها</button>' +
+      '<div class="sched138-note" data-sched138-note="' + esc134(inv.id) + '">متأكد؟ كبس الزر مرة ثانية للحذف من جهازك. رابط أرسلته قبلاً يبقى يفتح عند من وصله.</div>' +
+      '</div>';
   }
   function saved134() {
     try { return JSON.parse(localStorage.getItem('sched134') || '[]'); } catch (e) { return []; }
@@ -1033,6 +1041,21 @@
             if (navigator.clipboard) navigator.clipboard.writeText(text2);
             sb.textContent = '✓ نزلت الصورة ونُسخ النص والرابط';
           }).catch(function () {});
+          return;
+        }
+        var cb = e.target.closest ? e.target.closest('[data-sched138-cancel]') : null;
+        if (cb) {
+          if (!cb.classList.contains('armed')) {
+            cb.classList.add('armed');
+            cb.textContent = 'متأكد؟ احذف الدعوة';
+            var note = document.querySelector('[data-sched138-note="' + cb.getAttribute('data-sched138-cancel') + '"]');
+            if (note) note.classList.add('show');
+            return;
+          }
+          var cid = cb.getAttribute('data-sched138-cancel');
+          var rest = saved134().filter(function (x) { return x.id !== cid; });
+          try { localStorage.setItem('sched134', JSON.stringify(rest)); } catch (err) {}
+          renderSaved134();
           return;
         }
         var b = e.target.closest ? e.target.closest('[data-sched134-copy]') : null;
@@ -1153,7 +1176,7 @@
   if (window.__sahatiLive137) return;
   window.__sahatiLive137 = true;
   var st = document.createElement('style');
-  st.id = 'live137-entry-fix';
+  st.id = 'live138-entry-fix';
   st.textContent =
     '#live-shape-picker{grid-template-rows:auto auto auto auto auto!important;align-items:center!important}' +
     '#live-shape-picker #live-sched134-box{height:58px!important;min-height:58px!important;max-height:58px!important;overflow:hidden!important;align-self:center!important;padding:4px 8px!important}' +
@@ -1162,6 +1185,7 @@
     '#live-panel>#live-sched134-saved{width:100%!important;max-width:600px;margin:6px auto!important}' +
     '#live-panel>#live-sched134-saved .sched134-card{margin-top:0!important;padding:.6rem!important}' +
     '#live-panel>#live-sched134-saved .sched134-card img{max-height:150px!important;object-fit:cover!important;width:100%!important}' +
+    'body:has(#live-stage) #live-sched134-saved{display:none!important}' +
     '#live-preview{max-height:46dvh!important;overflow:hidden!important}' +
     '#live-preview img{max-height:100%!important;object-fit:contain!important}' +
     '@media (max-height:720px){#live-shape-picker #live-sched134-box{height:50px!important;min-height:50px!important;max-height:50px!important}#live-shape-picker #live-sched134-open{height:42px!important;min-height:42px!important;font-size:1.1rem!important}}';
