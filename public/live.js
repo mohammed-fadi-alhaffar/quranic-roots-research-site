@@ -143,6 +143,19 @@
     });
     return btoa(css);
   }
+  /* live132 (fit132) جذر الزوم بعد الفتح: width/height في VDO حدّان
+     أقصيان لا أبعاد دقيقة، فالمصدر المربع المطلوب 720×720 قد يصل
+     فعلياً أعرض منه بعد التفاوض/تكيّف الطبقات، وcover في مقعد طويل
+     نسبته 1:2 يقصّ عندها معظم العرض فيكبر الوجه فجأة بعد ثوانٍ من
+     صورة طبيعية. العلاج من المصدر: مقعد طويل = مصدر عمودي 9:16
+     (قصّ جانبي ~11% فقط وملء كامل)، علويّا العشرة 2:3، والمقاعد
+     المربعة تبقى مربعة كما أكد محمد أنها ممتازة. */
+  function dims132() {
+    var sh = shape123();
+    if (sh === '2' || (sh === '3' && role === 'host')) return '&width=540&height=1080&aspectratio=0.5625';
+    if (sh === '10' && role === 'host') return '&width=720&height=1080&aspectratio=0.6667';
+    return '&width=720&height=720&aspectratio=1';
+  }
   function pushSrc(name, streamId, queued) {
     /* live120: &view العارية = نشر فقط. بلا هذا كان إطار الدفع الظاهر في
        مقعد صاحبه يعرض أيضاً فيديو الطرف الآخر مكدّساً فوق/تحت معاينته
@@ -165,7 +178,7 @@
       src = src.replace('&webcam', '&webcam&vd=0&ad=1') + '&novideo&audioonly';
       if (role === 'guest') src = src.replace('&view&', '&view=' + HOST_STREAM + '&').replace('&mutespeaker=1', '&mutespeaker=0');
     }
-    else src += '&facing=' + facingMode + '&width=720&height=720'; /* live130: مصدر مربع؛ الطويل يملأ بقصّ جانبي الخلفية فقط، والمربع يبقى كما هو ممتاز */
+    else src += '&facing=' + facingMode + dims132(); /* live132: مصدر عمودي للمقعد الطويل حتى يملأ المستطيل بوجه طبيعي، ومربع للواحد/الأربعة كما صارا ممتازين */
     return src;
   }
   function sceneSrc() {
@@ -231,6 +244,7 @@
   function addPush(stage, name, streamId, queued) {
     pushName = name;
     pushStreamId = streamId;
+    try { window.__dims132 = dims132(); } catch (e) {}
     pushQueued = !!queued;
     /* إطار الدفع مخفي بصرياً (opacity:0) حتى لا يظهر صندوق صغير فوق المشهد:
        يبقى بحجم المسرح الكامل ومرسوماً حتى يفتح كروم أندرويد
@@ -365,6 +379,13 @@
           shape: sh, mode: liveMode, from: myChatName124(), ts: Date.now() });
     }
     if (sceneFrame) sceneFrame.src = sceneSrc();
+    /* live132: عبور الشكل بين طويل ومربع يبدّل أبعاد المصدر، فيُعاد
+       تحميل إطار الدفع وحده بالأبعاد الجديدة؛ داخل الفئة نفسها لا مساس. */
+    if (pushFrame && pushStreamId && !videoOff()) {
+      var __d132 = dims132();
+      if (window.__dims132 && window.__dims132 !== __d132) pushFrame.src = pushSrc(pushName, pushStreamId, pushQueued);
+      window.__dims132 = __d132;
+    }
     window.dispatchEvent(new Event('resize'));
   }
   function closePreview124() {
