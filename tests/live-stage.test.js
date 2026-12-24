@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live168/.test(sahati) && /live-stage-fix\.js\?v=20261224live168/.test(sahati) && /live-invite\.js\?v=20261224live168/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live169/.test(sahati) && /live-stage-fix\.js\?v=20261224live169/.test(sahati) && /live-invite\.js\?v=20261224live169/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -235,3 +235,6 @@ assert(stageFix.includes('__sahatiLive168')&&stageFix.includes('live168-frozen16
 assert(live.includes('live168-mirror')&&stageFix.includes('live168-mirror')&&live.includes('transform:scaleX(-1)')&&stageFix.includes('transform:scaleX(-1)'),'live168 mirror own view');
 assert(!live.includes('live165')&&!live.includes('live166')&&!live.includes('live167')&&!stageFix.includes('live165-tall')&&!stageFix.includes('live167-tall'),'live168 no post-164 camera solutions');
 console.log('live168 assertions ok');
+assert(stageFix.includes('__sahatiLive169')&&stageFix.includes('live169-remote-retry')&&live.includes('live169-remote-retry')&&live.includes('live169-count'),'live169 remote retry marker');
+assert(!live.includes('live164-online-guests'),'live169 no remote placeholder for merely online members');
+console.log('live169 assertions ok');
