@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live129/.test(sahati) && /live-stage-fix\.js\?v=20261224live129/.test(sahati) && /live-invite\.js\?v=20261224live129/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live130/.test(sahati) && /live-stage-fix\.js\?v=20261224live130/.test(sahati) && /live-invite\.js\?v=20261224live130/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -64,7 +64,7 @@ assert(!sahati.includes('⌄ قائمة صفحتي'), 'live124 preview has no bo
 
 /* live126 ملاحظات إيهاب عبر سلام */
 assert(stageFix.includes('__sahatiLive126') && stageFix.includes('plusTap126') && stageFix.includes('rise126'), 'live126 plus: host picker, viewer rise request');
-assert(stageFix.includes('live126-cam-dot') && stageFix.includes('الكاميرا تعمل'), 'live126 red camera dot on seat frame');
+assert(!stageFix.includes('live126-cam-dot') && stageFix.includes('live130-dots'), 'live130 green dot only, red camera dot removed by Mohammed decision');
 assert(!sahati.includes('brightness(1.3)') && sahati.includes('--live126-brightness,1') && stageFix.includes('live126-brightness-range'), 'live126 natural brightness + slider/reset');
 assert(live.includes('live-own-tap') && live.includes('⛶ تكبير') && live.includes('requestFullscreen'), 'live126 enlarge pill toggles fullscreen');
 assert(invite.includes('autoInviteAll126') && invite.includes('endAutoInvite126') && live.includes('autoInviteAll126'), 'live126 auto-invite all members once, ends on close');
@@ -74,11 +74,12 @@ console.log('live126 assertions ok');
 /* live127 ملاحظات محمد من هاتفه */
 assert(stageFix.includes('__sahatiLive127') && stageFix.includes('live127-presence-dot') && stageFix.includes('المقعد الفارغ بلا أي نقطة'), 'live127 dots only on occupied seats');
 assert(stageFix.includes('live127-topbar') && stageFix.includes('live127-members') && stageFix.includes('صورة محمد الدائرية المعلَم'), 'live127 top bar circular faces, whole bar toggles');
-assert(live.includes('object-fit:contain') && live.includes('fit129'), 'live129 natural framing no crop in all seats (supersedes fit127)');
+assert(live.includes('object-fit:contain') || live.includes('fit130'), 'live130 square seats contain, tall seats fill');
 /* live128 ملء الشاشة يبقي الشريط والشات */
 assert(live.includes('live128-fs') && live.includes('box128.requestFullscreen') && !live.includes('stage.requestFullscreen'), 'live128 fullscreen on whole live box not stage alone');
 assert(live.includes('live-share-btn128') && live.includes('#live-room:fullscreen #live-chat-log'), 'live128 chat/share stay open in fullscreen');
-/* live129 وجه طبيعي/نقطة واحدة/شات ظاهر */
-assert(live.includes('fit129') && live.includes('width=1280&height=720') && !/fit127/.test(live), 'live129 contain framing all seats, wider camera source');
-assert(stageFix.includes('__sahatiLive129') && stageFix.includes('body.live127-open #live-stage') && stageFix.includes('#live-chat-row124'), 'live129 chat stays on screen with members open');
-assert(!stageFix.includes('border:2px solid #22c55e'), 'live129 no duplicate green ring');
+/* live130 مقعد طويل ممتلئ/خضراء فقط/قلب صغير وحقل واسع */
+assert(live.includes('fit130') && live.includes('width=720&height=720') && live.includes('tall130'), 'live130 tall seats fill whole rectangle, square source');
+assert(stageFix.includes('__sahatiLive130') && stageFix.includes('body.live127-open #live-stage') && stageFix.includes('#live-chat-row124'), 'live130 chat stays on screen with members open');
+assert(!stageFix.includes('border:2px solid #22c55e'), 'live130 no duplicate green ring');
+assert(live.includes('flex:1 1 260px') && live.includes('min-width:200px') && live.includes('سهم إرسال معكوف فقط') && live.includes('أيقونة مشاركة صغيرة فقط') && live.includes('قلب فقط بلا إطار/كبسولة'), 'live130 wide chat input, heart-only like');
