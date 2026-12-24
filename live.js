@@ -119,9 +119,9 @@
        متمركز على أسود فيظهر الوجه كاملاً طبيعياً؛ الواحد يبقى 84%
        كما أكده ممتازاً، والطويل cover كما هو. */
     var square140 = sh === '4' || (sh === '3' && role === 'guest');
-    var fit130 = 'contain'; var sz130 = 100; var off130 = 0; /* live150-tall-contain: لا قص وجه أبدا، عنصر 100% contain أكبر حجم بالمقعد */
+    var fit130 = 'contain'; var sz130 = 100; var off130 = 0; /* live151-no-double-zoom: لا قص وجه أبدا، عنصر 100% contain أكبر حجم بالمقعد */
     return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
-      'video{position:absolute!important;left:' + off130 + '%!important;top:' + off130 + '%!important;width:' + sz130 + '%!important;height:' + sz130 + '%!important;max-width:' + sz130 + '%!important;max-height:' + sz130 + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;transform:none!important;background:#000!important}');
+      'video{position:absolute!important;left:' + off130 + '%!important;top:' + off130 + '%!important;width:' + sz130 + '%!important;height:' + sz130 + '%!important;max-width:' + sz130 + '%!important;max-height:' + sz130 + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;transform:scale(' + zoom151Own() + ')!important;background:#000!important}');
   }
   /* مشهد VDO: كل حاوية فيديو تُفرض على مقعدها بالنسب الدقيقة، فلا
      شبكة منتظمة تكسر تقسيمي 3 و10. ترتيب الحاويات ترتيب view:
@@ -140,27 +140,27 @@
       var small130 = seat[3] <= 12.5;
       var tall130 = seat[3] >= 50 && seat[2] / seat[3] <= 0.75;
       var square140 = (sh === '4') || (sh === '3' && i > 0); /* live140: مقاعد 3/4 المربعة 64% contain، والواحد 84% */
-      var vh = 100; var vw130 = 100; /* live150-tall-contain */
+      var vh = 100; var vw130 = 100; /* live151-no-double-zoom */
       var fit130 = 'contain';
       var vt = (100 - vh) / 2; var vl130 = (100 - vw130) / 2;
       css += '.container_holder_video:nth-child(' + (i + 1) + '){left:' + seat[0] + '%!important;top:' + seat[1] +
         '%!important;width:' + seat[2] + '%!important;height:' + seat[3] + '%!important}' +
         '.container_holder_video:nth-child(' + (i + 1) + ') video{position:absolute!important;left:' + vl130 + '%!important;top:' + vt +
-        '%!important;width:' + vw130 + '%!important;height:' + vh + '%!important;max-width:' + vw130 + '%!important;max-height:' + vh + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;transform:none!important;background:#000!important}';
+        '%!important;width:' + vw130 + '%!important;height:' + vh + '%!important;max-width:' + vw130 + '%!important;max-height:' + vh + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;transform:scale(' + zoom151Seat(i) + ')!important;background:#000!important}';
     });
     return btoa(css);
   }
-  /* live146 (dims146) جذر قصّ المصدر: معامل aspectratio في VDO.Ninja
+  /* live146 (dims146) جذر قصّ المصدر: معامل نسبة-مفروضة في VDO.Ninja
      قيد نسبة دقيق على طلب الكاميرا، فيقصّ المتصفح حساس الكاميرا
      العمودي إلى النسبة المطلوبة (مربع 1 أو 0.75 أو 0.8) قبل أن
      تصلنا الصورة أصلاً — فيملأ الوجه الإطار المقصوص ويظهر زوماً
      مهما فعلنا بالعرض، وتصغير العنصر (live145) صغّر الصورة كلها
      إلى ثلث المقعد وبقي الوجه مقصوصاً داخلها. العلاج من المنبع:
-     حذف aspectratio نهائياً، وwidth/height حدّان أقصيان فقط
+     حذف نسبة-مفروضة نهائياً، وwidth/height حدّان أقصيان فقط
      (maximum) لا أبعاد دقيقة، بحدود توافق اتجاه المقعد، فيصل
      الإطار الكامل كما تراه كاميرا الهاتف بلا قصّ، ثم يملأ العنصر
      مقعده 100% cover فيقصّ العرضُ فقط فرقَ نسبة المقعد الصغير. */
-  /* live150-tall-contain: مقعد طويل contain بارتفاع كامل بلا قص (هاتف محمد 13:19)؛ وقفزة الزوم بعد ثانيتين (هاتف محمد 11:24، شكل 4):
+  /* live151-no-double-zoom: مقعد طويل contain بارتفاع كامل بلا قص (هاتف محمد 13:19)؛ وقفزة الزوم بعد ثانيتين (هاتف محمد 11:24، شكل 4):
      وجه طبيعي أولاً ثم زوم يثبت. السبب: حدود أفقية 1280x720 للمقاعد
      المربعة تطلب من كاميرا هاتف عمودية إطاراً أفقياً، فيبدأ المسار
      عمودياً طبيعياً ثم يعيد المتصفح/VDO التفاوض بعد ~ثانيتين إلى
@@ -169,14 +169,27 @@
      ثابتان، فلا تبديل طبقة/أبعاد ولا إعادة تفاوض. الصورة تملأ مقعدها
      كاملة cover كما live146، بلا تصغير عنصر. */
   function dims132() {
-    var sh = shape123();
-    if (sh === '2' || (sh === '3' && role === 'host')) return '&width=540&height=1080&aspectratio=0.5';
-    if (sh === '10' && role === 'host') return '&width=720&height=1080&aspectratio=0.6667';
-    /* live140 (dims140): مقعد مربع في 3/4 وضيوف العشرة مصدر 4:5
-       أطول من المربع، فلا يُقصّ من الكاميرا العمودية مربعٌ يملأه
-       الوجه؛ مع عنصر 64% contain يظهر كاملاً. الواحد مربع كما قُبل. */
-    if (sh === '4' || (sh === '3' && role === 'guest') || (sh === '10' && role === 'guest')) return '&width=720&height=900&aspectratio=0.8';
-    return '&width=720&height=720&aspectratio=1';
+    /* live151-no-double-zoom: جذرا الدبل زوم كانا (1) قيود أبعاد/نسبة
+       تفرض على الكاميرا قصّاً بعد أول رفة طبيعية، و(2) معاملات تكيّف/
+       تحجيم في الدفع والمشهد تبدّل الطبقة خطوة ثانية. العلاج: كاميرا
+       طبيعية كما تفتح، بلا أي قيد أبعاد أو نسبة أو زوم أو تحجيم في
+       رابطي الدفع والمشهد؛ العرض contain 100% بلا قصّ وجه. */
+    return '';
+  }
+  function zoom151Own() {
+    var v = 1;
+    try { v = parseFloat(localStorage.getItem('live151Zoom') || '1') || 1; } catch (e) {}
+    return Math.min(2, Math.max(0.5, v));
+  }
+  function zoom151Seat(i) {
+    var byId = window.__live151ZoomById || {};
+    var id = i === 0 ? 'mohammed-fadi-alhaffar'
+      : String(window.__sahatiStageGuests || '').split(',').filter(Boolean)[i - 1];
+    var v = byId[id];
+    if (typeof v !== 'number') {
+      try { if (id && id === localStorage.getItem('sahatiMemberId')) v = zoom151Own(); } catch (e) {}
+    }
+    return Math.min(2, Math.max(0.5, v || 1));
   }
   function pushSrc(name, streamId, queued) {
     /* live120: &view العارية = نشر فقط. بلا هذا كان إطار الدفع الظاهر في
@@ -200,7 +213,7 @@
       src = src.replace('&webcam', '&webcam&vd=0&ad=1') + '&novideo&audioonly';
       if (role === 'guest') src = src.replace('&view&', '&view=' + HOST_STREAM + '&').replace('&mutespeaker=1', '&mutespeaker=0');
     }
-    else src += '&facing=' + facingMode + dims132() + '&degrade=maintain-resolution&maxframerate=30&outboundvideobitrate=2500&maxvideobitrate=2500'; /* live150-pin-first-frame: تثبيت أول رفة: أبعاد دقيقة+نسبة، لا تكيّف دقة، بت ثابت */ /* live146: إطار كامل بلا aspectratio قاصّ، والعنصر يملأ مقعده */
+    else src += '&facing=' + facingMode + dims132(); /* live151-no-double-zoom: دفع طبيعي بلا قيود كاميرا/زوم/تحجيم */
     return src;
   }
   function sceneSrc() {
@@ -209,7 +222,7 @@
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
       '&cleanoutput&slots=' + SEATS123[sh123].length + '&rows=1&structure' +
       '&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +
-      '&degrade=maintain-resolution&scale=100&videobitrate=2500&base64css=' + sceneCss(); /* live150-pin-first-frame: المشهد لا يبدّل طبقة/دقة */ /* live123: مقاعد المشهد بهندسة التقسيم الدقيقة عبر sceneCss، لا شبكة منتظمة */
+      '&base64css=' + sceneCss(); /* live151-no-double-zoom: مشهد بلا تحجيم/تكيّف */ /* live123: مقاعد المشهد بهندسة التقسيم الدقيقة عبر sceneCss، لا شبكة منتظمة */
     /* live123: ترتيب صريح للمشهد: المضيف أولاً ثم الضيوف بترتيب قبولهم،
        وصاحب المقعد لا يظهر في مشهده (صورته من إطار دفعه) فلا تكرار. */
     var knownGuests = String(window.__sahatiStageGuests || '').split(',').filter(Boolean);
@@ -411,6 +424,10 @@
     }
     window.dispatchEvent(new Event('resize'));
   }
+  window.__live151ApplyZoom = function () {
+    if (sceneFrame) sceneFrame.src = sceneSrc();
+    if (pushFrame && pushStreamId && !videoOff()) pushFrame.src = pushSrc(pushName, pushStreamId, pushQueued);
+  };
   function closePreview124() {
     if (previewEl124) { previewEl124.remove(); previewEl124 = null; }
   }
