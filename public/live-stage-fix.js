@@ -12,7 +12,8 @@
    - دعوة واحدة: كتابة presence مرمزة + شريط أحمر عام، وقبول واحد يزيل كل البنرات. */
 (function () {
   'use strict';
-  if (window.__sahatiLive124) return;
+  if (window.__sahatiLive126) return;
+  window.__sahatiLive126 = true;
   window.__sahatiLive124 = true;
   window.__sahatiLive123 = true; /* تقسيمات live123 الخمس باقية */
   window.__sahatiLive122 = true; /* مستطيلا live122 باقيان ضمن التقسيمات الخمس */
@@ -137,8 +138,7 @@
         circle.textContent = '+';
         circle.setAttribute('aria-label', 'دعوة عضو أونلاين للمقعد الصوتي ' + i);
         circle.addEventListener('click', function (ev) {
-          ev.preventDefault(); ev.stopPropagation();
-          if (window.liveInvite && window.liveInvite.openPanel) window.liveInvite.openPanel();
+          ev.preventDefault(); ev.stopPropagation(); plusTap126();
         });
       } else {
         var src = '', label = '', initial = '';
@@ -308,6 +308,86 @@
     if (/بث مباشر صوتي/.test(txt)) document.body.dataset.liveMode = 'audio';
   }, true);
 
+
+  /* live126 ملاحظات إيهاب عبر سلام */
+  function liveRole126() {
+    if (window.__live126Role) return window.__live126Role;
+    try { if (sessionStorage.getItem('liveGuestStarted') === '1') return 'guest'; } catch (e) {}
+    return '';
+  }
+  function plusTap126() {
+    if (hostingFull123()) { toast('اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى، فلا دعوة جديدة', false); return; }
+    var role = liveRole126();
+    if (role === 'host' || !role) {
+      if (window.liveInvite && window.liveInvite.openPanel) { window.liveInvite.openPanel(); return; }
+      toast('منتقي الأعضاء غير جاهز بعد — انتظر لحظة وحاول مجدداً', false); return;
+    }
+    if (role === 'guest') { toast('أنت على المسرح أصلاً', true); return; }
+    /* مشاهد/مستمع: طلب صعود حقيقي يصل المضيف في الشات مع زر قبول */
+    var fromId = (window.liveInvite && window.liveInvite.myId) ? window.liveInvite.myId() : myId();
+    var m = { t: 'rise126', id: 'rise126-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      from: myName() || 'مشاهد', fromId: fromId || '', ts: Date.now() };
+    fetch(FB.replace(/\/presence$/, '/messages') + '/' + encodeURIComponent(m.id) + '.json',
+      { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(m) })
+      .then(function (r) { if (!r.ok) throw new Error('http' + r.status);
+        toast('✋ أُرسل طلب الصعود إلى المضيف — بانتظار قبوله', true); })
+      .catch(function () { toast('تعذّر إرسال طلب الصعود — حاول مجدداً', false); });
+  }
+  window.__live126PlusTap = plusTap126;
+  /* سطوع طبيعي: لا فلتر 1.3 يغسل الوجه؛ منزلق اختياري محفوظ على الجهاز */
+  function applyBrightness126(v) {
+    v = Math.min(1.15, Math.max(0.7, v || 1));
+    document.documentElement.style.setProperty('--live126-brightness', String(v));
+    window.__live126Brightness = v;
+    try { localStorage.setItem('live126Brightness', String(v)); } catch (e) {}
+    return v;
+  }
+  try { applyBrightness126(parseFloat(localStorage.getItem('live126Brightness') || '1') || 1); } catch (e) { applyBrightness126(1); }
+  function ensureBrightness126() {
+    var tools = document.getElementById('live-preview124-tools');
+    if (!tools || document.getElementById('live126-brightness')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'live126-brightness';
+    wrap.style.cssText = 'flex-basis:100%;display:flex;align-items:center;gap:.5rem;justify-content:center;margin-top:.6rem;color:#fff;font-weight:800';
+    var lab = document.createElement('label'); lab.textContent = 'سطوع الصورة'; lab.htmlFor = 'live126-brightness-range';
+    var range = document.createElement('input');
+    range.type = 'range'; range.id = 'live126-brightness-range';
+    range.min = '70'; range.max = '115'; range.step = '5';
+    range.value = String(Math.round((window.__live126Brightness || 1) * 100));
+    range.setAttribute('aria-label', 'سطوع الصورة');
+    range.addEventListener('input', function () { applyBrightness126(parseInt(range.value, 10) / 100); });
+    var reset = document.createElement('button');
+    reset.type = 'button'; reset.id = 'live126-brightness-reset'; reset.textContent = 'إعادة ضبط السطوع';
+    reset.style.cssText = 'background:#14532d;color:#fff;border:1px solid #d4af37;border-radius:999px;padding:.35rem .8rem;font:inherit;font-weight:800;cursor:pointer';
+    reset.addEventListener('click', function () { range.value = '100'; applyBrightness126(1); });
+    wrap.appendChild(lab); wrap.appendChild(range); wrap.appendChild(reset);
+    tools.appendChild(wrap);
+  }
+  /* نقطة ضوء حمراء على يمين إطار مقعد كل مشارك كاميرته تعمل (مرئي فقط) */
+  var camDotOff126 = {};
+  window.__live126SetCamDot = function (seat, on) { camDotOff126[seat] = !on; lastEnsureSig = ''; ensure(); };
+  function redDots126(stage, seats, occupied) {
+    var old = document.getElementById('live126-red-dots');
+    if (audioMode()) { if (old) old.remove(); return; }
+    var layer = old || document.createElement('div');
+    layer.id = 'live126-red-dots';
+    layer.style.cssText = 'position:absolute;inset:0;z-index:11;pointer-events:none;direction:ltr';
+    layer.innerHTML = '';
+    var n = Math.min(seats.length, occupied + 1);
+    for (var i = 0; i < n; i++) {
+      if (camDotOff126[i]) continue;
+      var d = document.createElement('span');
+      d.className = 'live126-cam-dot';
+      d.dataset.seat = String(i);
+      d.setAttribute('role', 'img');
+      d.setAttribute('aria-label', 'الكاميرا تعمل');
+      d.title = 'الكاميرا تعمل';
+      d.style.cssText = 'position:absolute;left:calc(' + (seats[i][0] + seats[i][2]) + '% - 20px);top:calc(' + seats[i][1] + '% + 8px);' +
+        'width:12px;height:12px;border-radius:50%;background:#ff2a1a;box-shadow:0 0 8px 2px rgba(255,42,26,.85);border:1px solid rgba(255,255,255,.8);box-sizing:border-box';
+      layer.appendChild(d);
+    }
+    if (!old) stage.appendChild(layer);
+  }
   function setCss(el, css) { if (el.dataset.fixCss !== css) { el.dataset.fixCss = css; el.style.cssText = css; } }
   var lastEnsureSig = '';
   function ensure() {
@@ -352,9 +432,7 @@
           btn.setAttribute('aria-label', 'دعوة عضو أونلاين للمقعد ' + i);
           btn.style.cssText = 'position:absolute;left:' + seats[i][0] + '%;top:' + seats[i][1] + '%;width:' + seats[i][2] + '%;height:' + seats[i][3] + '%;box-sizing:border-box;border:2px dashed rgba(255,255,255,.45);color:#fff;font-size:34px;font-weight:300;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(29,43,34,.55);border-radius:10px;';
           btn.addEventListener('click', function (ev) {
-            ev.preventDefault(); ev.stopPropagation();
-            if (hostingFull123()) { toast('اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى', false); return; }
-            if (window.liveInvite && window.liveInvite.openPanel) window.liveInvite.openPanel();
+            ev.preventDefault(); ev.stopPropagation(); plusTap126();
           });
           grid.appendChild(btn);
         }
@@ -407,6 +485,8 @@
     document.querySelectorAll('#live-under124 .live-invite-btn,#live-under124 .live-mic-btn').forEach(function (x) { x.remove(); }); /* live124: لا أيقونات محقونة تحت البث */
     grid.style.visibility = audioMode() ? 'hidden' : '';
     audioOverlay(stage, s, occupied120, isGuest120);
+    redDots126(stage, seats, occupied120);
+    ensureBrightness126();
     camButton(stage);
   }
 
@@ -442,7 +522,7 @@
         try { body = JSON.parse(o.body); } catch (e) {}
         if (body && /^invite/.test(body.id || '')) {
           activeInvite = body; activeUntil = Date.now() + 300000;
-        } else if (activeInvite && Date.now() < activeUntil && body && body.fromId === activeInvite.fromId) {
+        } else if (activeInvite && Date.now() < activeUntil && body && body.fromId === activeInvite.fromId && url.indexOf('/presence/' + encodeURIComponent(activeInvite.fromId) + '.json') > -1) {
           var inv = Object.assign({}, activeInvite, { ts: Date.now() });
           o = Object.assign({}, o, { headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(inv) });
           body = inv;
@@ -491,7 +571,7 @@
     var inv = { t: 'presence', id: 'invite.' + to + '.' + (audioMode() ? 'audio' : 'visual') + '.' + shape() + '.' + Date.now().toString(36), from: myName() || 'محمد فادي الحفار', fromId: fromId, ts: Date.now() };
     activeInvite = inv; activeUntil = Date.now() + 300000;
     var label = el.getAttribute('aria-label') || to;
-    fetch(FB + '/' + encodeURIComponent(fromId) + '.json', { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(inv) })
+    fetch(FB + '/' + encodeURIComponent(fromId + '-' + to) + '.json', { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(inv) })
       .then(function (r) {
         if (!r.ok) throw new Error('http' + r.status);
         toast('تم إرسال الدعوة إلى ' + label.replace(/^دعوة\s*/, '') + ' ✓', true);
@@ -613,12 +693,12 @@
   setInterval(function () {
     ensureSoloButton();
     ensure();
+    ensureBrightness126();
     /* تثبيت الأحمر فوق وتحت: طبقات قديمة تخفي الزر/شريط الدعوة وتظهرهما
        بالتناوب فيومضان ويهتزان. نعيد فرض الحالة الصحيحة كل مرة بلا إعادة رسم. */
     var stg0 = document.getElementById('live-stage');
     if (stg0 && stg0.getBoundingClientRect().width >= 80) {
-      var bar = document.getElementById('global-invite-bar');
-      if (bar) bar.remove();
+      /* live126: شريط الدعوة يبقى حتى داخل المسرح */
       var cb = document.getElementById('live88-cam-btn');
       if (cb) cb.remove(); /* live124: لا شريط كاميرا تحت البث */
       var pf = stg0.querySelector('iframe[src*="push="]');
