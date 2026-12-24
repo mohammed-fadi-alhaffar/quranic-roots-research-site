@@ -1,6 +1,6 @@
 /* البث المباشر — بنية بسيطة واحدة:
    المضيف/الضيف: إطار push مخفي بصرياً يفتح الكاميرا بنفسه
-   (&webcam&autostart&autoplay&playsinline&hidehome&cover&nomirror)، وإطار scene لعرض المسرح،
+   (&webcam&autostart&autoplay&playsinline&hidehome&nomirror)، وإطار scene لعرض المسرح،
    وإطار director مخفي بلا كاميرا لإدارة قائمة الانتظار فقط.
    لا تفتح الصفحة الأم الكاميرا أبداً، فلا تنافس بين مستهلكَين
    للكاميرا على أندرويد، ولا حيل خارجية تعدّل المسرح أو الصورة. */
@@ -119,7 +119,7 @@
        متمركز على أسود فيظهر الوجه كاملاً طبيعياً؛ الواحد يبقى 84%
        كما أكده ممتازاً، والطويل cover كما هو. */
     var square140 = sh === '4' || (sh === '3' && role === 'guest');
-    var fit130 = 'cover'; var sq157 = sh === '1' || sh === '4' || (sh === '3' && role === 'guest'); var sz130 = sq157 ? 125 : 100; var szH157 = sq157 ? 125 : 100; var off130 = sq157 ? -12.5 : 0; var offT157 = sq157 ? -12.5 : 0; /* live157-natural-tv: عنصر أطول 125% للمربع فيملأ العرض ويقصّ فوق/تحت فقط، بلا أشرطة جانبية */
+    var fit130 = 'cover'; var sq157 = sh === '1' || sh === '4' || (sh === '3' && role === 'guest'); var sz130 = 100; var szH157 = 100; var off130 = 0; var offT157 = 0; /* live158-match-preview: عنصر 100% فقط كالمعاينة، قصّ cover واحد لا قصّان */
     return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
       'video{position:absolute!important;left:' + off130 + '%!important;top:' + offT157 + '%!important;width:' + sz130 + '%!important;height:' + szH157 + '%!important;max-width:' + sz130 + '%!important;max-height:' + szH157 + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;background:#000!important}');
   }
@@ -140,7 +140,7 @@
       var small130 = seat[3] <= 12.5;
       var tall130 = seat[3] >= 50 && seat[2] / seat[3] <= 0.75;
       var square140 = (sh === '4') || (sh === '3' && i > 0); /* live140: مقاعد 3/4 المربعة 64% contain، والواحد 84% */
-      var vh = Math.abs(seat[2] - seat[3]) < 0.01 ? 125 : 100; var vw130 = vh; /* live157-natural-tv */
+      var vh = 100; var vw130 = 100; /* live158-match-preview: مشهد 100% كالمعاينة */
       var fit130 = 'cover'; /* live156-fill-no-bars */
       var vt = (100 - vh) / 2; var vl130 = (100 - vw130) / 2;
       css += '.container_holder_video:nth-child(' + (i + 1) + '){left:' + seat[0] + '%!important;top:' + seat[1] +
@@ -179,10 +179,10 @@
        ومقعد طويل من عمودي. حدّان أقصيان فقط بلا نسبة مفروضة. */
     var sh154 = shape123();
     var tall154 = sh154 === '2' || (sh154 === '3' && role === 'host') || (sh154 === '10' && role === 'host');
-    var sh156=shape123();if(sh156==='2'||(sh156==='3'&&role==='host'))return '&width=720&height=1440&aspectratio=0.5';if(sh156==='10')return role==='host'?'&width=960&height=1440&aspectratio=0.6667':'&width=1440&height=720&aspectratio=2';return '&width=1152&height=1440&aspectratio=0.8'; /* live157-natural-tv: مقعد مربع بمصدر 4:5 (سلام) قصّ عمودي صغير فقط، وجه طبيعي يملأ بلا أشرطة وبلا زوم */
+    var sh156=shape123();if(sh156==='2'||(sh156==='3'&&role==='host'))return '&width=720&height=1440&aspectratio=0.5';if(sh156==='10')return role==='host'?'&width=960&height=1440&aspectratio=0.6667':'&width=1440&height=720&aspectratio=2';return '&width=1152&height=1440&aspectratio=0.8'; /* live158-natural-tv: مقعد مربع بمصدر 4:5 (سلام) قصّ عمودي صغير فقط، وجه طبيعي يملأ بلا أشرطة وبلا زوم */
   }
-  function zoom151Own() { try { localStorage.removeItem('live151Zoom'); } catch (e) {} return 1; } /* live157-natural-tv: لا زوم نهائياً */
-  function zoom151Seat(i) { return 1; } /* live157-natural-tv */
+  function zoom151Own() { try { localStorage.removeItem('live151Zoom'); } catch (e) {} return 1; } /* live158-natural-tv: لا زوم نهائياً */
+  function zoom151Seat(i) { return 1; } /* live158-natural-tv */
   function pushSrc(name, streamId, queued) {
     /* live120: &view العارية = نشر فقط. بلا هذا كان إطار الدفع الظاهر في
        مقعد صاحبه يعرض أيضاً فيديو الطرف الآخر مكدّساً فوق/تحت معاينته
@@ -191,7 +191,7 @@
        المقعد وحده في إطار الدفع، والطرف الآخر من المشهد وحده، والصوت
        من المشهد وحده (سماعة الدفع مكتومة دائماً فلا صدى ولا ازدواج). */
     var src = VDO + '?room=' + ROOM + '&push=' + streamId + '&view' +
-      '&password=' + PASS + '&webcam&autostart&autoplay&playsinline&hidehome&nomirror&cleanoutput&cover&nocontrols /* live157-natural-tv */&hideheader&hidemenu&nosettings&mutemic=0&mutespeaker=1&base64css=' + frameCss() +
+      '&password=' + PASS + '&webcam&autostart&autoplay&playsinline&hidehome&nomirror&cleanoutput&nocontrols /* live158-match-preview: بلا قصّ VDO حتى لا يقصّ VDO ثانية */&hideheader&hidemenu&nosettings&mutemic=0&mutespeaker=1&base64css=' + frameCss() +
       '&label=' + encodeURIComponent(name);
     if (queued) src += '&queue';
     /* المضيف يسمع الضيف من المشهد غير المكتوم، فلا يكرر الصوت هنا؛ والضيف يسمع المضيف من push غير المكتوم وميكروفونه مفتوح. */
@@ -212,7 +212,7 @@
     var sh123 = shape123();
     var stageGuests = Object.keys(admitted).filter(function (k) { return admitted[k]; });
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
-      '&cleanoutput&cover&slots=' /* live157-natural-tv */ + SEATS123[sh123].length + '&rows=1&structure' +
+      '&cleanoutput&slots=' /* live158-match-preview: بلا قصّ بالمشهد */ + SEATS123[sh123].length + '&rows=1&structure' +
       '&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +
       '&base64css=' + sceneCss(); /* live151-no-double-zoom: مشهد بلا تحجيم/تكيّف */ /* live123: مقاعد المشهد بهندسة التقسيم الدقيقة عبر sceneCss، لا شبكة منتظمة */
     /* live123: ترتيب صريح للمشهد: المضيف أولاً ثم الضيوف بترتيب قبولهم،
