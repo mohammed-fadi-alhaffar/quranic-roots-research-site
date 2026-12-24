@@ -65,7 +65,7 @@
   section.className = 'panel open invitation-cards';
   section.setAttribute('aria-label', 'بطاقات الدعوة');
   section.innerHTML =
-    '<h2>🎟️ بطاقات الدعوة</h2>' +
+    '<h2>🎟️ دعواتي للإرسال — بطاقات الدعوة</h2>' +
     '<figure style="margin:10px auto;text-align:center">' +
     '<img class="invite-cards-envelope" src="invitation-envelope.png" ' +
     'alt="ظرف دعوة خاصة إلى ساحة الحوار" width="1080" height="1350" loading="lazy" ' +
@@ -181,6 +181,8 @@
   }
   function ensureVisible() {
     removeOldCards();
+    var slot144 = document.getElementById('mail144-cards-slot');
+    if (slot144) { if (section.parentNode !== slot144) slot144.appendChild(section); section.classList.add('open'); section.style.setProperty('display', document.body.getAttribute('data-sahati-view') === 'mail' ? 'block' : 'none', 'important'); return; }
     var h = host();
     if (!h) return;
     if (section.parentNode !== h) {
@@ -196,7 +198,7 @@
       else h.appendChild(section);
     }
     section.classList.add('open');
-    section.style.setProperty('display', document.body.getAttribute('data-sahati-view') === 'invites' ? 'block' : 'none', 'important');
+    section.style.setProperty('display', document.body.getAttribute('data-sahati-view') === 'mail' ? 'block' : 'none', 'important');
     section.style.setProperty('visibility', 'visible', 'important');
     section.style.setProperty('opacity', '1', 'important');
     section.removeAttribute('hidden');

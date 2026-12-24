@@ -1358,3 +1358,251 @@ window.__sahatiLive141=true;
   setInterval(tick143, 1500);
   tick143();
 })();
+
+/* live144 — البريد في صفحتي (قرار محمد 24 كانون الأول 2026 09:29):
+   بعد «البث المباشر» أيقونة «✉️ البريد»، و«دعواتي» داخل البريد لا بنداً
+   مستقلاً. ثلاثة أقسام: رسائلي (أعضاء يرسلون لبعضهم)، دعوات وصلتني
+   (دعوة البث محفوظة هنا للقبول لاحقاً ولا تعلق على الشاشة؛ الشريط
+   الأحمر العاجل يبقى لحظياً)، دعواتي للإرسال (بطاقات الدعوة، حالة
+   مميزة لا تظهر إلا لمن له بطاقات).
+   القناة مسار messages العامل أصلاً (لا presence مرفوض 401).
+   حدّ الخصوصية بصدق: مسار messages قناة الموقع الحالية وقراءتها
+   ممكنة تقنياً لمن يعرف عنوان القاعدة، فالرسائل للأعضاء فيما بينهم
+   بالواجهة لكن لا أسرار فيها حتى تُشدَّد القواعد. */
+(function () {
+  'use strict';
+  if (window.__sahatiLive144Mailbox) return;
+  window.__sahatiLive144Mailbox = true;
+  var FB144 = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/messages';
+  var MEMBERS144 = [
+    ['mohammed-fadi-alhaffar', 'محمد فادي الحفار'],
+    ['lain', 'لين'], ['ehab', 'إيهاب'], ['abu-mohannad', 'أبو مهند'],
+    ['fawzan', 'فوزان'], ['deniz', 'Deniz'], ['nouf', 'نوف'],
+    ['fusion', 'يزيد (اندماج)']
+  ];
+  /* أصحاب بطاقات الدعوة فقط: محمد بلا حد، والستة 10 لكل واحد */
+  var CARDS144 = { 'mohammed-fadi-alhaffar': '∞', fusion: 10, ehab: 10,
+    'abu-mohannad': 10, deniz: 10, lain: 10, nouf: 10 };
+  function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function norm144(s) {
+    return String(s || '').trim().replace(/\s+/g, ' ')
+      .replace(/[\u064b-\u065f\u0670\u0640]/g, '')
+      .replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
+  }
+  function myId144() {
+    var stored = ls('sahatiMemberId').toLowerCase();
+    if (MEMBERS144.some(function (m) { return m[0] === stored; })) return stored;
+    var n = norm144(ls('sahatiName') || ls('arenaName') || ls('sahatiMemberName') || ls('memberName'));
+    if (!n) return stored || '';
+    if (n.indexOf('محمد فادي') === 0 || n.indexOf('mohammed') === 0) return 'mohammed-fadi-alhaffar';
+    if (n.indexOf('ايهاب') === 0 || n.indexOf('ehab') === 0 || n.indexOf('ihab') === 0) return 'ehab';
+    if (n.indexOf('ابو مهند') === 0 || n.indexOf('abu') === 0) return 'abu-mohannad';
+    if (n.indexOf('فوزان') === 0 || n.indexOf('fawzan') === 0) return 'fawzan';
+    if (n.indexOf('يزيد') === 0 || n.indexOf('اندماج') === 0 || n.indexOf('fusion') === 0) return 'fusion';
+    if (n.indexOf('لين') === 0 || n.indexOf('lain') === 0) return 'lain';
+    if (n.indexOf('نوف') === 0 || n.indexOf('nouf') === 0) return 'nouf';
+    if (n.indexOf('deniz') === 0 || n.indexOf('دينيز') === 0) return 'deniz';
+    return stored || '';
+  }
+  function myName144() { return ls('sahatiName') || ls('arenaName') || label144(myId144()); }
+  function label144(id) {
+    for (var i = 0; i < MEMBERS144.length; i++) if (MEMBERS144[i][0] === id) return MEMBERS144[i][1];
+    return id || '';
+  }
+  function esc144(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  var mail144 = [], invites144 = [], built144 = false;
+  function readTs144() { return parseInt(ls('mail144ReadTs'), 10) || 0; }
+  function unread144() {
+    var me = myId144(), r = readTs144(), c = 0;
+    mail144.forEach(function (m) { if (m.toId === me && (m.ts || 0) > r) c++; });
+    invites144.forEach(function (v) { if ((v.ts || 0) > r) c++; });
+    return c;
+  }
+  function badge144() {
+    var btns = document.querySelectorAll('#sahati-inline-menu button');
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].textContent.indexOf('البريد') < 0) continue;
+      var b = btns[i].querySelector('.mail144-badge');
+      if (!b) {
+        b = document.createElement('span'); b.className = 'mail144-badge';
+        b.style.cssText = 'background:#c62828;color:#fff;border-radius:999px;min-width:24px;height:24px;line-height:24px;display:inline-block;text-align:center;font-size:.85rem;font-weight:900;padding:0 5px;margin-inline-start:8px;vertical-align:middle';
+        btns[i].appendChild(b);
+      }
+      var c = unread144();
+      b.textContent = c > 0 ? String(c) : '';
+      b.style.display = c > 0 ? 'inline-block' : 'none';
+    }
+  }
+  function build144() {
+    if (built144 && document.getElementById('mail144-panel')) return;
+    var host = document.querySelector('.sahati') || document.querySelector('main');
+    if (!host) return;
+    built144 = true;
+    var me = myId144();
+    var hasCards = Object.prototype.hasOwnProperty.call(CARDS144, me);
+    var st = document.createElement('style');
+    st.textContent =
+      '#mail144-panel{display:none;background:#fff8e6;color:#17351f;border:3px solid #d9b45b;border-radius:20px;padding:1rem;margin:1rem auto;max-width:640px;box-sizing:border-box;text-align:start}' +
+      'body[data-sahati-view="mail"] #mail144-panel{display:block!important}' +
+      '#mail144-panel h2{margin:.2rem 0 .8rem;text-align:center;color:#064e2a}' +
+      '.mail144-sec{border-radius:16px;padding:.8rem;margin:.8rem 0}' +
+      '#mail144-sec-msgs{background:#eef7ee;border:3px solid #22c55e}' +
+      '#mail144-sec-invites{background:#fdecec;border:2px solid #c62828}' +
+      '#mail144-sec-cards{background:#fff3cd;border:2px dashed #b8860b}' +
+      '.mail144-sec>h3{margin:.1rem 0 .6rem;font-size:1.25rem}' +
+      '.mail144-item{background:#fff;border-radius:12px;padding:.6rem .8rem;margin:.5rem 0;line-height:1.7}' +
+      '.mail144-item small{color:#666}' +
+      '#mail144-panel select,#mail144-panel textarea{width:100%;box-sizing:border-box;padding:.6rem;border-radius:10px;border:1px solid #bbb;font:inherit;margin:.3rem 0}' +
+      '.mail144-btn{background:#0b6b3a;color:#fff;border:0;border-radius:999px;padding:.6rem 1.4rem;font:inherit;font-weight:900;cursor:pointer}' +
+      '.mail144-accept{background:#c62828;color:#fff;border:0;border-radius:999px;padding:.5rem 1.2rem;font:inherit;font-weight:900;cursor:pointer}';
+    document.head.appendChild(st);
+    var panel = document.createElement('section');
+    panel.id = 'mail144-panel';
+    panel.setAttribute('aria-label', 'البريد');
+    var opts = MEMBERS144.filter(function (m) { return m[0] !== me; })
+      .map(function (m) { return '<option value="' + m[0] + '">' + esc144(m[1]) + '</option>'; }).join('');
+    panel.innerHTML =
+      '<h2>✉️ البريد</h2>' +
+      '<div class="mail144-sec" id="mail144-sec-msgs"><h3>💬 رسائلي</h3>' +
+      '<div id="mail144-list"><p>لا رسائل بعد.</p></div>' +
+      '<label>إرسال رسالة إلى عضو<select id="mail144-to">' + opts + '</select></label>' +
+      '<textarea id="mail144-text" rows="3" placeholder="اكتب رسالتك…"></textarea>' +
+      '<button type="button" class="mail144-btn" id="mail144-send">إرسال الرسالة</button>' +
+      '<p id="mail144-status" role="status"></p>' +
+      '<p><small>الرسائل بين الأعضاء هنا، فلا ترسل فيها أسراراً.</small></p></div>' +
+      '<div class="mail144-sec" id="mail144-sec-invites"><h3>🔴 دعوات وصلتني</h3>' +
+      '<div id="mail144-invites"><p>لا دعوات واصلة بعد.</p></div></div>' +
+      (hasCards
+        ? '<div class="mail144-sec" id="mail144-sec-cards"><h3>🎟️ دعواتي للإرسال</h3>' +
+          '<p>بطاقات دعوتك حالة مميزة: ' + (CARDS144[me] === '∞' ? 'بلا حد ∞' : CARDS144[me] + ' بطاقات') + '.</p>' +
+          '<div id="mail144-cards-slot"></div></div>'
+        : '');
+    host.appendChild(panel);
+    /* بطاقات الدعوة القائمة تسكن قسم «دعواتي للإرسال» */
+    var slot = document.getElementById('mail144-cards-slot');
+    var cards = document.getElementById('invitation-cards');
+    if (slot && cards && cards.parentNode !== slot) slot.appendChild(cards);
+    /* قسم الدعوات القديم يسكن «دعوات وصلتني»، وجرسه لا يبقى وحده */
+    var oldInv = document.getElementById('invitations');
+    var invBox = document.getElementById('mail144-invites');
+    if (oldInv && invBox && oldInv.parentNode !== invBox) {
+      oldInv.style.cssText = '';
+      invBox.appendChild(oldInv);
+    }
+    var bell = document.querySelector('button[aria-label="دعواتي"]');
+    if (bell && bell.parentElement) bell.parentElement.style.display = 'none';
+    document.getElementById('mail144-send').addEventListener('click', send144);
+    render144();
+  }
+  function send144() {
+    var to = document.getElementById('mail144-to').value;
+    var text = (document.getElementById('mail144-text').value || '').trim();
+    var status = document.getElementById('mail144-status');
+    if (!text) { status.textContent = 'اكتب الرسالة أولاً.'; return; }
+    var me = myId144();
+    var m = { t: 'mail144', id: 'mail144-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+      from: myName144(), fromId: me, to: label144(to), toId: to, text: text, ts: Date.now() };
+    fetch(FB144 + '/' + encodeURIComponent(m.id) + '.json',
+      { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(m) })
+      .then(function (r) {
+        if (!r.ok) throw new Error('http' + r.status);
+        document.getElementById('mail144-text').value = '';
+        status.textContent = 'وصلت رسالتك إلى ' + label144(to) + ' ✓';
+        poll144();
+      }).catch(function () { status.textContent = 'تعذّر إرسال الرسالة، حاول مرة أخرى.'; });
+  }
+  function when144(ts) {
+    try { return new Date(ts).toLocaleString('ar', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return ''; }
+  }
+  function render144() {
+    var list = document.getElementById('mail144-list');
+    if (!list) return;
+    var me = myId144();
+    if (!mail144.length) list.innerHTML = '<p>لا رسائل بعد.</p>';
+    else list.innerHTML = mail144.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); })
+      .map(function (m) {
+        var mine = m.fromId === me;
+        return '<div class="mail144-item" data-mail144-id="' + esc144(m.id) + '">' +
+          '<b>' + (mine ? 'أنا ← ' + esc144(m.to || label144(m.toId)) : esc144(m.from || label144(m.fromId)) + ' ← لي') + '</b> ' +
+          '<small>' + when144(m.ts) + '</small><br>' + esc144(m.text) +
+          (mine ? '' : '<br><button type="button" class="mail144-btn mail144-reply" data-reply-to="' + esc144(m.fromId) + '">رد</button>') +
+          '</div>';
+      }).join('');
+    list.querySelectorAll('.mail144-reply').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var sel = document.getElementById('mail144-to');
+        if (sel) sel.value = b.getAttribute('data-reply-to');
+        var ta = document.getElementById('mail144-text');
+        if (ta) ta.focus();
+      });
+    });
+    var invBox = document.getElementById('mail144-invites');
+    if (invBox) {
+      var oldInv = document.getElementById('invitations');
+      var html = invites144.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); })
+        .map(function (v) {
+          var fresh = Date.now() - (v.ts || 0) < 30 * 60000;
+          return '<div class="mail144-item" data-invite144-id="' + esc144(v.id) + '">' +
+            '<b>📺 دعوة بث مباشر من ' + esc144(v.from || 'المضيف') + '</b> <small>' + when144(v.ts) + '</small><br>' +
+            (fresh
+              ? '<button type="button" class="mail144-accept" data-accept144="' + esc144(v.id) + '">قبول الدعوة والدخول</button>'
+              : '<small>انتهى وقت هذه الدعوة.</small>') + '</div>';
+        }).join('');
+      invBox.innerHTML = (html || '<p>لا دعوات واصلة بعد.</p>');
+      if (oldInv) invBox.appendChild(oldInv);
+      invBox.querySelectorAll('[data-accept144]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = invites144.filter(function (x) { return x.id === b.getAttribute('data-accept144'); })[0];
+          if (!v) return;
+          var mode = String(v.mode || 'visual').split('-')[0];
+          var shape = String(v.shape || String(v.mode || '').split('-')[1] || '4');
+          var mm = String(v.id).match(/^invite\.[a-z0-9-]+\.(visual|audio)\.([a-z0-9]+)\./);
+          if (mm) { mode = mm[1]; shape = mm[2]; }
+          try {
+            sessionStorage.setItem('dismissedInvite', v.id);
+            sessionStorage.setItem('liveGuestAccept', '1');
+            sessionStorage.setItem('liveGuestStarted', '1');
+            sessionStorage.setItem('liveGuestMode', mode);
+            sessionStorage.setItem('liveGuestShape', shape);
+            localStorage.setItem('liveChosenShape', shape);
+          } catch (e) {}
+          location.hash = 'view-live';
+          location.reload();
+        });
+      });
+    }
+    badge144();
+  }
+  function poll144() {
+    if (document.hidden) return;
+    var me = myId144();
+    if (!me) return;
+    fetch(FB144 + '.json?orderBy=%22ts%22&startAt=' + (Date.now() - 7 * 86400000), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        var mails = [], invs = [], seenInv = {};
+        Object.keys(d).forEach(function (k) {
+          var m = d[k];
+          if (!m) return;
+          if (m.t === 'mail144' && (m.toId === me || m.fromId === me)) mails.push(m);
+          if (m.t === 'invite' && m.toId === me && m.fromId !== me && !seenInv[m.id]) {
+            seenInv[m.id] = 1; invs.push(m);
+          }
+        });
+        mail144 = mails; invites144 = invs;
+        build144(); render144();
+        if (document.body.getAttribute('data-sahati-view') === 'mail') {
+          try { localStorage.setItem('mail144ReadTs', String(Date.now())); } catch (e) {}
+          badge144();
+        }
+      }).catch(function () {});
+  }
+  window.__sahatiLive144 = true; /* live144-mailbox */
+  build144(); poll144();
+  setInterval(function () { build144(); poll144(); badge144(); }, 3000);
+})();
