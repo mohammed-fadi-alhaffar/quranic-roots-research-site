@@ -524,7 +524,7 @@
           btn.className = 'live-fix-plus';
           btn.textContent = '+';
           btn.setAttribute('aria-label', 'دعوة عضو أونلاين للمقعد ' + i);
-          btn.style.cssText = 'position:absolute;left:' + seats[i][0] + '%;top:' + seats[i][1] + '%;width:' + seats[i][2] + '%;height:' + seats[i][3] + '%;box-sizing:border-box;border:2px dashed rgba(255,255,255,.45);color:#fff;font-size:34px;font-weight:300;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(29,43,34,.55);border-radius:10px;';
+          btn.style.cssText = 'position:absolute;left:' + seats[i][0] + '%;top:' + seats[i][1] + '%;width:' + seats[i][2] + '%;height:' + seats[i][3] + '%;box-sizing:border-box;border:2px dashed #22c55e;color:#22c55e;font-size:34px;font-weight:300;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;background:#000;border-radius:10px;';
           btn.addEventListener('click', function (ev) {
             ev.preventDefault(); ev.stopPropagation(); plusTap126();
           });
@@ -1226,3 +1226,18 @@
   (document.head || document.documentElement).appendChild(st);
 })();
 
+
+/* live140: مقاعد فارغة سوداء بإطار و«+» أخضرين __sahatiLive140
+   طلب محمد 08:12 CET: الأخضر الساطع متعب للعيون؛ الأسود أخف،
+   والإطار والزائد أخضران فقط، وبلا نقطة حضور على الفارغ. */
+(function () {
+  'use strict';
+  if (window.__sahatiLive140) return;
+  window.__sahatiLive140 = true;
+  var st = document.createElement('style');
+  st.id = 'live140-empty-seats';
+  st.textContent =
+    '#live-grid .live-fix-plus[aria-hidden="false"]{background:#000!important;border:2px dashed #22c55e!important;color:#22c55e!important}' +
+    '#live-grid .live-fix-plus[aria-hidden="true"]{background:transparent!important;border-color:transparent!important;color:transparent!important}';
+  (document.head || document.documentElement).appendChild(st);
+})();
