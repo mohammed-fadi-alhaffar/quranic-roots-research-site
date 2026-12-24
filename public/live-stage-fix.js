@@ -613,8 +613,11 @@
         var body = null;
         try { body = JSON.parse(o.body); } catch (e) {}
         if (body && /^invite/.test(body.id || '')) {
-          activeInvite = body; activeUntil = Date.now() + 300000;
-        } /* live142: لا إعادة كتابة الدعوة مع نبض الحضور بختم زمني جديد
+          activeInvite = body; activeUntil = (body.ts || Date.now()) + 300000;
+        } /* live163: الدعوة في presence/<المضيف> نفسها (المسار المثبت)،
+           والنبض يحفظها بختمها الأصلي لا بختم جديد فلا تتكرر كل ثانية.
+           كتابة messages للدعوة رُفضت 401 على هاتف محمد 18:35. */
+        /* live142: لا إعادة كتابة الدعوة مع نبض الحضور بختم زمني جديد
              كل ثانية؛ كانت تبقي الدعوة «جديدة» للأبد فيصل إيهاب دعوة
              كل ثانية ولو جلس على المسرح. الدعوة تُكتب مرة واحدة فقط. */
         var now = Date.now();
@@ -625,6 +628,10 @@
         lastWrite = now;
         if (body) {
           var clean = { t: body.t || 'presence', id: body.id || ('p' + now.toString(36)), from: body.from || '', fromId: body.fromId || '', ts: now };
+          if (/^invite/.test(clean.id)) { clean.t = 'presence'; clean.ts = body.ts || now; }
+          else if (activeInvite && now < activeUntil && body.fromId && body.fromId === activeInvite.fromId) {
+            clean = { t: 'presence', id: activeInvite.id, from: activeInvite.from || '', fromId: activeInvite.fromId, ts: activeInvite.ts || now };
+          }
           o = Object.assign({}, o, { headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(clean) });
         }
       }
@@ -656,6 +663,7 @@
       for (var k in map) if (lab.indexOf(k) >= 0) { to = map[k]; break; }
     }
     if (!to) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); /* live163: إرسال واحد، لا زر اللوحة ثانية */
     var fromId = myId() || 'mohammed-fadi-alhaffar';
     var mode = (audioMode() ? 'audio' : 'visual') + shape();
     /* live143: الدعوة عبر مسار messages لا presence/<المضيف-المدعو>؛
@@ -666,7 +674,7 @@
     var inv = { t: 'invite', id: 'invite.' + to + '.' + (audioMode() ? 'audio' : 'visual') + '.' + shape() + '.' + Date.now().toString(36), toId: to, mode: (audioMode() ? 'audio' : 'visual') + '-' + shape(), shape: parseInt(shape(), 10) || 4, from: myName() || 'محمد فادي الحفار', fromId: fromId, ts: Date.now() };
     activeInvite = inv; activeUntil = Date.now() + 300000;
     var label = el.getAttribute('aria-label') || to;
-    fetch(FB.replace(/\/presence$/, '/messages') + '/' + encodeURIComponent(inv.id.replace(/[^A-Za-z0-9_-]/g, '') + '-invite') + '.json', { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(inv) })
+    fetch(FB + '/' + encodeURIComponent(fromId) + '.json', { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ t: 'presence', id: inv.id, from: inv.from, fromId: fromId, ts: inv.ts }) }) /* live163-presence-invite */
       .then(function (r) {
         if (!r.ok) throw new Error('http' + r.status);
         toast('تم إرسال الدعوة إلى ' + label.replace(/^دعوة\s*/, '') + ' ✓', true);
@@ -674,6 +682,8 @@
       .catch(function (err) { toast('تعذّر إرسال الدعوة (' + err.message + ')', false); });
   }, true);
 
+  window.__live163ClearInvite = function () { activeInvite = null; activeUntil = 0; };
+  window.__sahatiLive163 = true; /* live163-presence-invite */
   function clearInviteOverlays() {
     document.querySelectorAll('#live77-invite-banner,#live99-invite-bar,[id*="invite-banner"]:not(#global-invite-bar)').forEach(function (x) { x.remove(); }); /* شريط المستقبِل العام لا يُمسّ: حذفه كان يخفي الدعوة عن العضو في صفحتي */
     document.querySelectorAll('div').forEach(function (d) {
@@ -1591,8 +1601,33 @@ window.__sahatiLive141=true;
             seenInv[m.id] = 1; invs.push(m);
           }
         });
+        /* live163: دعوات presence تُحفظ محلياً في البريد فتبقى بعد إغلاق الشريط */
+        try {
+          var saved163 = JSON.parse(localStorage.getItem('invites163') || '[]');
+          saved163.forEach(function (v) { if (v && v.id && !seenInv[v.id]) { seenInv[v.id] = 1; invs.push(v); } });
+        } catch (e) {}
         mail144 = mails; invites144 = invs;
         build144(); render144();
+        fetch(FB144.replace(/\/messages$/, '/presence') + '.json', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (pd) {
+            if (!pd) return;
+            var changed163 = false;
+            Object.keys(pd).forEach(function (k) {
+              var v = pd[k];
+              if (!v || !/^invite\./.test(v.id || '') || v.fromId === me) return;
+              var mm = String(v.id).match(/^invite\.([a-z0-9-]+)\.(visual|audio)\.([a-z0-9]+)\./);
+              if (!mm || (mm[1] !== 'all' && mm[1] !== me)) return;
+              if (Date.now() - (v.ts || 0) > 7 * 86400000) return;
+              var rec = { t: 'invite', id: v.id, from: v.from || 'المضيف', fromId: v.fromId, toId: me, mode: mm[2] + '-' + mm[3], shape: parseInt(mm[3], 10) || 4, ts: v.ts };
+              try {
+                var arr = JSON.parse(localStorage.getItem('invites163') || '[]');
+                if (!arr.some(function (x) { return x.id === rec.id; })) { arr.push(rec); localStorage.setItem('invites163', JSON.stringify(arr.slice(-20))); }
+              } catch (e) {}
+              if (!invites144.some(function (x) { return x.id === rec.id; })) { invites144.push(rec); changed163 = true; }
+            });
+            if (changed163) render144();
+          }).catch(function () {});
         if (document.body.getAttribute('data-sahati-view') === 'mail') {
           try { localStorage.setItem('mail144ReadTs', String(Date.now())); } catch (e) {}
           badge144();
