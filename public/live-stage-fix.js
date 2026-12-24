@@ -1011,17 +1011,103 @@
       });
       renderSaved134();
     }
-    /* فوق الصندوق الأسود تحته مباشرة، وبنفس مقاييسه */
-    var black = document.getElementById('live-black-box');
-    if (black && black.parentNode && box.nextElementSibling !== black) {
-      black.parentNode.insertBefore(box, black);
-    }
-    /* نفس مقاييس الصندوق الأسود تحته حرفياً */
-    if (black && black.offsetWidth > 80 && Math.abs(box.offsetWidth - black.offsetWidth) > 2) {
-      box.style.width = black.offsetWidth + 'px';
-      box.style.flex = 'none';
-    }
+    /* live135: داخل مربع اختيار الشكل نفسه بجانب الأيقونة الخامسة */
+    var picker135 = document.getElementById('live-shape-picker');
+    if (picker135 && box.parentNode !== picker135) picker135.appendChild(box);
+    box.style.width = ''; box.style.flex = '';
   }
   setInterval(ensureSched134, 700);
   ensureSched134();
+})();
+
+/* live135: صفحة دخول البث كلها على شاشة هاتف واحدة __sahatiLive135
+   ضغط ارتفاعات المنتقي/المجدول/الصندوق الأسود بتوازن، وفتح تمرير
+   اللمس في حاوية الصفحة كاحتياط (كان overflow:hidden يقفلها).
+   أثناء البث نفسه يبقى القفل كما كان. */
+(function () {
+  'use strict';
+  if (window.__sahatiLive135) return;
+  window.__sahatiLive135 = true;
+  var st = document.createElement('style');
+  st.id = 'live135-fit';
+  st.textContent =
+    /* تمرير احتياطي باللمس في صفحة الدخول فقط */
+    'body[data-sahati-view="live"]:not(:has(#live-stage)) .sahati{overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}' +
+    'body[data-sahati-view="live"]:has(#live-stage) .sahati{overflow:hidden!important}' +
+    /* ضغط متوازن: كل شيء على شاشة واحدة */
+    '#live-panel{gap:.45rem!important;margin-top:2px!important}' +
+    '#live-shape-picker{row-gap:.25rem!important;padding:.45rem .5rem!important}' +
+    '#live-shape-picker>h2{font-size:1.25rem!important;margin:.1rem 0 .25rem!important}' +
+    '#live-shape-picker button[data-shape]{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}' +
+    '#live-preview-row124 button{padding:.5rem .4rem!important;font-size:1.05rem!important;min-height:48px!important}' +
+    '#live-sched134-box{padding:10px 12px!important;margin:8px auto!important}' +
+    '#live-sched134-open{font-size:1.3rem!important;padding:.3rem!important;min-height:48px!important}' +
+    '#live-black-box{padding:12px 10px!important;gap:.55rem!important;margin:8px auto!important}' +
+    '#live-black-box button{max-width:100%}' +
+    '#live-black-box button[onclick*="openLive"]{width:96px!important;height:96px!important;font-size:16px!important;padding:8px!important}' +
+    '#live-black-box button[aria-label="صوتك واصل؟"],#live-black-box button[aria-label="دعوة الأعضاء"]{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;font-size:20px!important}' +
+    /* المجدول داخل مربع اختيار الشكل نفسه، بجانب الأيقونة الخامسة */
+    '#live-shape-picker #live-sched134-box{grid-column:1/4!important;grid-row:3!important;width:auto!important;max-width:none!important;margin:0!important;padding:6px 10px!important;align-self:stretch;justify-self:stretch}' +
+    '#live-shape-picker button[data-shape="10"]{grid-row:3!important}' +
+    '#live-shape-picker #live-sched134-open{height:100%!important;font-size:1.45rem!important}' +
+    '#live-shape-picker #live-preview-row124{grid-row:4!important}' +
+    '#live-shape-picker #live-preview{grid-row:5!important}' +
+    '#live-shape-picker #live-sched134-box:has(#live-sched134-form.open){grid-column:1/-1!important;grid-row:3/6!important;align-self:start}' +
+    '#live-sched134-form input,#live-sched134-form select{padding:.6rem!important}' +
+    '@media (max-height:720px){' +
+    '#live-shape-picker button[data-shape]{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}' +
+    '#live-shape-picker>h2{font-size:1.1rem!important}' +
+    '#live-preview-row124 button{min-height:42px!important;padding:.35rem!important;font-size:1rem!important}' +
+    '#live-sched134-open{font-size:1.15rem!important;min-height:42px!important}' +
+    '#live-black-box{padding:8px!important}' +
+    '#live-black-box button[onclick*="openLive"]{width:84px!important;height:84px!important;font-size:15px!important}' +
+    '}' +
+    '#live135-sched-page{position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#073d24,#04281a);color:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:18px 16px 40px;box-sizing:border-box;display:none}' +
+    '#live135-sched-page.open{display:block}' +
+    '#live135-sched-page h2{color:#e8c766;text-align:center;margin:.4rem 0 1rem;font-size:1.6rem}' +
+    '#live135-sched-back{background:transparent;border:2px solid #c9a227;color:#fff;border-radius:999px;padding:.55rem 1.2rem;font:inherit;font-weight:900;cursor:pointer}' +
+    '#live135-sched-page #live-sched134-form{display:block!important;max-width:560px;margin:0 auto}' +
+    '#live-sched134-saved{flex:1 1 100%;width:100%;max-width:600px;margin:0 auto}' +
+    '#live-sched134-saved:empty{display:none}';
+  (document.head || document.documentElement).appendChild(st);
+  function moveSched135() {
+    var picker = document.getElementById('live-shape-picker');
+    var box = document.getElementById('live-sched134-box');
+    if (picker && box && box.parentNode !== picker) picker.appendChild(box);
+  }
+  setInterval(moveSched135, 500);
+  moveSched135();
+  /* النموذج صفحة مستقلة كاملة، والحفظ يرجع لصفحة دخول البث */
+  var page135 = document.createElement('div');
+  page135.id = 'live135-sched-page';
+  page135.innerHTML = '<button type="button" id="live135-sched-back">→ رجوع</button><h2>🗓️ بث مباشر مجدول</h2><div id="live135-sched-body"></div>';
+  document.body.appendChild(page135);
+  function closeSchedPage135() {
+    var form = document.getElementById('live-sched134-form');
+    var box = document.getElementById('live-sched134-box');
+    if (form && box && form.parentNode !== box) box.appendChild(form);
+    if (form) form.classList.remove('open');
+    page135.classList.remove('open');
+    var sah = document.querySelector('.sahati'); if (sah) sah.scrollTop = 0;
+  }
+  page135.querySelector('#live135-sched-back').addEventListener('click', closeSchedPage135);
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'live-sched134-open') {
+      e.preventDefault(); e.stopPropagation();
+      var form = document.getElementById('live-sched134-form');
+      if (form) { form.classList.add('open'); page135.querySelector('#live135-sched-body').appendChild(form); }
+      page135.classList.add('open'); page135.scrollTop = 0;
+    }
+  }, true);
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.id === 'live-sched134-form') {
+      setTimeout(function () {
+        closeSchedPage135();
+        var saved = document.getElementById('live-sched134-saved');
+        var black = document.getElementById('live-black-box');
+        if (saved && black && saved.parentNode !== black.parentNode) black.after(saved);
+        if (saved) saved.scrollIntoView({ block: 'center' });
+      }, 600);
+    }
+  }, true);
 })();
