@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live165/.test(sahati) && /live-stage-fix\.js\?v=20261224live165/.test(sahati) && /live-invite\.js\?v=20261224live165/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live166/.test(sahati) && /live-stage-fix\.js\?v=20261224live166/.test(sahati) && /live-invite\.js\?v=20261224live166/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -220,7 +220,7 @@ assert(stageFix.includes('#live151-zoom-shape,#live151-zoom-camera{aspect-ratio:
 assert(stageFix.includes('live160-preview-host-seat') && stageFix.includes('dims160(shape)'), 'live160 preview host seat/source match live');
 assert(live.includes('live161-square-stage'), 'live161 square stage sources');
 console.log('live160 assertions ok');
-assert(stageFix.includes('live165-tall-selfie') && !stageFix.includes('aspectRatio: { ideal'), 'live165 tall selfie no ratio crop constraint');
+assert(stageFix.includes('live165-tall-selfie'), 'live165 tall selfie marker kept');
 
 /* live161 canvas crop */
 assert(live.includes('live161-canvas-crop')&&live.includes('captureStream(30)')&&live.includes('VDONinjaSDK'),'live161 canvas publish');
@@ -233,6 +233,11 @@ assert(!live.includes("'guest-' + Math.random"),'live164 guest stream id without
 console.log('live164 assertions ok');
 
 assert(stageFix.includes('__sahatiLive165')&&stageFix.includes('live165-tall-selfie'),'live165 tall selfie marker');
-assert(live.includes('live165-tall-selfie')&&live.includes('sw*0.78')&&live.includes('aspect:0.5625'),'live165 tall crop cap 78%');
-assert(stageFix.includes('sw*0.78'),'live165 preview crop cap 78%');
+assert(live.includes('aspect:0.5625'),'live165 tall 9:16 source');
 console.log('live165 assertions ok');
+assert(stageFix.includes('__sahatiLive166')&&stageFix.includes('live166-tall-natural'),'live166 tall natural marker');
+assert(live.includes('live166-tall-natural')&&live.includes('aspectRatio:{ideal:ideal.aspect}')&&live.includes('aspectRatio:{exact:ideal.aspect}'),'live166 live 9:16 ratio constraint');
+assert(stageFix.includes('aspectRatio: { ideal: 0.5625 }')&&stageFix.includes('aspectRatio:{exact:0.5625}'),'live166 preview 9:16 ratio constraint');
+assert(!live.includes('sw*0.78')&&!stageFix.includes('sw*0.78'),'live166 no stretch crop cap');
+assert(live.includes("mode:tall166?'tall166':'crop'")&&stageFix.includes("mode:tall166?'tall166':'crop'"),'live166 uniform-scale draw');
+console.log('live166 assertions ok');

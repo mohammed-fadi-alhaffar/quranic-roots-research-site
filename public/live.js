@@ -209,13 +209,13 @@
     var ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle='#000'; /* live162-quality */ctx.fillRect(0,0,W,H);
     var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
     var ideal=ideal161();
-    navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},frameRate:{ideal:30,max:30}} /* live165: مقاسات مثالية لاختيار وضع 9:16 بلا قيد نسبة يقصّ المصدر */,audio:true}) /* live165-tall-selfie */ /* live162-quality */.then(function(stream){
-      srcStream161=stream;vid.srcObject=stream;return vid.play().then(function(){try{var vt=stream.getVideoTracks()[0],st=vt&&vt.getSettings?vt.getSettings():{};var ar=(st.width&&st.height)?st.width/st.height:(vid.videoWidth&&vid.videoHeight?vid.videoWidth/vid.videoHeight:0);window.__live165Track={w:st.width||vid.videoWidth,h:st.height||vid.videoHeight,ratio:ar};}catch(e){}}); /* live165-tall-selfie: تسجيل نسبة المسار فقط، بلا قيد يقصّ المصدر */
+    navigator.mediaDevices.getUserMedia({video:Object.assign({facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},frameRate:{ideal:30,max:30}},ideal.aspect?{aspectRatio:{ideal:ideal.aspect}}:{}) /* live166-tall-natural: قيد نسبة 9:16 مثالي، فالمقاسات وحدها سلّمت هاتف محمد مصدراً أعرض فتمدّد */,audio:true}) /* live166-tall-natural live165-tall-selfie */ /* live162-quality */.then(function(stream){
+      srcStream161=stream;vid.srcObject=stream;return vid.play().then(function(){try{var vt=stream.getVideoTracks()[0];if(ideal.aspect&&vt&&vt.applyConstraints){return vt.applyConstraints({aspectRatio:{exact:ideal.aspect}}).catch(function(){return vt.applyConstraints({width:{exact:ideal.width},height:{exact:ideal.height}});}).catch(function(){}).then(function(){window.__live166Track={w:vid.videoWidth,h:vid.videoHeight};});}}catch(e){}}); /* live166-tall-natural: فرض 9:16 على مسار البث إن سلّم الهاتف أعرض، والرسم بلا تمدّد مهما كان */
     }).then(function(){
       var draw=function(){if(canvas161!==canvas)return;var sw=vid.videoWidth,sh=vid.videoHeight;
-        if(sw&&sh){var cw,ch,tall165=(R<0.6);if(tall165){ch=sh;cw=Math.min(sw,Math.max(sh*R,sw*0.78));}else if(sw/sh>R){ch=sh;cw=sh*R;}else{cw=sw;ch=sw/R;}
-          { /* live165-tall-selfie: مستطيل واحد كامل، سقف قصّ 78% من عرض المصدر فلا زوم وجه ولو سلّم الهاتف 0.8، والارتفاع كامل سقفاً وجسماً */ctx.save();try{ctx.filter='contrast(1.06) saturate(1.05) brightness(1.02)';}catch(e){}ctx.drawImage(vid,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H);ctx.restore(); /* live162-quality */
-            window.__live162Source={w:sw,h:sh,canvasW:W,canvasH:H,ratio:R,mode:tall165?'tall165':'crop',cropFrac:cw/sw,stretch:(cw/ch)/R};}
+        if(sw&&sh){var cw,ch,tall166=(R<0.6);if(sw/sh>R){ch=sh;cw=sh*R;}else{cw=sw;ch=sw/R;}
+          { /* live166-tall-natural: رسم موحّد المقياس بلا تمدّد أبداً؛ الارتفاع كامل سقفاً وجسماً، والمصدر 9:16 بقيد النسبة فالقصّ الجانبي صغير لا زوم */ctx.save();try{ctx.filter='contrast(1.06) saturate(1.05) brightness(1.02)';}catch(e){}ctx.drawImage(vid,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H);ctx.restore(); /* live162-quality */
+            window.__live162Source={w:sw,h:sh,canvasW:W,canvasH:H,ratio:R,mode:tall166?'tall166':'crop',cropFrac:cw/sw,stretch:1};}
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();
