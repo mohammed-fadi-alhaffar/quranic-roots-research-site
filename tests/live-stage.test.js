@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live139/.test(sahati) && /live-stage-fix\.js\?v=20261224live139/.test(sahati) && /live-invite\.js\?v=20261224live139/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live140/.test(sahati) && /live-stage-fix\.js\?v=20261224live140/.test(sahati) && /live-invite\.js\?v=20261224live140/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -138,3 +138,12 @@ assert(stageFix.includes('__sahatiLive139') && stageFix.includes('live139-picker
 assert(stageFix.includes('body:has(#live-stage) #live-shape-picker,'), 'live139 picker hidden during live');
 assert(stageFix.includes('body:has(#live-stage) #live-black-box,'), 'live139 black box hidden during live');
 console.log('live139 assertions ok');
+
+/* live140: وجه طبيعي في المقعد المربع + مقاعد فارغة سوداء */
+assert(stageFix.includes('__sahatiLive140') && stageFix.includes('live140-empty-seats'), 'live140 marker');
+assert(stageFix.includes('.live-fix-plus[aria-hidden="false"]{background:#000!important;border:2px dashed #22c55e!important;color:#22c55e!important}'), 'live140 empty seat black, green frame and plus');
+assert(live.includes('square140') && live.includes('square140 ? 64 : 84'), 'live140 square seat video 64% contain');
+assert(live.includes('&width=720&height=900&aspectratio=0.8'), 'live140 square seat source 4:5');
+assert(live.includes('&width=540&height=1080&aspectratio=0.5625'), 'live140 tall seat source kept');
+assert(live.includes('&width=720&height=720&aspectratio=1'), 'live140 solo square source kept');
+console.log('live140 assertions ok');
