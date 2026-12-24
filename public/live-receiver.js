@@ -79,7 +79,7 @@
   function mark142(key) { try { sessionStorage.setItem(key, '1'); } catch (e) {} }
   window.__sahatiLive142Receiver = true;
   var shownId126 = '';
-  var shownViaMessages143 = false; /* live143: شريط من messages لا يحذفه فحص presence */
+  var shownViaMessages143 = false; /* live144: شريط من messages لا يحذفه فحص presence */
   function ack126(v, me) {
     try {
       var key = String(v.id).replace(/[^A-Za-z0-9_-]/g, '') + '-ack';
@@ -161,7 +161,7 @@
         }
       }).catch(function () {});
   }
-  /* live143: الدعوة تصل عبر messages (كتابة presence بمفتاح
+  /* live144: الدعوة تصل عبر messages (كتابة presence بمفتاح
      «المضيف-المدعو» مرفوضة 401). نفس قواعد live142: مرة واحدة،
      ولا عرض لمن على المسرح. */
   window.__sahatiLive143Receiver = true;

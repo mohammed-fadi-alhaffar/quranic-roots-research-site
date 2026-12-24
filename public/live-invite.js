@@ -369,7 +369,7 @@ function autoInviteAll126() {
     if (def.id === me) return;
     var invId = 'invite.' + def.id + '.' + mode + '.' + shape + '.' + Date.now().toString(36);
     autoInvited126.push(def.id);
-    /* live143: invite() وحدها تكتب الدعوة في messages؛ كتابة presence
+    /* live144: invite() وحدها تكتب الدعوة في messages؛ كتابة presence
        بمفتاح «المضيف-المدعو» مرفوضة 401 فحُذفت. */
     invite(def.id, invId);
   });
@@ -378,7 +378,7 @@ function autoInviteAll126() {
   return autoInvited126;
 }
 function endAutoInvite126() {
-  /* live143: لا حذف لمفاتيح presence لم تُكتب أصلاً (401) */
+  /* live144: لا حذف لمفاتيح presence لم تُكتب أصلاً (401) */
   autoInvited126 = null; window.__live126AutoInvited = []; try { sessionStorage.removeItem('live142AutoInvited'); } catch (e) {}
 }
 window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS, isOnline: isOnline, onlineIds: onlineIds, autoInviteAll126: autoInviteAll126, endAutoInvite126: endAutoInvite126 };
