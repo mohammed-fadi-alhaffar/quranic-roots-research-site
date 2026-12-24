@@ -174,12 +174,17 @@
        تحجيم في الدفع والمشهد تبدّل الطبقة خطوة ثانية. العلاج: كاميرا
        طبيعية كما تفتح، بلا أي قيد أبعاد أو نسبة أو زوم أو تحجيم في
        رابطي الدفع والمشهد؛ العرض contain 100% بلا قصّ وجه. */
-    return '';
+    /* live154-fixed-frame-true-zoom: مصدر أوسع يملأ الكادر الثابت؛
+       مقعد مربع/عريض من مشهد أفقي كامل فالوجه أصغر ومشهد أوسع،
+       ومقعد طويل من عمودي. حدّان أقصيان فقط بلا نسبة مفروضة. */
+    var sh154 = shape123();
+    var tall154 = sh154 === '2' || (sh154 === '3' && role === 'host') || (sh154 === '10' && role === 'host');
+    return tall154 ? '&width=720&height=1280' : '&width=1280&height=720';
   }
   function zoom151Own() {
     var v = 1;
     try { v = parseFloat(localStorage.getItem('live151Zoom') || '1') || 1; } catch (e) {}
-    return Math.min(2, Math.max(0.5, v));
+    return Math.min(2, Math.max(1, v)); /* live154-fixed-frame-true-zoom: أدنى زوم 100% أوسع مشهد يملأ الكادر، لا تصغير عنصر ولا أسود */
   }
   function zoom151Seat(i) {
     var byId = window.__live151ZoomById || {};
@@ -189,7 +194,7 @@
     if (typeof v !== 'number') {
       try { if (id && id === localStorage.getItem('sahatiMemberId')) v = zoom151Own(); } catch (e) {}
     }
-    return Math.min(2, Math.max(0.5, v || 1));
+    return Math.min(2, Math.max(1, v || 1)); /* live154-fixed-frame-true-zoom */
   }
   function pushSrc(name, streamId, queued) {
     /* live120: &view العارية = نشر فقط. بلا هذا كان إطار الدفع الظاهر في
