@@ -68,6 +68,16 @@
   function dismissed(id) {
     try { return sessionStorage.getItem('dismissedInvite') === id; } catch (e) { return false; }
   }
+  /* live142: دعوة واحدة لكل بث — مفتاح بالمُرسل والوضع والشكل لا
+     بمعرّف الدعوة وحده، ولا عرض لمن هو على المسرح أصلاً. */
+  function inviteKey142(v, inv) { return 'inv142:' + (v.fromId || v.from || '') + ':' + inv.mode + ':' + inv.shape; }
+  function onStage142() {
+    try { if (sessionStorage.getItem('liveGuestStarted') === '1') return true; } catch (e) {}
+    return !!document.getElementById('live-stage');
+  }
+  function seen142(key) { try { return sessionStorage.getItem(key) === '1'; } catch (e) { return false; } }
+  function mark142(key) { try { sessionStorage.setItem(key, '1'); } catch (e) {} }
+  window.__sahatiLive142Receiver = true;
   var shownId126 = '';
   function ack126(v, me) {
     try {
@@ -78,6 +88,8 @@
     } catch (e) {}
   }
   function show(v, inv) {
+    if (onStage142()) return; /* live142: على المسرح فلا دعوة */
+    mark142(inviteKey142(v, inv));
     shownId126 = v.id; ack126(v, identity());
     if (document.getElementById('global-invite-bar')) return;
     var bar = document.createElement('div');
@@ -138,6 +150,8 @@
           if (dismissed(v.id)) continue;
           var inv = parseInvite(v.id);
           if (!inv) continue;
+          if (onStage142()) continue; /* live142 */
+          if (seen142(inviteKey142(v, inv))) continue; /* live142: واحدة فقط */
           var mine = inv.to === me || inv.to.replace(/-/g, '') === me.replace(/-/g, '') ||
             (inv.to === 'ehab' && /ehab|ihab/.test(me));
           if (!mine) continue;
