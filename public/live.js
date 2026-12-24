@@ -79,7 +79,7 @@
      الحل الوسط: عنصر الفيديو بارتفاع 75% من المقعد (82% في الأحادي)
      متمركزاً على خلفية سوداء، فيُقصّ جانباً أقل ويصغر الوجه ربعاً،
      بلا أشرطة بيضاء وبلا تصغير الصورة إلى 56% كما في contain الكامل. */
-  /* live123: هندسة المقاعد المرئية الخمس بالنسب المئوية (المضيف أولاً)،
+  /* live127: تأطير طبيعي بلا قصّ في المقاعد الطويلة (contain). live123: هندسة المقاعد المرئية الخمس بالنسب المئوية (المضيف أولاً)،
      والحد الأقصى للاستضافة المرئية عشرة أشخاص مع المضيف. */
   var SEATS123 = {
     '1': [[0, 0, 100, 100]],
@@ -113,10 +113,10 @@
        (شريط العشرة العلوي) يملأ مقعده؛ غير ذلك 75% (82% للأحادي). */
     if (sh === '2' || (sh === '3' && role !== 'guest')) {
       return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
-        'video{position:absolute!important;left:0!important;top:12.5vh!important;width:100%!important;height:75vh!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#000!important}');
+        'video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100vh!important;max-width:100%!important;max-height:none!important;object-fit:contain!important;object-position:center!important;background:#000!important}');
     }
     if (sh === '10') {
-      return btoa(base + 'video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#000!important}');
+      return btoa(base + 'video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:none!important;object-fit:contain!important;object-position:center!important;background:#000!important}');
     }
     var h = sh === '1' ? 82 : 75, top = (100 - h) / 2;
     return btoa(base + 'video{position:absolute!important;left:0!important;top:' + top + '%!important;width:100%!important;height:' + h + '%!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#000!important}');
@@ -135,12 +135,12 @@
       '.holder{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;overflow:hidden!important}';
     seats.forEach(function (seat, i) {
       var wide = seat[2] > seat[3];
-      var vh = sh === '1' ? 82 : (wide ? 100 : 75);
+      var tall127 = seat[3] > seat[2]; var vh = sh === '1' ? 82 : (wide || tall127 ? 100 : 75); var fit127 = tall127 ? 'contain' : 'cover';
       var vt = (100 - vh) / 2;
       css += '.container_holder_video:nth-child(' + (i + 1) + '){left:' + seat[0] + '%!important;top:' + seat[1] +
         '%!important;width:' + seat[2] + '%!important;height:' + seat[3] + '%!important}' +
         '.container_holder_video:nth-child(' + (i + 1) + ') video{position:absolute!important;left:0!important;top:' + vt +
-        '%!important;width:100%!important;height:' + vh + '%!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#000!important}';
+        '%!important;width:100%!important;height:' + vh + '%!important;max-width:100%!important;max-height:none!important;object-fit:' + fit127 + '!important;object-position:center!important;background:#000!important}';
     });
     return btoa(css);
   }

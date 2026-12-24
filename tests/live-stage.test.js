@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live126/.test(sahati) && /live-stage-fix\.js\?v=20261224live126/.test(sahati) && /live-invite\.js\?v=20261224live126/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live127/.test(sahati) && /live-stage-fix\.js\?v=20261224live127/.test(sahati) && /live-invite\.js\?v=20261224live127/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'black square stage');
 assert(live.includes('aspect-ratio:1/1') && !live.includes('aspect-ratio:9/16'), 'stage square solo and hosting');
@@ -70,3 +70,8 @@ assert(live.includes('live-own-tap') && live.includes('⛶ تكبير') && live.
 assert(invite.includes('autoInviteAll126') && invite.includes('endAutoInvite126') && live.includes('autoInviteAll126'), 'live126 auto-invite all members once, ends on close');
 assert(invite.includes('live-seat-layer') && invite.includes('تعترض اللمس'), 'live126 transparent seat layer removed');
 console.log('live126 assertions ok');
+
+/* live127 ملاحظات محمد من هاتفه */
+assert(stageFix.includes('__sahatiLive127') && stageFix.includes('live127-presence-dot') && stageFix.includes('المقعد الفارغ بلا أي نقطة'), 'live127 dots only on occupied seats');
+assert(stageFix.includes('live127-topbar') && stageFix.includes('live127-members') && stageFix.includes('صورة محمد الدائرية المعلَم'), 'live127 top bar circular faces, whole bar toggles');
+assert(live.includes('object-fit:contain') && live.includes('fit127'), 'live127 natural framing no crop in tall seats');
