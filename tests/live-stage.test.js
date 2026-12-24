@@ -28,11 +28,11 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live159/.test(sahati) && /live-stage-fix\.js\?v=20261224live159/.test(sahati) && /live-invite\.js\?v=20261224live159/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live160/.test(sahati) && /live-stage-fix\.js\?v=20261224live160/.test(sahati) && /live-invite\.js\?v=20261224live160/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
-assert(live.includes('aspect-ratio:16/9'), 'live159 black 16:9 stage');
-assert(live.includes('aspect-ratio:16/9') && !live.includes('aspect-ratio:9/16'), 'live159 stage 16:9 solo and hosting');
-assert(sahati.includes('#live-stage:fullscreen{width:min(100vw,177.8dvh,960px)!important;height:auto!important;aspect-ratio:16/9!important}'), 'live159 enlarged stage 16:9');
+assert(live.includes('aspect-ratio:16/9'), 'live160 black 16:9 stage');
+assert(live.includes('aspect-ratio:16/9') && !live.includes('aspect-ratio:9/16'), 'live160 stage 16:9 solo and hosting');
+assert(sahati.includes('#live-stage:fullscreen{width:min(100vw,177.8dvh,960px)!important;height:auto!important;aspect-ratio:16/9!important}'), 'live160 enlarged stage 16:9');
 assert(live.includes("9/16")===false)
 assert(sahati.includes("#live-stage{width:min(100%,560px)"));
 assert(stageFix.includes('__sahatiLive121') && stageFix.includes('occupied120'), 'live123 keeps live120 occupied-seat fix');
@@ -92,8 +92,8 @@ assert(!live.includes('#live127-topbar{flex:none!important}'), 'live131 topbar n
 /* live132 زوم الوجه بعد الفتح: مصدر عمودي للمقعد الطويل، مربع للواحد/الأربعة */
 assert(live.includes('dims132') && live.includes('live156-fill-no-bars'), 'live156 natural wide');
 assert(live.includes('live151-no-double-zoom'), 'live151 natural camera');
-assert(/&width=1280&height=720&aspectratio=1.7778/.test(live), 'live159 wide seat 16:9 source');
-assert(live.includes('aspectratio=0.8889') && live.includes('aspectratio=1.1852'), 'live159 seat ratios inside 16:9 stage');
+assert(/&width=1280&height=720/.test(live), 'live160 wide seat 16:9 source');
+assert(!live.includes('&aspectratio='), 'live160 seat ratios inside 16:9 stage');
 assert(stageFix.includes('__sahatiLive132'), 'live132 marker');
 
 /* live133: صف العودة للمعاينة والعدد يختفي في التكبير فقط */
@@ -143,7 +143,7 @@ console.log('live139 assertions ok');
 assert(stageFix.includes('__sahatiLive140') && stageFix.includes('live140-empty-seats'), 'live140 marker');
 assert(stageFix.includes('.live-fix-plus[aria-hidden="false"]{background:#000!important;border:2px dashed #22c55e!important;color:#22c55e!important}'), 'live140 empty seat black, green frame and plus');
 assert(live.includes('live151-no-double-zoom'), 'live151 marker live.js');
-assert(/&width=960&height=1080&aspectratio=0.8889/.test(live), 'live159 half-stage seat 8:9 source');
+assert(/&width=960&height=1080/.test(live), 'live160 half-stage seat 8:9 source');
 assert(live.includes('كاميرا') && live.includes('طبيعية'), 'live151 solo natural');
 assert(!live.includes('digitalzoom') && !live.includes('&zoom='), 'live156-fill-no-bars zoom 1x only');
 console.log('live140 assertions ok');
@@ -179,7 +179,7 @@ console.log('live144 assertions ok');
 /* live145: وجه كامل بهواء + إطار أخضر أونلاين */
 const live145js = fs.readFileSync('public/live.js', 'utf8');
 assert(stageFix.includes('__sahatiLive145') && stageFix.includes('live145-nozoom-ring'), 'live145 marker');
-assert(!live145js.includes('tall130 ? 70') && live145js.includes('aspectratio=0.8889'), 'live159 no shrink seat ratio');
+assert(!live145js.includes('tall130 ? 70') && !live145js.includes('&aspectratio='), 'live160 no shrink seat ratio');
 assert(stageFix.includes('live127-offline') && stageFix.includes('#22c55e'), 'live145 green online red offline ring');
 console.log('live145 assertions ok');
 /* live146: صورة تملأ مقعدها + مصدر إطار كامل بلا قصّ */
@@ -203,7 +203,7 @@ assert(!stageFix.includes("setTimeout(function () { pin.textContent = 'تثبي�
 assert(stageFix.includes("document.getElementById('live-stage') && window.__live151ApplyZoom"), 'live153 pin no iframe reload in preview');
 assert(stageFix.includes('__sahatiLive156') && stageFix.includes('live156-fill-no-bars') && stageFix.includes('live156-no-extra-preview'), 'live156 markers');
 assert(!stageFix.includes("range.id = 'live151-zoom-range'"), 'live158 no zoom range');
-assert(live145js.includes('&width=1280&height=720&aspectratio=1.7778'), 'live159-natural-tv 16:9 seat source');
+assert(live145js.includes('&width=1280&height=720'), 'live160-natural-tv 16:9 seat source');
 assert(!live145js.includes('&cover&') && !live145js.includes('125%') && live145js.includes('live158-match-preview'), 'live158 single cover crop like preview');
 console.log('live158 assertions ok');
 assert(!live145js.includes('transform:scale'), 'live158 no seat zoom');
@@ -213,10 +213,11 @@ assert(stageFix.includes('live156-fill-no-bars') && stageFix.includes('object-fi
 assert(stageFix.includes('__sahatiLive158') && stageFix.includes('live158-natural-tv') && stageFix.includes('live158-no-zoom-ui'), 'live158 markers');
 
 
-/* live159: المسرح كله 16:9 والمقاعد بتوزيعها الأصلي */
-assert(stageFix.includes('__sahatiLive159') && stageFix.includes('live159-stage-16x9') && stageFix.includes('live159-no-zoom-ui'), 'live159 markers');
-assert(live.includes("stageEl.style.aspectRatio = '16/9'") && stageFix.includes("audioMode() ? '1/1' : '16/9'"), 'live159 visual stage 16:9, audio circles unchanged');
-assert(stageFix.includes('#live151-zoom-shape,#live151-zoom-camera{aspect-ratio:16/9!important}'), 'live159 preview boxes 16:9');
-assert(stageFix.includes('live159-preview-host-seat') && stageFix.includes('dims159(shape)'), 'live159 preview host seat/source match live');
-assert(live.includes('&width=960&height=1080&aspectratio=0.8889') && live.includes('&width=1280&height=1080&aspectratio=1.1852') && live.includes('&width=1280&height=720&aspectratio=1.7778'), 'live159 seat-ratio sources fill without bars');
-console.log('live159 assertions ok');
+/* live160: المسرح كله 16:9 والمقاعد بتوزيعها الأصلي */
+assert(stageFix.includes('__sahatiLive160') && stageFix.includes('live160-stage-16x9') && stageFix.includes('live160-no-zoom-ui'), 'live160 markers');
+assert(live.includes("stageEl.style.aspectRatio = '16/9'") && stageFix.includes("audioMode() ? '1/1' : '16/9'"), 'live160 visual stage 16:9, audio circles unchanged');
+assert(stageFix.includes('#live151-zoom-shape,#live151-zoom-camera{aspect-ratio:16/9!important}'), 'live160 preview boxes 16:9');
+assert(stageFix.includes('live160-preview-host-seat') && stageFix.includes('dims160(shape)'), 'live160 preview host seat/source match live');
+assert(live.includes('&width=960&height=1080') && live.includes('&width=1280&height=1080') && live.includes('&width=1280&height=720'), 'live160 seat-ratio sources fill without bars');
+console.log('live160 assertions ok');
+assert(stageFix.includes('live160-natural-source') && !stageFix.includes('aspectRatio: { ideal'), 'live160 natural source no exact ratio crop');
