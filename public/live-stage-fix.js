@@ -1612,5 +1612,5 @@ window.__sahatiLive141=true;
 })();
 
 /* live148-8am-camera __sahatiLive148 */
-  window.__sahatiLive149 = true; /* live149-tall-contain: لا قص وجه، contain 100% كل المقاعد */
+  window.__sahatiLive150 = true; /* live150-pin-first-frame: لا قص وجه، contain 100% كل المقاعد */
 try{window.__sahatiLive148=true;}catch(e){}

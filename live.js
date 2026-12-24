@@ -119,7 +119,7 @@
        متمركز على أسود فيظهر الوجه كاملاً طبيعياً؛ الواحد يبقى 84%
        كما أكده ممتازاً، والطويل cover كما هو. */
     var square140 = sh === '4' || (sh === '3' && role === 'guest');
-    var fit130 = 'contain'; var sz130 = 100; var off130 = 0; /* live149-tall-contain: لا قص وجه أبدا، عنصر 100% contain أكبر حجم بالمقعد */
+    var fit130 = 'contain'; var sz130 = 100; var off130 = 0; /* live150-tall-contain: لا قص وجه أبدا، عنصر 100% contain أكبر حجم بالمقعد */
     return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
       'video{position:absolute!important;left:' + off130 + '%!important;top:' + off130 + '%!important;width:' + sz130 + '%!important;height:' + sz130 + '%!important;max-width:' + sz130 + '%!important;max-height:' + sz130 + '%!important;object-fit:' + fit130 + '!important;object-position:center!important;transform:none!important;background:#000!important}');
   }
@@ -140,7 +140,7 @@
       var small130 = seat[3] <= 12.5;
       var tall130 = seat[3] >= 50 && seat[2] / seat[3] <= 0.75;
       var square140 = (sh === '4') || (sh === '3' && i > 0); /* live140: مقاعد 3/4 المربعة 64% contain، والواحد 84% */
-      var vh = 100; var vw130 = 100; /* live149-tall-contain */
+      var vh = 100; var vw130 = 100; /* live150-tall-contain */
       var fit130 = 'contain';
       var vt = (100 - vh) / 2; var vl130 = (100 - vw130) / 2;
       css += '.container_holder_video:nth-child(' + (i + 1) + '){left:' + seat[0] + '%!important;top:' + seat[1] +
@@ -160,7 +160,7 @@
      (maximum) لا أبعاد دقيقة، بحدود توافق اتجاه المقعد، فيصل
      الإطار الكامل كما تراه كاميرا الهاتف بلا قصّ، ثم يملأ العنصر
      مقعده 100% cover فيقصّ العرضُ فقط فرقَ نسبة المقعد الصغير. */
-  /* live149-tall-contain: مقعد طويل contain بارتفاع كامل بلا قص (هاتف محمد 13:19)؛ وقفزة الزوم بعد ثانيتين (هاتف محمد 11:24، شكل 4):
+  /* live150-tall-contain: مقعد طويل contain بارتفاع كامل بلا قص (هاتف محمد 13:19)؛ وقفزة الزوم بعد ثانيتين (هاتف محمد 11:24، شكل 4):
      وجه طبيعي أولاً ثم زوم يثبت. السبب: حدود أفقية 1280x720 للمقاعد
      المربعة تطلب من كاميرا هاتف عمودية إطاراً أفقياً، فيبدأ المسار
      عمودياً طبيعياً ثم يعيد المتصفح/VDO التفاوض بعد ~ثانيتين إلى
@@ -200,7 +200,7 @@
       src = src.replace('&webcam', '&webcam&vd=0&ad=1') + '&novideo&audioonly';
       if (role === 'guest') src = src.replace('&view&', '&view=' + HOST_STREAM + '&').replace('&mutespeaker=1', '&mutespeaker=0');
     }
-    else src += '&facing=' + facingMode + dims132(); /* live146: إطار كامل بلا aspectratio قاصّ، والعنصر يملأ مقعده */
+    else src += '&facing=' + facingMode + dims132() + '&degrade=maintain-resolution&maxframerate=30&outboundvideobitrate=2500&maxvideobitrate=2500'; /* live150-pin-first-frame: تثبيت أول رفة: أبعاد دقيقة+نسبة، لا تكيّف دقة، بت ثابت */ /* live146: إطار كامل بلا aspectratio قاصّ، والعنصر يملأ مقعده */
     return src;
   }
   function sceneSrc() {
@@ -209,7 +209,7 @@
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
       '&cleanoutput&slots=' + SEATS123[sh123].length + '&rows=1&structure' +
       '&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +
-      '&base64css=' + sceneCss(); /* live123: مقاعد المشهد بهندسة التقسيم الدقيقة عبر sceneCss، لا شبكة منتظمة */
+      '&degrade=maintain-resolution&scale=100&videobitrate=2500&base64css=' + sceneCss(); /* live150-pin-first-frame: المشهد لا يبدّل طبقة/دقة */ /* live123: مقاعد المشهد بهندسة التقسيم الدقيقة عبر sceneCss، لا شبكة منتظمة */
     /* live123: ترتيب صريح للمشهد: المضيف أولاً ثم الضيوف بترتيب قبولهم،
        وصاحب المقعد لا يظهر في مشهده (صورته من إطار دفعه) فلا تكرار. */
     var knownGuests = String(window.__sahatiStageGuests || '').split(',').filter(Boolean);
