@@ -108,22 +108,13 @@
     if (videoOff()) {
       return btoa(base + 'video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}');
     }
-    /* live130 (fit130): المقعد الطويل (شخصان، مضيف 3، علويّا العشرة)
-       تملأ صورته المستطيل كله طولاً وعرضاً؛ بمصدر مربع يقصّ cover
-       جانبي الخلفية فقط وتبقى الجبهة والذقن كاملتين. المقعد المربع
-       (واحد/أربعة وضيفا 3) يبقى contain ‏84% كما صار ممتازاً عند محمد. */
-    var tall130 = sh === '2' || (sh === '3' && role === 'host'); /* live145: ضيف الاثنين طويل أيضاً */
-    var wide145 = sh === '10' && role === 'host';
-    /* live140: المقعد المربع في 3/4 كان وجهه كبيراً مقصوصاً على هاتف
-       محمد (08:11 CET) رغم contain 84%: مصدر مربع يُقصّ من كاميرا
-       عمودية فيملأ الوجه الإطار. الآن مصدر 4:5 (dims140) وعنصر 64%
-       متمركز على أسود فيظهر الوجه كاملاً طبيعياً؛ الواحد يبقى 84%
-       كما أكده ممتازاً، والطويل cover كما هو. */
-    var square140 = sh === '4' || (sh === '3' && role === 'guest');
-    /* live145: مصدر الكاميرا نفسه مقصوص مقرّب (وجه محمد 09:49 يملأ المقعد الطويل رغم contain)؛ عنصر الطويل 70% متمركز على أسود ومصدر أوسع 3:4 فيظهر الوجه كاملاً بهواء حوله. الواحد 76%. */
-    var fit141 = 'contain'; var sz130 = tall130 ? 70 : (wide145 ? 72 : (square140 ? 64 : 76)); var off130 = (100 - sz130) / 2;
+    /* live146: تصحيح محمد 10:06 CET — الصورة على قد المقعد كاملة
+       تملأ مقعدها، ممنوع تصغير العنصر داخل المقعد (أُلغي تصغير
+       live145 إلى 70/64/76% الذي جعل الصورة ثلث الشاشة). العنصر
+       100%×100% من مقعده وcover يملؤه، والوجه طبيعي لأن المصدر
+       إطار كامل غير مقصوص من المنبع (dims146 بلا aspectratio). */
     return btoa(base + '#gridlayout{height:100%!important}.vidcon{height:100%!important;overflow:hidden!important}.holder{top:0!important;height:100%!important}' +
-      'video{position:absolute!important;left:' + off130 + '%!important;top:' + off130 + '%!important;width:' + sz130 + '%!important;height:' + sz130 + '%!important;max-width:' + sz130 + '%!important;max-height:' + sz130 + '%!important;object-fit:' + fit141 + '!important;object-position:center!important;transform:none!important;background:#000!important}');
+      'video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important;transform:none!important;background:#000!important}');
   }
   /* مشهد VDO: كل حاوية فيديو تُفرض على مقعدها بالنسب الدقيقة، فلا
      شبكة منتظمة تكسر تقسيمي 3 و10. ترتيب الحاويات ترتيب view:
@@ -138,14 +129,11 @@
       '.container_holder_video{position:absolute!important;transition:none!important;overflow:hidden!important;background:#000!important}' +
       '.holder{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;overflow:hidden!important}';
     seats.forEach(function (seat, i) {
-      var wide = seat[2] > seat[3];
-      var small130 = seat[3] <= 12.5;
-      var tall130 = seat[3] >= 50 && seat[2] / seat[3] <= 0.75;
-      var square140 = (sh === '4') || (sh === '3' && i > 0); /* live140: مقاعد 3/4 المربعة 64% contain، والواحد 84% */
-      var wide145 = sh === '10' && i < 2; /* live145: علويّا العشرة 72% */
-      var vh = small130 ? 100 : (tall130 ? 70 : (wide145 ? 72 : (square140 ? 64 : 76))); var vw130 = vh;
-      var fit141 = 'contain'; /* live141 */
-      var vt = (100 - vh) / 2; var vl130 = (100 - vw130) / 2;
+      /* live146: كل مقعد يمتلئ كاملاً بصورته 100%×100% cover، بلا
+         تصغير وبلا هواء أسود حول صورة صغيرة؛ المصدر إطار كامل. */
+      var vh = 100; var vw130 = 100;
+      var fit141 = 'cover'; /* live146-fullframe-fill */
+      var vt = 0; var vl130 = 0;
       css += '.container_holder_video:nth-child(' + (i + 1) + '){left:' + seat[0] + '%!important;top:' + seat[1] +
         '%!important;width:' + seat[2] + '%!important;height:' + seat[3] + '%!important}' +
         '.container_holder_video:nth-child(' + (i + 1) + ') video{position:absolute!important;left:' + vl130 + '%!important;top:' + vt +
@@ -153,22 +141,25 @@
     });
     return btoa(css);
   }
-  /* live132 (fit132) جذر الزوم بعد الفتح: width/height في VDO حدّان
-     أقصيان لا أبعاد دقيقة، فالمصدر المربع المطلوب 720×720 قد يصل
-     فعلياً أعرض منه بعد التفاوض/تكيّف الطبقات، وcover في مقعد طويل
-     نسبته 1:2 يقصّ عندها معظم العرض فيكبر الوجه فجأة بعد ثوانٍ من
-     صورة طبيعية. العلاج من المصدر: مقعد طويل = مصدر عمودي 9:16
-     (قصّ جانبي ~11% فقط وملء كامل)، علويّا العشرة 2:3، والمقاعد
-     المربعة تبقى مربعة كما أكد محمد أنها ممتازة. */
-  function dims132() {
+  /* live146 (dims146) جذر قصّ المصدر: معامل aspectratio في VDO.Ninja
+     قيد نسبة دقيق على طلب الكاميرا، فيقصّ المتصفح حساس الكاميرا
+     العمودي إلى النسبة المطلوبة (مربع 1 أو 0.75 أو 0.8) قبل أن
+     تصلنا الصورة أصلاً — فيملأ الوجه الإطار المقصوص ويظهر زوماً
+     مهما فعلنا بالعرض، وتصغير العنصر (live145) صغّر الصورة كلها
+     إلى ثلث المقعد وبقي الوجه مقصوصاً داخلها. العلاج من المنبع:
+     حذف aspectratio نهائياً، وwidth/height حدّان أقصيان فقط
+     (maximum) لا أبعاد دقيقة، بحدود توافق اتجاه المقعد، فيصل
+     الإطار الكامل كما تراه كاميرا الهاتف بلا قصّ، ثم يملأ العنصر
+     مقعده 100% cover فيقصّ العرضُ فقط فرقَ نسبة المقعد الصغير. */
+  function dims146() {
     var sh = shape123();
-    if (sh === '2' || (sh === '3' && role === 'host')) return '&width=720&height=960&aspectratio=0.75'; /* live145: مصدر أوسع 3:4 لا يقصّ جانبي الوجه من الكاميرا العمودية */
-    if (sh === '10' && role === 'host') return '&width=720&height=900&aspectratio=0.8'; /* live145 */
-    /* live140 (dims140): مقعد مربع في 3/4 وضيوف العشرة مصدر 4:5
-       أطول من المربع، فلا يُقصّ من الكاميرا العمودية مربعٌ يملأه
-       الوجه؛ مع عنصر 64% contain يظهر كاملاً. الواحد مربع كما قُبل. */
-    if (sh === '4' || (sh === '3' && role === 'guest') || (sh === '10' && role === 'guest')) return '&width=720&height=900&aspectratio=0.8';
-    return '&width=720&height=720&aspectratio=1';
+    /* مقعد طويل (اثنان، مضيف 3): حدود عمودية كاملة 9:16 بلا قصّ */
+    if (sh === '2' || (sh === '3' && role === 'host')) return '&width=720&height=1280';
+    /* العشرة: حدود عمودية أخف، إطار كامل */
+    if (sh === '10') return '&width=720&height=1080';
+    /* واحد/أربعة/ضيفا 3 (مقاعد مربعة): حدود أفقية كاملة كما يرى
+       الحساس المشهد، بلا قصّ مربع من المنبع */
+    return '&width=1280&height=720';
   }
   function pushSrc(name, streamId, queued) {
     /* live120: &view العارية = نشر فقط. بلا هذا كان إطار الدفع الظاهر في
@@ -192,7 +183,7 @@
       src = src.replace('&webcam', '&webcam&vd=0&ad=1') + '&novideo&audioonly';
       if (role === 'guest') src = src.replace('&view&', '&view=' + HOST_STREAM + '&').replace('&mutespeaker=1', '&mutespeaker=0');
     }
-    else src += '&facing=' + facingMode + dims132(); /* live132: مصدر عمودي للمقعد الطويل حتى يملأ المستطيل بوجه طبيعي، ومربع للواحد/الأربعة كما صارا ممتازين */
+    else src += '&facing=' + facingMode + dims146(); /* live146: إطار كامل بلا aspectratio قاصّ، والعنصر يملأ مقعده */
     return src;
   }
   function sceneSrc() {
@@ -259,7 +250,7 @@
   function addPush(stage, name, streamId, queued) {
     pushName = name;
     pushStreamId = streamId;
-    try { window.__dims132 = dims132(); } catch (e) {}
+    try { window.__dims146 = dims146(); } catch (e) {}
     pushQueued = !!queued;
     /* إطار الدفع مخفي بصرياً (opacity:0) حتى لا يظهر صندوق صغير فوق المشهد:
        يبقى بحجم المسرح الكامل ومرسوماً حتى يفتح كروم أندرويد
@@ -397,9 +388,9 @@
     /* live132: عبور الشكل بين طويل ومربع يبدّل أبعاد المصدر، فيُعاد
        تحميل إطار الدفع وحده بالأبعاد الجديدة؛ داخل الفئة نفسها لا مساس. */
     if (pushFrame && pushStreamId && !videoOff()) {
-      var __d132 = dims132();
-      if (window.__dims132 && window.__dims132 !== __d132) pushFrame.src = pushSrc(pushName, pushStreamId, pushQueued);
-      window.__dims132 = __d132;
+      var __d146 = dims146();
+      if (window.__dims146 && window.__dims146 !== __d146) pushFrame.src = pushSrc(pushName, pushStreamId, pushQueued);
+      window.__dims146 = __d146;
     }
     window.dispatchEvent(new Event('resize'));
   }
