@@ -1202,3 +1202,27 @@
   setInterval(fix137, 400);
   fix137();
 })();
+
+/* live139: منتقي المعاينة يختفي متى بدأ البث __sahatiLive139
+   السبب: قاعدة live134 ‏#live-shape-picker{display:grid!important}
+   غلبت قاعدة الصفحة الأصلية body:has(#live-stage) #live-shape-picker
+   {display:none} لأنها بلا !important، فبقي «اختر شكل الشاشة»
+   والمعاينة فوق المسرح أثناء البث. الإخفاء هنا بـ!important أيضاً
+   وأخصّ منه، فيسري مرئياً وصوتياً ومع دعوة محفوظة وبدونها.
+   «العودة للمعاينة» طبقة مستقلة (#live-preview124) لا المنتقي،
+   فتبقى تعمل دون قطع البث، وينتهي البث فيعود المنتقي. */
+(function () {
+  'use strict';
+  if (window.__sahatiLive139) return;
+  window.__sahatiLive139 = true;
+  var st = document.createElement('style');
+  st.id = 'live139-picker-hide';
+  st.textContent =
+    'body:has(#live-stage) #live-shape-picker,' +
+    'body:has(#live-stage) #live-shape-picker.open,' +
+    'body:has(#live-stage) #live-black-box,' +
+    'body:has(#live-stage) #live-sched134-box,' +
+    'body:has(#live-stage) #live-sched134-saved{display:none!important}';
+  (document.head || document.documentElement).appendChild(st);
+})();
+
