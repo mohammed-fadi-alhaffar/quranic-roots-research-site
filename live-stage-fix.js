@@ -1,4 +1,4 @@
-/* live133: صف العودة للمعاينة والعدد يختفي في التكبير فقط __sahatiLive133 (يبقي live132: زوم ثابت طبيعي) */
+/* live134: بث مباشر مجدول __sahatiLive134 (يبقي live133: صف العودة يختفي في التكبير فقط) */
 /* live123: تقسيمات الشاشة المرئية الخمس وحدها بنسب رياضية صحيحة على
    الشاشة المربعة (1، 2، 3، 4، 10 — انظر LAYOUTS123)، والحد الأقصى
    للاستضافة المرئية عشرة أشخاص مع المضيف، فلا مقعد حادي عشر.
@@ -810,4 +810,218 @@
   }, 700);
   ensureSoloButton();
   ensure();
+})();
+
+/* live134: بث مباشر مجدول __sahatiLive134
+   الأيقونة الخامسة (العشرة) أقصى اليسار تحت الأربعة، وصندوق أخضر
+   «بث مباشر مجدول» بنفس مقاييس الصندوق الأسود تحته وفوقه.
+   الدعوة تحمل بياناتها في رابطها (عنوان/ضيوف/وقت/توقيت) فتعمل على
+   أي جهاز، والصورة تُحفظ في Firebase messages إن قبلتها القواعد
+   وتُجلب في صفحة الدعوة scheduled.html مع عدّاد تنازلي. */
+(function () {
+  'use strict';
+  if (window.__sahatiLive134) return;
+  window.__sahatiLive134 = true;
+  var FB134 = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/messages';
+  var imgData134 = '';
+
+  var st = document.createElement('style');
+  st.textContent =
+    '#live-shape-picker{display:grid!important;grid-template-columns:repeat(4,1fr);justify-items:center;align-items:center;row-gap:.35rem}' +
+    '#live-shape-picker>h2{grid-column:1/-1}' +
+    '#live-shape-picker>br{display:none!important}' +
+    '#live-shape-picker button[data-shape="10"]{grid-column:4}' +
+    '#live-shape-picker #live-preview-row124{grid-column:1/-1;width:100%}' +
+    '#live-shape-picker #live-preview{grid-column:1/-1;width:100%}' +
+    '#live-sched134-box{flex:1 1 100%;width:100%;background:linear-gradient(180deg,#0b6b3a,#064e2a);border:3px solid #c9a227;border-radius:24px;padding:20px 14px;margin:16px auto;max-width:600px;box-sizing:border-box;color:#fff;text-align:center}' +
+    'body:has(#live-stage) #live-sched134-box{display:none!important}' +
+    '#live-sched134-open{width:100%;background:transparent;border:0;color:#fff;font:inherit;font-size:1.5rem;font-weight:900;cursor:pointer;padding:.4rem}' +
+    '#live-sched134-form{display:none;text-align:right;margin-top:.6rem}' +
+    '#live-sched134-form.open{display:block}' +
+    '#live-sched134-form label{display:block;font-weight:800;margin:.7rem 0 .25rem;color:#f7f1da}' +
+    '#live-sched134-form input,#live-sched134-form select{width:100%;box-sizing:border-box;padding:.75rem;border-radius:12px;border:1px solid #c9a227;background:#fff;color:#111;font:inherit;font-size:1.1rem}' +
+    '#live-sched134-save{width:100%;margin-top:1rem;padding:1rem;border:0;border-radius:999px;background:#c9a227;color:#17351f;font:inherit;font-size:1.25rem;font-weight:900;cursor:pointer}' +
+    '.sched134-card{background:#06281c;border:2px solid #c9a227;border-radius:16px;padding:.8rem;margin-top:1rem;text-align:center}' +
+    '.sched134-card img{max-width:100%;border-radius:12px;display:block;margin:0 auto .6rem}' +
+    '.sched134-card h3{margin:.2rem 0;color:#e8c766;font-size:1.4rem}' +
+    '.sched134-share{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:.7rem}' +
+    '.sched134-share a,.sched134-share button{flex:1 1 30%;padding:.7rem .3rem;border-radius:999px;border:0;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;color:#fff;background:#14532d;box-sizing:border-box}';
+  (document.head || document.documentElement).appendChild(st);
+
+  function esc134(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function b64u134(s) {
+    return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  /* تاريخ+ساعة في منطقة زمنية -> لحظة مطلقة */
+  function tzEpoch134(dateStr, timeStr, tz) {
+    var p = dateStr.split('-').map(Number), t = timeStr.split(':').map(Number);
+    var guess = Date.UTC(p[0], p[1] - 1, p[2], t[0], t[1] || 0);
+    for (var i = 0; i < 3; i++) {
+      var parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour12: false,
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        .formatToParts(new Date(guess));
+      var o = {}; parts.forEach(function (x) { o[x.type] = +x.value; });
+      var seen = Date.UTC(o.year, o.month - 1, o.day, o.hour % 24, o.minute, o.second);
+      var diff = Date.UTC(p[0], p[1] - 1, p[2], t[0], t[1] || 0) - seen;
+      if (!diff) break;
+      guess += diff;
+    }
+    return guess;
+  }
+  window.__sched134TzEpoch = tzEpoch134;
+
+  function inviteLink134(inv) {
+    var d = b64u134(JSON.stringify({ t: inv.title, g: inv.guests, n: inv.count,
+      start: inv.start, tz: inv.tz, tzLabel: inv.tzLabel, host: inv.host, img: inv.img ? 1 : 0 }));
+    return location.origin + location.pathname.replace(/[^/]*$/, '') +
+      'scheduled.html?d=' + d + '&id=' + encodeURIComponent(inv.id);
+  }
+  function shareText134(inv) {
+    var when = new Date(inv.start).toLocaleString('ar-EG', { timeZone: inv.tz,
+      weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+    return '🔴 بث مباشر مجدول: ' + inv.title +
+      (inv.guests ? '\nالضيوف: ' + inv.guests : '') +
+      '\nيبدأ: ' + when + ' ' + inv.tzLabel +
+      '\nمع ' + inv.host + ' — المنهج الكوني القرآني';
+  }
+  function cardHtml134(inv) {
+    var link = inviteLink134(inv), text = shareText134(inv);
+    return '<div class="sched134-card" data-sched134-card="' + esc134(inv.id) + '">' +
+      (inv.img ? '<img src="' + inv.img + '" alt="صورة الدعوة">' : '') +
+      '<h3>🔴 ' + esc134(inv.title) + '</h3>' +
+      (inv.guests ? '<div>الضيوف: ' + esc134(inv.guests) + '</div>' : '') +
+      '<div>' + esc134(text.split('\n').slice(-2).join(' — ')) + '</div>' +
+      '<div class="sched134-share">' +
+      '<a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' +
+        encodeURIComponent(link) + '&quote=' + encodeURIComponent(text) + '">مشاركة فيسبوك</a>' +
+      '<a target="_blank" rel="noopener" href="https://wa.me/?text=' +
+        encodeURIComponent(text + '\n' + link) + '">مشاركة واتساب</a>' +
+      '<button type="button" data-sched134-copy="' + esc134(link) + '">نسخ الرابط</button>' +
+      '<a href="' + esc134(link) + '">فتح الدعوة</a>' +
+      '</div></div>';
+  }
+  function saved134() {
+    try { return JSON.parse(localStorage.getItem('sched134') || '[]'); } catch (e) { return []; }
+  }
+  function renderSaved134() {
+    var host = document.getElementById('live-sched134-saved');
+    if (!host) return;
+    host.innerHTML = saved134().map(cardHtml134).join('');
+  }
+
+  function ensureSched134() {
+    var panel = document.getElementById('live-panel');
+    if (!panel) return;
+    var box = document.getElementById('live-sched134-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'live-sched134-box';
+      box.innerHTML =
+        '<button type="button" id="live-sched134-open" aria-expanded="false">🗓️ بث مباشر مجدول</button>' +
+        '<form id="live-sched134-form">' +
+        '<label>عنوان البث / الحلقة<input id="sched134-title" type="text" placeholder="مثال: الجريمة" required></label>' +
+        '<label>عدد الضيوف<input id="sched134-count" type="number" min="0" max="9" value="1"></label>' +
+        '<label>أسماء الضيوف<input id="sched134-guests" type="text" placeholder="مثال: إيهاب عمر"></label>' +
+        '<label>صورة الدعوة<input id="sched134-img" type="file" accept="image/*"></label>' +
+        '<img id="sched134-img-preview" alt="" style="display:none;max-width:100%;border-radius:12px;margin-top:.5rem">' +
+        '<label>يوم البث<input id="sched134-date" type="date" required></label>' +
+        '<label>ساعة البث<input id="sched134-time" type="time" required></label>' +
+        '<label>التوقيت<select id="sched134-tz">' +
+        '<option value="Africa/Cairo|بتوقيت القاهرة">بتوقيت القاهرة</option>' +
+        '<option value="Asia/Riyadh|بتوقيت الرياض">بتوقيت الرياض</option>' +
+        '<option value="Asia/Damascus|بتوقيت دمشق">بتوقيت دمشق</option>' +
+        '<option value="Europe/Rome|بتوقيت روما">بتوقيت روما</option>' +
+        '<option value="Europe/Berlin|بتوقيت برلين">بتوقيت برلين</option>' +
+        '<option value="Asia/Kuala_Lumpur|بتوقيت كوالالمبور">بتوقيت كوالالمبور</option>' +
+        '<option value="UTC|بتوقيت غرينتش">بتوقيت غرينتش</option>' +
+        '</select></label>' +
+        '<button type="submit" id="live-sched134-save">حفظ الدعوة</button>' +
+        '<div id="live-sched134-msg" role="status" style="margin-top:.6rem;font-weight:800"></div>' +
+        '</form><div id="live-sched134-saved"></div>';
+      panel.appendChild(box);
+      document.getElementById('live-sched134-open').addEventListener('click', function () {
+        var f = document.getElementById('live-sched134-form');
+        var open = f.classList.toggle('open');
+        this.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          var d = document.getElementById('sched134-date');
+          if (!d.value) { var n = new Date(); d.value = n.getFullYear() + '-' +
+            String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
+          var t = document.getElementById('sched134-time');
+          if (!t.value) t.value = '21:00';
+        }
+      });
+      document.getElementById('sched134-img').addEventListener('change', function () {
+        var file = this.files && this.files[0];
+        if (!file) return;
+        var url = URL.createObjectURL(file), im = new Image();
+        im.onload = function () {
+          var scale = Math.min(1, 800 / Math.max(im.width, im.height));
+          var c = document.createElement('canvas');
+          c.width = Math.round(im.width * scale); c.height = Math.round(im.height * scale);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          imgData134 = c.toDataURL('image/jpeg', 0.82);
+          var pv = document.getElementById('sched134-img-preview');
+          pv.src = imgData134; pv.style.display = 'block';
+          URL.revokeObjectURL(url);
+        };
+        im.src = url;
+      });
+      document.getElementById('live-sched134-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var title = document.getElementById('sched134-title').value.trim();
+        var date = document.getElementById('sched134-date').value;
+        var time = document.getElementById('sched134-time').value;
+        var tzv = document.getElementById('sched134-tz').value.split('|');
+        var msg = document.getElementById('live-sched134-msg');
+        if (!title || !date || !time) { msg.textContent = 'اكتب العنوان واليوم والساعة أولاً'; return; }
+        var host = '';
+        try { host = localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || ''; } catch (err) {}
+        var inv = { id: 'sched134-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+          title: title, guests: document.getElementById('sched134-guests').value.trim(),
+          count: +document.getElementById('sched134-count').value || 0,
+          start: tzEpoch134(date, time, tzv[0]), tz: tzv[0], tzLabel: tzv[1],
+          host: host || 'محمد فادي الحفار', img: imgData134, ts: Date.now() };
+        var list = saved134(); list.unshift(inv);
+        try { localStorage.setItem('sched134', JSON.stringify(list.slice(0, 20))); } catch (err) {}
+        renderSaved134();
+        msg.textContent = '✓ حُفظت الدعوة — شاركها من البطاقة تحت';
+        /* الصورة لغيره: محاولة حفظ في Firebase، والرابط يعمل بلا صورة إن رُفضت */
+        fetch(FB134 + '/' + encodeURIComponent(inv.id) + '.json', { method: 'PUT',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ t: 'sched134', id: inv.id, from: inv.host, title: inv.title,
+            guests: inv.guests, start: inv.start, tz: inv.tz, tzLabel: inv.tzLabel,
+            img: inv.img || '', ts: Date.now() }) })
+          .then(function (r) {
+            msg.textContent = r.ok ? '✓ حُفظت الدعوة بصورتها — شاركها من البطاقة تحت'
+              : '✓ حُفظت الدعوة ورابطها يعمل، والصورة تبقى على جهازك فقط';
+          }).catch(function () {
+            msg.textContent = '✓ حُفظت الدعوة ورابطها يعمل، والصورة تبقى على جهازك فقط';
+          });
+      });
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-sched134-copy]') : null;
+        if (!b) return;
+        var link = b.getAttribute('data-sched134-copy');
+        if (navigator.clipboard) navigator.clipboard.writeText(link);
+        b.textContent = '✓ نُسخ الرابط';
+      });
+      renderSaved134();
+    }
+    /* فوق الصندوق الأسود تحته مباشرة، وبنفس مقاييسه */
+    var black = document.getElementById('live-black-box');
+    if (black && black.parentNode && box.nextElementSibling !== black) {
+      black.parentNode.insertBefore(box, black);
+    }
+    /* نفس مقاييس الصندوق الأسود تحته حرفياً */
+    if (black && black.offsetWidth > 80 && Math.abs(box.offsetWidth - black.offsetWidth) > 2) {
+      box.style.width = black.offsetWidth + 'px';
+      box.style.flex = 'none';
+    }
+  }
+  setInterval(ensureSched134, 700);
+  ensureSched134();
 })();
