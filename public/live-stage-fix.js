@@ -490,9 +490,11 @@
     var stageGuests120 = (window.__sahatiStageGuests || '').split(',').filter(Boolean);
     var isGuest120 = false;
     try { isGuest120 = sessionStorage.getItem('liveGuestStarted') === '1'; } catch (e) {}
-    var occupied120 = stageGuests120.length + (isGuest120 ? 1 : 0);
+    var remoteOcc169=0;stage.querySelectorAll('video[data-remote164]').forEach(function(v){if((+v.dataset.seat169||0)>=1&&v.videoWidth>16)remoteOcc169++;}); /* live169-remote-retry */
+    var occupied120 = Math.max(stageGuests120.length,remoteOcc169) + (isGuest120 ? 1 : 0);
     if (!grid.__fixId124) grid.__fixId124 = 'g' + Math.random().toString(36).slice(2, 8);
-    var ensureSig = grid.__fixId124 + '|' + shape() + '|' + (audioMode() ? 'a' : 'v') + '|' + occupied120 + '|' + Math.round(stage.getBoundingClientRect().width) + '|' + audioPhotoVersion + '|' + frameSig + '|' +
+    var remoteSig169='';stage.querySelectorAll('video[data-remote164]').forEach(function(v){remoteSig169+=v.dataset.remote164+':'+(v.dataset.seat169||'')+':'+(v.videoWidth>0?1:0)+';';}); /* live169-remote-retry */
+    var ensureSig = grid.__fixId124 + '|' + remoteSig169 + '|' + shape() + '|' + (audioMode() ? 'a' : 'v') + '|' + occupied120 + '|' + Math.round(stage.getBoundingClientRect().width) + '|' + audioPhotoVersion + '|' + frameSig + '|' +
       (document.getElementById('live88-cam-btn') ? 'b' : '') + '|' +
       (document.getElementById('live-fix-host') ? 'h' : '') + '|' + (document.getElementById('live-audio-grid') ? 'ag' : '');
     if (ensureSig === lastEnsureSig) return;
@@ -533,7 +535,7 @@
        نفسه إن كان ضيفاً في المقعد الثاني) يفقد العلامة والإطار والخلفية
        فلا شيء فوق الوجه، ويعود + فوراً إن فرغ المقعد. */
     grid.querySelectorAll('.live-fix-plus').forEach(function (btn, idx) {
-      var occupied = (idx + 1) <= occupied120;
+      var rv169=stage.querySelector('video[data-seat169="'+(idx+1)+'"]'); var occupied = (idx + 1) <= occupied120 && ((isGuest120 && idx===0) || !!(rv169&&rv169.videoWidth>16)); /* live169-remote-retry: الزائد لا يختفي قبل صورة */
       btn.textContent = occupied ? '' : '+';
       btn.style.background = occupied ? 'transparent' : '';
       btn.style.borderColor = occupied ? 'transparent' : '';
@@ -1821,7 +1823,7 @@ try{localStorage.removeItem('live151Zoom');}catch(e){}
 function clean159(){document.querySelectorAll('#live-preview-grid,#live-preview-chat,#live151-zoom-range,#live151-zoom-pin,#live151-zoom-reset,#live151-zoom-value,.donate-card,.donate-box').forEach(function(e){if(e.closest('#live-preview,#live-room,#live-panel'))e.remove();});}
 clean159();setInterval(clean159,500);})();
 
-/* live168-frozen161 live168-mirror __sahatiLive168 live164-tall-full live162-tall-natural live162-ten-half live162-quality live161-canvas-crop live161-square-stage live161-no-zoom-ui live161-no-extra-preview __sahatiLive162 __sahatiLive161 */ window.__sahatiLive162=true;window.__sahatiLive168=true;
+/* live168-frozen161 live168-mirror __sahatiLive168 live164-tall-full live162-tall-natural live162-ten-half live162-quality live161-canvas-crop live161-square-stage live161-no-zoom-ui live161-no-extra-preview __sahatiLive162 __sahatiLive161 */ window.__sahatiLive162=true;window.__sahatiLive168=true;window.__sahatiLive169=true; /* live169-remote-retry live169-count */
 (function(){'use strict';if(window.__sahatiLive161Css)return;window.__sahatiLive161Css=true;window.__sahatiLive161=true;
 var st=document.createElement('style');st.id='live161-fix';st.textContent=
 '#live-stage{aspect-ratio:1/1!important;max-height:none!important}'+
