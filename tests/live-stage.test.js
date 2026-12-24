@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live161/.test(sahati) && /live-stage-fix\.js\?v=20261224live161/.test(sahati) && /live-invite\.js\?v=20261224live161/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live162/.test(sahati) && /live-stage-fix\.js\?v=20261224live162/.test(sahati) && /live-invite\.js\?v=20261224live162/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -42,8 +42,8 @@ assert(stageFix.includes("border-radius:50%") && stageFix.includes('audioOverlay
 console.log('live-stage ok');
 
 assert(stageFix.includes('__sahatiLive123') && stageFix.includes('LAYOUTS123'), 'live123 five visual layouts');
-assert(stageFix.includes("'10': [[0, 0, 50, 75], [50, 0, 50, 75]"), 'live124 ten corrected: top two three quarters split in half');
-assert(stageFix.includes('[0, 87.5, 25, 12.5]') && live.includes('[0, 75, 25, 12.5]'), 'live124 ten corrected: eight below in remaining quarter');
+assert(stageFix.includes("'10': [[0, 0, 50, 50], [50, 0, 50, 50]"), 'live162 ten half: top two upper half');
+assert(stageFix.includes('[0, 75, 25, 25]') && live.includes('[0, 50, 25, 25]') && stageFix.includes('live162-ten-half'), 'live162 ten half: eight below in lower half');
 assert(!stageFix.includes('[0, 25, 25, 37.5]') && !live.includes('[0, 25, 25, 37.5]'), 'live124 old inverted ten geometry gone');
 assert(stageFix.includes("'3': [[0, 0, 50, 100], [50, 0, 50, 50], [50, 50, 50, 50]]"), 'live123 three: host half, guests other half equally');
 assert(stageFix.includes("VISUAL_SHAPES123 = ['1', '2', '3', '4', '10']"), 'live123 visual picker five shapes only');
@@ -143,7 +143,7 @@ console.log('live139 assertions ok');
 assert(stageFix.includes('__sahatiLive140') && stageFix.includes('live140-empty-seats'), 'live140 marker');
 assert(stageFix.includes('.live-fix-plus[aria-hidden="false"]{background:#000!important;border:2px dashed #22c55e!important;color:#22c55e!important}'), 'live140 empty seat black, green frame and plus');
 assert(live.includes('live151-no-double-zoom'), 'live151 marker live.js');
-assert(/&width=960&height=1080/.test(live), 'live160 half-stage seat 8:9 source');
+assert(live.includes('live162-tall-natural') && live.includes('live162-quality') && live.includes('maxBitrate:3500') && /&width=1440&height=1800/.test(live), 'live162 tall seat natural source');
 assert(live.includes('كاميرا') && live.includes('طبيعية'), 'live151 solo natural');
 assert(!live.includes('digitalzoom') && !live.includes('&zoom='), 'live156-fill-no-bars zoom 1x only');
 console.log('live140 assertions ok');
@@ -224,5 +224,5 @@ assert(stageFix.includes('live160-natural-source') && !stageFix.includes('aspect
 
 /* live161 canvas crop */
 assert(live.includes('live161-canvas-crop')&&live.includes('captureStream(30)')&&live.includes('VDONinjaSDK'),'live161 canvas publish');
-assert(stageFix.includes('__sahatiLive161')&&stageFix.includes('live161-canvas-crop'),'live161 preview canvas');
-console.log('live161 assertions ok');
+assert(stageFix.includes('__sahatiLive162')&&stageFix.includes('live162-tall-natural'),'live162 preview tall natural');
+console.log('live162 assertions ok');
