@@ -6,7 +6,7 @@
 // - الصور والخطوط والوسائط: المحفوظة أولاً مع تحديثها في الخلفية.
 // - الروابط القديمة ذات ?v=... تُطابَق دون سلسلة الاستعلام وتُحفَظ أيضاً برابطها النظيف.
 // عند نشر يغيّر المحتوى: ارفع رقم الإصدار التالي فيُمسح كل كاش قديم عند التفعيل.
-var CACHE = "manhaj-v186-live156";
+var CACHE = "manhaj-v187-live157";
 var NO_STORE = /(?:^|\/)(?:[^/]+\.html|live\.js|live-invite\.js|live-stage-fix\.js|install\.js|like-comment\.js|share-fix\.js|header-layout\.js|calm-music\.js|i18n\.js|overrides\.js|sahati-members\.js|sahati-menu\.js|invitation-cards\.js|invitation-envelope\.js|sw\.js)$/;
 var STATIC = /\.(?:png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|otf|mp3|mp4|webm)$/i;
 
