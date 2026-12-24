@@ -200,22 +200,29 @@
      الإطار، مركزاً، زوم افتراضي 1، بلا contain/fill/transform. */
   function ownSeat164(){var seats=SEATS123[shape123()];return seats[role==='host'?0:Math.min(1,seats.length-1)];} /* live164-seat-order: المضيف أولاً يساراً عند الجميع والضيف في المقعد التالي يميناً */
   function seatRatio161(){var seat=ownSeat164();return seat[2]/seat[3]; /* live161-square-stage */}
-  function ideal161(){var sh=shape123();if(sh==='2'||(sh==='3'&&role==='host'))return{width:720,height:1440};if(sh==='10')return role==='host'?{width:960,height:1440}:{width:1280,height:720};return{width:1152,height:1440};} /* live161-square-stage live168-frozen161: كاميرا المجمّدة حرفياً */
+  function ideal161(){var sh=shape123();if(sh==='2'||(sh==='3'&&role==='host'))return{width:1152,height:1440}; /* live170-tall-wide-source: مصدر واسع كالرباعية لا قصّ حساس ضيق */if(sh==='10')return role==='host'?{width:960,height:1440}:{width:1280,height:720};return{width:1152,height:1440};} /* live161-square-stage live168-frozen161: كاميرا المجمّدة حرفياً */
   function stopCanvas161(){if(raf161)cancelAnimationFrame(raf161);raf161=0;if(sdk161){try{sdk161.stopPublishing&&sdk161.stopPublishing();}catch(e){}try{sdk161.disconnect&&sdk161.disconnect();}catch(e){}sdk161=null;}if(srcStream161){srcStream161.getTracks().forEach(function(t){t.stop();});srcStream161=null;}}
   function loadSdk161(){return new Promise(function(res,rej){if(window.VDONinjaSDK)return res();var sc=document.createElement('script');sc.src='https://sdk.vdo.ninja/vdoninja-sdk.min.js';sc.onload=function(){window.VDONinjaSDK?res():rej(new Error('sdk missing'));};sc.onerror=rej;document.head.appendChild(sc);});}
   function startCanvas161(canvas,name,streamId){
     stopCanvas161();canvas161=canvas;canvasState161='starting';window.__live161Canvas=canvasState161;window.__live162Canvas=canvasState161;
-    var R=seatRatio161(),W=960,H=Math.max(2,Math.round(W/R));canvas.width=W;canvas.height=H; /* live168-frozen161 */
+    var R=seatRatio161(),W=R<0.6?360:960,H=Math.max(2,Math.round(W/R)); /* live170-tall-natural: Canvas طويل 360x720 حتى يصل إطاره للطرف الآخر */canvas.width=W;canvas.height=H; /* live168-frozen161 */
     var ctx=canvas.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
     var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
     var ideal=ideal161();
     navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height}},audio:true}).then(function(stream){
       srcStream161=stream;vid.srcObject=stream;return vid.play();
     }).then(function(){
-      var draw=function(){if(canvas161!==canvas)return;var sw=vid.videoWidth,sh=vid.videoHeight;
-        if(sw&&sh){var cw,ch;if(sw/sh>R){ch=sh;cw=sh*R;}else{cw=sw;ch=sw/R;}
-          ctx.drawImage(vid,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H); /* live168-frozen161 */
-            window.__live162Source={w:sw,h:sh,canvasW:W,canvasH:H,ratio:R,mode:'frozen161'};
+      var lastDraw170=0;var draw=function(ts170){if(canvas161!==canvas)return;if(R<0.6&&ts170&&ts170-lastDraw170<100){raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live170-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
+        if(sw&&sh){var cw,ch;
+          if(R<0.6&&sw/sh>R*1.15){/* live170-tall-natural: صورة كاملة العرض بلا قصّ وجه، وامتداد مرآتي من السقف والجسم يملأ المستطيل */
+            var dh=W/(sw/sh),dy=(H-dh)*0.38,ext=dy*sw/W;
+            ctx.save();ctx.translate(0,dy);ctx.scale(1,-1);ctx.drawImage(vid,0,0,sw,ext,0,0,W,dy);ctx.restore();
+            ctx.drawImage(vid,0,0,sw,sh,0,dy,W,dh);
+            var by=dy+dh,bh=H-by,bext=bh*sw/W;
+            ctx.save();ctx.translate(0,by+bh);ctx.scale(1,-1);ctx.drawImage(vid,0,sh-bext,sw,bext,0,0,W,bh);ctx.restore();
+          }else{if(sw/sh>R){ch=sh;cw=sh*R;}else{cw=sw;ch=sw/R;}
+          ctx.drawImage(vid,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H);} /* live168-frozen161 */
+            window.__live162Source={w:sw,h:sh,canvasW:W,canvasH:H,ratio:R,mode:(R<0.6?'tall170':'frozen161')};
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();
@@ -811,7 +818,7 @@
     if (mode) setLiveMode(mode);
     if (role === nextRole && sceneFrame && document.body.contains(sceneFrame)) { var openBox = document.getElementById('live-room'); if (openBox) { if (nextRole === 'guest' || nextRole === 'viewer') openBox.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#000;color:#fff;overflow-y:auto;padding:10px;box-sizing:border-box;margin:0'; openBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     endLive(true);
-    role = nextRole || 'viewer'; window.__live126Role = role;    if (role === 'host') setHostingOpen(false, true);
+    role = nextRole || 'viewer'; window.__live126Role = role; if(role==='host'){try{sessionStorage.removeItem('liveGuestStarted');}catch(e){}} /* live170-member-host-plus */    if (role === 'host') setHostingOpen(false, true);
     micOn = true;
     admitted = {};
     guestMic = {};
