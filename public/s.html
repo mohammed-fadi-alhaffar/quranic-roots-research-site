@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بث مباشر مجدول — المنهج الكوني القرآني</title>
+<meta name="description" content="دعوة إلى بث مباشر مجدول في ساحة حوار المنهج الكوني القرآني مع محمد فادي الحفار.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="المنهج الكوني القرآني">
+<meta property="og:title" content="🔴 بث مباشر مجدول — المنهج الكوني القرآني">
+<meta property="og:description" content="دعوة إلى بث مباشر مجدول مع محمد فادي الحفار. افتح الرابط لترى العدّاد التنازلي حتى بدء البث.">
+<meta property="og:image" content="https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/mohammed-fadi-alhaffar.jpg">
+<meta property="og:url" content="https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/s.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:inherit;background:linear-gradient(180deg,#06281c,#0b3d2a);color:#f7f1da;min-height:100dvh}
+.wrap{max-width:600px;margin:0 auto;padding:1rem}
+.card{background:#0a1f16;border:3px solid #c9a227;border-radius:24px;padding:1rem;text-align:center}
+.card img{max-width:100%;border-radius:16px;display:block;margin:0 auto .8rem}
+h1{color:#e8c766;font-size:1.9rem;margin:.3rem 0;line-height:1.5}
+.guests{font-size:1.2rem;font-weight:800}
+.when{font-size:1.15rem;line-height:2}
+#sched134-count{font-size:2.6rem;font-weight:900;color:#fff;direction:ltr;unicode-bidi:isolate;margin:.6rem 0;font-variant-numeric:tabular-nums}
+#sched134-state{font-size:1.3rem;font-weight:900;color:#e8c766}
+#sched134-enter{display:none;margin:1rem auto 0;padding:1rem 2rem;border:0;border-radius:999px;background:#c40000;color:#fff;font:inherit;font-size:1.4rem;font-weight:900;cursor:pointer;text-decoration:none}
+.share{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:1rem}
+.share a,.share button{flex:1 1 30%;padding:.7rem .3rem;border-radius:999px;border:0;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;color:#fff;background:#14532d}
+</style></head><body><main class="wrap">
+<section class="card" aria-label="دعوة بث مباشر مجدول">
+<img id="sched134-img" src="mohammed-fadi-alhaffar.jpg" alt="صورة الدعوة">
+<h1 id="sched134-title">🔴 بث مباشر مجدول</h1>
+<div class="guests" id="sched134-guests"></div>
+<div class="when" id="sched134-when"></div>
+<div id="sched134-state">يبدأ البث بعد</div>
+<div id="sched134-count" aria-live="off">--:--:--</div>
+<a id="sched134-enter" href="sahati.html#view-live">🔴 ادخل البث الآن</a>
+<div class="share">
+<a id="sched134-fb" target="_blank" rel="noopener" href="#">مشاركة فيسبوك</a>
+<a id="sched134-wa" target="_blank" rel="noopener" href="#">مشاركة واتساب</a>
+<button type="button" id="sched134-copy">نسخ الرابط</button>
+</div>
+</section></main>
+<script>
+(function () {
+  'use strict';
+  var FB134 = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/messages';
+  var q = new URLSearchParams(location.search);
+  var inv = null;
+  /* live136: رابط قصير #2... وروابط قديمة طويلة ?d=... كلاهما يعمل */
+  var TZ136 = [['Africa/Cairo','بتوقيت القاهرة'],['Asia/Riyadh','بتوقيت الرياض'],
+    ['Asia/Damascus','بتوقيت دمشق'],['Europe/Rome','بتوقيت روما'],
+    ['Europe/Berlin','بتوقيت برلين'],['Asia/Kuala_Lumpur','بتوقيت كوالالمبور'],
+    ['UTC','بتوقيت غرينتش']];
+  var IMG136 = { a: 'images/angel-og.jpg', y: 'images/ayat-allah.jpg',
+    i: 'images/ism-allah.jpg', m: 'mohammed-fadi-alhaffar.jpg' };
+  function b64d136(d) {
+    d = d.replace(/-/g, '+').replace(/_/g, '/');
+    while (d.length % 4) d += '=';
+    return decodeURIComponent(escape(atob(d)));
+  }
+  try {
+    var h = (location.hash || '').slice(1);
+    if (h.charAt(0) === '2') {
+      var f = b64d136(h.slice(1)).split('\u001f');
+      var tz = TZ136[+f[3]] || TZ136[0];
+      inv = { t: f[0], g: f[1], start: parseInt(f[2], 36) * 60000,
+        tz: tz[0], tzLabel: tz[1], imgCode: f[4] || 'm',
+        host: f[5] || 'محمد فادي الحفار' };
+    }
+  } catch (e) { inv = null; }
+  if (!inv) try {
+    inv = JSON.parse(b64d136(q.get('d') || ''));
+  } catch (e) { inv = null; }
+  if (!inv) inv = { t: 'بث مباشر مجدول', g: '', start: Date.now(), tz: 'Africa/Cairo', tzLabel: 'بتوقيت القاهرة', host: 'محمد فادي الحفار' };
+  var title = '🔴 بث مباشر مجدول: ' + inv.t;
+  var when = new Date(inv.start).toLocaleString('ar-EG', { timeZone: inv.tz || 'Africa/Cairo',
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  var desc = (inv.g ? 'الضيوف: ' + inv.g + ' — ' : '') + 'يبدأ: ' + when + ' ' + (inv.tzLabel || '') +
+    ' — مع ' + (inv.host || 'محمد فادي الحفار');
+  document.title = title + ' — المنهج الكوني القرآني';
+  function meta(sel, val) { var m = document.querySelector(sel); if (m) m.setAttribute('content', val); }
+  meta('meta[property="og:title"]', title);
+  meta('meta[property="og:description"]', desc);
+  meta('meta[property="og:url"]', location.href);
+  meta('meta[name="description"]', desc);
+  document.getElementById('sched134-title').textContent = title;
+  document.getElementById('sched134-guests').textContent = inv.g ? 'الضيوف: ' + inv.g : '';
+  document.getElementById('sched134-when').textContent = 'يبدأ: ' + when + ' ' + (inv.tzLabel || '') +
+    ' — مع ' + (inv.host || 'محمد فادي الحفار');
+  var text = title + '\n' + desc;
+  document.getElementById('sched134-fb').href =
+    'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(location.href) +
+    '&quote=' + encodeURIComponent(text);
+  document.getElementById('sched134-wa').href =
+    'https://wa.me/?text=' + encodeURIComponent(text + '\n' + location.href);
+  document.getElementById('sched134-copy').addEventListener('click', function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href);
+    this.textContent = '✓ نُسخ الرابط';
+  });
+  if (inv.imgCode && IMG136[inv.imgCode]) {
+    document.getElementById('sched134-img').src = IMG136[inv.imgCode];
+  }
+  /* صورة الدعوة من Firebase إن حُفظت، وإلا الافتراضية */
+  var id = q.get('id') || '';
+  if (id) {
+    fetch(FB134 + '/' + encodeURIComponent(id) + '.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (m) {
+        if (m && m.img) {
+          document.getElementById('sched134-img').src = m.img;
+          meta('meta[property="og:image"]', m.img);
+        }
+      }).catch(function () {});
+  }
+  var countEl = document.getElementById('sched134-count');
+  var stateEl = document.getElementById('sched134-state');
+  var enterEl = document.getElementById('sched134-enter');
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function tick() {
+    var left = inv.start - Date.now();
+    if (left <= 0) {
+      countEl.textContent = '00:00:00';
+      stateEl.textContent = '🔴 بدأ البث الآن';
+      enterEl.style.display = 'inline-block';
+      return;
+    }
+    var s = Math.floor(left / 1000);
+    var days = Math.floor(s / 86400); s -= days * 86400;
+    var h = Math.floor(s / 3600); s -= h * 3600;
+    var m = Math.floor(s / 60); s -= m * 60;
+    countEl.textContent = (days ? days + ' يوم و' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
+    stateEl.textContent = 'يبدأ البث بعد';
+    enterEl.style.display = 'none';
+  }
+  tick();
+  setInterval(tick, 250);
+})();
+</script></body></html>
