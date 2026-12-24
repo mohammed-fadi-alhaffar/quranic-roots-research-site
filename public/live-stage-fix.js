@@ -1,4 +1,4 @@
-/* live130: مقعد طويل ممتلئ، نقطة خضراء واحدة فقط بلا حمراء، قلب إعجاب صغير __sahatiLive130 (يبقي live129) */
+/* live131: الشريط العلوي يختفي في ملء الشاشة فقط __sahatiLive131 (يبقي live130) */
 /* live123: تقسيمات الشاشة المرئية الخمس وحدها بنسب رياضية صحيحة على
    الشاشة المربعة (1، 2، 3، 4، 10 — انظر LAYOUTS123)، والحد الأقصى
    للاستضافة المرئية عشرة أشخاص مع المضيف، فلا مقعد حادي عشر.
@@ -14,6 +14,7 @@
 (function () {
   'use strict';
   if (window.__sahatiLive127) return;
+  window.__sahatiLive131 = true;
   window.__sahatiLive130 = true;
   window.__sahatiLive128 = true;
   window.__sahatiLive127 = true;
