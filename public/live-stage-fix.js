@@ -1143,3 +1143,38 @@
     }
   }, true);
 })();
+
+/* live137: إصلاح كسر صفحة الدخول على هاتف محمد __sahatiLive137
+   السبب: بطاقة الدعوة المحفوظة كانت داخل صندوق المجدول نفسه في شبكة
+   المنتقي، فتمدّد الصف بها عموداً ضخماً وتراكبت العناصر. الآن الصندوق
+   زر فقط بارتفاع ثابت، والبطاقة خارج المنتقي تحت الصندوق الأسود. */
+(function () {
+  'use strict';
+  if (window.__sahatiLive137) return;
+  window.__sahatiLive137 = true;
+  var st = document.createElement('style');
+  st.id = 'live137-entry-fix';
+  st.textContent =
+    '#live-shape-picker{grid-template-rows:auto auto auto auto auto!important;align-items:center!important}' +
+    '#live-shape-picker #live-sched134-box{height:58px!important;min-height:58px!important;max-height:58px!important;overflow:hidden!important;align-self:center!important;padding:4px 8px!important}' +
+    '#live-shape-picker #live-sched134-open{height:48px!important;min-height:48px!important;font-size:1.25rem!important;line-height:1.15!important;padding:2px!important}' +
+    '#live-shape-picker #live-sched134-saved{display:none!important}' +
+    '#live-panel>#live-sched134-saved{width:100%!important;max-width:600px;margin:6px auto!important}' +
+    '#live-panel>#live-sched134-saved .sched134-card{margin-top:0!important;padding:.6rem!important}' +
+    '#live-panel>#live-sched134-saved .sched134-card img{max-height:150px!important;object-fit:cover!important;width:100%!important}' +
+    '#live-preview{max-height:46dvh!important;overflow:hidden!important}' +
+    '#live-preview img{max-height:100%!important;object-fit:contain!important}' +
+    '@media (max-height:720px){#live-shape-picker #live-sched134-box{height:50px!important;min-height:50px!important;max-height:50px!important}#live-shape-picker #live-sched134-open{height:42px!important;min-height:42px!important;font-size:1.1rem!important}}';
+  (document.head || document.documentElement).appendChild(st);
+  function fix137() {
+    var saved = document.getElementById('live-sched134-saved');
+    var black = document.getElementById('live-black-box');
+    var panel = document.getElementById('live-panel');
+    if (saved && black && panel && saved.parentNode !== panel) black.after(saved);
+    var picker = document.getElementById('live-shape-picker');
+    var box = document.getElementById('live-sched134-box');
+    if (picker && box && box.parentNode !== picker) picker.appendChild(box);
+  }
+  setInterval(fix137, 400);
+  fix137();
+})();
