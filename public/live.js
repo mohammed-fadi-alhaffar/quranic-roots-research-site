@@ -67,9 +67,31 @@
   }
 
   /* روابط VDO: كل إطار له وظيفة واحدة فقط. &nomirror يلغي انعكاس المعاينة الافتراضي فيظهر النص صحيحاً لا معكوساً. */
+  /* live120 تأطير طبيعي: مصدر الكاميرا عريض (16:9 غالباً) وcover داخل
+     مقعد مربع يقصّ الجانبين فيكبر الوجه 1.78 مرة عن عرضه الكامل.
+     الحل الوسط: عنصر الفيديو بارتفاع 75% من المقعد (82% في الأحادي)
+     متمركزاً على خلفية سوداء، فيُقصّ جانباً أقل ويصغر الوجه ربعاً،
+     بلا أشرطة بيضاء وبلا تصغير الصورة إلى 56% كما في contain الكامل. */
+  function frameCss() {
+    var sh = document.body.dataset.liveShape || '4';
+    try { if (sessionStorage.getItem('liveGuestStarted') === '1') sh = localStorage.getItem('liveChosenShape') || '4'; } catch (e) {}
+    var base = 'html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important}' +
+      '#gridlayout,.vidcon,div{background-color:#000!important}';
+    if (sh !== '4' && sh !== 'solo') {
+      return btoa(base + 'video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}');
+    }
+    var h = sh === 'solo' ? 82 : 75, top = (100 - h) / 2;
+    return btoa(base + 'video{position:absolute!important;left:0!important;top:' + top + '%!important;width:100%!important;height:' + h + '%!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#000!important}');
+  }
   function pushSrc(name, streamId, queued) {
-    var src = VDO + '?room=' + ROOM + '&push=' + streamId +
-      '&password=' + PASS + '&webcam&autostart&autoplay&playsinline&hidehome&cover&nomirror&cleanoutput&nocontrols&hideheader&hidemenu&nosettings&mutemic=0&mutespeaker=' + (role === 'guest' ? '0' : '1') + '&base64css=' + btoa('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}') +
+    /* live120: &view العارية = نشر فقط. بلا هذا كان إطار الدفع الظاهر في
+       مقعد صاحبه يعرض أيضاً فيديو الطرف الآخر مكدّساً فوق/تحت معاينته
+       (انقسام المقعد أفقياً) بينما يعرضه المشهد ثانيةً في المقعد المجاور
+       (التكرار)، وخلفيته البيضاء هي المستطيل الأبيض. الآن معاينة صاحب
+       المقعد وحده في إطار الدفع، والطرف الآخر من المشهد وحده، والصوت
+       من المشهد وحده (سماعة الدفع مكتومة دائماً فلا صدى ولا ازدواج). */
+    var src = VDO + '?room=' + ROOM + '&push=' + streamId + '&view' +
+      '&password=' + PASS + '&webcam&autostart&autoplay&playsinline&hidehome&nomirror&cleanoutput&nocontrols&hideheader&hidemenu&nosettings&mutemic=0&mutespeaker=1&base64css=' + frameCss() +
       '&label=' + encodeURIComponent(name);
     if (queued) src += '&queue';
     /* المضيف يسمع الضيف من المشهد غير المكتوم، فلا يكرر الصوت هنا؛ والضيف يسمع المضيف من push غير المكتوم وميكروفونه مفتوح. */
@@ -80,7 +102,7 @@
   }
   /* مشهد الضيف يجلب بث المضيف صراحة بـ autoadd ويظهره بـ solo؛ scene=0 وحده لم يكن يظهر المضيف للضيف رغم سماعه. */ function sceneSrc() {
     var src = VDO + '?scene=0&room=' + ROOM + '&password=' + PASS +
-      '&cleanoutput' + (function(){var sh=document.body.dataset.liveShape||'4';try{if(sessionStorage.getItem('liveGuestStarted')==='1')sh=localStorage.getItem('liveChosenShape')||'4';}catch(e){}return sh==='solo'?'&slots=1&rows=1&cover&structure&square':(sh==='4'?'&slots=4&rows=2&cover&structure&square':'&slots=16&rows=4&cover&structure&square'); /* solo: مشهد بمقعد واحد فيرى المشاهد المضيف مالئاً المسرح */})() +      '&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +     '&base64css=' + btoa('html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important}video{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}');
+      '&cleanoutput' + (function(){var sh=document.body.dataset.liveShape||'4';try{if(sessionStorage.getItem('liveGuestStarted')==='1')sh=localStorage.getItem('liveChosenShape')||'4';}catch(e){}return sh==='solo'?'&slots=1&rows=1&structure&square':(sh==='4'?'&slots=4&rows=2&structure&square':'&slots=16&rows=4&structure&square'); /* solo: مشهد بمقعد واحد فيرى المشاهد المضيف مالئاً المسرح */})() +      '&holdercolor=000000&rounded=0&margin=0&nomirror&mutespeaker=0&autoplay&playsinline&volume=100' +     '&base64css=' + frameCss();
     /* المشهد غير مكتوم للمضيف والمشاهد فيسمع المضيف الضيف؛ الضيف وحده لا يسمع من المشهد لأنه يسمع المضيف من push فلا يتكرر الصوت ولا يسمع نفسه. */
     /* live119: بلا autoadd — كان يضيف بث المضيف ثانيةً في مقعد الضيف.
        view صريح بلا تكرار: المضيف/المشاهد يرى المضيف ثم الضيوف، والضيف
