@@ -209,13 +209,39 @@
     var ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle='#000'; /* live162-quality */ctx.fillRect(0,0,W,H);
     var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
     var ideal=ideal161();
-    navigator.mediaDevices.getUserMedia({video:Object.assign({facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},frameRate:{ideal:30,max:30}},ideal.aspect?{aspectRatio:{ideal:ideal.aspect}}:{}) /* live166-tall-natural: قيد نسبة 9:16 مثالي، فالمقاسات وحدها سلّمت هاتف محمد مصدراً أعرض فتمدّد */,audio:true}) /* live166-tall-natural live165-tall-selfie */ /* live162-quality */.then(function(stream){
-      srcStream161=stream;vid.srcObject=stream;return vid.play().then(function(){try{var vt=stream.getVideoTracks()[0];if(ideal.aspect&&vt&&vt.applyConstraints){return vt.applyConstraints({aspectRatio:{exact:ideal.aspect}}).catch(function(){return vt.applyConstraints({width:{exact:ideal.width},height:{exact:ideal.height}});}).catch(function(){}).then(function(){window.__live166Track={w:vid.videoWidth,h:vid.videoHeight};});}}catch(e){}}); /* live166-tall-natural: فرض 9:16 على مسار البث إن سلّم الهاتف أعرض، والرسم بلا تمدّد مهما كان */
+    /* live167-tall-exact: وضع كاميرا طويل دقيق من أول طلب، فيختار الهاتف
+       وضع فيديو عمودياً حقيقياً بارتفاع كامل (سقف وجسم)؛ لا فرض نسبة
+       بعد الفتح، فذلك يقصّ المسار القائم ولا يوسّع مجال الرؤية (زوم
+       live166 على هاتف محمد). resizeMode none يمنع قصّ الحساس لتلبية
+       النسبة. نتحقق من نسبة المسار المسلّم فعلاً ونعيد المحاولة إن
+       سلّم أعرض من 0.62، وآخر رجوع هو الطلب المثالي القديم. */
+    var tall167=!!ideal.aspect;
+    var tries167=tall167?[
+      {width:{exact:720},height:{exact:1280},resizeMode:'none'},
+      {width:{exact:720},height:{exact:1280}},
+      {width:{exact:1080},height:{exact:1920}},
+      {width:{exact:540},height:{exact:960}},
+      {aspectRatio:{exact:0.5625},width:{ideal:720},resizeMode:'none'},
+      {width:{ideal:720},height:{ideal:1280},aspectRatio:{ideal:0.5625}}
+    ]:[{width:{ideal:ideal.width},height:{ideal:ideal.height}}];
+    function try167(i){
+      return navigator.mediaDevices.getUserMedia({video:Object.assign({facingMode:facingMode,frameRate:{ideal:30,max:30}},tries167[i]),audio:true}).then(function(stream){
+        var vt=stream.getVideoTracks()[0],st=(vt&&vt.getSettings)?vt.getSettings():{};
+        var ratio=(st.width&&st.height)?st.width/st.height:0;
+        window.__live167Tries=window.__live167Tries||[];window.__live167Tries.push({i:i,w:st.width||0,h:st.height||0,ratio:ratio});
+        if(tall167&&ratio>0.62&&i<tries167.length-1){stream.getTracks().forEach(function(t){t.stop();});return try167(i+1);}
+        try{var cap=vt&&vt.getCapabilities&&vt.getCapabilities();if(cap&&cap.zoom&&cap.zoom.min<1)vt.applyConstraints({advanced:[{zoom:cap.zoom.min}]}).catch(function(){});}catch(e){} /* live167-tall-exact: أوسع مجال رؤية تسمح به الكاميرا */
+        window.__live167Track={w:st.width||0,h:st.height||0,ratio:ratio,tryIndex:i};
+        return stream;
+      }).catch(function(e){if(i<tries167.length-1)return try167(i+1);throw e;});
+    }
+    try167(0).then(function(stream){
+      srcStream161=stream;vid.srcObject=stream;return vid.play();
     }).then(function(){
       var draw=function(){if(canvas161!==canvas)return;var sw=vid.videoWidth,sh=vid.videoHeight;
-        if(sw&&sh){var cw,ch,tall166=(R<0.6);if(sw/sh>R){ch=sh;cw=sh*R;}else{cw=sw;ch=sw/R;}
-          { /* live166-tall-natural: رسم موحّد المقياس بلا تمدّد أبداً؛ الارتفاع كامل سقفاً وجسماً، والمصدر 9:16 بقيد النسبة فالقصّ الجانبي صغير لا زوم */ctx.save();try{ctx.filter='contrast(1.06) saturate(1.05) brightness(1.02)';}catch(e){}ctx.drawImage(vid,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H);ctx.restore(); /* live162-quality */
-            window.__live162Source={w:sw,h:sh,canvasW:W,canvasH:H,ratio:R,mode:tall166?'tall166':'crop',cropFrac:cw/sw,stretch:1};}
+        if(sw&&sh){var cw,ch,tall167=(R<0.6);if(sw/sh>R){ch=sh;cw=sh*R;}else{cw=sw;ch=sw/R;}
+          { /* live167-tall-exact live166-tall-natural: رسم موحّد المقياس بلا تمدّد أبداً؛ الارتفاع كامل سقفاً وجسماً، والمصدر 9:16 بقيد النسبة فالقصّ الجانبي صغير لا زوم */ctx.save();try{ctx.filter='contrast(1.06) saturate(1.05) brightness(1.02)';}catch(e){}ctx.drawImage(vid,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H);ctx.restore(); /* live162-quality */
+            window.__live162Source={w:sw,h:sh,canvasW:W,canvasH:H,ratio:R,mode:tall167?'tall167':'crop',cropFrac:cw/sw,stretch:1};}
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();
@@ -351,7 +377,7 @@
     /* إطار الدفع مخفي بصرياً (opacity:0) حتى لا يظهر صندوق صغير فوق المشهد:
        يبقى بحجم المسرح الكامل ومرسوماً حتى يفتح كروم أندرويد
        الكاميرا، والصورة الظاهرة تأتي من المشهد نفسه. */
-    if(!videoOff()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){pushFrame=document.createElement('canvas');pushFrame.id='live-push-frame';pushFrame.title='كاميرتي';pushFrame.dataset.seat164=(role==='host'?'host':'guest'); /* live164-seat-order */var __seat161=ownSeat164(); /* live164-seat-order */pushFrame.style.cssText='position:absolute;left:'+__seat161[0]+'%;top:'+__seat161[1]+'%;width:'+__seat161[2]+'%;height:'+__seat161[3]+'%;display:block;border:0;background:#000;z-index:3;opacity:1;pointer-events:none;object-fit:cover';}else pushFrame = frame('live-push-frame', pushSrc(name, streamId, queued), 'كاميرتي',
+    if(!videoOff()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){pushFrame=document.createElement('canvas');pushFrame.id='live-push-frame';pushFrame.title='كاميرتي';pushFrame.dataset.seat164=(role==='host'?'host':'guest'); /* live164-seat-order */var __seat161=ownSeat164(); /* live164-seat-order */pushFrame.style.cssText='position:absolute;left:'+__seat161[0]+'%;top:'+__seat161[1]+'%;width:'+__seat161[2]+'%;height:'+__seat161[3]+'%;display:block;border:0;background:#000;z-index:3;opacity:1;pointer-events:none;object-fit:cover;transform:scaleX(-1)' /* live167-mirror: مقعد محمد عنده كما يرى نفسه؛ ما يصل الضيوف غير معكوس كما يرونه */;}else pushFrame = frame('live-push-frame', pushSrc(name, streamId, queued), 'كاميرتي',
       'position:absolute;inset:0;width:100%;height:100%;display:block;' +
       'border:0;background:transparent;z-index:3;opacity:0;pointer-events:none');if(streamId!==HOST_STREAM){var selfCss='position:fixed;right:12px;bottom:76px;width:min(28vw,180px);height:min(28vw,180px);aspect-ratio:1/1;display:block;border:2px solid #d4af37;border-radius:12px;background:#000;z-index:10000;opacity:1;pointer-events:none';pushFrame.style.cssText=selfCss;}
     if (streamId === HOST_STREAM) pushFrame.setAttribute('aria-hidden', 'true'); pushFrame.tabIndex = -1; stage.appendChild(pushFrame); if(pushFrame.tagName==='CANVAS')startCanvas161(pushFrame,name,streamId); var tap = document.createElement('button'); tap.type = 'button'; tap.id = 'live-own-tap'; tap.setAttribute('aria-label', 'تكبير صورتي ملء الشاشة'); tap.setAttribute('aria-expanded', 'false'); tap.style.cssText = 'display:block;position:absolute;top:8px;left:8px;z-index:12;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:.3rem .7rem;cursor:pointer;font:inherit;font-size:.78rem;font-weight:800;-webkit-tap-highlight-color:transparent'; tap.textContent = '⛶ تكبير'; var hint = document.createElement('span'); hint.textContent = ''; hint.style.cssText = 'display:none;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.75rem;font-weight:800;padding:.25rem .7rem;border-radius:999px;white-space:nowrap;pointer-events:none'; tap.appendChild(hint); var expanded = false; function fsBox128() { return stage.parentNode || stage; } function setExpanded(next) { expanded = next; tap.setAttribute('aria-expanded', expanded ? 'true' : 'false'); tap.textContent = expanded ? '⛶ تصغير' : '⛶ تكبير'; stage.classList.toggle('live126-expanded', expanded); fsBox128().classList.toggle('live128-fs', expanded); } tap.onclick = function () { var next = !expanded; setExpanded(next); if (!next && document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen(); } }; /* live141-fs-layer: تكبير بطبقة ثابتة فقط، بلا requestFullscreen فلا إشارة متصفح بيضاء طويلة باسم الموقع */ document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && expanded && stage.isConnected) setExpanded(false); }); stage.appendChild(tap);
