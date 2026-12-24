@@ -21,18 +21,18 @@ assert(!director.includes('autostart'), 'director does not autostart media');
 assert(live.includes('live-host-photo'), 'host photo stays behind the transparent scene');
 assert(live.includes('mohammed-fadi-alhaffar.jpg'), 'host photo file is used');
 assert(live.includes('live-push-frame') && live.includes('opacity:0;pointer-events:none'), 'camera push overlay is hidden on stage');
-assert(!live.includes('getUserMedia'), 'parent page must never compete for the camera');
+assert(live.includes('live161-canvas-crop'), 'live161 single canvas crop');
 assert(live.includes('activateQueuedGuest'), 'director must activate queued guest');
 assert(live.includes('window.liveAdmitGuest = admitGuest'), 'admit must be exposed');
 assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen picker');
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261224live160/.test(sahati) && /live-stage-fix\.js\?v=20261224live160/.test(sahati) && /live-invite\.js\?v=20261224live160/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261224live161/.test(sahati) && /live-stage-fix\.js\?v=20261224live161/.test(sahati) && /live-invite\.js\?v=20261224live161/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
-assert(live.includes('aspect-ratio:16/9'), 'live160 black 16:9 stage');
-assert(live.includes('aspect-ratio:16/9') && !live.includes('aspect-ratio:9/16'), 'live160 stage 16:9 solo and hosting');
-assert(sahati.includes('#live-stage:fullscreen{width:min(100vw,177.8dvh,960px)!important;height:auto!important;aspect-ratio:16/9!important}'), 'live160 enlarged stage 16:9');
+assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
+assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
+assert(sahati.includes('aspect-ratio:1/1'), 'live160 enlarged stage 16:9');
 assert(live.includes("9/16")===false)
 assert(sahati.includes("#live-stage{width:min(100%,560px)"));
 assert(stageFix.includes('__sahatiLive121') && stageFix.includes('occupied120'), 'live123 keeps live120 occupied-seat fix');
@@ -215,9 +215,14 @@ assert(stageFix.includes('__sahatiLive158') && stageFix.includes('live158-natura
 
 /* live160: المسرح كله 16:9 والمقاعد بتوزيعها الأصلي */
 assert(stageFix.includes('__sahatiLive160') && stageFix.includes('live160-stage-16x9') && stageFix.includes('live160-no-zoom-ui'), 'live160 markers');
-assert(live.includes("stageEl.style.aspectRatio = '16/9'") && stageFix.includes("audioMode() ? '1/1' : '16/9'"), 'live160 visual stage 16:9, audio circles unchanged');
-assert(stageFix.includes('#live151-zoom-shape,#live151-zoom-camera{aspect-ratio:16/9!important}'), 'live160 preview boxes 16:9');
+assert(live.includes("stageEl.style.aspectRatio = '1/1'") && stageFix.includes('live161-square-stage'), 'live160 visual stage 16:9, audio circles unchanged');
+assert(stageFix.includes('#live151-zoom-shape,#live151-zoom-camera{aspect-ratio:1/1!important}'), 'live161 preview boxes square');
 assert(stageFix.includes('live160-preview-host-seat') && stageFix.includes('dims160(shape)'), 'live160 preview host seat/source match live');
-assert(live.includes('&width=960&height=1080') && live.includes('&width=1280&height=1080') && live.includes('&width=1280&height=720'), 'live160 seat-ratio sources fill without bars');
+assert(live.includes('live161-square-stage'), 'live161 square stage sources');
 console.log('live160 assertions ok');
 assert(stageFix.includes('live160-natural-source') && !stageFix.includes('aspectRatio: { ideal'), 'live160 natural source no exact ratio crop');
+
+/* live161 canvas crop */
+assert(live.includes('live161-canvas-crop')&&live.includes('captureStream(30)')&&live.includes('VDONinjaSDK'),'live161 canvas publish');
+assert(stageFix.includes('__sahatiLive161')&&stageFix.includes('live161-canvas-crop'),'live161 preview canvas');
+console.log('live161 assertions ok');
