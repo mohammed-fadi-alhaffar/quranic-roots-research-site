@@ -23,8 +23,8 @@ assert.ok(invite.includes("presenceFresh(def.id) ? '1' : '.55'"), 'offline membe
 assert.ok(invite.includes('panel.dataset.forId'), 'panel must rebuild on identity change');
 assert.ok(invite.includes('|| idForName(g.label))'), 'invite auto-admit for known member missing');
 assert.ok(live.includes('window.SahatiPresence.idForName(g.label)'), 'stage auto-admit for known member missing');
-assert.ok(/live\.js\?v=20261224live140/.test(sahati), 'live.js cache version (live124)');
-assert.ok(/live-invite\.js\?v=20261224live140/.test(sahati), 'live-invite.js cache version');
+assert.ok(/live\.js\?v=20261224live141/.test(sahati), 'live.js cache version (live124)');
+assert.ok(/live-invite\.js\?v=20261224live141/.test(sahati), 'live-invite.js cache version');
 assert(!invite.includes('كل الأعضاء') && !invite.includes('دعوة إلى الساحة'), 'picker must be photos only, no text rows');
 assert(invite.includes('live-presence-dot') && invite.includes('#22c55e') && invite.includes('#5b6b60'), 'presence dot green online dim offline');
 assert(invite.includes('width:40px;height:40px;border-radius:50%') && invite.includes('font-size:10px'), 'small photo, tiny name');
