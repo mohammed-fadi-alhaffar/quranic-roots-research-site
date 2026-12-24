@@ -205,24 +205,28 @@
   function loadSdk161(){return new Promise(function(res,rej){if(window.VDONinjaSDK)return res();var sc=document.createElement('script');sc.src='https://sdk.vdo.ninja/vdoninja-sdk.min.js';sc.onload=function(){window.VDONinjaSDK?res():rej(new Error('sdk missing'));};sc.onerror=rej;document.head.appendChild(sc);});}
   function startCanvas161(canvas,name,streamId){
     stopCanvas161();canvas161=canvas;canvasState161='starting';window.__live161Canvas=canvasState161;window.__live162Canvas=canvasState161;
-    var R=seatRatio161(),W=R<0.6?360:960,H=Math.max(2,Math.round(W/R)); /* live170-tall-natural: Canvas طويل 360x720 حتى يصل إطاره للطرف الآخر */canvas.width=W;canvas.height=H; /* live168-frozen161 */
+    var R=seatRatio161(),W=R<0.6?360:960,H=Math.max(2,Math.round(W/R)); /* live171-tall-natural: Canvas طويل 360x720 حتى يصل إطاره للطرف الآخر */canvas.width=W;canvas.height=H; /* live168-frozen161 */
     var ctx=canvas.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
     var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
     var ideal=ideal161();
     navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height}},audio:true}).then(function(stream){
       srcStream161=stream;vid.srcObject=stream;return vid.play();
     }).then(function(){
-      var lastDraw170=0;var draw=function(ts170){if(canvas161!==canvas)return;if(R<0.6&&ts170&&ts170-lastDraw170<100){raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live170-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
-        if(sw&&sh){var cw,ch;
-          if(R<0.6&&sw/sh>R*1.15){/* live170-tall-natural: صورة كاملة العرض بلا قصّ وجه، وامتداد مرآتي من السقف والجسم يملأ المستطيل */
-            var dh=W/(sw/sh),dy=(H-dh)*0.38,ext=dy*sw/W;
-            ctx.save();ctx.translate(0,dy);ctx.scale(1,-1);ctx.drawImage(vid,0,0,sw,ext,0,0,W,dy);ctx.restore();
-            ctx.drawImage(vid,0,0,sw,sh,0,dy,W,dh);
-            var by=dy+dh,bh=H-by,bext=bh*sw/W;
-            ctx.save();ctx.translate(0,by+bh);ctx.scale(1,-1);ctx.drawImage(vid,0,sh-bext,sw,bext,0,0,W,bh);ctx.restore();
-          }else{if(sw/sh>R){ch=sh;cw=sh*R;}else{cw=sw;ch=sw/R;}
-          ctx.drawImage(vid,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H);} /* live168-frozen161 */
-            window.__live162Source={w:sw,h:sh,canvasW:W,canvasH:H,ratio:R,mode:(R<0.6?'tall170':'frozen161')};
+      var lastDraw170=0,rot171=null;var draw=function(ts170){if(canvas161!==canvas)return;if(R<0.6&&ts170&&ts170-lastDraw170<100){raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live171-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
+        if(sw&&sh){var cw,ch,src171=vid,sw171=sw,sh171=sh,rotated171=false;
+          if((shape123()==='2'||shape123()==='3')&&sw>sh*1.05){/* live171-no-tilt: مصدر أفقي في مقعد عمودي/مربع يُدار قائماً بلا ميلان */
+            if(!rot171)rot171=document.createElement('canvas');rot171.width=sh;rot171.height=sw;
+            var rctx171=rot171.getContext('2d');rctx171.save();rctx171.translate(sh,0);rctx171.rotate(Math.PI/2);rctx171.drawImage(vid,0,0);rctx171.restore();
+            src171=rot171;sw171=sh;sh171=sw;rotated171=true;}
+          if(R<0.6&&sw171/sh171>R*1.15){/* live171-tall-single: صورة واحدة كاملة العرض بلا قصّ وجه، وامتداد حافة السقف والجسم فقط يملأ المستطيل، بلا انعكاس ولا وجه مكرر */
+            var dh=W/(sw171/sh171),dy=(H-dh)*0.38,edge171=Math.max(2,Math.round(sh171*0.02));
+            ctx.drawImage(src171,0,0,sw171,edge171,0,0,W,dy+1);
+            ctx.drawImage(src171,0,0,sw171,sh171,0,dy,W,dh);
+            var by=dy+dh,bh=H-by;
+            ctx.drawImage(src171,0,sh171-edge171,sw171,edge171,0,by-1,W,bh+1);
+          }else{if(sw171/sh171>R){ch=sh171;cw=sh171*R;}else{cw=sw171;ch=sw171/R;}
+          ctx.drawImage(src171,(sw171-cw)/2,(sh171-ch)/2,cw,ch,0,0,W,H);} /* live168-frozen161 */
+            window.__live162Source={w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(R<0.6?'tall171':'frozen161'),rotated171:rotated171};
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();
