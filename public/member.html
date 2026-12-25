@@ -38,9 +38,10 @@
   @media (max-width:560px){.member-head img{width:64px;height:64px}.member-head h1{font-size:1.35rem}}
 
   /* live196-member-page: صفحة العضو متل صفحة محمد */
-  .profile-card{background:#fff8e7;color:#173b2a;border-radius:28px;padding:28px 20px 24px;margin-bottom:20px;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.35)}
-  .profile-photo{width:190px;height:190px;border-radius:50%;object-fit:cover;border:5px solid #d4af37;display:block;margin:0 auto 14px;background:#14532d}
-  .profile-initial{width:190px;height:190px;border-radius:50%;border:5px solid #d4af37;background:#14532d;color:#f5d76e;display:flex;align-items:center;justify-content:center;font-size:4.6rem;font-weight:900;margin:0 auto 14px}
+  /* live197-member-circle: محل الصورة دائرة لا بيضاوية */
+  .profile-card{display:block;background:#fff8e7;color:#173b2a;border-radius:28px;padding:28px 20px 24px;margin-bottom:20px;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+  .profile-card .profile-photo{width:190px;height:190px;aspect-ratio:1/1;flex:0 0 auto;border-radius:50%;object-fit:cover;border:5px solid #d4af37;display:block;margin:0 auto 14px;background:#14532d}
+  .profile-card .profile-initial{width:190px;height:190px;aspect-ratio:1/1;flex:0 0 auto;border-radius:50%;border:5px solid #d4af37;background:#14532d;color:#f5d76e;display:flex;align-items:center;justify-content:center;font-size:4.6rem;font-weight:900;margin:0 auto 14px}
   .profile-card h1{margin:0 0 6px;font-size:2rem;line-height:1.5;color:#14532d}
   .profile-bio{margin:0 auto;color:#3c4a42;font-size:1.12rem;max-width:34rem}
   .profile-role{margin:8px 0 0;color:#8a6d1a;font-weight:700}
@@ -53,7 +54,7 @@
   .post-author .pa-initial{background:#14532d;color:#f5d76e;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.2rem}
   .post-author b{display:block;line-height:1.4}
   .post-author span{opacity:.75;font-size:.9rem}
-  @media (max-width:560px){.profile-photo,.profile-initial{width:160px;height:160px}.profile-card h1{font-size:1.7rem}}
+  @media (max-width:560px){.profile-card .profile-photo,.profile-card .profile-initial{width:160px;height:160px}.profile-card h1{font-size:1.7rem}}
 </style>
 </head>
 <body>
