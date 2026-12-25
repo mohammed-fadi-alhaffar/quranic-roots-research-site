@@ -1,0 +1,80 @@
+name: Publish live182
+on:
+  push:
+    branches: [live182-20261225]
+    paths: [.github/workflows/publish-live182.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: live182-20261225
+          fetch-depth: 0
+      - name: Extract live182 archive to destinations
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, re, sys
+          zp = pathlib.Path('live182-stage/live182-publish.zip')
+          assert zp.exists(), 'archive missing'
+          rules = [
+            (r'publish/public/([^/]+)', 15, lambda m: 'public/'+m.group(1)),
+            (r'publish/public/share/(video-[^/]+\.html)', 37, lambda m: 'public/share/'+m.group(1)),
+            (r'publish/root/([^/]+)', 15, lambda m: m.group(1)),
+            (r'publish/root/share/(video-[^/]+\.html)', 37, lambda m: 'share/'+m.group(1)),
+            (r'tests/([^/]+)', 4, lambda m: 'tests/'+m.group(1)),
+          ]
+          counts = [0]*len(rules)
+          with zipfile.ZipFile(zp) as z:
+            names = [n for n in z.namelist() if not n.endswith('/')]
+            print('TOTAL', len(names))
+            for n in names: print(n)
+            assert len(names) == 108, len(names)
+            for n in names:
+              dest = None
+              for i,(pat,exp,fn) in enumerate(rules):
+                m = re.fullmatch(pat, n)
+                if m:
+                  counts[i] += 1
+                  dest = pathlib.Path(fn(m))
+                  break
+              assert dest is not None, 'unexpected path '+n
+              assert '..' not in dest.parts
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(z.read(n))
+              print('WROTE', n, '->', dest)
+          print('COUNTS', counts)
+          assert counts == [r[1] for r in rules], counts
+          def read(p):
+            q = pathlib.Path(p)
+            return q.read_text(errors='ignore') if q.exists() else ''
+          checks = [
+            ('public/sw.js', 'manhaj-v212-live182'),
+            ('public/install.js', 'swPurge20261225live182'),
+            ('public/sahati.html', 'live.js?v=20261225live182'),
+          ]
+          for p,s in checks:
+            ok = s in read(p)
+            print('MARKER', p, s, ok)
+            assert ok, (p,s)
+          combined = read('public/live.js') + '\n' + read('public/live-stage-fix.js')
+          for s in ['__sahatiLive182','live182-guest-sees-both-presence']:
+            ok = s in combined
+            print('MARKER live combined', s, ok)
+            assert ok, s
+          PY
+      - name: Run tests
+        run: npm test
+      - name: Commit published files and remove staging
+        run: |
+          rm -rf live182-stage .github/workflows/publish-live182.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git diff --cached --stat
+          if git diff --cached --quiet; then echo 'No changes'; exit 1; fi
+          git commit -m 'Publish live182'
+          git push origin HEAD:live182-20261225
