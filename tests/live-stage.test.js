@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261225live182/.test(sahati) && /live-stage-fix\.js\?v=20261225live182/.test(sahati) && /live-invite\.js\?v=20261225live182/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261225live183/.test(sahati) && /live-stage-fix\.js\?v=20261225live183/.test(sahati) && /live-invite\.js\?v=20261225live183/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -277,7 +277,11 @@ assert(stageFix.includes('growExperimental181')&&live.includes('__live181ApplySh
 assert(stageFix.includes('FLAG_CODES181')&&stageFix.includes('SY')&&stageFix.includes('DZ')&&stageFix.includes('IL'),'live181 all flags list');
 assert(live.includes('__sahatiLive182')&&stageFix.includes('__sahatiLive182')&&live.includes('live182-guest-sees-both-presence')&&stageFix.includes('live182-guest-sees-both-presence'),'live182 guest sees both via presence marker');
 assert(live.includes('hostShape182')&&live.includes('applyShapeLive124(hostShape182)'),'live182 guest applies host shape from presence fully');
-assert(stageFix.includes('clean.shape')&&stageFix.includes('clean.flags'),'live182 host presence heartbeat carries shape and flags');
+assert(stageFix.includes('~183.')&&!stageFix.includes('clean.shape')&&!stageFix.includes('clean.flags')&&!stageFix.includes('clean.chat'),'live183 presence carries shape flags chat in id suffix, no extra fields (401)');
 assert(live.includes('hostVid182'),'live182 guest expands when host frames arrive without heartbeat');
-assert(live.includes('window.__chat182')&&live.includes('e.chat')&&stageFix.includes('clean.chat'),'live182 chat and like ride sender presence slot');
-console.log('live182 assertions ok');
+assert(live.includes('window.__chat182')&&live.includes('cm183')&&stageFix.includes('chatEnc183'),'live183 chat and like ride presence id suffix');
+assert(live.includes('__sahatiLive183')&&stageFix.includes('__sahatiLive183')&&stageFix.includes('live183-invite-no-401'),'live183 invite no 401 marker');
+assert(live.includes('suf183')&&live.includes('cm183'),'live183 guest decodes shape flags chat from presence id suffix');
+assert(invite174.includes('live183-big-close-swipe')&&invite174.includes('width:48px;height:48px'),'live183 invite panel close is a big 48px touch target with swipe-down');
+assert(require('fs').readFileSync('public/live-receiver.js','utf8').includes('live183-sticky-bar-everywhere'),'live183 sticky red bar not hidden by stale session flag');
+console.log('live183 assertions ok');

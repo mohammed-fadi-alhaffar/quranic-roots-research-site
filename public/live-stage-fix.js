@@ -811,7 +811,20 @@
              في نبض حضوره المثبت، لأن كتابة messages الحقيقية مرفوضة 401
              فلا يصل الضيفَ تكبيرُ الشكل فيبقى بمقعد واحد يرى حاله بس.
              معرّف الدعوة نفسه لا يتغير فلا يتكرر الشريط الأحمر. */
-          try { clean.shape = parseInt(shape(), 10) || clean.shape; if (window.__live181SeatFlags) clean.flags = window.__live181SeatFlags; if (body.chat) clean.chat = body.chat; else if (window.__chat182 && now - (window.__chat182.ts || 0) < 60000) clean.chat = window.__chat182; } catch (e) {} /* live182-guest-sees-both-presence: الشات يبقى في خانة الحضور دقيقة فيصل الطرف الآخر */
+          /* live183-invite-no-401: قواعد Firebase ترفض أي حقل زائد في الحضور
+             (shape/flags/chat في live182 ردّت 401 فتعذّرت الدعوة على هاتف
+             محمد 16:15؛ فحص مباشر: الحقول الخمسة 200 وأي زائد 401).
+             الشكل والأعلام والشات تُرمّز في ذيل المعرّف نفسه ~183.شكل.أعلام.شات
+             فتبقى الكتابة بالحقول الخمسة المثبتة وتصل الدعوة بلا تعذّر. */
+          try {
+            var chat183 = body.chat || ((window.__chat182 && now - (window.__chat182.ts || 0) < 60000) ? window.__chat182 : null);
+            var flags183 = window.__live181SeatFlags || {};
+            var codes183 = [];
+            for (var si183 = 0; si183 < 8; si183++) codes183.push(String(flags183[si183] || flags183[String(si183)] || 'SY').replace(/[^A-Za-z]/g, '') || 'SY');
+            var chatEnc183 = '-';
+            if (chat183) { try { chatEnc183 = btoa(unescape(encodeURIComponent(JSON.stringify(chat183)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e2) {} }
+            clean.id = String(clean.id).split('~183.')[0] + '~183.' + (parseInt(shape(), 10) || 4) + '.' + codes183.join('-') + '.' + chatEnc183;
+          } catch (e) {}
           o = Object.assign({}, o, { headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(clean) });
         }
       }
@@ -866,6 +879,7 @@
   window.__sahatiLive163 = true; /* live163-presence-invite */
   window.__sahatiLive164 = true; /* live164-seat-order */
   window.__sahatiLive182 = true; /* live182-guest-sees-both-presence */
+  window.__sahatiLive183 = true; /* live183-invite-no-401 */
   function clearInviteOverlays() {
     document.querySelectorAll('#live77-invite-banner,#live99-invite-bar,[id*="invite-banner"]:not(#global-invite-bar)').forEach(function (x) { x.remove(); }); /* شريط المستقبِل العام لا يُمسّ: حذفه كان يخفي الدعوة عن العضو في صفحتي */
     document.querySelectorAll('div').forEach(function (d) {
