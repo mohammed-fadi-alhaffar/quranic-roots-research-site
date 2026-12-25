@@ -2251,3 +2251,16 @@ function ensure191(){
 new MutationObserver(ensure191).observe(document.documentElement,{childList:true,subtree:true});
 ensure191();
 })();
+
+/* live192-fullscreen-visible: محمد 25 كانون الأول 21:36 — وقت حط وضع
+   ملء الشاشة صارت الشاشة سودة. السبب أن #live-room طبقة ثابتة سوداء
+   z-index:9999 بقيت فوق المسرح والشات المنقولين لجسم الصفحة بلا
+   ترتيب أعلى، فغطتهما كلها (والزر معهما). الإصلاح ترتيب فقط:
+   المسرح فوق الغرفة والشات فوق المسرح، بلا لمس مقاييس الصورة. */
+(function(){'use strict';if(window.__sahatiLive192)return;window.__sahatiLive192=true;
+var css=document.createElement('style');css.id='live192-style';
+css.textContent=
+'body.live191-full #live-stage{z-index:10000!important}'+
+'body.live191-full #live-under124{z-index:10001!important}';
+(document.head||document.documentElement).appendChild(css);
+})();

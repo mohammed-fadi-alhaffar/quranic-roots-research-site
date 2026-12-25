@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261225live191/.test(sahati) && /live-stage-fix\.js\?v=20261225live191/.test(sahati) && /live-invite\.js\?v=20261225live191/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261225live192/.test(sahati) && /live-stage-fix\.js\?v=20261225live192/.test(sahati) && /live-invite\.js\?v=20261225live192/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -298,4 +298,5 @@ assert(stageFix.includes('live187-flags-wanted-only')&&stageFix.includes('KURD')
 assert(stageFix.includes('live188-solo-default')&&stageFix.includes("document.body.dataset.liveShape='11'")&&stageFix.includes('__live188GuestChosen'),'live188 solo default, all guests off on entry, no new icon');
 assert(stageFix.includes('live189-picture-down-no-black')&&live.includes('live189-picture-down-no-black')&&live.includes('live190-picture-centered')&&stageFix.includes('live190-picture-centered')&&live.includes('(H-2*barH189-dh176)/2')&&stageFix.includes('(vid.height-2*barH189-dh176)/2'),'live190 picture centered between bars, black above equals black below, zoom untouched');
 assert(stageFix.includes('live191-fullscreen-button')&&stageFix.includes('__sahatiLive191')&&stageFix.includes('ملء الشاشة')&&stageFix.includes('body.live191-full #live-stage')&&stageFix.includes('100dvh'),'live191 fullscreen button left, stage fills whole phone, picture untouched');
-console.log('live191 assertions ok');
+assert(stageFix.includes('live192-fullscreen-visible')&&stageFix.includes('__sahatiLive192')&&stageFix.includes('body.live191-full #live-stage{z-index:10000!important}')&&stageFix.includes('body.live191-full #live-under124{z-index:10001!important}'),'live192 fullscreen stage and chat above black room layer, picture untouched');
+console.log('live192 assertions ok');
