@@ -1765,18 +1765,14 @@ try{window.__sahatiLive148=true;}catch(e){}
           var R=SEATS151[shape][0][2]/SEATS151[shape][0][3],ctx=vid.getContext('2d'),raf=0;
           var draw=function(){if(!panel.isConnected)return;var sw=srcVid.videoWidth,sh=srcVid.videoHeight;
             if(sw&&sh){var cw,ch,src171=srcVid,sw171=sw,sh171=sh; /* live175-upright-no-rotate: لا دوران أبداً كالبث تماماً */
-              if(R<0.6&&sw171/sh171>R*1.15){/* live175-smooth-fill live171-tall-single: نفس غسل البث تماماً، صورة كاملة بلا مدّ ولا خطوط عمودية ولا وجه مكرر */
-                var dh=vid.width/(sw171/sh171),dy=(vid.height-dh)*0.30,edge171=Math.max(2,Math.round(sh171*0.02)),by=dy+dh,bh=vid.height-by,blur175=Math.max(24,Math.round(vid.width/6));
-                ctx.save();try{ctx.filter='blur('+blur175+'px)';}catch(e175){}
-                ctx.drawImage(src171,0,0,sw171,edge171,-blur175,-blur175,vid.width+2*blur175,dy+2*blur175);
-                ctx.drawImage(src171,0,sh171-edge171,sw171,edge171,-blur175,by-blur175,vid.width+2*blur175,bh+2*blur175);
-                ctx.restore();
-                ctx.drawImage(src171,0,0,sw171,sh171,0,dy,vid.width,dh);
-                var gr175=ctx.createLinearGradient(0,by,0,vid.height);gr175.addColorStop(0,'rgba(0,0,0,0)');gr175.addColorStop(1,'rgba(0,0,0,0.45)');ctx.fillStyle=gr175;ctx.fillRect(0,by,vid.width,bh);
-                var gt175=ctx.createLinearGradient(0,dy,0,0);gt175.addColorStop(0,'rgba(0,0,0,0)');gt175.addColorStop(1,'rgba(0,0,0,0.25)');ctx.fillStyle=gt175;ctx.fillRect(0,0,vid.width,dy);
-              }else{if(sw171/sh171>R){ch=sh171;cw=sh171*R;}else{cw=sw171;ch=sw171/R;}
-              ctx.drawImage(src171,(sw171-cw)/2,(sh171-ch)/2,cw,ch,0,0,vid.width,vid.height);} /* live171-tall-natural live168-frozen161 */
-                window.__live162PreviewSource={w:sw171,h:sh171,canvasW:vid.width,canvasH:vid.height,ratio:R,mode:(R<0.6?'tall175':'frozen161'),upright173:true};
+              /* live176-zoom-out live175-smooth-fill live171-tall-single: إبعاد الزوم شوي — الإطار كاملاً أصغر فيظهر الجسم أكثر كالفيديوهات الطبيعية، بلا قصّ وجه ولا مدّ ولا خطوط ولا وجه مكرر؛ ما حوله غسل لوني ناعم مموّه بقوة */
+              var zoom176=(R<0.6?0.88:0.94),fit176=Math.min(vid.width/sw171,vid.height/sh171)*zoom176,dw176=sw171*fit176,dh176=sh171*fit176,dx176=(vid.width-dw176)/2,dy176=(vid.height-dh176)*0.32,blur176=Math.max(24,Math.round(vid.width/6));
+              var bg176=Math.max(vid.width/sw171,vid.height/sh171)*1.18,bw176=sw171*bg176,bh176=sh171*bg176;
+              ctx.save();try{ctx.filter='blur('+blur176+'px)';}catch(e176){}
+              ctx.drawImage(src171,0,0,sw171,sh171,(vid.width-bw176)/2,(vid.height-bh176)/2,bw176,bh176);
+              ctx.restore();ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(0,0,vid.width,vid.height);
+              ctx.drawImage(src171,0,0,sw171,sh171,dx176,dy176,dw176,dh176);
+                window.__live162PreviewSource={w:sw171,h:sh171,canvasW:vid.width,canvasH:vid.height,ratio:R,mode:(R<0.6?'tall176':'zoom176'),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/vid.width).toFixed(3)};
               window.__live161PreviewSource=window.__live162PreviewSource;}
             raf=requestAnimationFrame(draw);};
           draw();
@@ -1856,4 +1852,4 @@ var st=document.createElement('style');st.id='live161-fix';st.textContent=
 try{localStorage.removeItem('live151Zoom');}catch(e){}})();
 
 try{window.__sahatiLive174=true;}catch(e){} /* live174-sahati-items */
-try{window.__sahatiLive175=true;}catch(e){} /* live175-smooth-fill */
+try{window.__sahatiLive175=true;window.__sahatiLive176=true;}catch(e){} /* live175-smooth-fill live176-zoom-out */
