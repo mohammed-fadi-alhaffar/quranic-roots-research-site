@@ -1,0 +1,42 @@
+name: live175 publish temp
+on:
+  push:
+    branches: [live175-publish-20261225]
+    paths: [live175-publish.zip]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: live175-publish-20261225
+      - name: Extract and publish live175 files
+        run: |
+          set -euo pipefail
+          git log --oneline -5
+          unzip -q -o live175-publish.zip
+          test "$(find publish/public -maxdepth 1 -type f | wc -l)" -eq 15
+          test "$(find publish/public/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find publish/root -maxdepth 1 -type f | wc -l)" -eq 15
+          test "$(find publish/root/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          grep -q 'manhaj-v205-live175' publish/public/sw.js
+          grep -q 'swPurge20261225live175' publish/public/install.js
+          grep -R -q '__sahatiLive175' publish/public
+          grep -R -q 'live175-smooth-fill' publish/public
+          grep -R -q 'live175-upright-no-rotate' publish/public
+          grep -q 'live.js?v=20261225live175' publish/public/sahati.html
+          mkdir -p public/share share tests
+          cp -a publish/public/. public/
+          cp -a publish/root/. ./
+          rm -rf publish
+          rm -f live175-publish.zip .github/workflows/live175-publish.yml
+          npm test
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git commit -m 'Publish live175'
+          git push origin HEAD:live175-publish-20261225
