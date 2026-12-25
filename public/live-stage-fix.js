@@ -1000,7 +1000,7 @@
         var cells = '';
         for (var i = 0; i < n; i++) cells += '<i></i>';
         b.innerHTML = GUEST_LABELS184[sh] ? '<span aria-hidden="true">' + GUEST_LABELS184[sh] + '</span>' : '<span class="shape-grid shape-' + sh + '" aria-hidden="true">' + cells + '</span>'; /* live184-guest-count */
-        if (GUEST_LABELS184[sh]) b.style.cssText = 'width:auto!important;height:52px!important;min-width:96px!important;border-radius:999px!important;padding:.4rem .9rem!important;font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer';
+        if (GUEST_LABELS184[sh]) b.style.cssText = 'width:100%!important;max-width:100%!important;height:52px!important;min-width:0!important;box-sizing:border-box!important;border-radius:999px!important;padding:.4rem .25rem!important;font:inherit;font-weight:900;font-size:1rem;line-height:1.25;cursor:pointer'; /* live186-picker-inside-gold: محمد 18:18 الأيقونات خارجة برات الخط الذهبي، خليهم دايقين وكلهم جوات الخط */
         if (anchor) picker.insertBefore(b, anchor); else picker.appendChild(b);
       });
     }
@@ -1012,7 +1012,7 @@
     /* live179-tv-experimental: كلمة «تجربة» تحت أيقونتها حتى لا يخربط محمد بينها وبين غيرها */
     var cap179=document.getElementById('live179-picker-label');
     if(cap179)cap179.remove(); /* live184-guest-count: لا أيقونة تجربة منفصلة؛ المنتقي كله عدد المستضافين */
-    if(!audio124){picker.style.setProperty('grid-template-columns','repeat(3,1fr)','important');
+    if(!audio124){picker.style.setProperty('grid-template-columns','repeat(3,minmax(0,1fr))','important');picker.style.setProperty('column-gap','.45rem','important');picker.style.setProperty('box-sizing','border-box','important');picker.style.setProperty('max-width','100%','important'); /* live186-picker-inside-gold */
       var prow179=document.getElementById('live-preview-row124');if(prow179)prow179.style.setProperty('grid-row','auto','important');
       var pv179=document.getElementById('live-preview');if(pv179)pv179.style.setProperty('grid-row','auto','important');
       var sched184=document.getElementById('live-sched134-box');if(sched184){sched184.style.setProperty('grid-column','1/-1','important');sched184.style.setProperty('grid-row','auto','important');}
@@ -2127,3 +2127,17 @@ try{localStorage.removeItem('live151Zoom');}catch(e){}})();
 
 try{window.__sahatiLive174=true;}catch(e){} /* live174-sahati-items */
 try{window.__sahatiLive175=true;window.__sahatiLive176=true;window.__sahatiLive177=true;window.__sahatiLive178=true;window.__sahatiLive179=true;window.__sahatiLive180=true;window.__sahatiLive181=true; /* live180-guest-sees-both */}catch(e){} /* live175-smooth-fill live176-zoom-out live177-no-blur-fill live178-tv-single */
+
+/* live186-picker-inside-gold: محمد 25 كانون الأول 18:18 — أيقونات عدد
+   المستضافين والمعاينة خارجة برات الخط الذهبي؛ كلهم دايقين شوي وكلهم
+   جوات الخط الذهبي. الأعمدة minmax(0,1fr) فلا تتمدد بمقاس المحتوى،
+   والأزرار بعرض عمودها بلا حد أدنى، وصف المعاينة والمجدول داخل الإطار. */
+(function(){'use strict';if(window.__sahatiLive186)return;window.__sahatiLive186=true;
+var st=document.createElement('style');st.id='live186-picker-inside-gold';st.textContent=
+'#live-shape-picker{box-sizing:border-box!important;max-width:100%!important;overflow:hidden!important}'+
+'#live-shape-picker button[data-shape]{max-width:100%!important;min-width:0!important;box-sizing:border-box!important;justify-self:stretch!important}'+
+'#live-shape-picker #live-preview-row124{box-sizing:border-box!important;max-width:100%!important;min-width:0!important}'+
+'#live-preview-row124 button{flex:1 1 0!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;padding:.7rem .25rem!important}'+
+'#live-shape-picker #live-sched134-box{box-sizing:border-box!important;max-width:100%!important;min-width:0!important}'+
+'#live-shape-picker #live-preview{box-sizing:border-box!important;max-width:100%!important;min-width:0!important}';
+(document.head||document.documentElement).appendChild(st);})();
