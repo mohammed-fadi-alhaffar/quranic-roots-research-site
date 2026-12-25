@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261225live194/.test(sahati) && /live-stage-fix\.js\?v=20261225live194/.test(sahati) && /live-invite\.js\?v=20261225live194/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261225live195/.test(sahati) && /live-stage-fix\.js\?v=20261225live195/.test(sahati) && /live-invite\.js\?v=20261225live195/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -298,4 +298,6 @@ assert(stageFix.includes('live187-flags-wanted-only')&&stageFix.includes('KURD')
 assert(stageFix.includes('live188-solo-default')&&stageFix.includes("document.body.dataset.liveShape='11'")&&stageFix.includes('__live188GuestChosen'),'live188 solo default, all guests off on entry, no new icon');
 assert(stageFix.includes('live189-picture-down-no-black')&&live.includes('live189-picture-down-no-black')&&live.includes('live190-picture-centered')&&stageFix.includes('live190-picture-centered')&&live.includes('(H-2*barH189-dh176)/2')&&stageFix.includes('(vid.height-2*barH189-dh176)/2'),'live190 picture centered between bars, black above equals black below, zoom untouched');
 assert(stageFix.includes('live194-two-half-screen')&&live.includes('live194-two-half-screen')&&stageFix.includes('live194-fullscreen-solo-only')&&stageFix.includes('__sahatiLive194')&&stageFix.includes("document.body.dataset.liveShape==='11'"),'live194 two-person stage to half screen, icons below, fullscreen solo only');
-console.log('live194 assertions ok');
+assert(stageFix.includes('live195-main-shape-everywhere')&&live.includes('live195-main-shape-everywhere')&&stageFix.includes('__sahatiLive195'),'live195 main shape everywhere marker');
+assert(live.includes("if(isExperimental179())return 0.8; /* live195-main-shape-everywhere")&&!live.includes("objectFit=shape123()==='12'?'contain'")&&!stageFix.includes('object-fit:contain!important;background:#04150d'),'live195 every square 4/5 like solo, no tall contain seat');
+console.log('live195 assertions ok');
