@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261225live185/.test(sahati) && /live-stage-fix\.js\?v=20261225live185/.test(sahati) && /live-invite\.js\?v=20261225live185/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261225live186/.test(sahati) && /live-stage-fix\.js\?v=20261225live186/.test(sahati) && /live-invite\.js\?v=20261225live186/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -292,4 +292,5 @@ assert(live.includes('live184-guest-count')&&live.includes('المعاينة و�
 assert(stageFix.includes('live184-spotlight-half')&&live.includes('spotLayout184')&&stageFix.includes('كبّرت صورته لنصف الشاشة'),'live184 tap seated person enlarges to half screen');
 assert(stageFix.includes('live185-two-guests-stay-three')&&stageFix.includes('occupiedNow123()<seats'),'live185 plus invites into empty seat, two guests stay three never four');
 assert(stageFix.includes('live185-red-x-closes')&&invite.includes('live185-red-x-closes')&&invite.includes("setProperty('display','none','important')"),'live185 red X closes panel with important');
-console.log('live185 assertions ok');
+assert(stageFix.includes('live186-picker-inside-gold')&&stageFix.includes('repeat(3,minmax(0,1fr))')&&!stageFix.includes('min-width:96px'),'live186 guest-count and preview icons inside gold border');
+console.log('live186 assertions ok');
