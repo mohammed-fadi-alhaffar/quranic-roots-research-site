@@ -1,0 +1,47 @@
+name: Publish live197 extract
+on:
+  push:
+    branches: [publish-live197-20261226]
+    paths: ['.github/workflows/publish-live197-extract.yml']
+permissions:
+  contents: write
+jobs:
+  extract:
+    if: github.actor == 'mohammed-fadi-alhaffar'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live197-20261226
+          fetch-depth: 0
+      - name: Extract and publish live197 files
+        run: |
+          set -euo pipefail
+          test -f _publish_live197/live197-publish.zip
+          rm -rf /tmp/live197 && mkdir -p /tmp/live197
+          unzip -q _publish_live197/live197-publish.zip -d /tmp/live197
+          cd /tmp/live197
+          test "$(find publish/public -maxdepth 1 -type f | wc -l)" -eq 16
+          test "$(find publish/public/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find publish/root -maxdepth 1 -type f | wc -l)" -eq 16
+          test "$(find publish/root/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find tests -maxdepth 1 -type f | wc -l)" -eq 4
+          grep -q 'manhaj-v227-live197' publish/public/sw.js
+          grep -q 'swPurge20261226live197' publish/public/install.js
+          grep -q '__sahatiLive197' publish/public/live-stage-fix.js
+          grep -q 'live197-member-circle' publish/public/live-stage-fix.js
+          grep -q 'live197-member-circle' publish/public/member.html
+          grep -q 'live.js?v=20261226live197' publish/public/sahati.html
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p public/share share tests
+          cp -a /tmp/live197/publish/public/. public/
+          cp -a /tmp/live197/publish/root/. .
+          cp -a /tmp/live197/tests/. tests/
+          npm test
+          rm -rf _publish_live197 .github/workflows/publish-live197-extract.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Publish live197 files'
+          git push origin HEAD:publish-live197-20261226
