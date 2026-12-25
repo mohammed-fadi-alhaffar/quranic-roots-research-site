@@ -1,5 +1,8 @@
 name: live183 publish (temporary)
 on:
+  push:
+    branches: [live183-20261225]
+    paths: [.github/workflows/live183-publish.yml]
   workflow_dispatch:
 permissions:
   contents: write
