@@ -1,0 +1,33 @@
+name: publish-live187
+on:
+  push:
+    branches: [publish-live187]
+    paths: ['live187-publish.zip']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live187
+      - name: Publish live187 files
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/live187 && mkdir -p /tmp/live187
+          unzip -q live187-publish.zip -d /tmp/live187
+          test -d /tmp/live187/publish/public
+          test -d /tmp/live187/publish/root
+          test -d /tmp/live187/tests
+          mkdir -p public tests
+          cp -a /tmp/live187/publish/public/. public/
+          cp -a /tmp/live187/publish/root/. ./
+          cp -a /tmp/live187/tests/. tests/
+          rm -f live187-publish.zip .github/workflows/publish-live187.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Publish live187"
+          git push origin HEAD:publish-live187
