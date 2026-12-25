@@ -2205,3 +2205,49 @@ var st=document.createElement('style');st.id='live186-picker-inside-gold';st.tex
    الصورة صار الخط الأسود من فوق؛ وُسّطت الصورة بين الشريطين
    الأخضرين بنفس مقاسها وزومها، فالأسود فوقها قد اللي تحتها. */
 (function(){'use strict';if(window.__sahatiLive190)return;window.__sahatiLive190=true;})();
+
+/* live191-fullscreen-button: محمد 25 كانون الأول 20:33 — زر «ملء الشاشة»
+   متل زر التكبير عاليسار (والتكبير عاليمين كما قال)، وواحد من الشاشة
+   يصير شاشة التلفون كله عنده متل صورة التيك توك. طبقة ثابتة تملأ
+   نافذة الهاتف كلها بلا requestFullscreen (بلا إشارة متصفح بيضاء،
+   live141)، والصورة كما هي بلا قصّ ولا مدّ ولا لعب بالزوم، والشات
+   يبقى فوقها من تحت. كبسة ثانية ترجع كل شي كما كان. */
+(function(){'use strict';if(window.__sahatiLive191)return;window.__sahatiLive191=true;
+var css=document.createElement('style');css.id='live191-style';
+css.textContent=
+'#live-own-tap{left:auto!important;right:8px!important}'+
+'#live-fullscreen191{display:block;position:absolute;top:8px;left:8px;z-index:13;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:.3rem .7rem;cursor:pointer;font:inherit;font-size:.78rem;font-weight:800;-webkit-tap-highlight-color:transparent}'+
+'body.live191-full{overflow:hidden!important}'+
+'body.live191-full #live-room{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;z-index:9999!important;background:#000!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;margin:0!important;box-sizing:border-box!important}'+
+'body.live191-full #live-stage{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;aspect-ratio:auto!important;flex:none!important;margin:0!important;border:0!important;border-radius:0!important}'+
+'body.live191-full #live127-topbar,body.live191-full #live127-members,body.live191-full #live-toprow133{display:none!important}'+
+'body.live191-full #live-under124{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:20!important;width:100%!important;max-width:560px!important;margin:0 auto!important;padding:0 6px 6px!important;box-sizing:border-box!important;background:transparent!important}'+
+'body.live191-full #live-chat-log{max-height:26dvh!important;background:rgba(0,0,0,.35)!important}';
+(document.head||document.documentElement).appendChild(css);
+function ensure191(){
+  var stage=document.getElementById('live-stage');
+  if(!stage){document.body.classList.remove('live191-full');return;}
+  var old191=document.getElementById('live-fullscreen191');
+  if(old191&&old191.parentNode===stage)return;
+  if(old191)old191.remove(); /* المسرح يُستبدل عند بدء البث، فالزر يلحق المسرح الحالي لا القديم */
+  var b=document.createElement('button');b.type='button';b.id='live-fullscreen191';
+  b.textContent='⛶ ملء الشاشة';b.setAttribute('aria-label','ملء الشاشة');
+  b.setAttribute('aria-pressed','false');
+  b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+    var on=document.body.classList.toggle('live191-full');
+    /* عرض المسرح مضبوط inline بـ!important في applyShape، فملء الشاشة يضبطه inline أيضاً ويرجعه عند التصغير */
+    if(on){/* أبٌ محوَّل يحصر fixed، فالمسرح والشات ينتقلان لجسم الصفحة وقت ملء الشاشة ويرجعان مكانهما عند التصغير */
+      if(!stage.__ph191){stage.__ph191=document.createComment('live191-stage');stage.parentNode.insertBefore(stage.__ph191,stage);document.body.appendChild(stage);
+        var u191=document.getElementById('live-under124');if(u191){u191.__ph191=document.createComment('live191-under');u191.parentNode.insertBefore(u191.__ph191,u191);document.body.appendChild(u191);stage.__u191=u191;}}
+      var fit191=function(){stage.style.setProperty('position','fixed','important');stage.style.setProperty('inset','0','important');stage.style.setProperty('margin','0','important');stage.style.setProperty('width','100vw','important');stage.style.setProperty('height','100dvh','important');stage.style.setProperty('aspect-ratio','auto','important');};
+      fit191();stage.__fit191=setInterval(fit191,400);} /* كود الشكل يعيد عرض المسرح دورياً، فملء الشاشة يثبّته */
+    else{if(stage.__fit191){clearInterval(stage.__fit191);stage.__fit191=null;}if(stage.__ph191){stage.__ph191.parentNode.insertBefore(stage,stage.__ph191);stage.__ph191.remove();stage.__ph191=null;
+        if(stage.__u191&&stage.__u191.__ph191){stage.__u191.__ph191.parentNode.insertBefore(stage.__u191,stage.__u191.__ph191);stage.__u191.__ph191.remove();stage.__u191.__ph191=null;stage.__u191=null;}}
+      stage.style.removeProperty('height');stage.style.setProperty('position','relative','important');stage.style.removeProperty('inset');stage.style.setProperty('margin','0 auto','important');stage.style.setProperty('width','min(98vw,560px)','important');var sh191=document.body.dataset.liveShape;stage.style.setProperty('aspect-ratio',({'11':'4/5','14':'4/5','12':'8/5','15':'8/5','18':'8/5','13':'6/5','16':'6/5','17':'2/1'})[sh191]||'1/1','important');}
+    b.textContent=on?'⛶ تصغير':'⛶ ملء الشاشة';
+    b.setAttribute('aria-pressed',on?'true':'false');};
+  stage.appendChild(b);
+}
+new MutationObserver(ensure191).observe(document.documentElement,{childList:true,subtree:true});
+ensure191();
+})();
