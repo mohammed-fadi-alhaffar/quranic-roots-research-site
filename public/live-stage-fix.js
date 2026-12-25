@@ -669,10 +669,11 @@
   window.__live181Demonym=demonym181;
   var FLAG_CODES181='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW XK EU'.split(' '); /* live181-channel-flag-bars: كل الأعلام */
   var flagSeat181=0;
-  function growExperimental181(){ /* live181-channel-flag-bars: كبسة الزائد تفتح شاشة ثانية ولو فاضية */
+  function growExperimental181(){ /* live185-two-guests-stay-three: محمد اختار ضيفين فطلع الثلاثي بمقاييسه، وكبسة الزائد كانت تكبّره رباعياً ولو المقعدان فارغين؛ الزائد يدعو إلى المقعد الفارغ ولا يكبّر الشكل إلا إن امتلأت المقاعد كلها */
     var s=shape();if(!isExperimental179(s))return;
     var seats=typeof s==='number'?s:seats123(s).length;
-    var want=Math.min(7,seats+1); /* live184-guest-count: كبسة الزائد تفتح مقعد ضيف آخر ولو فارغاً، حتى ستة مستضافين */
+    if(occupiedNow123()<seats)return; /* live185-two-guests-stay-three: مقعد فارغ موجود، فلا نموّ */
+    var want=Math.min(7,seats+1); /* live184-guest-count: حتى ستة مستضافين */
     if(want>seats&&window.__live181ApplyShape)window.__live181ApplyShape(String(10+want));
   }
   function barsOverlay181(stage,s,isGuest){
@@ -848,7 +849,13 @@
     /* live184-close-no-invite: كبسة الإكس الأحمر أو أي مكان باللوحة غير
        زر عضو لا ترسل دعوة؛ محمد كبس الإكس فأُرسلت دعوة إلى «عضو»
        لأن اللوحة نفسها تحمل data-for-id وتلتقط الكبسة بالتقاط capture. */
-    if (e.target && e.target.closest && e.target.closest('.live183-panel-close,.live184-panel-close')) return;
+    if (e.target && e.target.closest && e.target.closest('.live183-panel-close,.live184-panel-close')) { /* live185-red-x-closes: الإكس الأحمر يطفي اللوحة حتماً ولو أُعيد بناؤها، ولا يرسل دعوة */
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      var p185=document.getElementById('live-invite-panel');
+      if(p185){p185.style.setProperty('display','none','important');p185.style.setProperty('visibility','hidden','important');p185.style.setProperty('pointer-events','none','important');}
+      var ci185=document.getElementById('live-chat-input'); if(ci185)ci185.scrollIntoView({block:'nearest'});
+      return;
+    }
     var el = e.target && e.target.closest ? e.target.closest('button[data-for-id],button[aria-label^="دعوة "]') : null;
     if (!el || el.id === 'live-invite-panel') return;
     if (hostingFull123()) {
@@ -888,6 +895,7 @@
   window.__sahatiLive182 = true; /* live182-guest-sees-both-presence */
   window.__sahatiLive183 = true; /* live183-invite-no-401 */
   window.__sahatiLive184 = true; /* live184-close-no-invite live184-three-division */
+  window.__sahatiLive185 = true; /* live185-two-guests-stay-three live185-red-x-closes */
   function clearInviteOverlays() {
     document.querySelectorAll('#live77-invite-banner,#live99-invite-bar,[id*="invite-banner"]:not(#global-invite-bar)').forEach(function (x) { x.remove(); }); /* شريط المستقبِل العام لا يُمسّ: حذفه كان يخفي الدعوة عن العضو في صفحتي */
     document.querySelectorAll('div').forEach(function (d) {

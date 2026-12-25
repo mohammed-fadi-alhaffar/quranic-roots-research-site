@@ -215,14 +215,14 @@ function buildPanel(){ if(panel) return panel; panel=document.createElement('div
     /* live184-close-no-invite: الإكس يغلق فقط ولا يرسل دعوة أبداً؛
        كبسته تُلتقط قبل أي معالج دعوة، ومكان القائمة يعود للشات. */
     close.classList.add('live184-panel-close');
-    var closePanel184=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();}panel.style.display='none';var ci=document.getElementById('live-chat-input');if(ci)ci.scrollIntoView({block:'nearest'});};
+    var closePanel184=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();}panel.style.setProperty('display','none','important');panel.style.setProperty('visibility','hidden','important');panel.style.setProperty('pointer-events','none','important');var ci=document.getElementById('live-chat-input');if(ci)ci.scrollIntoView({block:'nearest'});}; /* live185-red-x-closes: فتح اللوحة يضع display block بـ!important فإغلاق بلا أولوية لا يطفيها على هاتف محمد */
     close.addEventListener('pointerdown',closePanel184,true);
     close.addEventListener('touchstart',closePanel184,{capture:true,passive:false});
     close.addEventListener('click',closePanel184,true);
     panel.appendChild(close);
     var swipeY183=null,swipeX183=null;
     panel.addEventListener('touchstart',function(ev){var t=ev.touches&&ev.touches[0];if(t){swipeY183=t.clientY;swipeX183=t.clientX;}},{passive:true});
-    panel.addEventListener('touchend',function(ev){var t=ev.changedTouches&&ev.changedTouches[0];if(t&&swipeY183!==null&&t.clientY-swipeY183>60&&Math.abs(t.clientX-swipeX183)<80){panel.style.display='none';}swipeY183=null;swipeX183=null;},{passive:true});
+    panel.addEventListener('touchend',function(ev){var t=ev.changedTouches&&ev.changedTouches[0];if(t&&swipeY183!==null&&t.clientY-swipeY183>60&&Math.abs(t.clientX-swipeX183)<80){panel.style.setProperty('display','none','important');panel.style.setProperty('visibility','hidden','important');panel.style.setProperty('pointer-events','none','important');}swipeY183=null; /* live185-red-x-closes */swipeX183=null;},{passive:true});
     document.body.appendChild(panel);loadPhotos();refreshDots();return panel;
   }
 function openPanel() {
