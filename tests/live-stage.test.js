@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261225live188/.test(sahati) && /live-stage-fix\.js\?v=20261225live188/.test(sahati) && /live-invite\.js\?v=20261225live188/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261225live189/.test(sahati) && /live-stage-fix\.js\?v=20261225live189/.test(sahati) && /live-invite\.js\?v=20261225live189/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -271,7 +271,7 @@ assert(live.includes("'17': 'ستة ضيوف'")&&stageFix.includes('live179-expe
 assert(live.includes('__sahatiLive180')&&stageFix.includes('__sahatiLive180')&&live.includes('live180-guest-sees-both'),'live180 guest sees both marker');
 assert(live.includes('syncExperimentalGuest180')&&live.includes('parseInt(hostShape182,10)<parseInt(cur180,10)'),'live180 stale invite shape cannot shrink guest experimental stage');
 assert(live.includes('__sahatiLive181')&&stageFix.includes('__sahatiLive181')&&live.includes('live181-channel-flag-bars')&&stageFix.includes('live181-channel-flag-bars'),'live181 channel flag bars marker');
-assert(live.includes('قناة المنهج الكوني القرآني')&&live.includes('القناة الأولى')&&live.includes("SY:'السورية'")&&live.includes("IL:'الإسرائيلية'"),'live181 top channel strip and bottom first-channel label');
+assert(live.includes('قناة المنهج الكوني القرآني')&&live.includes('live189-channel-label')&&!live.includes("label='القناة الأولى'")&&live.includes("SY:'السورية'")&&live.includes("IL:'الإسرائيلية'"),'live181 top channel strip and bottom channel label, no الأولى (live189)');
 assert(live.includes("m.t === 'flags181'")&&live.includes('sendFlags181')&&stageFix.includes('live181-flag-panel')&&stageFix.includes('أعلام المقاعد'),'live181 host alone chooses seat flags, guest receives');
 assert(stageFix.includes('growExperimental181')&&live.includes('__live181ApplyShape'),'live181 plus opens next screen even empty');
 assert(stageFix.includes('FLAG_CODES181')&&stageFix.includes('SY')&&stageFix.includes('DZ')&&stageFix.includes('IL'),'live181 all flags list');
@@ -296,4 +296,5 @@ assert(stageFix.includes('live186-picker-inside-gold')&&stageFix.includes('repea
 assert(stageFix.includes('live187-bars-equal-flag-inside')&&stageFix.includes('var botH=topH')&&live.includes('live187-bars-equal-flag-inside')&&live.includes('var botH=topH'),'live187 green bars equal by shrinking bottom, flag inside rectangle');
 assert(stageFix.includes('live187-flags-wanted-only')&&stageFix.includes('KURD')&&stageFix.includes('UA')&&!stageFix.includes("'JP'")&&!/FLAG_CODES181='[^']*\bJP\b/.test(stageFix),'live187 flags wanted only: Arab world, Israel, Kurdish, US, Canada, Europe incl Ukraine Russia');
 assert(stageFix.includes('live188-solo-default')&&stageFix.includes("document.body.dataset.liveShape='11'")&&stageFix.includes('__live188GuestChosen'),'live188 solo default, all guests off on entry, no new icon');
-console.log('live188 assertions ok');
+assert(stageFix.includes('live189-picture-down-no-black')&&live.includes('live189-picture-down-no-black')&&live.includes('H-barH189-dh176')&&stageFix.includes('vid.height-barH189-dh176'),'live189 picture lowered inside frame, black line above bottom bar gone, zoom untouched');
+console.log('live189 assertions ok');
