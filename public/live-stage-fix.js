@@ -1436,6 +1436,10 @@ window.__sahatiLive141=true;
     invites144.forEach(function (v) { if ((v.ts || 0) > r) c++; });
     return c;
   }
+  /* live174-mail-clean: حذف وتنظيف البريد على جهاز العضو */
+  function deleted174() { try { return JSON.parse(localStorage.getItem('mail174Deleted') || '[]'); } catch (e) { return []; } }
+  function hide174(id) { var a = deleted174(); if (a.indexOf(id) < 0) a.push(id); try { localStorage.setItem('mail174Deleted', JSON.stringify(a.slice(-300))); var inv = JSON.parse(localStorage.getItem('invites163') || '[]').filter(function (v) { return v.id !== id; }); localStorage.setItem('invites163', JSON.stringify(inv)); } catch (e) {} mail144 = mail144.filter(function (m) { return m.id !== id; }); invites144 = invites144.filter(function (v) { return v.id !== id; }); render144(); badge144(); }
+  function clean174() { var ids = mail144.map(function (m) { return m.id; }).concat(invites144.map(function (v) { return v.id; })); var a = deleted174(); ids.forEach(function (id) { if (a.indexOf(id) < 0) a.push(id); }); try { localStorage.setItem('mail174Deleted', JSON.stringify(a.slice(-300))); localStorage.setItem('invites163', '[]'); } catch (e) {} mail144 = []; invites144 = []; render144(); badge144(); }
   function badge144() {
     var btns = document.querySelectorAll('#sahati-inline-menu button');
     for (var i = 0; i < btns.length; i++) {
@@ -1480,7 +1484,7 @@ window.__sahatiLive141=true;
     var opts = MEMBERS144.filter(function (m) { return m[0] !== me; })
       .map(function (m) { return '<option value="' + m[0] + '">' + esc144(m[1]) + '</option>'; }).join('');
     panel.innerHTML =
-      '<h2>✉️ البريد</h2>' +
+      '<h2>✉️ البريد</h2><p style="text-align:center"><button type="button" class="mail144-btn" id="mail174-clean" style="background:#c62828">🧹 تنظيف البريد كله</button></p>' +
       '<div class="mail144-sec" id="mail144-sec-msgs"><h3>💬 رسائلي</h3>' +
       '<div id="mail144-list"><p>لا رسائل بعد.</p></div>' +
       '<label>إرسال رسالة إلى عضو<select id="mail144-to">' + opts + '</select></label>' +
@@ -1510,6 +1514,7 @@ window.__sahatiLive141=true;
     var bell = document.querySelector('button[aria-label="دعواتي"]');
     if (bell && bell.parentElement) bell.parentElement.style.display = 'none';
     document.getElementById('mail144-send').addEventListener('click', send144);
+    var cl174 = document.getElementById('mail174-clean'); if (cl174) cl174.addEventListener('click', function () { if (confirm('تنظيف البريد كله من جهازك؟')) clean174(); });
     render144();
   }
   function send144() {
@@ -1534,6 +1539,7 @@ window.__sahatiLive141=true;
     catch (e) { return ''; }
   }
   function render144() {
+    try { var saved174 = JSON.parse(localStorage.getItem('invites163') || '[]'); var del0 = deleted174(); saved174.forEach(function (v) { if (v && v.id && del0.indexOf(v.id) < 0 && !invites144.some(function (x) { return x.id === v.id; })) invites144.push(v); }); } catch (e) {}
     var list = document.getElementById('mail144-list');
     if (!list) return;
     var me = myId144();
@@ -1544,7 +1550,7 @@ window.__sahatiLive141=true;
         return '<div class="mail144-item" data-mail144-id="' + esc144(m.id) + '">' +
           '<b>' + (mine ? 'أنا ← ' + esc144(m.to || label144(m.toId)) : esc144(m.from || label144(m.fromId)) + ' ← لي') + '</b> ' +
           '<small>' + when144(m.ts) + '</small><br>' + esc144(m.text) +
-          (mine ? '' : '<br><button type="button" class="mail144-btn mail144-reply" data-reply-to="' + esc144(m.fromId) + '">رد</button>') +
+          (mine ? '' : '<br><button type="button" class="mail144-btn mail144-reply" data-reply-to="' + esc144(m.fromId) + '">رد</button>') + ' <button type="button" class="mail144-btn mail174-del" data-del174="' + esc144(m.id) + '" style="background:#c62828">🗑️ حذف</button>' +
           '</div>';
       }).join('');
     list.querySelectorAll('.mail144-reply').forEach(function (b) {
@@ -1555,6 +1561,7 @@ window.__sahatiLive141=true;
         if (ta) ta.focus();
       });
     });
+    list.querySelectorAll('[data-del174]').forEach(function (b) { b.addEventListener('click', function () { hide174(b.getAttribute('data-del174')); }); });
     var invBox = document.getElementById('mail144-invites');
     if (invBox) {
       var oldInv = document.getElementById('invitations');
@@ -1565,10 +1572,11 @@ window.__sahatiLive141=true;
             '<b>📺 دعوة بث مباشر من ' + esc144(v.from || 'المضيف') + '</b> <small>' + when144(v.ts) + '</small><br>' +
             (fresh
               ? '<button type="button" class="mail144-accept" data-accept144="' + esc144(v.id) + '">قبول الدعوة والدخول</button>'
-              : '<small>انتهى وقت هذه الدعوة.</small>') + '</div>';
+              : '<small>انتهى وقت هذه الدعوة.</small>') + ' <button type="button" class="mail144-btn mail174-del" data-del174="' + esc144(v.id) + '" style="background:#c62828">🗑️ حذف</button></div>';
         }).join('');
       invBox.innerHTML = (html || '<p>لا دعوات واصلة بعد.</p>');
       if (oldInv) invBox.appendChild(oldInv);
+      invBox.querySelectorAll('[data-del174]').forEach(function (b) { b.addEventListener('click', function () { hide174(b.getAttribute('data-del174')); }); });
       invBox.querySelectorAll('[data-accept144]').forEach(function (b) {
         b.addEventListener('click', function () {
           var v = invites144.filter(function (x) { return x.id === b.getAttribute('data-accept144'); })[0];
@@ -1614,7 +1622,7 @@ window.__sahatiLive141=true;
           var saved163 = JSON.parse(localStorage.getItem('invites163') || '[]');
           saved163.forEach(function (v) { if (v && v.id && !seenInv[v.id]) { seenInv[v.id] = 1; invs.push(v); } });
         } catch (e) {}
-        mail144 = mails; invites144 = invs;
+        var del174 = deleted174(); mail144 = mails.filter(function (m) { return del174.indexOf(m.id) < 0; }); invites144 = invs.filter(function (v) { return del174.indexOf(v.id) < 0; });
         build144(); render144();
         fetch(FB144.replace(/\/messages$/, '/presence') + '.json', { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
@@ -1632,7 +1640,7 @@ window.__sahatiLive141=true;
                 var arr = JSON.parse(localStorage.getItem('invites163') || '[]');
                 if (!arr.some(function (x) { return x.id === rec.id; })) { arr.push(rec); localStorage.setItem('invites163', JSON.stringify(arr.slice(-20))); }
               } catch (e) {}
-              if (!invites144.some(function (x) { return x.id === rec.id; })) { invites144.push(rec); changed163 = true; }
+              if (deleted174().indexOf(rec.id) < 0 && !invites144.some(function (x) { return x.id === rec.id; })) { invites144.push(rec); changed163 = true; }
             });
             if (changed163) render144();
           }).catch(function () {});
@@ -1751,12 +1759,12 @@ try{window.__sahatiLive148=true;}catch(e){}
     /* live158-natural-tv: لا شريط زوم ولا أزرار زوم نهائياً */
     if (host.id==='live-preview') host.insertBefore(panel, host.firstChild); else host.appendChild(panel); /* live152-zoom-visible */
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: dims160(shape).width }, height: { ideal: dims160(shape).height }, aspectRatio: { ideal: dims160(shape).aspectRatio } }, audio: false }) /* live173-upright-no-rotate */ /* live161-canvas-crop: نفس مصدر وقصّ البث */
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: dims160(shape).width }, height: { ideal: dims160(shape).height }, aspectRatio: { ideal: dims160(shape).aspectRatio } }, audio: false }) /* live174-upright-no-rotate */ /* live161-canvas-crop: نفس مصدر وقصّ البث */
         .then(function (stream) {
           var srcVid=document.createElement('video');srcVid.muted=true;srcVid.playsInline=true;srcVid.srcObject=stream;srcVid.play();
           var R=SEATS151[shape][0][2]/SEATS151[shape][0][3],ctx=vid.getContext('2d'),raf=0;
           var draw=function(){if(!panel.isConnected)return;var sw=srcVid.videoWidth,sh=srcVid.videoHeight;
-            if(sw&&sh){var cw,ch,src171=srcVid,sw171=sw,sh171=sh; /* live173-upright-no-rotate: لا دوران أبداً كالبث تماماً */
+            if(sw&&sh){var cw,ch,src171=srcVid,sw171=sw,sh171=sh; /* live174-upright-no-rotate: لا دوران أبداً كالبث تماماً */
               if(R<0.6&&sw171/sh171>R*1.15){/* live171-tall-single: صورة واحدة كاملة وامتداد حافة فقط، بلا انعكاس ولا وجه مكرر */
                 var dh=vid.width/(sw171/sh171),dy=(vid.height-dh)*0.38,edge171=Math.max(2,Math.round(sh171*0.02));
                 ctx.drawImage(src171,0,0,sw171,edge171,0,0,vid.width,dy+1);
@@ -1835,7 +1843,7 @@ try{localStorage.removeItem('live151Zoom');}catch(e){}
 function clean159(){document.querySelectorAll('#live-preview-grid,#live-preview-chat,#live151-zoom-range,#live151-zoom-pin,#live151-zoom-reset,#live151-zoom-value,.donate-card,.donate-box').forEach(function(e){if(e.closest('#live-preview,#live-room,#live-panel'))e.remove();});}
 clean159();setInterval(clean159,500);})();
 
-/* live168-frozen161 live168-mirror __sahatiLive168 live164-tall-full live162-tall-natural live162-ten-half live162-quality live161-canvas-crop live161-square-stage live161-no-zoom-ui live161-no-extra-preview __sahatiLive162 __sahatiLive161 */ window.__sahatiLive162=true;window.__sahatiLive168=true;window.__sahatiLive169=true;window.__sahatiLive170=true;window.__sahatiLive171=true;window.__sahatiLive172=true;window.__sahatiLive173=true; /* live173-upright-no-rotate */ /* live172-sticky-invite-bar live172-online-everywhere */ /* live171-tall-single live171-no-tilt live170-tall-natural live170-member-host-plus */ /* live169-remote-retry live169-count */
+/* live168-frozen161 live168-mirror __sahatiLive168 live164-tall-full live162-tall-natural live162-ten-half live162-quality live161-canvas-crop live161-square-stage live161-no-zoom-ui live161-no-extra-preview __sahatiLive162 __sahatiLive161 */ window.__sahatiLive162=true;window.__sahatiLive168=true;window.__sahatiLive169=true;window.__sahatiLive170=true;window.__sahatiLive171=true;window.__sahatiLive172=true;window.__sahatiLive173=true; /* live174-upright-no-rotate */ /* live172-sticky-invite-bar live172-online-everywhere */ /* live171-tall-single live171-no-tilt live170-tall-natural live170-member-host-plus */ /* live169-remote-retry live169-count */
 (function(){'use strict';if(window.__sahatiLive161Css)return;window.__sahatiLive161Css=true;window.__sahatiLive161=true;
 var st=document.createElement('style');st.id='live161-fix';st.textContent=
 '#live-stage{aspect-ratio:1/1!important;max-height:none!important}'+
@@ -1843,3 +1851,5 @@ var st=document.createElement('style');st.id='live161-fix';st.textContent=
 '#live-shape-picker .shape-grid{width:36px!important;height:36px!important}';
 (document.head||document.documentElement).appendChild(st);
 try{localStorage.removeItem('live151Zoom');}catch(e){}})();
+
+try{window.__sahatiLive174=true;}catch(e){} /* live174-sahati-items */
