@@ -54,11 +54,12 @@
            [0, 50, 25, 25], [25, 50, 25, 25], [50, 50, 25, 25], [75, 50, 25, 25],
            [0, 75, 25, 25], [25, 75, 25, 25], [50, 75, 25, 25], [75, 75, 25, 25]]
   };
-  var VISUAL_SHAPES123 = ['1', '2', '3', '4', '10', '11']; /* live178-tv-single: التجريبية بجانب الموجود */
+  var VISUAL_SHAPES123 = ['12', '13', '14', '15', '16', '17']; /* live184-guest-count: مكان اختر الشكل عدد المستضافين ضيف واحد حتى ستة، والتقسيم بطريقتنا كل مقعد 4/5 */
+  var GUEST_LABELS184 = {'12':'ضيف واحد','13':'ضيفان','14':'ثلاثة ضيوف','15':'أربعة ضيوف','16':'خمسة ضيوف','17':'ستة ضيوف'}; /* live184-guest-count */
   var AUDIO_SHAPES121 = ['solo', '2', '4', 'duo', '9', '16']; /* منتقي الصوتي كما كان في live121 تماماً */
   var MAX_HOSTING123 = 10; /* عشرة أشخاص مع المضيف هو الحد الأقصى للاستضافة المرئية */
   function isExperimental179(s){return ['11','12','13','14','15','16','17','18'].indexOf(String(s||shape()))>-1;} /* live179-tv-experimental */
-  function experimentalAspect179(s){return ({'11':'4/5','12':'8/5','13':'6/5','14':'4/5','15':'8/5','16':'6/5','17':'2/1','18':'8/5'})[String(s||shape())]||'1/1';} /* live179-tv-experimental: كل مقعد 4/5 */
+  function experimentalAspect179(s){var sp184=LAYOUTS123[String(s||shape())]?spotLayout184(LAYOUTS123[String(s||shape())].length):null;if(sp184)return String(sp184.aspect);return ({'11':'4/5','12':'8/5','13':'6/5','14':'4/5','15':'8/5','16':'6/5','17':'2/1','18':'8/5'})[String(s||shape())]||'1/1';} /* live184-spotlight-half */ /* live179-tv-experimental: كل مقعد 4/5 */
   window.__sahatiLive179=true;window.__sahatiLive180=true;window.__sahatiLive181=true; /* live180-guest-sees-both */
   window.__sahatiMaxHosting = MAX_HOSTING123;
   var DIMS = { '1': [1, 1], '11': [1, 1], '2': [2, 1], '3': [2, 2], '4': [2, 2], '10': [4, 3] };
@@ -274,8 +275,10 @@
     document.body.dataset.liveShape = s;
     return s;
   }
+  function spotLayout184(total){var spot=window.__live184Spot;if(spot==null||spot<0||spot>=total||total<4)return null;var rem=total-1,rows=Math.ceil(rem/2),aspect=rows<=2?1.6:16/15,spotH=rows<=2?100:200/3,remH=100/rows,seats=[],others=[],i;for(i=0;i<total;i++)if(i!==spot)others.push(i);seats[spot]=[0,(100-spotH)/2,50,spotH];others.forEach(function(seatIdx,idx){var row=Math.floor(idx/2),col=idx%2,x=50+col*25;if(rem%2===1&&idx===rem-1)x=62.5;seats[seatIdx]=[x,row*remH,25,remH];});return{aspect:aspect,seats:seats};} /* live184-spotlight-half: المكبّر نصف الشاشة والباقون بالنصف الثاني، وكل مقعد 4/5 فلا تتغير مقاييس الصورة */
+  window.__live184SpotLayout=spotLayout184;
   function seats123(s) {
-    if (LAYOUTS123[s]) return LAYOUTS123[s];
+    if (LAYOUTS123[s]) { var sp184=isExperimental179(s)?spotLayout184(LAYOUTS123[s].length):null; return sp184?sp184.seats:LAYOUTS123[s]; }
     var d = AUDIO_DIMS[s] || AUDIO_DIMS['4'], cols = d[0], rows = d[1], total = d[2], out = [];
     for (var i = 0; i < total; i++) out.push([(i % cols) * 100 / cols, Math.floor(i / cols) * 100 / rows, 100 / cols, 100 / rows]);
     return out; /* شبكة الصوتي المخفية خلف الدوائر كما كانت */
@@ -287,7 +290,7 @@
     return guests + 1 + (isGuest && !guests ? 1 : 0);
   }
   function hostingFull123() {
-    return occupiedNow123() >= (isExperimental179()?8:MAX_HOSTING123); /* live179-tv-experimental: التجربة ماكسيموم ثمانية، والموجود عشرة */
+    return occupiedNow123() >= (isExperimental179()?7:MAX_HOSTING123); /* live184-guest-count: ماكسيموم ستة مستضافين مع المضيف */
   }
   function myId() { try { return localStorage.getItem('sahatiMemberId') || ''; } catch (e) { return ''; } }
   function myName() { try { return localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || ''; } catch (e) { return ''; } }
@@ -357,7 +360,7 @@
     return '';
   }
   function plusTap126() {
-    if (hostingFull123()) { toast(isExperimental179()?'اكتملت شاشة التجربة: ثمانية أشخاص هو الحد الأقصى، فلا دعوة جديدة':'اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى، فلا دعوة جديدة', false); return; }
+    if (hostingFull123()) { toast(isExperimental179()?'اكتمل عدد المستضافين: ستة ضيوف هو الحد الأقصى، فلا دعوة جديدة':'اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى، فلا دعوة جديدة', false); return; }
     var role = liveRole126();
     if (role === 'host' || !role) {
       if (window.liveInvite && window.liveInvite.openPanel) { window.liveInvite.openPanel(); return; }
@@ -511,13 +514,13 @@
     var remoteSig169='';stage.querySelectorAll('video[data-remote164]').forEach(function(v){remoteSig169+=v.dataset.remote164+':'+(v.dataset.seat169||'')+':'+(v.videoWidth>0?1:0)+';';}); /* live169-remote-retry */
     var ensureSig = grid.__fixId124 + '|' + remoteSig169 + '|' + shape() + '|' + (audioMode() ? 'a' : 'v') + '|' + occupied120 + '|' + Math.round(stage.getBoundingClientRect().width) + '|' + audioPhotoVersion + '|' + frameSig + '|' +
       (document.getElementById('live88-cam-btn') ? 'b' : '') + '|' +
-      (document.getElementById('live-fix-host') ? 'h' : '') + '|' + (document.getElementById('live-audio-grid') ? 'ag' : '') + '|' + JSON.stringify(window.__live181SeatFlags||{}) + '|' + (window.__live162Source?window.__live162Source.w+'x'+window.__live162Source.h:''); /* live181-channel-flag-bars */
+      (document.getElementById('live-fix-host') ? 'h' : '') + '|spot' + (window.__live184Spot==null?-1:window.__live184Spot) + + '|' + (document.getElementById('live-audio-grid') ? 'ag' : '') + '|' + JSON.stringify(window.__live181SeatFlags||{}) + '|' + (window.__live162Source?window.__live162Source.w+'x'+window.__live162Source.h:''); /* live181-channel-flag-bars */
     if (ensureSig === lastEnsureSig) return;
     lastEnsureSig = ensureSig;
     var s = shape(), seats = seats123(s), total = seats.length;
     stage.style.setProperty('aspect-ratio', isExperimental179(s)?experimentalAspect179(s):'1/1', 'important'); /* live160-stage-16x9 live178-tv-single live179-tv-experimental */ if(isExperimental179(s))stage.style.setProperty('width','min(98vw,560px)','important');
     if (!stage.dataset.fixStyled) { stage.dataset.fixStyled = '1'; stage.style.cssText += ';position:relative!important;direction:ltr!important;width:min(100%,560px)!important;aspect-ratio:1/1!important;height:auto!important;margin:0 auto!important;background:#101613!important;overflow:hidden!important;border-radius:14px!important;'; }
-    var sig = s + '|' + (audioMode() ? 'a' : 'v');
+    var sig = s + '|' + (audioMode() ? 'a' : 'v') + '|spot' + (window.__live184Spot==null?-1:window.__live184Spot); /* live184-spotlight-half */
     if (grid.dataset.fixGridSig !== sig) { grid.dataset.fixGridSig = sig; grid.style.cssText += ';position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;display:block!important;direction:ltr!important;z-index:8!important;background:transparent!important;'; /* live170-member-host-plus live160-stage-16x9: شبكة المقاعد تملأ المسرح لا مربعاً قديماً */ }
     if (grid.dataset.fixSig !== sig) {
       grid.dataset.fixSig = sig;
@@ -669,7 +672,7 @@
   function growExperimental181(){ /* live181-channel-flag-bars: كبسة الزائد تفتح شاشة ثانية ولو فاضية */
     var s=shape();if(!isExperimental179(s))return;
     var seats=typeof s==='number'?s:seats123(s).length;
-    var want=Math.min(8,Math.max(seats,occupiedNow123()+1));
+    var want=Math.min(7,seats+1); /* live184-guest-count: كبسة الزائد تفتح مقعد ضيف آخر ولو فارغاً، حتى ستة مستضافين */
     if(want>seats&&window.__live181ApplyShape)window.__live181ApplyShape(String(10+want));
   }
   function barsOverlay181(stage,s,isGuest){
@@ -749,7 +752,7 @@
     if(stage.parentNode&&row.parentNode!==stage.parentNode)stage.parentNode.insertBefore(row,stage.nextSibling);
     else if(stage.nextSibling!==row&&stage.parentNode)stage.parentNode.insertBefore(row,stage.nextSibling);
     var role179=liveRole126();
-    var canInvite179=(role179==='host'||!role179)&&occupied<8;
+    var canInvite179=(role179==='host'||!role179)&&occupied<7; /* live184-guest-count */
     var sig179=s+'|'+occupied+'|'+role179+'|'+JSON.stringify(seatFlags181()); /* live181-channel-flag-bars */
     if(row.dataset.sig179===sig179)return; row.dataset.sig179=sig179;
     row.style.cssText='display:flex;align-items:center;justify-content:center;gap:.7rem;width:min(98vw,560px);margin:.35rem auto 0;box-sizing:border-box;color:#e8c766;font-weight:900';
@@ -823,7 +826,7 @@
             for (var si183 = 0; si183 < 8; si183++) codes183.push(String(flags183[si183] || flags183[String(si183)] || 'SY').replace(/[^A-Za-z]/g, '') || 'SY');
             var chatEnc183 = '-';
             if (chat183) { try { chatEnc183 = btoa(unescape(encodeURIComponent(JSON.stringify(chat183)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e2) {} }
-            clean.id = String(clean.id).split('~183.')[0] + '~183.' + (parseInt(shape(), 10) || 4) + '.' + codes183.join('-') + '.' + chatEnc183;
+            clean.id = String(clean.id).split('~183.')[0] + '~183.' + (parseInt(shape(), 10) || 4) + '.' + codes183.join('-') + '.' + chatEnc183 + '.' + ((window.__live184Spot==null||window.__live184Spot<0)?0:window.__live184Spot+1); /* live184-spotlight-half: مقعد التكبير يصل الضيوف في ذيل الحضور */
           } catch (e) {}
           o = Object.assign({}, o, { headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(clean) });
         }
@@ -842,11 +845,15 @@
   }
 
   document.addEventListener('click', function (e) {
-    var el = e.target && e.target.closest ? e.target.closest('[data-for-id],[aria-label^="دعوة "]') : null;
-    if (!el) return;
+    /* live184-close-no-invite: كبسة الإكس الأحمر أو أي مكان باللوحة غير
+       زر عضو لا ترسل دعوة؛ محمد كبس الإكس فأُرسلت دعوة إلى «عضو»
+       لأن اللوحة نفسها تحمل data-for-id وتلتقط الكبسة بالتقاط capture. */
+    if (e.target && e.target.closest && e.target.closest('.live183-panel-close,.live184-panel-close')) return;
+    var el = e.target && e.target.closest ? e.target.closest('button[data-for-id],button[aria-label^="دعوة "]') : null;
+    if (!el || el.id === 'live-invite-panel') return;
     if (hostingFull123()) {
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-      toast(isExperimental179()?'اكتملت شاشة التجربة: ثمانية أشخاص هو الحد الأقصى، فلا دعوة جديدة':'اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى، فلا دعوة جديدة', false);
+      toast(isExperimental179()?'اكتمل عدد المستضافين: ستة ضيوف هو الحد الأقصى، فلا دعوة جديدة':'اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى، فلا دعوة جديدة', false);
       return;
     }
     var to = el.getAttribute('data-for-id') || '';
@@ -880,6 +887,7 @@
   window.__sahatiLive164 = true; /* live164-seat-order */
   window.__sahatiLive182 = true; /* live182-guest-sees-both-presence */
   window.__sahatiLive183 = true; /* live183-invite-no-401 */
+  window.__sahatiLive184 = true; /* live184-close-no-invite live184-three-division */
   function clearInviteOverlays() {
     document.querySelectorAll('#live77-invite-banner,#live99-invite-bar,[id*="invite-banner"]:not(#global-invite-bar)').forEach(function (x) { x.remove(); }); /* شريط المستقبِل العام لا يُمسّ: حذفه كان يخفي الدعوة عن العضو في صفحتي */
     document.querySelectorAll('div').forEach(function (d) {
@@ -964,7 +972,7 @@
     var pv124 = document.getElementById('live-preview');
     if (audio124 && pv124) { pv124.classList.remove('open'); pv124.style.display = 'none'; }
     var ph = picker.querySelector('h2');
-    if (ph) ph.style.display = audio124 ? 'none' : '';
+    if (ph) { ph.style.display = audio124 ? 'none' : ''; if (!audio124 && ph.textContent !== 'عدد المستضافين') ph.textContent = 'عدد المستضافين'; /* live184: بلا كتابة متكررة تشعل MutationObserver */ } /* live184-guest-count */
     var want = audioMode() ? AUDIO_SHAPES121 : VISUAL_SHAPES123;
     var have = Array.prototype.map.call(picker.querySelectorAll('button[data-shape]'),
       function (b) { return b.dataset.shape; });
@@ -975,7 +983,7 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.setAttribute('data-shape', sh);
-        var label = SHAPE_LABELS123[sh] || sh;
+        var label = GUEST_LABELS184[sh] || SHAPE_LABELS123[sh] || sh; /* live184-guest-count */
         if (audioMode() && sh === '2') label = 'بث صوتي: دائرتان متساويتان';
         if (audioMode() && sh === '4') label = 'بث صوتي: أربع دوائر متساوية';
         b.setAttribute('aria-label', label);
@@ -983,7 +991,8 @@
         var n = LAYOUTS123[sh] ? LAYOUTS123[sh].length : AUDIO_DIMS[sh][2];
         var cells = '';
         for (var i = 0; i < n; i++) cells += '<i></i>';
-        b.innerHTML = '<span class="shape-grid shape-' + sh + '" aria-hidden="true">' + cells + '</span>';
+        b.innerHTML = GUEST_LABELS184[sh] ? '<span aria-hidden="true">' + GUEST_LABELS184[sh] + '</span>' : '<span class="shape-grid shape-' + sh + '" aria-hidden="true">' + cells + '</span>'; /* live184-guest-count */
+        if (GUEST_LABELS184[sh]) b.style.cssText = 'width:auto!important;height:52px!important;min-width:96px!important;border-radius:999px!important;padding:.4rem .9rem!important;font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer';
         if (anchor) picker.insertBefore(b, anchor); else picker.appendChild(b);
       });
     }
@@ -994,18 +1003,42 @@
     });
     /* live179-tv-experimental: كلمة «تجربة» تحت أيقونتها حتى لا يخربط محمد بينها وبين غيرها */
     var cap179=document.getElementById('live179-picker-label');
-    if(audio124){if(cap179)cap179.remove();}
-    else{
-      if(!cap179){cap179=document.createElement('span');cap179.id='live179-picker-label';cap179.textContent='تجربة';}
-      cap179.style.cssText='grid-column:1;grid-row:5;text-align:center;color:#e8c766;font-weight:900;font-size:1rem;line-height:1.2';
-      if(cap179.parentNode!==picker)picker.appendChild(cap179);
-      var prow179=document.getElementById('live-preview-row124');if(prow179)prow179.style.setProperty('grid-row','6','important');
-      var pv179=document.getElementById('live-preview');if(pv179)pv179.style.setProperty('grid-row','7','important');
+    if(cap179)cap179.remove(); /* live184-guest-count: لا أيقونة تجربة منفصلة؛ المنتقي كله عدد المستضافين */
+    if(!audio124){picker.style.setProperty('grid-template-columns','repeat(3,1fr)','important');
+      var prow179=document.getElementById('live-preview-row124');if(prow179)prow179.style.setProperty('grid-row','auto','important');
+      var pv179=document.getElementById('live-preview');if(pv179)pv179.style.setProperty('grid-row','auto','important');
+      var sched184=document.getElementById('live-sched134-box');if(sched184){sched184.style.setProperty('grid-column','1/-1','important');sched184.style.setProperty('grid-row','auto','important');}
+      var cur184=document.body.dataset.liveShape;
+      if(VISUAL_SHAPES123.indexOf(cur184)<0){document.body.dataset.liveShape='12';try{localStorage.setItem('liveChosenShape','12');}catch(e){}picker.querySelectorAll('button[data-shape]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.shape==='12'?'true':'false');});}
     }
   }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button[data-shape],button[data-preview]') : null;
     if (b) setTimeout(fixSoloPreview, 90);
+  }, true);
+  /* live184-spotlight-half: محمد 16:42 — ستة أشخاص موجودون ويكبس على
+     صورة واحد وهو على البث فتصير نصف الشاشة له والباقون بالنصف الثاني.
+     كبسة ثانية على المكبّر ترجع التقسيم، وكبسة على غيره تنقل التكبير. */
+  document.addEventListener('click', function (e) {
+    var stage184 = document.getElementById('live-stage');
+    if (!stage184 || !e.target || !stage184.contains(e.target)) return;
+    if (e.target.closest && e.target.closest('button,a,input,select,textarea,#live127-topbar')) return;
+    var s184 = shape(); if (!isExperimental179(s184) || audioMode()) return;
+    var seats184 = seats123(s184); if (seats184.length < 4) return;
+    var r184 = stage184.getBoundingClientRect(); if (!r184.width) return;
+    var x184 = (e.clientX - r184.x) / r184.width * 100, y184 = (e.clientY - r184.y) / r184.height * 100;
+    var hit184 = -1;
+    seats184.forEach(function (seat, i) { if (x184 >= seat[0] && x184 <= seat[0] + seat[2] && y184 >= seat[1] && y184 <= seat[1] + seat[3]) hit184 = i; });
+    if (hit184 < 0) return;
+    var isGuest184 = false; try { isGuest184 = window.__live126Role ? window.__live126Role === 'guest' : sessionStorage.getItem('liveGuestStarted') === '1'; } catch (err) {}
+    var occupied184 = hit184 === 0 || (isGuest184 && hit184 === 1) || !!stage184.querySelector('video[data-seat169="' + hit184 + '"]');
+    var rv184 = stage184.querySelector('video[data-seat169="' + hit184 + '"]');
+    if (rv184 && !(rv184.videoWidth > 16)) occupied184 = false;
+    if (!occupied184) return;
+    e.preventDefault(); e.stopPropagation();
+    window.__live184Spot = (window.__live184Spot === hit184) ? -1 : hit184;
+    lastEnsureSig = ''; ensure();
+    toast(window.__live184Spot >= 0 ? 'كبّرت صورته لنصف الشاشة — كبسة ثانية عليها ترجع التقسيم' : 'رجع تقسيم الشاشة كما كان', true);
   }, true);
 
   new MutationObserver(function () { ensureSoloButton(); ensurePreviewExit(); ensure(); }).observe(document.documentElement, { childList: true, subtree: true });

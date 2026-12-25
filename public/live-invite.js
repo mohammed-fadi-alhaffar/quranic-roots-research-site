@@ -192,7 +192,7 @@ function invite(nameOrId, presetId126) {
       (j.members||[]).forEach(function(m){var id=m.slug;if(m.photo)photoById[id]=m.photo;});
       if(panel){var old=panel,was=old.style.display;panel=null;old.remove();buildPanel();panel.style.display=was;refreshDots();}
     }).catch(function(){}); }
-function buildPanel(){ if(panel) return panel; panel=document.createElement('div'); panel.id='live-invite-panel';panel.dataset.forId=myId()||'';
+function buildPanel(){ if(panel) return panel; panel=document.createElement('div'); panel.id='live-invite-panel';panel.dataset.ownerId184=myId()||''; /* live184-close-no-invite: اللوحة نفسها بلا data-for-id حتى لا تلتقط كبسة الإكس دعوةً */
     panel.setAttribute('role','dialog'); panel.setAttribute('aria-label','دعوة عضو');
     panel.style.cssText='position:fixed;inset-inline-end:.6rem;bottom:.6rem;z-index:99999;width:min(380px,calc(100vw - 1.2rem));overflow:visible; /* live172-online-everywhere: القائمة لا تُقصّ */background:rgba(8,30,20,.96);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:4px 10px 6px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:inherit;direction:rtl;display:none';
     var list=document.createElement('div'); list.style.cssText='display:flex;flex-wrap:wrap;gap:2px;align-items:flex-start;justify-content:space-between;';
@@ -211,8 +211,15 @@ function buildPanel(){ if(panel) return panel; panel=document.createElement('div
        إجبارياً على دعوة ثانية (محمد 16:18)؛ صار هدف لمس كبيراً 48px
        بدائرة واضحة، وسحب الشريط لتحت يغلقه أيضاً. */
     close.className='live183-panel-close';
-    close.style.cssText='position:absolute;top:-14px;inset-inline-start:-6px;width:48px;height:48px;min-width:48px;border-radius:50%;background:#b91c1c;border:2px solid #fff;color:#fff;font-size:28px;font-weight:900;line-height:1;cursor:pointer;padding:0;opacity:1;z-index:2;touch-action:manipulation;box-shadow:0 2px 10px rgba(0,0,0,.45)';
-    close.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}panel.style.display='none';};panel.appendChild(close);
+    close.style.cssText='position:absolute;top:-14px;inset-inline-start:-6px;width:48px;height:48px;min-width:48px;border-radius:50%;background:#b91c1c;border:2px solid #fff;color:#fff;font-size:28px;font-weight:900;line-height:1;cursor:pointer;padding:0;opacity:1;z-index:999999;touch-action:manipulation;box-shadow:0 2px 10px rgba(0,0,0,.45)';
+    /* live184-close-no-invite: الإكس يغلق فقط ولا يرسل دعوة أبداً؛
+       كبسته تُلتقط قبل أي معالج دعوة، ومكان القائمة يعود للشات. */
+    close.classList.add('live184-panel-close');
+    var closePanel184=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();}panel.style.display='none';var ci=document.getElementById('live-chat-input');if(ci)ci.scrollIntoView({block:'nearest'});};
+    close.addEventListener('pointerdown',closePanel184,true);
+    close.addEventListener('touchstart',closePanel184,{capture:true,passive:false});
+    close.addEventListener('click',closePanel184,true);
+    panel.appendChild(close);
     var swipeY183=null,swipeX183=null;
     panel.addEventListener('touchstart',function(ev){var t=ev.touches&&ev.touches[0];if(t){swipeY183=t.clientY;swipeX183=t.clientX;}},{passive:true});
     panel.addEventListener('touchend',function(ev){var t=ev.changedTouches&&ev.changedTouches[0];if(t&&swipeY183!==null&&t.clientY-swipeY183>60&&Math.abs(t.clientX-swipeX183)<80){panel.style.display='none';}swipeY183=null;swipeX183=null;},{passive:true});

@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261225live183/.test(sahati) && /live-stage-fix\.js\?v=20261225live183/.test(sahati) && /live-invite\.js\?v=20261225live183/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261225live184/.test(sahati) && /live-stage-fix\.js\?v=20261225live184/.test(sahati) && /live-invite\.js\?v=20261225live184/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -46,7 +46,7 @@ assert(stageFix.includes("'10': [[0, 0, 50, 50], [50, 0, 50, 50]"), 'live162 ten
 assert(stageFix.includes('[0, 75, 25, 25]') && live.includes('[0, 50, 25, 25]') && stageFix.includes('live162-ten-half'), 'live162 ten half: eight below in lower half');
 assert(!stageFix.includes('[0, 25, 25, 37.5]') && !live.includes('[0, 25, 25, 37.5]'), 'live124 old inverted ten geometry gone');
 assert(stageFix.includes("'3': [[0, 0, 50, 100], [50, 0, 50, 50], [50, 50, 50, 50]]"), 'live123 three: host half, guests other half equally');
-assert(stageFix.includes("VISUAL_SHAPES123 = ['1', '2', '3', '4', '10', '11']"), 'live178 visual picker five shapes plus tv experimental');
+assert(stageFix.includes("VISUAL_SHAPES123 = ['12', '13', '14', '15', '16', '17']"), 'live184 guest count picker');
 assert(live.includes("document.body.dataset.liveShape = '10'") && stageFix.includes('audio124'), 'live124 audio single state: ten equal circles, no preview');
 assert(!sahati.includes('data-shape="duo"') && !sahati.includes('data-shape="9"') && !sahati.includes('data-shape="16"'), 'live123 old visual shapes removed from picker');
 assert(sahati.includes('data-shape="1"') && sahati.includes('data-shape="3"') && sahati.includes('data-shape="10"'), 'live123 new visual shape buttons');
@@ -266,8 +266,8 @@ assert(live.includes('zoom176=(R<0.6?0.88:0.94)')&&stageFix.includes('zoom176=(R
 assert(stageFix.includes('__sahatiLive179')&&stageFix.includes('live179-tv-experimental')&&live.includes('live179-tv-experimental'),'live179 experimental marker');
 ['12','13','14','15','16','17','18'].forEach(function(sh){assert(live.includes("'"+sh+"':")&&stageFix.includes("'"+sh+"':"),'live179 experimental shape '+sh);});
 assert(stageFix.includes('live179-picker-label')&&stageFix.includes('تجربة')&&sahati.includes('live179-picker-label'),'live179 تجربة label under picker');
-assert(live.includes('syncExperimental179')&&live.includes('Math.min(8')&&stageFix.includes('isExperimental179()?8:MAX_HOSTING123'),'live179 auto-grow cap 8');
-assert(live.includes("'18': 'تجربة 8'")&&stageFix.includes('live179-experimental-plus'),'live179 preview seats and plus invite');
+assert(live.includes('syncExperimental179')&&live.includes('Math.min(7')&&stageFix.includes('isExperimental179()?7:MAX_HOSTING123'),'live184 auto-grow cap six guests');
+assert(live.includes("'17': 'ستة ضيوف'")&&stageFix.includes('live179-experimental-plus'),'live184 preview guest count and plus invite');
 assert(live.includes('__sahatiLive180')&&stageFix.includes('__sahatiLive180')&&live.includes('live180-guest-sees-both'),'live180 guest sees both marker');
 assert(live.includes('syncExperimentalGuest180')&&live.includes('parseInt(hostShape182,10)<parseInt(cur180,10)'),'live180 stale invite shape cannot shrink guest experimental stage');
 assert(live.includes('__sahatiLive181')&&stageFix.includes('__sahatiLive181')&&live.includes('live181-channel-flag-bars')&&stageFix.includes('live181-channel-flag-bars'),'live181 channel flag bars marker');
@@ -284,4 +284,10 @@ assert(live.includes('__sahatiLive183')&&stageFix.includes('__sahatiLive183')&&s
 assert(live.includes('suf183')&&live.includes('cm183'),'live183 guest decodes shape flags chat from presence id suffix');
 assert(invite174.includes('live183-big-close-swipe')&&invite174.includes('width:48px;height:48px'),'live183 invite panel close is a big 48px touch target with swipe-down');
 assert(require('fs').readFileSync('public/live-receiver.js','utf8').includes('live183-sticky-bar-everywhere'),'live183 sticky red bar not hidden by stale session flag');
-console.log('live183 assertions ok');
+assert(stageFix.includes('live184-close-no-invite')&&stageFix.includes("button[data-for-id]")&&stageFix.includes('live184-panel-close'),'live184 red X closes panel, never sends invite');
+assert(invite.includes('live184-close-no-invite')&&invite.includes('ownerId184')&&!invite.includes('panel.dataset.forId'),'live184 panel itself carries no data-for-id');
+assert(stageFix.includes("'13': [[0, 0, 66.667, 100], [66.667, 0, 33.333, 50], [66.667, 50, 33.333, 50]]"),'live184 three division host two-thirds left, guests stacked right');
+assert(stageFix.includes('live184-guest-count')&&stageFix.includes("'12', '13', '14', '15', '16', '17'")&&stageFix.includes('عدد المستضافين')&&stageFix.includes('ستة ضيوف'),'live184 guest count picker one to six');
+assert(live.includes('live184-guest-count')&&live.includes('المعاينة وعدد المستضافين'),'live184 preview guest count');
+assert(stageFix.includes('live184-spotlight-half')&&live.includes('spotLayout184')&&stageFix.includes('كبّرت صورته لنصف الشاشة'),'live184 tap seated person enlarges to half screen');
+console.log('live184 assertions ok');
