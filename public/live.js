@@ -105,7 +105,7 @@
   var MAX_HOSTING123 = 10;
   function isExperimental179(sh){return ['11','12','13','14','15','16','17','18'].indexOf(String(sh||shape123()))>-1;} /* live179-tv-experimental */
   function experimentalAspect179(sh){return ({'11':'4/5','12':'8/5','13':'6/5','14':'4/5','15':'8/5','16':'6/5','17':'2/1','18':'8/5'})[String(sh||shape123())]||'1/1';} /* live179-tv-experimental: كل مقعد 4/5 */
-  window.__sahatiLive179=true;window.__sahatiLive180=true;
+  window.__sahatiLive179=true;window.__sahatiLive180=true;window.__sahatiLive181=true;
   window.__sahatiMaxHosting = MAX_HOSTING123;
   function shape123() {
     var sh = document.body.dataset.liveShape || '4';
@@ -214,6 +214,83 @@
   function ideal161(){var sh=shape123();if(sh==='2'||(sh==='3'&&role==='host'))return{width:1152,height:1440}; /* live170-tall-wide-source: مصدر واسع كالرباعية لا قصّ حساس ضيق */if(sh==='10')return role==='host'?{width:960,height:1440}:{width:1280,height:720};return{width:1152,height:1440};} /* live161-square-stage live168-frozen161: كاميرا المجمّدة حرفياً */
   function stopCanvas161(){if(raf161)cancelAnimationFrame(raf161);raf161=0;if(sdk161){try{sdk161.stopPublishing&&sdk161.stopPublishing();}catch(e){}try{sdk161.disconnect&&sdk161.disconnect();}catch(e){}sdk161=null;}if(srcStream161){srcStream161.getTracks().forEach(function(t){t.stop();});srcStream161=null;}}
   function loadSdk161(){return new Promise(function(res,rej){if(window.VDONinjaSDK)return res();var sc=document.createElement('script');sc.src='https://sdk.vdo.ninja/vdoninja-sdk.min.js';sc.onload=function(){window.VDONinjaSDK?res():rej(new Error('sdk missing'));};sc.onerror=rej;document.head.appendChild(sc);});}
+
+  /* live181-channel-flag-bars: شريطا شاشة التجربة عند محمد 15:13-15:16 —
+     فوق أخضر من لون الموقع مكتوب بالذهبي «قناة المنهج الكوني القرآني»
+     عند الجميع، وتحت أبيض نصفين: العلم مرسوماً و«القناة الأولى» مع صفة
+     البلد المختار. المضيف وحده يختار علمه وعلم ضيفه لأنه يعرف دولته،
+     ويصل اختياره إلى الضيف برسالة flags181. مقاييس الصورة لا تُلمس. */
+  var DEMONYM181={SY:'السورية',IL:'الإسرائيلية',DZ:'الجزائرية',IT:'الإيطالية',US:'الأمريكية',SA:'السعودية',AE:'الإماراتية',GB:'البريطانية',KR:'الكورية الجنوبية',KP:'الكورية الشمالية',ZA:'الجنوب أفريقية',BA:'البوسنية',MK:'المقدونية',ME:'المونتينيغرية',PS:'الفلسطينية',AF:'الأفغانية',AM:'الأرمنية',AT:'النمساوية',KZ:'الكازاخية',UZ:'الأوزبكية',TM:'التركمانية',TJ:'الطاجيكية',KG:'القيرغيزية',PE:'البيروفية',KM:'القمرية',EU:'الأوروبية',XK:'الكوسوفية',VA:'الفاتيكانية',TW:'التايوانية',HK:'الهونغ كونغية',MO:'الماكاوية',PR:'البورتوريكية',GL:'الغرينلاندية',FO:'الفاروية',SJ:'السفالباردية',AQ:'القطبية الجنوبية'};
+  function countryName181(code){try{return new Intl.DisplayNames(['ar'],{type:'region'}).of(code)||code;}catch(e){return code;}}
+  function demonym181(code){
+    code=String(code||'SY').toUpperCase();
+    if(DEMONYM181[code])return DEMONYM181[code];
+    var n=countryName181(code).replace(/^جمهورية\s+/,'').replace(/^مملكة\s+/,'');
+    if(/ية$/.test(n))return n.indexOf('ال')===0?n:'ال'+n;
+    if(/يا$/.test(n))n=n.slice(0,-2)+'ية';
+    else if(/ة$/.test(n))n=n.slice(0,-1)+'ية';
+    else if(/ا$/.test(n))n=n.slice(0,-1)+'ية';
+    else if(/ي$/.test(n))n=n+'ة';
+    else n=n+'ية';
+    return n.indexOf('ال')===0?n:'ال'+n;
+  }
+  function flagEmoji181(code){return String(code||'SY').toUpperCase().replace(/./g,function(c){return String.fromCodePoint(127397+c.charCodeAt(0));});}
+  function seatFlags181(){
+    if(window.__live181SeatFlags)return window.__live181SeatFlags;
+    try{var f=JSON.parse(localStorage.getItem('live181SeatFlags')||'{}');window.__live181SeatFlags=f&&typeof f==='object'?f:{};}
+    catch(e){window.__live181SeatFlags={};}
+    return window.__live181SeatFlags;
+  }
+  function flagForSeat181(i){return seatFlags181()[i]||seatFlags181()[String(i)]||'SY';}
+  function drawFlagHalf181(ctx,x,y,w,h,code){
+    ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+    ctx.font=Math.round(h*1.55)+'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    var em=flagEmoji181(code),tw=ctx.measureText(em).width||h;
+    ctx.translate(x+w/2,y+h/2);ctx.scale(w/Math.max(tw,1),1);
+    ctx.fillText(em,0,h*0.06);ctx.restore();
+  }
+  function drawBottomBar181(ctx,W,y0,botH,code){
+    ctx.fillStyle='#14915e';ctx.fillRect(0,y0,W,botH); /* live181: خلفية الشريطين خضراء فاتحة كلون الترويسة، لا بيضاء ولا غامقة */
+    ctx.fillStyle='#c9a227';ctx.fillRect(0,y0,W,3);
+    drawFlagHalf181(ctx,0,y0+3,W/2,botH-3,code);
+    ctx.fillStyle='#ffe9a8';ctx.textAlign='center';ctx.textBaseline='middle';
+    var label='القناة الأولى '+demonym181(code),fs=Math.min(botH*0.52,W/13);
+    ctx.font='900 '+fs+'px Arial, sans-serif';
+    while(ctx.measureText(label).width>W*0.46&&fs>10){fs*=0.92;ctx.font='900 '+fs+'px Arial, sans-serif';}
+    ctx.fillText(label,W*0.75,y0+botH/2+1);
+  }
+  function drawBars181(ctx,W,H,dy,dh,code){
+    var topH=Math.min(Math.round(H*0.22),Math.max(Math.round(dy),72));
+    var botH=Math.min(Math.round(H*0.26),Math.max(Math.round(H-dy-dh),88));
+    ctx.fillStyle='#14915e';ctx.fillRect(0,0,W,topH);
+    ctx.fillStyle='#c9a227';ctx.fillRect(0,topH-3,W,3);
+    ctx.fillStyle='#ffe9a8';ctx.textAlign='center';ctx.textBaseline='middle';
+    var fs=Math.min(topH*0.62,W/10);
+    ctx.font='900 '+fs+'px Arial, sans-serif';
+    while(ctx.measureText('قناة المنهج الكوني القرآني').width>W*0.94&&fs>10){fs*=0.92;ctx.font='900 '+fs+'px Arial, sans-serif';}
+    ctx.fillText('قناة المنهج الكوني القرآني',W/2,topH/2+1);
+    drawBottomBar181(ctx,W,H-botH,botH,code);
+    return {topH:topH,botH:botH,flag:code,label:'القناة الأولى '+demonym181(code)};
+  }
+
+  function ownSeatIndex181(){var seats=SEATS123[shape123()];return role==='host'?0:Math.min(1,seats.length-1);}
+  var lastFlagsSent181=0;
+  function sendFlags181(force){ /* live181-channel-flag-bars: اختيار المضيف وحده يصل الضيف */
+    if(role!=='host'||videoOff()||!isExperimental179())return;
+    var now=Date.now();if(!force&&now-lastFlagsSent181<8000)return;lastFlagsSent181=now;
+    var id='flags181-'+session124+'-'+now.toString(36);
+    fbPut124(id,{t:'flags181',id:id,flags:seatFlags181(),from:myChatName124(),ts:now});
+  }
+  window.__live181SetSeatFlag=function(seat,code){
+    var f=seatFlags181();f[seat]=String(code||'SY').toUpperCase();window.__live181SeatFlags=f;
+    try{localStorage.setItem('live181SeatFlags',JSON.stringify(f));}catch(e){}
+    sendFlags181(true);
+  };
+  window.__live181SeatFlagsGet=seatFlags181;
+  window.__live181Demonym=demonym181;
+  window.__live181DrawBars=drawBars181;
+  window.__live181DrawBottomBar=drawBottomBar181;
   function startCanvas161(canvas,name,streamId){
     stopCanvas161();canvas161=canvas;canvasState161='starting';window.__live161Canvas=canvasState161;window.__live162Canvas=canvasState161;
     var R=seatRatio161(),W=R<0.6?360:960,H=Math.max(2,Math.round(W/R)); /* live171-tall-natural: Canvas طويل 360x720 حتى يصل إطاره للطرف الآخر */canvas.width=W;canvas.height=H; /* live168-frozen161 */
@@ -234,7 +311,8 @@
           ctx.drawImage(src171,0,0,sw171,sh171,(W-bw176)/2,(H-bh176)/2,bw176,bh176);
           ctx.restore();ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(0,0,W,H);}
           ctx.drawImage(src171,0,0,sw171,sh171,dx176,dy176,dw176,dh176);
-            window.__live162Source={w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(isExperimental179()?'tv179':(shape123()==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||isExperimental179()),tv178:shape123()==='11',tv179:isExperimental179(),experimental179:isExperimental179(),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/W).toFixed(3)};
+          var bars181=isExperimental179()?drawBars181(ctx,W,H,dy176,dh176,flagForSeat181(ownSeatIndex181())):null; /* live181-channel-flag-bars */
+            window.__live162Source={bars181:bars181,w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(isExperimental179()?'tv179':(shape123()==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||isExperimental179()),tv178:shape123()==='11',tv179:isExperimental179(),experimental179:isExperimental179(),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/W).toFixed(3)};
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();
@@ -289,6 +367,7 @@
     Object.keys(remote164).forEach(function(id){if(!(id in desired169)){remote164[id].remove();delete remote164[id];}}); /* live169-remote-retry: حذف فيديو أسود لغير جالس كان يغطي الزائد */
     if(typeof updateCount124==='function')updateCount124();
     syncExperimentalGuest180(); /* live180-guest-sees-both */
+    sendFlags181(false); /* live181-channel-flag-bars */
     syncExperimental179(); /* live179-tv-experimental: يكبر وحده مع الضيوف حتى 8 */
   }
   function syncExperimentalGuest180(){ /* live180-guest-sees-both: ضيف في تجربة بمقعد واحد وهو جالس مع المضيف لا مقعد له، فتكبر شاشته بعدد الجالسين من نبض الحضور ولو فاتته رسالة الشكل */
@@ -475,6 +554,8 @@
       rb.style.cssText = 'display:block;margin:.35rem auto;background:#0b6e4f;color:#fff;border:2px solid #d4af37;border-radius:999px;padding:.5rem 1rem;font:inherit;font-weight:900;cursor:pointer';
       rb.onclick = function () { rb.remove(); if (window.liveInvite && m.fromId) window.liveInvite.invite(m.fromId); };
       if (chatLogEl) chatLogEl.appendChild(rb);
+    } else if (m.t === 'flags181' && role !== 'host' && m.flags && (m.ts || 0) >= channelStart124 - 5000) {
+      window.__live181SeatFlags = m.flags; /* live181-channel-flag-bars: المضيف وحده يقرر علم كل مقعد */
     } else if (m.t === 'livehere' && m.session) {
       hereMap124[m.session] = { role: m.role || 'viewer', ts: m.ts || Date.now() };
       updateCount124();
@@ -542,6 +623,7 @@
           shape: sh, mode: liveMode, from: myChatName124(), ts: Date.now() });
     }
     if (sceneFrame) sceneFrame.src = sceneSrc();
+    sendFlags181(true); /* live181-channel-flag-bars */
     /* live132: عبور الشكل بين طويل ومربع يبدّل أبعاد المصدر، فيُعاد
        تحميل إطار الدفع وحده بالأبعاد الجديدة؛ داخل الفئة نفسها لا مساس. */
     if (pushFrame && pushStreamId && !videoOff()) {
@@ -551,6 +633,7 @@
     }
     window.dispatchEvent(new Event('resize'));
   }
+  window.__live181ApplyShape = applyShapeLive124; /* live181-channel-flag-bars: الزائد يفتح شاشة ثانية ولو فاضية */
   window.__live151ApplyZoom = function () {
     /* live153-zoom-wysiwyg: قيمة التثبيت نفسها حرفياً في CSS المقعد،
        ولا إعادة تحميل إن لم يتغير الرابط فلا وميض */
@@ -1004,4 +1087,4 @@
 })();
 
 try{window.__sahatiLive174=true;}catch(e){} /* live174-sahati-items */
-try{window.__sahatiLive175=true;window.__sahatiLive176=true;window.__sahatiLive177=true;window.__sahatiLive178=true;window.__sahatiLive179=true;window.__sahatiLive180=true;}catch(e){} /* live175-smooth-fill live176-zoom-out live177-no-blur-fill live178-tv-single */
+try{window.__sahatiLive175=true;window.__sahatiLive176=true;window.__sahatiLive177=true;window.__sahatiLive178=true;window.__sahatiLive179=true;window.__sahatiLive180=true;window.__sahatiLive181=true;}catch(e){} /* live175-smooth-fill live176-zoom-out live177-no-blur-fill live178-tv-single */

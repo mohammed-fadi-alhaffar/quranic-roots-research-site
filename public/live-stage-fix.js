@@ -59,7 +59,7 @@
   var MAX_HOSTING123 = 10; /* عشرة أشخاص مع المضيف هو الحد الأقصى للاستضافة المرئية */
   function isExperimental179(s){return ['11','12','13','14','15','16','17','18'].indexOf(String(s||shape()))>-1;} /* live179-tv-experimental */
   function experimentalAspect179(s){return ({'11':'4/5','12':'8/5','13':'6/5','14':'4/5','15':'8/5','16':'6/5','17':'2/1','18':'8/5'})[String(s||shape())]||'1/1';} /* live179-tv-experimental: كل مقعد 4/5 */
-  window.__sahatiLive179=true;window.__sahatiLive180=true; /* live180-guest-sees-both */
+  window.__sahatiLive179=true;window.__sahatiLive180=true;window.__sahatiLive181=true; /* live180-guest-sees-both */
   window.__sahatiMaxHosting = MAX_HOSTING123;
   var DIMS = { '1': [1, 1], '11': [1, 1], '2': [2, 1], '3': [2, 2], '4': [2, 2], '10': [4, 3] };
   /* live121 صوتي فقط: كل الدوائر بالمقاس نفسه تماماً في كل شكل، مضيفاً
@@ -511,7 +511,7 @@
     var remoteSig169='';stage.querySelectorAll('video[data-remote164]').forEach(function(v){remoteSig169+=v.dataset.remote164+':'+(v.dataset.seat169||'')+':'+(v.videoWidth>0?1:0)+';';}); /* live169-remote-retry */
     var ensureSig = grid.__fixId124 + '|' + remoteSig169 + '|' + shape() + '|' + (audioMode() ? 'a' : 'v') + '|' + occupied120 + '|' + Math.round(stage.getBoundingClientRect().width) + '|' + audioPhotoVersion + '|' + frameSig + '|' +
       (document.getElementById('live88-cam-btn') ? 'b' : '') + '|' +
-      (document.getElementById('live-fix-host') ? 'h' : '') + '|' + (document.getElementById('live-audio-grid') ? 'ag' : '');
+      (document.getElementById('live-fix-host') ? 'h' : '') + '|' + (document.getElementById('live-audio-grid') ? 'ag' : '') + '|' + JSON.stringify(window.__live181SeatFlags||{}) + '|' + (window.__live162Source?window.__live162Source.w+'x'+window.__live162Source.h:''); /* live181-channel-flag-bars */
     if (ensureSig === lastEnsureSig) return;
     lastEnsureSig = ensureSig;
     var s = shape(), seats = seats123(s), total = seats.length;
@@ -601,21 +601,161 @@
   }
 
 
+
+  /* live181-channel-flag-bars: شريطا شاشة التجربة عند محمد 15:13-15:16 —
+     فوق أخضر من لون الموقع مكتوب بالذهبي «قناة المنهج الكوني القرآني»
+     عند الجميع، وتحت أبيض نصفين: العلم مرسوماً و«القناة الأولى» مع صفة
+     البلد المختار. المضيف وحده يختار علمه وعلم ضيفه لأنه يعرف دولته،
+     ويصل اختياره إلى الضيف برسالة flags181. مقاييس الصورة لا تُلمس. */
+  var DEMONYM181={SY:'السورية',IL:'الإسرائيلية',DZ:'الجزائرية',IT:'الإيطالية',US:'الأمريكية',SA:'السعودية',AE:'الإماراتية',GB:'البريطانية',KR:'الكورية الجنوبية',KP:'الكورية الشمالية',ZA:'الجنوب أفريقية',BA:'البوسنية',MK:'المقدونية',ME:'المونتينيغرية',PS:'الفلسطينية',AF:'الأفغانية',AM:'الأرمنية',AT:'النمساوية',KZ:'الكازاخية',UZ:'الأوزبكية',TM:'التركمانية',TJ:'الطاجيكية',KG:'القيرغيزية',PE:'البيروفية',KM:'القمرية',EU:'الأوروبية',XK:'الكوسوفية',VA:'الفاتيكانية',TW:'التايوانية',HK:'الهونغ كونغية',MO:'الماكاوية',PR:'البورتوريكية',GL:'الغرينلاندية',FO:'الفاروية',SJ:'السفالباردية',AQ:'القطبية الجنوبية'};
+  function countryName181(code){try{return new Intl.DisplayNames(['ar'],{type:'region'}).of(code)||code;}catch(e){return code;}}
+  function demonym181(code){
+    code=String(code||'SY').toUpperCase();
+    if(DEMONYM181[code])return DEMONYM181[code];
+    var n=countryName181(code).replace(/^جمهورية\s+/,'').replace(/^مملكة\s+/,'');
+    if(/ية$/.test(n))return n.indexOf('ال')===0?n:'ال'+n;
+    if(/يا$/.test(n))n=n.slice(0,-2)+'ية';
+    else if(/ة$/.test(n))n=n.slice(0,-1)+'ية';
+    else if(/ا$/.test(n))n=n.slice(0,-1)+'ية';
+    else if(/ي$/.test(n))n=n+'ة';
+    else n=n+'ية';
+    return n.indexOf('ال')===0?n:'ال'+n;
+  }
+  function flagEmoji181(code){return String(code||'SY').toUpperCase().replace(/./g,function(c){return String.fromCodePoint(127397+c.charCodeAt(0));});}
+  function seatFlags181(){
+    if(window.__live181SeatFlags)return window.__live181SeatFlags;
+    try{var f=JSON.parse(localStorage.getItem('live181SeatFlags')||'{}');window.__live181SeatFlags=f&&typeof f==='object'?f:{};}
+    catch(e){window.__live181SeatFlags={};}
+    return window.__live181SeatFlags;
+  }
+  function flagForSeat181(i){return seatFlags181()[i]||seatFlags181()[String(i)]||'SY';}
+  function drawFlagHalf181(ctx,x,y,w,h,code){
+    ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+    ctx.font=Math.round(h*1.55)+'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    var em=flagEmoji181(code),tw=ctx.measureText(em).width||h;
+    ctx.translate(x+w/2,y+h/2);ctx.scale(w/Math.max(tw,1),1);
+    ctx.fillText(em,0,h*0.06);ctx.restore();
+  }
+  function drawBottomBar181(ctx,W,y0,botH,code){
+    ctx.fillStyle='#14915e';ctx.fillRect(0,y0,W,botH); /* live181: خلفية الشريطين خضراء فاتحة كلون الترويسة، لا بيضاء ولا غامقة */
+    ctx.fillStyle='#c9a227';ctx.fillRect(0,y0,W,3);
+    drawFlagHalf181(ctx,0,y0+3,W/2,botH-3,code);
+    ctx.fillStyle='#ffe9a8';ctx.textAlign='center';ctx.textBaseline='middle';
+    var label='القناة الأولى '+demonym181(code),fs=Math.min(botH*0.52,W/13);
+    ctx.font='900 '+fs+'px Arial, sans-serif';
+    while(ctx.measureText(label).width>W*0.46&&fs>10){fs*=0.92;ctx.font='900 '+fs+'px Arial, sans-serif';}
+    ctx.fillText(label,W*0.75,y0+botH/2+1);
+  }
+  function drawBars181(ctx,W,H,dy,dh,code){
+    var topH=Math.min(Math.round(H*0.22),Math.max(Math.round(dy),72));
+    var botH=Math.min(Math.round(H*0.26),Math.max(Math.round(H-dy-dh),88));
+    ctx.fillStyle='#14915e';ctx.fillRect(0,0,W,topH);
+    ctx.fillStyle='#c9a227';ctx.fillRect(0,topH-3,W,3);
+    ctx.fillStyle='#ffe9a8';ctx.textAlign='center';ctx.textBaseline='middle';
+    var fs=Math.min(topH*0.62,W/10);
+    ctx.font='900 '+fs+'px Arial, sans-serif';
+    while(ctx.measureText('قناة المنهج الكوني القرآني').width>W*0.94&&fs>10){fs*=0.92;ctx.font='900 '+fs+'px Arial, sans-serif';}
+    ctx.fillText('قناة المنهج الكوني القرآني',W/2,topH/2+1);
+    drawBottomBar181(ctx,W,H-botH,botH,code);
+    return {topH:topH,botH:botH,flag:code,label:'القناة الأولى '+demonym181(code)};
+  }
+
+  window.__live181DrawBars=drawBars181;
+  window.__live181DrawBottomBar=drawBottomBar181;
+  window.__live181Demonym=demonym181;
+  var FLAG_CODES181='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW XK EU'.split(' '); /* live181-channel-flag-bars: كل الأعلام */
+  var flagSeat181=0;
+  function growExperimental181(){ /* live181-channel-flag-bars: كبسة الزائد تفتح شاشة ثانية ولو فاضية */
+    var s=shape();if(!isExperimental179(s))return;
+    var seats=typeof s==='number'?s:seats123(s).length;
+    var want=Math.min(8,Math.max(seats,occupiedNow123()+1));
+    if(want>seats&&window.__live181ApplyShape)window.__live181ApplyShape(String(10+want));
+  }
+  function barsOverlay181(stage,s,isGuest){
+    /* لوحة صاحب الشاشة معروضة معكوسة أفقياً (يمينه يمين) بينما المرسل
+       للضيوف صحيح الاتجاه؛ هذه الطبقة فوق مقعده وحده تعيد الشريطين
+       مقروءين عنده كما يراهما الضيف. */
+    var seats=seats123(s),idx=isGuest&&seats.length>1?1:0,seat=seats[idx];
+    var ov=document.getElementById('live181-bars-overlay');
+    if(!ov){ov=document.createElement('div');ov.id='live181-bars-overlay';
+      ov.innerHTML='<div id="live181-bars-top">قناة المنهج الكوني القرآني</div><canvas id="live181-bars-bottom"></canvas>';
+      stage.appendChild(ov);}
+    if(ov.parentNode!==stage)stage.appendChild(ov);
+    var src=window.__live162Source,bars=src&&src.bars181;
+    var topPct=bars?bars.topH/src.canvasH*100:6,botPct=bars?bars.botH/src.canvasH*100:7.3;
+    var code=flagForSeat181(idx);
+    var sig=s+'|'+idx+'|'+code+'|'+topPct.toFixed(2)+'|'+botPct.toFixed(2)+'|'+Math.round(stage.getBoundingClientRect().width);
+    ov.style.cssText='position:absolute;left:'+seat[0]+'%;top:'+seat[1]+'%;width:'+seat[2]+'%;height:'+seat[3]+'%;z-index:11;pointer-events:none;overflow:hidden';
+    if(ov.dataset.sig181===sig)return;ov.dataset.sig181=sig;
+    var seatW=stage.getBoundingClientRect().width*seat[2]/100;
+    var top=ov.querySelector('#live181-bars-top'),bot=ov.querySelector('#live181-bars-bottom');
+    top.style.cssText='position:absolute;left:0;top:0;width:100%;height:'+topPct+'%;background:#14915e;color:#ffe9a8;border-bottom:2px solid #c9a227;display:flex;align-items:center;justify-content:center;font-weight:900;white-space:nowrap;overflow:hidden;direction:rtl;font-size:'+Math.max(9,seatW*0.052)+'px';
+    bot.style.cssText='position:absolute;left:0;bottom:0;width:100%;height:'+botPct+'%;display:block';
+    bot.width=960;bot.height=bars?bars.botH:88;
+    drawBottomBar181(bot.getContext('2d'),960,0,bot.height,code);
+  }
+  function flagPanel181(row,s){ /* live181: زر العلم في المعاينة/الإعدادات فقط، لا يظهر في البث المباشر؛ كبسته تظهر القائمة وبعد الاختيار تختفي */
+    var panel=document.getElementById('live181-flag-panel');
+    if(panel&&panel.style.display!=='none'){panel.style.display='none';return;}
+    if(!panel){panel=document.createElement('div');panel.id='live181-flag-panel';}
+    if(row.parentNode&&panel.parentNode!==row.parentNode)row.parentNode.insertBefore(panel,row.nextSibling);
+    var seats=seats123(s).length;
+    if(flagSeat181>=seats)flagSeat181=0;
+    panel.style.cssText='width:min(98vw,560px);margin:.4rem auto 0;box-sizing:border-box;background:#06281c;border:2px solid #c9a227;border-radius:14px;padding:.6rem;color:#fff;direction:rtl';
+    panel.innerHTML='';
+    var head=document.createElement('div');head.textContent='المضيف يختار علم كل مقعد';
+    head.style.cssText='font-weight:900;color:#e8c766;text-align:center;margin-bottom:.45rem';panel.appendChild(head);
+    var tabs=document.createElement('div');tabs.style.cssText='display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;margin-bottom:.5rem';
+    for(var i=0;i<seats;i++)(function(i){
+      var b=document.createElement('button');b.type='button';b.dataset.flagSeat181=String(i);
+      b.textContent=(i===0?'مقعدي':'الضيف '+i)+' '+flagEmoji181(flagForSeat181(i));
+      b.style.cssText='padding:.4rem .7rem;border-radius:999px;border:2px solid #c9a227;font:inherit;font-weight:900;cursor:pointer;background:'+(i===flagSeat181?'#c9a227':'#0b6e4f')+';color:'+(i===flagSeat181?'#06281c':'#fff');
+      b.addEventListener('click',function(){flagSeat181=i;panel.style.display='none';flagPanel181(row,s);});
+      tabs.appendChild(b);
+    })(i);
+    panel.appendChild(tabs);
+    var search=document.createElement('input');search.type='search';search.id='live181-flag-search';
+    search.placeholder='ابحث عن بلد…';search.style.cssText='width:100%;box-sizing:border-box;padding:.55rem;border-radius:10px;border:2px solid #c9a227;font:inherit;margin-bottom:.5rem';
+    panel.appendChild(search);
+    var list=document.createElement('div');list.id='live181-flag-list';
+    list.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:.3rem;max-height:42vh;overflow-y:auto';
+    FLAG_CODES181.forEach(function(code){
+      var name=countryName181(code);
+      var b=document.createElement('button');b.type='button';b.dataset.flagCode181=code;
+      b.textContent=flagEmoji181(code)+' '+name;
+      b.style.cssText='padding:.45rem .5rem;border-radius:10px;border:1px solid rgba(201,162,39,.6);font:inherit;font-weight:700;cursor:pointer;text-align:right;background:'+(flagForSeat181(flagSeat181)===code?'#c9a227':'#0a1f16')+';color:'+(flagForSeat181(flagSeat181)===code?'#06281c':'#fff');
+      b.addEventListener('click',function(){
+        if(window.__live181SetSeatFlag)window.__live181SetSeatFlag(flagSeat181,code);
+        else{var f=seatFlags181();f[flagSeat181]=code;window.__live181SeatFlags=f;try{localStorage.setItem('live181SeatFlags',JSON.stringify(f));}catch(e){}}
+        panel.style.display='none';lastEnsureSig='';ensure();
+      });
+      list.appendChild(b);
+    });
+    panel.appendChild(list);
+    search.addEventListener('input',function(){
+      var q=search.value.trim();
+      list.querySelectorAll('button').forEach(function(b){b.style.display=!q||b.textContent.indexOf(q)>-1?'':'none';});
+    });
+    panel.style.display='block';
+  }
+  window.__live181OpenFlagPanel=flagPanel181;
   function ensureExperimental179(stage,s,occupied,isGuest){
     var old=document.getElementById('live179-experimental-row');
-    if(!isExperimental179(s)||audioMode()){if(old)old.remove();return;}
+    if(!isExperimental179(s)||audioMode()){if(old)old.remove();var ov0=document.getElementById('live181-bars-overlay');if(ov0)ov0.remove();var fp0=document.getElementById('live181-flag-panel');if(fp0)fp0.style.display='none';return;}
+    barsOverlay181(stage,s,isGuest); /* live181-channel-flag-bars */
     var row=old;
     if(!row){row=document.createElement('div');row.id='live179-experimental-row';}
     if(stage.parentNode&&row.parentNode!==stage.parentNode)stage.parentNode.insertBefore(row,stage.nextSibling);
     else if(stage.nextSibling!==row&&stage.parentNode)stage.parentNode.insertBefore(row,stage.nextSibling);
     var role179=liveRole126();
     var canInvite179=(role179==='host'||!role179)&&occupied<8;
-    var sig179=s+'|'+occupied+'|'+role179;
+    var sig179=s+'|'+occupied+'|'+role179+'|'+JSON.stringify(seatFlags181()); /* live181-channel-flag-bars */
     if(row.dataset.sig179===sig179)return; row.dataset.sig179=sig179;
     row.style.cssText='display:flex;align-items:center;justify-content:center;gap:.7rem;width:min(98vw,560px);margin:.35rem auto 0;box-sizing:border-box;color:#e8c766;font-weight:900';
     row.innerHTML='';
     var cap=document.createElement('span');cap.id='live179-experimental-label';cap.textContent='تجربة';cap.style.cssText='font-size:1.05rem';row.appendChild(cap);
-    if(canInvite179){var plus=document.createElement('button');plus.type='button';plus.id='live179-experimental-plus';plus.textContent='+';plus.setAttribute('aria-label','دعوة ضيف إلى شاشة التجربة');plus.title='دعوة ضيف';plus.style.cssText='width:42px;height:42px;border-radius:50%;border:2px dashed #22c55e;background:#000;color:#22c55e;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0';plus.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();plusTap126();});row.appendChild(plus);}
+    if(canInvite179){var plus=document.createElement('button');plus.type='button';plus.id='live179-experimental-plus';plus.textContent='+';plus.setAttribute('aria-label','دعوة ضيف إلى شاشة التجربة');plus.title='دعوة ضيف';plus.style.cssText='width:42px;height:42px;border-radius:50%;border:2px dashed #22c55e;background:#000;color:#22c55e;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0';plus.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();growExperimental181();plusTap126();});row.appendChild(plus);} /* live181-channel-flag-bars: الشاشة الثانية تفتح ولو فاضية */
   }
   var vdoStarted = false;
   /* live115: الصفحة الأم لا تفتح الكاميرا أبداً. معاينة live114 نافست إطار
@@ -1806,6 +1946,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     screens.appendChild(shapeBox); /* أقصى اليمين */
     screens.appendChild(camBox);   /* قدامها بنفس المقاييس */
     panel.appendChild(screens);
+    if(['11','12','13','14','15','16','17','18'].indexOf(shape)>-1){var fb181=document.createElement('button');fb181.type='button';fb181.id='live181-flag-btn';fb181.textContent='🏳️ أعلام المقاعد';fb181.setAttribute('aria-label','اختيار علم كل مقعد');fb181.style.cssText='display:block;margin:.6rem auto 0;padding:.55rem 1.1rem;border-radius:999px;border:2px solid #c9a227;background:#0b6e4f;color:#fff;font:inherit;font-weight:900;cursor:pointer';fb181.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(window.__live181OpenFlagPanel)window.__live181OpenFlagPanel(panel,(SEATS151[shape]||[]).length);});panel.appendChild(fb181);} /* live181: زر العلم بالمعاينة فقط، وفي البث الأعلام تحت الصورة فقط */
     /* live158-natural-tv: لا شريط زوم ولا أزرار زوم نهائياً */
     if (host.id==='live-preview') host.insertBefore(panel, host.firstChild); else host.appendChild(panel); /* live152-zoom-visible */
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -1824,7 +1965,19 @@ try{window.__sahatiLive148=true;}catch(e){}
               ctx.drawImage(src171,0,0,sw171,sh171,(vid.width-bw176)/2,(vid.height-bh176)/2,bw176,bh176);
               ctx.restore();ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(0,0,vid.width,vid.height);}
               ctx.drawImage(src171,0,0,sw171,sh171,dx176,dy176,dw176,dh176);
-                window.__live162PreviewSource={w:sw171,h:sh171,canvasW:vid.width,canvasH:vid.height,ratio:R,mode:(['11','12','13','14','15','16','17','18'].indexOf(shape)>-1?'tv179':(shape==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||['11','12','13','14','15','16','17','18'].indexOf(shape)>-1),tv178:shape==='11',tv179:['11','12','13','14','15','16','17','18'].indexOf(shape)>-1,upright173:true,zoom176:zoom176,fgRatio176:+(dw176/vid.width).toFixed(3)};
+              var bars181p=(['11','12','13','14','15','16','17','18'].indexOf(shape)>-1&&window.__live181DrawBars)?window.__live181DrawBars(ctx,vid.width,vid.height,dy176,dh176,(window.__live181SeatFlags&&window.__live181SeatFlags[0])||'SY'):null; /* live181-channel-flag-bars: معاينة=بث */
+              (function(){var cell=camBox.querySelector('#live160-preview-host-seat');if(!cell)return;var ov=cell.querySelector('#live181-preview-bars');if(!bars181p){if(ov)ov.remove();return;}
+                if(!ov){ov=document.createElement('div');ov.id='live181-preview-bars';ov.innerHTML='<div class="live181-pv-top">قناة المنهج الكوني القرآني</div><canvas class="live181-pv-bottom"></canvas>';cell.appendChild(ov);}
+                var sig=bars181p.flag+'|'+bars181p.topH+'|'+bars181p.botH+'|'+cell.clientWidth;
+                ov.style.cssText='position:absolute;inset:0;z-index:11;pointer-events:none;overflow:hidden';
+                if(ov.dataset.sig181===sig)return;ov.dataset.sig181=sig;
+                var top=ov.querySelector('.live181-pv-top'),bot=ov.querySelector('.live181-pv-bottom');
+                top.style.cssText='position:absolute;left:0;top:0;width:100%;height:'+(bars181p.topH/vid.height*100)+'%;background:#14915e;color:#ffe9a8;border-bottom:2px solid #c9a227;display:flex;align-items:center;justify-content:center;font-weight:900;white-space:nowrap;overflow:hidden;direction:rtl;font-size:'+Math.max(8,cell.clientWidth*0.052)+'px';
+                bot.style.cssText='position:absolute;left:0;bottom:0;width:100%;height:'+(bars181p.botH/vid.height*100)+'%;display:block';
+                bot.width=960;bot.height=bars181p.botH;
+                if(window.__live181DrawBottomBar)window.__live181DrawBottomBar(bot.getContext('2d'),960,0,bot.height,bars181p.flag);
+              })();
+                window.__live162PreviewSource={bars181:bars181p,w:sw171,h:sh171,canvasW:vid.width,canvasH:vid.height,ratio:R,mode:(['11','12','13','14','15','16','17','18'].indexOf(shape)>-1?'tv179':(shape==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||['11','12','13','14','15','16','17','18'].indexOf(shape)>-1),tv178:shape==='11',tv179:['11','12','13','14','15','16','17','18'].indexOf(shape)>-1,upright173:true,zoom176:zoom176,fgRatio176:+(dw176/vid.width).toFixed(3)};
               window.__live161PreviewSource=window.__live162PreviewSource;}
             raf=requestAnimationFrame(draw);};
           draw();
@@ -1912,4 +2065,4 @@ var st=document.createElement('style');st.id='live161-fix';st.textContent=
 try{localStorage.removeItem('live151Zoom');}catch(e){}})();
 
 try{window.__sahatiLive174=true;}catch(e){} /* live174-sahati-items */
-try{window.__sahatiLive175=true;window.__sahatiLive176=true;window.__sahatiLive177=true;window.__sahatiLive178=true;window.__sahatiLive179=true;window.__sahatiLive180=true; /* live180-guest-sees-both */}catch(e){} /* live175-smooth-fill live176-zoom-out live177-no-blur-fill live178-tv-single */
+try{window.__sahatiLive175=true;window.__sahatiLive176=true;window.__sahatiLive177=true;window.__sahatiLive178=true;window.__sahatiLive179=true;window.__sahatiLive180=true;window.__sahatiLive181=true; /* live180-guest-sees-both */}catch(e){} /* live175-smooth-fill live176-zoom-out live177-no-blur-fill live178-tv-single */

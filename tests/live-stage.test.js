@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261225live180/.test(sahati) && /live-stage-fix\.js\?v=20261225live180/.test(sahati) && /live-invite\.js\?v=20261225live180/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261225live181/.test(sahati) && /live-stage-fix\.js\?v=20261225live181/.test(sahati) && /live-invite\.js\?v=20261225live181/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -270,4 +270,9 @@ assert(live.includes('syncExperimental179')&&live.includes('Math.min(8')&&stageF
 assert(live.includes("'18': 'تجربة 8'")&&stageFix.includes('live179-experimental-plus'),'live179 preview seats and plus invite');
 assert(live.includes('__sahatiLive180')&&stageFix.includes('__sahatiLive180')&&live.includes('live180-guest-sees-both'),'live180 guest sees both marker');
 assert(live.includes('syncExperimentalGuest180')&&live.includes('parseInt(m[2],10)<parseInt(cur180,10)'),'live180 stale invite shape cannot shrink guest experimental stage');
-console.log('live180 assertions ok');
+assert(live.includes('__sahatiLive181')&&stageFix.includes('__sahatiLive181')&&live.includes('live181-channel-flag-bars')&&stageFix.includes('live181-channel-flag-bars'),'live181 channel flag bars marker');
+assert(live.includes('قناة المنهج الكوني القرآني')&&live.includes('القناة الأولى')&&live.includes("SY:'السورية'")&&live.includes("IL:'الإسرائيلية'"),'live181 top channel strip and bottom first-channel label');
+assert(live.includes("m.t === 'flags181'")&&live.includes('sendFlags181')&&stageFix.includes('live181-flag-panel')&&stageFix.includes('أعلام المقاعد'),'live181 host alone chooses seat flags, guest receives');
+assert(stageFix.includes('growExperimental181')&&live.includes('__live181ApplyShape'),'live181 plus opens next screen even empty');
+assert(stageFix.includes('FLAG_CODES181')&&stageFix.includes('SY')&&stageFix.includes('DZ')&&stageFix.includes('IL'),'live181 all flags list');
+console.log('live181 assertions ok');
