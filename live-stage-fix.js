@@ -680,7 +680,7 @@
     while(ctx.measureText('قناة المنهج الكوني القرآني').width>W*0.94&&fs>10){fs*=0.92;ctx.font='900 '+fs+'px Arial, sans-serif';}
     ctx.fillText('قناة المنهج الكوني القرآني',W/2,topH/2+1);
     var flagBox187=drawBottomBar181(ctx,W,H-botH,botH,code);
-    return {topH:topH,botH:botH,flag:code,flagBox:flagBox187,label:'القناة '+demonym181(code),picDy:Math.round(dy),picDh:Math.round(dh),blackBelow189:Math.max(0,Math.round((H-botH)-(dy+dh)))}; /* live187-bars-equal-flag-inside live189-picture-down-no-black */
+    return {topH:topH,botH:botH,flag:code,flagBox:flagBox187,label:'القناة '+demonym181(code),picDy:Math.round(dy),picDh:Math.round(dh),blackBelow189:Math.max(0,Math.round((H-botH)-(dy+dh))),blackAbove190:Math.max(0,Math.round(dy-topH)),blackBelow190:Math.max(0,Math.round((H-botH)-(dy+dh)))}; /* live187-bars-equal-flag-inside live189-picture-down-no-black live190-picture-centered */
   }
 
   window.__live181DrawBars=drawBars181;
@@ -2060,7 +2060,7 @@ try{window.__sahatiLive148=true;}catch(e){}
             if(sw&&sh){var cw,ch,src171=srcVid,sw171=sw,sh171=sh; /* live175-upright-no-rotate: لا دوران أبداً كالبث تماماً */
               /* live176-zoom-out live175-smooth-fill live171-tall-single: إبعاد الزوم شوي — الإطار كاملاً أصغر فيظهر الجسم أكثر كالفيديوهات الطبيعية، بلا قصّ وجه ولا مدّ ولا خطوط ولا وجه مكرر؛ ما حوله غسل لوني ناعم مموّه بقوة */
               var zoom176=(R<0.6?0.88:0.94),fit176=Math.min(vid.width/sw171,vid.height/sh171)*zoom176,dw176=sw171*fit176,dh176=sh171*fit176,dx176=(vid.width-dw176)/2,dy176=(vid.height-dh176)*0.32,blur176=Math.max(24,Math.round(vid.width/6));
-              if(['11','12','13','14','15','16','17','18'].indexOf(shape)>-1){var barH189=Math.min(Math.round(vid.height*0.22),Math.max(Math.round(dy176),72));dy176=Math.max(dy176,vid.height-barH189-dh176);} /* live189-picture-down-no-black: المعاينة كالبث — تنزيل الصورة ضمن الإطار بنفس مقاسها وزومها */
+              if(['11','12','13','14','15','16','17','18'].indexOf(shape)>-1){var barH189=Math.min(Math.round(vid.height*0.22),Math.max(Math.round(dy176),72));dy176=barH189+Math.max(0,(vid.height-2*barH189-dh176)/2);} /* live190-picture-centered: المعاينة كالبث — توسيط الصورة بين الشريطين بنفس مقاسها وزومها */
               /* live177-no-blur-fill: المعاينة كالبث — الطويل بلا تشفير فوق وتحت، خلفية صلبة وبنفس الزوم والموضع */
               if(R<0.6||['11','12','13','14','15','16','17','18'].indexOf(shape)>-1){ctx.fillStyle='#04150d';ctx.fillRect(0,0,vid.width,vid.height);}else{ /* live178-tv-single live179-tv-experimental: معاينة بلا تشفير */
               var bg176=Math.max(vid.width/sw171,vid.height/sh171)*1.18,bw176=sw171*bg176,bh176=sh171*bg176;
@@ -2200,3 +2200,8 @@ var st=document.createElement('style');st.id='live186-picker-inside-gold';st.tex
    بالزوم حتى التصقت بالشريط السفلي وزال الفراغ، والشريطان بقيا
    قد بعض وبنفس ارتفاعهما. */
 (function(){'use strict';if(window.__sahatiLive189)return;window.__sahatiLive189=true;})();
+
+/* live190-picture-centered: محمد 25 كانون الأول 19:52 — بعد تنزيل
+   الصورة صار الخط الأسود من فوق؛ وُسّطت الصورة بين الشريطين
+   الأخضرين بنفس مقاسها وزومها، فالأسود فوقها قد اللي تحتها. */
+(function(){'use strict';if(window.__sahatiLive190)return;window.__sahatiLive190=true;})();

@@ -292,7 +292,7 @@
     while(ctx.measureText('قناة المنهج الكوني القرآني').width>W*0.94&&fs>10){fs*=0.92;ctx.font='900 '+fs+'px Arial, sans-serif';}
     ctx.fillText('قناة المنهج الكوني القرآني',W/2,topH/2+1);
     var flagBox187=drawBottomBar181(ctx,W,H-botH,botH,code);
-    return {topH:topH,botH:botH,flag:code,flagBox:flagBox187,label:'القناة '+demonym181(code),picDy:Math.round(dy),picDh:Math.round(dh),blackBelow189:Math.max(0,Math.round((H-botH)-(dy+dh)))}; /* live187-bars-equal-flag-inside live189-picture-down-no-black */
+    return {topH:topH,botH:botH,flag:code,flagBox:flagBox187,label:'القناة '+demonym181(code),picDy:Math.round(dy),picDh:Math.round(dh),blackBelow189:Math.max(0,Math.round((H-botH)-(dy+dh))),blackAbove190:Math.max(0,Math.round(dy-topH)),blackBelow190:Math.max(0,Math.round((H-botH)-(dy+dh)))}; /* live187-bars-equal-flag-inside live189-picture-down-no-black live190-picture-centered */
   }
 
   function ownSeatIndex181(){var seats=SEATS123[shape123()];return role==='host'?0:Math.min(1,seats.length-1);}
@@ -325,7 +325,7 @@
         if(sw&&sh){var cw,ch,src171=vid,sw171=sw,sh171=sh; /* live175-upright-no-rotate: لا دوران أبداً، محتوى المصدر قائم كما هو ولو أبعاده أفقية */
           /* live176-zoom-out live175-smooth-fill live171-tall-single: إبعاد الزوم شوي — الإطار كاملاً أصغر فيظهر الجسم أكثر كالفيديوهات الطبيعية، بلا قصّ وجه ولا مدّ ولا خطوط ولا وجه مكرر؛ ما حوله غسل لوني ناعم مموّه بقوة */
           var zoom176=(R<0.6?0.88:0.94),fit176=Math.min(W/sw171,H/sh171)*zoom176,dw176=sw171*fit176,dh176=sh171*fit176,dx176=(W-dw176)/2,dy176=(H-dh176)*0.32,blur176=Math.max(24,Math.round(W/6));
-          if(isExperimental179()){var barH189=Math.min(Math.round(H*0.22),Math.max(Math.round(dy176),72));dy176=Math.max(dy176,H-barH189-dh176);} /* live189-picture-down-no-black: تنزيل الصورة ضمن الإطار بنفس مقاسها وزومها حتى تلتصق بالشريط الأخضر السفلي ويزول الخط الأسود فوقه */
+          if(isExperimental179()){var barH189=Math.min(Math.round(H*0.22),Math.max(Math.round(dy176),72));dy176=barH189+Math.max(0,(H-2*barH189-dh176)/2);} /* live190-picture-centered: محمد 19:52 — توسيط الصورة بين الشريطين بنفس مقاسها وزومها، فالخط الأسود فوقها قد اللي تحتها تماماً (حل وسط) */
           /* live177-no-blur-fill: المقعد الطويل بلا تشفير/غسل فوق الصورة وتحتها — خلفية خضراء داكنة صلبة بنفس حجم الصورة وموضعها وزومها، بلا قصّ ولا مدّ ولا وجه مكرر؛ المربعات كما هي */
           if(R<0.6||isExperimental179()){ctx.fillStyle='#04150d'; /* live179-tv-experimental: بلا تشفير */ctx.fillRect(0,0,W,H);}else{ /* live178-tv-single: بلا تشفير */
           var bg176=Math.max(W/sw171,H/sh171)*1.18,bw176=sw171*bg176,bh176=sh171*bg176;
