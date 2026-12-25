@@ -1,0 +1,43 @@
+name: Publish live177
+on:
+  push:
+    branches: [live177-20261225]
+    paths: ['.github/workflows/publish-live177.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: live177-20261225
+      - name: Extract and publish exact files
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/stage177
+          unzip -q live177-publish.zip -d /tmp/stage177
+          find /tmp/stage177 -type f | sort
+          test "$(find /tmp/stage177/publish/public -maxdepth 1 -type f | wc -l)" -eq 15
+          test "$(find /tmp/stage177/publish/public/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find /tmp/stage177/publish/root -maxdepth 1 -type f | wc -l)" -eq 15
+          test "$(find /tmp/stage177/publish/root/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find /tmp/stage177/tests -maxdepth 1 -type f | wc -l)" -eq 4
+          grep -q 'manhaj-v207-live177' /tmp/stage177/publish/public/sw.js
+          grep -q 'swPurge20261225live177' /tmp/stage177/publish/public/install.js
+          grep -R -q '__sahatiLive177' /tmp/stage177/publish/public/live.js /tmp/stage177/publish/public/live-stage-fix.js
+          grep -R -q 'live177-no-blur-fill' /tmp/stage177/publish/public/live.js /tmp/stage177/publish/public/live-stage-fix.js
+          grep -q 'live.js?v=20261225live177' /tmp/stage177/publish/public/sahati.html
+          mkdir -p public/share share tests
+          cp -a /tmp/stage177/publish/public/. public/
+          cp -a /tmp/stage177/publish/root/. ./
+          cp -a /tmp/stage177/tests/. tests/
+          rm -f live177-publish.zip .github/workflows/publish-live177.yml
+          npm test
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Publish live177'
+          git push origin HEAD:live177-20261225
