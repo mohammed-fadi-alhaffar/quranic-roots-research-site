@@ -388,6 +388,7 @@ window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, 
 /* live126: دعوة تلقائية للأعضاء جميعاً المعتمدين مرة واحدة عند فتح البث */
 var autoInvited126 = null;
 function autoInviteAll126() {
+  if (String((document.body && document.body.dataset.liveShape) || '') === '11') return []; /* live188-solo-default: بث فردي لوحده، لا دعوة تلقائية */
   var me = myId();
   if (!me) { toast('⚠️ هويتك غير معروفة على هذا الجهاز، فلم تُرسل الدعوة التلقائية — سجّل اسمك في صفحتي أولاً'); return []; }
   if (autoInvited126) return autoInvited126;
