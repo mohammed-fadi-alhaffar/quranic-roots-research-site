@@ -210,22 +210,18 @@
     var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
     var ideal=ideal161();
     navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},aspectRatio:{ideal:R<0.6?0.8:ideal.width/ideal.height}},audio:true}) /* live175-upright-no-rotate: نسبة عمودية للمقعد الطويل */.then(function(stream){
-      srcStream161=stream;vid.srcObject=stream;return vid.play();
+      srcStream161=stream;try{var tr176=stream.getVideoTracks()[0],cap176=tr176.getCapabilities?tr176.getCapabilities():null;if(cap176&&cap176.zoom&&cap176.zoom.min<1)tr176.applyConstraints({advanced:[{zoom:cap176.zoom.min}]}).catch(function(){});}catch(e176){} /* live176-zoom-out: أبعد زوم تتيحه الكاميرا إن وجد */vid.srcObject=stream;return vid.play();
     }).then(function(){
       var lastDraw170=0;var draw=function(ts170){if(canvas161!==canvas)return;if(R<0.6&&ts170&&ts170-lastDraw170<100){raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live171-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
         if(sw&&sh){var cw,ch,src171=vid,sw171=sw,sh171=sh; /* live175-upright-no-rotate: لا دوران أبداً، محتوى المصدر قائم كما هو ولو أبعاده أفقية */
-          if(R<0.6&&sw171/sh171>R*1.15){/* live175-smooth-fill live171-tall-single: صورة واحدة كاملة العرض بلا قصّ وجه ولا مدّ؛ الفراغ فوقها وتحتها غسل لوني ناعم من لون الحافة مموّهاً بقوة فلا خطوط عمودية من الذقن ولا وجه مكرر ولا انعكاس */
-            var dh=W/(sw171/sh171),dy=(H-dh)*0.30,edge171=Math.max(2,Math.round(sh171*0.02)),by=dy+dh,bh=H-by,blur175=Math.max(24,Math.round(W/6));
-            ctx.save();try{ctx.filter='blur('+blur175+'px)';}catch(e175){}
-            ctx.drawImage(src171,0,0,sw171,edge171,-blur175,-blur175,W+2*blur175,dy+2*blur175);
-            ctx.drawImage(src171,0,sh171-edge171,sw171,edge171,-blur175,by-blur175,W+2*blur175,bh+2*blur175);
-            ctx.restore();
-            ctx.drawImage(src171,0,0,sw171,sh171,0,dy,W,dh);
-            var gr175=ctx.createLinearGradient(0,by,0,H);gr175.addColorStop(0,'rgba(0,0,0,0)');gr175.addColorStop(1,'rgba(0,0,0,0.45)');ctx.fillStyle=gr175;ctx.fillRect(0,by,W,bh);
-            var gt175=ctx.createLinearGradient(0,dy,0,0);gt175.addColorStop(0,'rgba(0,0,0,0)');gt175.addColorStop(1,'rgba(0,0,0,0.25)');ctx.fillStyle=gt175;ctx.fillRect(0,0,W,dy);
-          }else{if(sw171/sh171>R){ch=sh171;cw=sh171*R;}else{cw=sw171;ch=sw171/R;}
-          ctx.drawImage(src171,(sw171-cw)/2,(sh171-ch)/2,cw,ch,0,0,W,H);} /* live168-frozen161 */
-            window.__live162Source={w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(R<0.6?'tall175':'frozen161'),upright173:true};
+          /* live176-zoom-out live175-smooth-fill live171-tall-single: إبعاد الزوم شوي — الإطار كاملاً أصغر فيظهر الجسم أكثر كالفيديوهات الطبيعية، بلا قصّ وجه ولا مدّ ولا خطوط ولا وجه مكرر؛ ما حوله غسل لوني ناعم مموّه بقوة */
+          var zoom176=(R<0.6?0.88:0.94),fit176=Math.min(W/sw171,H/sh171)*zoom176,dw176=sw171*fit176,dh176=sh171*fit176,dx176=(W-dw176)/2,dy176=(H-dh176)*0.32,blur176=Math.max(24,Math.round(W/6));
+          var bg176=Math.max(W/sw171,H/sh171)*1.18,bw176=sw171*bg176,bh176=sh171*bg176;
+          ctx.save();try{ctx.filter='blur('+blur176+'px)';}catch(e176){}
+          ctx.drawImage(src171,0,0,sw171,sh171,(W-bw176)/2,(H-bh176)/2,bw176,bh176);
+          ctx.restore();ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(0,0,W,H);
+          ctx.drawImage(src171,0,0,sw171,sh171,dx176,dy176,dw176,dh176);
+            window.__live162Source={w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(R<0.6?'tall176':'zoom176'),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/W).toFixed(3)};
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();
@@ -970,4 +966,4 @@
 })();
 
 try{window.__sahatiLive174=true;}catch(e){} /* live174-sahati-items */
-try{window.__sahatiLive175=true;}catch(e){} /* live175-smooth-fill */
+try{window.__sahatiLive175=true;window.__sahatiLive176=true;}catch(e){} /* live175-smooth-fill live176-zoom-out */
