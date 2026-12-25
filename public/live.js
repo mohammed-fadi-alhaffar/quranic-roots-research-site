@@ -269,14 +269,20 @@
     ctx.fillStyle='#c9a227';ctx.fillRect(0,y0,W,3);
     var flag187=drawFlagHalf181(ctx,0,y0,W/2,botH,code); /* live187-bars-equal-flag-inside */
     ctx.fillStyle='#ffe9a8';ctx.textAlign='center';ctx.textBaseline='middle';
-    var label='القناة الأولى '+demonym181(code),fs=Math.min(botH*0.52,W/13);
+    var label='القناة '+demonym181(code) /* live189-channel-label: محمد 19:33 كلمة «الأولى» تُلغى بالمرة — القناة الليبية، القناة الأمريكية، القناة الإسرائيلية */,fs=Math.min(botH*0.52,W/13);
     ctx.font='900 '+fs+'px Arial, sans-serif';
     while(ctx.measureText(label).width>W*0.46&&fs>10){fs*=0.92;ctx.font='900 '+fs+'px Arial, sans-serif';}
     ctx.fillText(label,W*0.75,y0+botH/2+1);
     return flag187;
   }
   function drawBars181(ctx,W,H,dy,dh,code){
-    var topH=Math.min(Math.round(H*0.22),Math.max(Math.round(dy),72));
+    /* live189-picture-down-no-black: محمد 19:31 — خط أسود فوق الشريط
+       الأخضر السفلي؛ الصورة تُنزَّل ضمن الإطار نفسه بلا لعب بالزوم
+       حتى تلتصق بالشريط السفلي فيزول الفراغ. ارتفاع الشريطين يبقى
+       كما كان قبل التنزيل تماماً (من موضع الصورة القديم)، فلا يكبر
+       الشريط العلوي ولا يتغير مقاس الصورة. */
+    var dyOld189=Math.max(0,(H-dh)*0.32);
+    var topH=Math.min(Math.round(H*0.22),Math.max(Math.round(dyOld189),72));
     var botH=topH; /* live187-bars-equal-flag-inside: محمد 18:42 الشريطان الأخضران قد بعض بتصغير اللي تحت، اللي فوق ممتاز لا يُكبَّر */
     ctx.fillStyle='#14915e';ctx.fillRect(0,0,W,topH);
     ctx.fillStyle='#c9a227';ctx.fillRect(0,topH-3,W,3);
@@ -286,7 +292,7 @@
     while(ctx.measureText('قناة المنهج الكوني القرآني').width>W*0.94&&fs>10){fs*=0.92;ctx.font='900 '+fs+'px Arial, sans-serif';}
     ctx.fillText('قناة المنهج الكوني القرآني',W/2,topH/2+1);
     var flagBox187=drawBottomBar181(ctx,W,H-botH,botH,code);
-    return {topH:topH,botH:botH,flag:code,flagBox:flagBox187,label:'القناة الأولى '+demonym181(code)}; /* live187-bars-equal-flag-inside */
+    return {topH:topH,botH:botH,flag:code,flagBox:flagBox187,label:'القناة '+demonym181(code),picDy:Math.round(dy),picDh:Math.round(dh),blackBelow189:Math.max(0,Math.round((H-botH)-(dy+dh)))}; /* live187-bars-equal-flag-inside live189-picture-down-no-black */
   }
 
   function ownSeatIndex181(){var seats=SEATS123[shape123()];return role==='host'?0:Math.min(1,seats.length-1);}
@@ -319,6 +325,7 @@
         if(sw&&sh){var cw,ch,src171=vid,sw171=sw,sh171=sh; /* live175-upright-no-rotate: لا دوران أبداً، محتوى المصدر قائم كما هو ولو أبعاده أفقية */
           /* live176-zoom-out live175-smooth-fill live171-tall-single: إبعاد الزوم شوي — الإطار كاملاً أصغر فيظهر الجسم أكثر كالفيديوهات الطبيعية، بلا قصّ وجه ولا مدّ ولا خطوط ولا وجه مكرر؛ ما حوله غسل لوني ناعم مموّه بقوة */
           var zoom176=(R<0.6?0.88:0.94),fit176=Math.min(W/sw171,H/sh171)*zoom176,dw176=sw171*fit176,dh176=sh171*fit176,dx176=(W-dw176)/2,dy176=(H-dh176)*0.32,blur176=Math.max(24,Math.round(W/6));
+          if(isExperimental179()){var barH189=Math.min(Math.round(H*0.22),Math.max(Math.round(dy176),72));dy176=Math.max(dy176,H-barH189-dh176);} /* live189-picture-down-no-black: تنزيل الصورة ضمن الإطار بنفس مقاسها وزومها حتى تلتصق بالشريط الأخضر السفلي ويزول الخط الأسود فوقه */
           /* live177-no-blur-fill: المقعد الطويل بلا تشفير/غسل فوق الصورة وتحتها — خلفية خضراء داكنة صلبة بنفس حجم الصورة وموضعها وزومها، بلا قصّ ولا مدّ ولا وجه مكرر؛ المربعات كما هي */
           if(R<0.6||isExperimental179()){ctx.fillStyle='#04150d'; /* live179-tv-experimental: بلا تشفير */ctx.fillRect(0,0,W,H);}else{ /* live178-tv-single: بلا تشفير */
           var bg176=Math.max(W/sw171,H/sh171)*1.18,bw176=sw171*bg176,bh176=sh171*bg176;
