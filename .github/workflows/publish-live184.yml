@@ -18,7 +18,7 @@ jobs:
           ref: live184-20261225
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
       - name: Extract, verify, test and commit live184
         run: |
           set -euo pipefail
