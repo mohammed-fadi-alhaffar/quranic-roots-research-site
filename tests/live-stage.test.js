@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261226live196/.test(sahati) && /live-stage-fix\.js\?v=20261226live196/.test(sahati) && /live-invite\.js\?v=20261226live196/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261226live197/.test(sahati) && /live-stage-fix\.js\?v=20261226live197/.test(sahati) && /live-invite\.js\?v=20261226live197/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -307,4 +307,5 @@ assert(member196.includes('live196-member-page')&&member196.includes('profile-ca
 assert(!member196.includes('<h1>ساحة ')&&!member196.includes('بث مرئي'),'live196 no arena head/live buttons on member page');
 assert(member196.includes('own-actions')&&member196.includes('غيّر صورتك')&&member196.includes('عدّل اسمي ونبذتي'),'live196 own actions only for owner');
 assert(member196.includes('post-author')&&member196.includes('لا منشورات بعد في صفحة هذا العضو'),'live196 posts under profile');
-console.log('live196 assertions ok');
+assert(member196.includes('live197-member-circle')&&member196.includes('.profile-card{display:block')&&member196.includes('.profile-card .profile-initial{width:190px;height:190px;aspect-ratio:1/1;flex:0 0 auto'),'live197 member circle not oval');
+console.log('live197 assertions ok');
