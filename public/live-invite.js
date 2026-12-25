@@ -207,8 +207,16 @@ function buildPanel(){ if(panel) return panel; panel=document.createElement('div
       btn.onclick=function(){invite(def.id);}; list.appendChild(btn); });
     panel.appendChild(list);
     var close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','إغلاق');
-    close.style.cssText='position:absolute;top:0;inset-inline-start:2px;background:none;border:0;color:#fff;font-size:15px;line-height:1;cursor:pointer;padding:2px 4px;opacity:.8';
-    close.onclick=function(){panel.style.display='none';};panel.appendChild(close);document.body.appendChild(panel);loadPhotos();refreshDots();return panel;
+    /* live183-big-close-swipe: الإكس كان صغيراً جداً فلا يُكبس ويُكبس
+       إجبارياً على دعوة ثانية (محمد 16:18)؛ صار هدف لمس كبيراً 48px
+       بدائرة واضحة، وسحب الشريط لتحت يغلقه أيضاً. */
+    close.className='live183-panel-close';
+    close.style.cssText='position:absolute;top:-14px;inset-inline-start:-6px;width:48px;height:48px;min-width:48px;border-radius:50%;background:#b91c1c;border:2px solid #fff;color:#fff;font-size:28px;font-weight:900;line-height:1;cursor:pointer;padding:0;opacity:1;z-index:2;touch-action:manipulation;box-shadow:0 2px 10px rgba(0,0,0,.45)';
+    close.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}panel.style.display='none';};panel.appendChild(close);
+    var swipeY183=null,swipeX183=null;
+    panel.addEventListener('touchstart',function(ev){var t=ev.touches&&ev.touches[0];if(t){swipeY183=t.clientY;swipeX183=t.clientX;}},{passive:true});
+    panel.addEventListener('touchend',function(ev){var t=ev.changedTouches&&ev.changedTouches[0];if(t&&swipeY183!==null&&t.clientY-swipeY183>60&&Math.abs(t.clientX-swipeX183)<80){panel.style.display='none';}swipeY183=null;swipeX183=null;},{passive:true});
+    document.body.appendChild(panel);loadPhotos();refreshDots();return panel;
   }
 function openPanel() {
   var p = buildPanel(); p.scrollTop = 0; p.scrollLeft = 0; try { replayMissed(); } catch (e) {} var hostEl = document.fullscreenElement || document.body; if (!p.isConnected || p.parentNode !== hostEl) hostEl.appendChild(p); p.style.setProperty('display', 'block', 'important'); p.style.setProperty('visibility', 'visible', 'important'); p.style.setProperty('opacity', '1', 'important'); p.style.setProperty('pointer-events', 'auto', 'important'); p.style.zIndex = '2147483647';

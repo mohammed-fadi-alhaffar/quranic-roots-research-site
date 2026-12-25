@@ -66,14 +66,20 @@
     return null;
   }
   function dismissed(id) {
-    try { return sessionStorage.getItem('dismissedInvite') === id; } catch (e) { return false; }
+    try { return sessionStorage.getItem('dismissedInvite') === baseId183(id); } catch (e) { return false; }
   }
   /* live142: دعوة واحدة لكل بث — مفتاح بالمُرسل والوضع والشكل لا
      بمعرّف الدعوة وحده، ولا عرض لمن هو على المسرح أصلاً. */
+  function baseId183(id) { return String(id || '').split('~183.')[0]; } /* live183-invite-no-401: ذيل الشكل/الأعلام/الشات لا يغيّر هوية الدعوة فلا تتكرر ولا تعود بعد الرفض */
   function inviteKey142(v, inv) { return 'inv142:' + (v.fromId || v.from || '') + ':' + inv.mode + ':' + inv.shape; }
   function onStage142() {
-    try { if (sessionStorage.getItem('liveGuestStarted') === '1') return true; } catch (e) {}
-    return !!document.getElementById('live-stage');
+    /* live183-sticky-bar-everywhere: علم جلسة قديم liveGuestStarted كان
+       يبقى بعد بث سابق فيخفي الشريط الأحمر عن الضيف أينما كان فلا يرى
+       الدعوة إلا بالبريد (إيهاب 16:20). على المسرح يعني مسرحاً ظاهراً فعلاً. */
+    var st = document.getElementById('live-stage');
+    if (!st) return false;
+    var r = st.getBoundingClientRect();
+    return r.width > 80 && r.height > 80 && getComputedStyle(st).display !== 'none' && getComputedStyle(st).visibility !== 'hidden';
   }
   function seen142(key) { try { return sessionStorage.getItem(key) === '1'; } catch (e) { return false; } }
   function mark142(key) { try { sessionStorage.setItem(key, '1'); } catch (e) {} }
@@ -103,11 +109,11 @@
     /* live172-sticky-invite-bar: لا «شوهد» يخفيه؛ ثابت فوق كل صفحة
        ما دام البث مفتوحاً حتى قبول أو رفض أو إغلاق المضيف البث. */
     var existing172 = document.getElementById('global-invite-bar');
-    if (existing172 && existing172.dataset.inviteId === v.id) { shownId126 = v.id; return; }
+    if (existing172 && existing172.dataset.inviteId === baseId183(v.id)) { shownId126 = baseId183(v.id); return; }
     if (existing172) existing172.remove();
-    shownId126 = v.id; ack126(v, identity());
+    shownId126 = baseId183(v.id); ack126(v, identity());
     var bar = document.createElement('div');
-    bar.id = 'global-invite-bar'; bar.dataset.inviteId = v.id; bar.dataset.live172Sticky = '1';
+    bar.id = 'global-invite-bar'; bar.dataset.inviteId = baseId183(v.id); bar.dataset.live172Sticky = '1';
     bar.setAttribute('role', 'alert');
     bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#c0392b;color:#fff;padding:14px;text-align:center;font-weight:700;font-size:16px;direction:rtl;animation:none;transition:none';
     var txt = document.createElement('span');
@@ -119,12 +125,12 @@
     no.id = 'gi-reject'; no.type = 'button'; no.textContent = 'رفض';
     no.style.cssText = 'background:transparent;color:#fff;border:1px solid #fff;border-radius:8px;padding:8px 14px;cursor:pointer';
     no.onclick = function () {
-      try { sessionStorage.setItem('dismissedInvite', v.id); } catch (e) {}
+      try { sessionStorage.setItem('dismissedInvite', baseId183(v.id)); } catch (e) {}
       bar.remove();
     };
     ok.onclick = function () {
       try {
-        sessionStorage.setItem('dismissedInvite', v.id);
+        sessionStorage.setItem('dismissedInvite', baseId183(v.id));
         sessionStorage.setItem('liveGuestAccept', '1');
         sessionStorage.setItem('liveGuestStarted', '1');
         sessionStorage.setItem('liveGuestMode', inv.mode);
@@ -151,7 +157,7 @@
       .then(function (d) {
         if (shownId126 && !shownViaMessages143) {
           var still = false;
-          if (d) for (var kk in d) if (kk !== me && d[kk] && d[kk].t === 'presence' && d[kk].id === shownId126) still = true; /* live172: تأكيد الوصول في خانة المدعو نفسه لا يُبقي الشريط بعد إغلاق البث */
+          if (d) for (var kk in d) if (kk !== me && d[kk] && d[kk].t === 'presence' && baseId183(d[kk].id) === shownId126) still = true; /* live172: تأكيد الوصول في خانة المدعو نفسه لا يُبقي الشريط بعد إغلاق البث */
           if (!still) { var bb = document.getElementById('global-invite-bar'); if (bb) bb.remove(); shownId126 = ''; }
         }
         if (!d) return;
