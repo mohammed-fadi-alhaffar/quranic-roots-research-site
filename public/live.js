@@ -209,20 +209,23 @@
     var ctx=canvas.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
     var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
     var ideal=ideal161();
-    navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},aspectRatio:{ideal:R<0.6?0.8:ideal.width/ideal.height}},audio:true}) /* live174-upright-no-rotate: نسبة عمودية للمقعد الطويل */.then(function(stream){
+    navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},aspectRatio:{ideal:R<0.6?0.8:ideal.width/ideal.height}},audio:true}) /* live175-upright-no-rotate: نسبة عمودية للمقعد الطويل */.then(function(stream){
       srcStream161=stream;vid.srcObject=stream;return vid.play();
     }).then(function(){
       var lastDraw170=0;var draw=function(ts170){if(canvas161!==canvas)return;if(R<0.6&&ts170&&ts170-lastDraw170<100){raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live171-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
-        if(sw&&sh){var cw,ch,src171=vid,sw171=sw,sh171=sh; /* live174-upright-no-rotate: لا دوران أبداً، محتوى المصدر قائم كما هو ولو أبعاده أفقية */
-          if(R<0.6&&sw171/sh171>R*1.15){/* live171-tall-single: صورة واحدة كاملة العرض بلا قصّ وجه، وامتداد حافة السقف والجسم فقط يملأ المستطيل، بلا انعكاس ولا وجه مكرر */
-            var dh=W/(sw171/sh171),dy=(H-dh)*0.38,edge171=Math.max(2,Math.round(sh171*0.02));
-            ctx.drawImage(src171,0,0,sw171,edge171,0,0,W,dy+1);
+        if(sw&&sh){var cw,ch,src171=vid,sw171=sw,sh171=sh; /* live175-upright-no-rotate: لا دوران أبداً، محتوى المصدر قائم كما هو ولو أبعاده أفقية */
+          if(R<0.6&&sw171/sh171>R*1.15){/* live175-smooth-fill live171-tall-single: صورة واحدة كاملة العرض بلا قصّ وجه ولا مدّ؛ الفراغ فوقها وتحتها غسل لوني ناعم من لون الحافة مموّهاً بقوة فلا خطوط عمودية من الذقن ولا وجه مكرر ولا انعكاس */
+            var dh=W/(sw171/sh171),dy=(H-dh)*0.30,edge171=Math.max(2,Math.round(sh171*0.02)),by=dy+dh,bh=H-by,blur175=Math.max(24,Math.round(W/6));
+            ctx.save();try{ctx.filter='blur('+blur175+'px)';}catch(e175){}
+            ctx.drawImage(src171,0,0,sw171,edge171,-blur175,-blur175,W+2*blur175,dy+2*blur175);
+            ctx.drawImage(src171,0,sh171-edge171,sw171,edge171,-blur175,by-blur175,W+2*blur175,bh+2*blur175);
+            ctx.restore();
             ctx.drawImage(src171,0,0,sw171,sh171,0,dy,W,dh);
-            var by=dy+dh,bh=H-by;
-            ctx.drawImage(src171,0,sh171-edge171,sw171,edge171,0,by-1,W,bh+1);
+            var gr175=ctx.createLinearGradient(0,by,0,H);gr175.addColorStop(0,'rgba(0,0,0,0)');gr175.addColorStop(1,'rgba(0,0,0,0.45)');ctx.fillStyle=gr175;ctx.fillRect(0,by,W,bh);
+            var gt175=ctx.createLinearGradient(0,dy,0,0);gt175.addColorStop(0,'rgba(0,0,0,0)');gt175.addColorStop(1,'rgba(0,0,0,0.25)');ctx.fillStyle=gt175;ctx.fillRect(0,0,W,dy);
           }else{if(sw171/sh171>R){ch=sh171;cw=sh171*R;}else{cw=sw171;ch=sw171/R;}
           ctx.drawImage(src171,(sw171-cw)/2,(sh171-ch)/2,cw,ch,0,0,W,H);} /* live168-frozen161 */
-            window.__live162Source={w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(R<0.6?'tall173':'frozen161'),upright173:true};
+            window.__live162Source={w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(R<0.6?'tall175':'frozen161'),upright173:true};
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();
@@ -967,3 +970,4 @@
 })();
 
 try{window.__sahatiLive174=true;}catch(e){} /* live174-sahati-items */
+try{window.__sahatiLive175=true;}catch(e){} /* live175-smooth-fill */
