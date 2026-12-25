@@ -1,0 +1,37 @@
+name: live183 publish (temporary)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: live183-20261225
+      - name: Extract live183 and commit to temporary branch
+        run: |
+          set -eux
+          rm -rf /tmp/live183
+          mkdir -p /tmp/live183
+          unzip -q live183-publish.zip -d /tmp/live183
+          find /tmp/live183 -type f | sort
+          test "$(find /tmp/live183/publish/public -maxdepth 1 -type f | wc -l)" -eq 15
+          test "$(find /tmp/live183/publish/public/share -maxdepth 1 -type f | wc -l)" -eq 37
+          test "$(find /tmp/live183/publish/root -maxdepth 1 -type f | wc -l)" -eq 15
+          test "$(find /tmp/live183/publish/root/share -maxdepth 1 -type f | wc -l)" -eq 37
+          test "$(find /tmp/live183/tests -maxdepth 1 -type f | wc -l)" -eq 4
+          mkdir -p public/share share tests
+          cp -a /tmp/live183/publish/public/. public/
+          cp -a /tmp/live183/publish/root/. .
+          cp -a /tmp/live183/tests/. tests/
+          rm -f live183-publish.zip .github/workflows/live183-publish.yml
+          npm test
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git commit -m "live183: publish live183 files"
+          git push origin HEAD:live183-20261225
