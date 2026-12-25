@@ -2220,7 +2220,7 @@ var st=document.createElement('style');st.id='live186-picker-inside-gold';st.tex
    نافذة الهاتف بلا requestFullscreen، والشات فوقها من تحت، والمسرح
    والشات فوق الغرفة السوداء فلا سواد (21:36). الصورة كما هي بلا
    قصّ ولا مدّ ولا لعب بالزوم. */
-(function(){'use strict';if(window.__sahatiLive194)return;window.__sahatiLive194=true;window.__sahatiLive195=true; /* live195-main-shape-everywhere */
+(function(){'use strict';if(window.__sahatiLive194)return;window.__sahatiLive194=true;window.__sahatiLive195=true;window.__sahatiLive196=true; /* live196-member-page */ /* live195-main-shape-everywhere */
 var css=document.createElement('style');css.id='live194-style';
 css.textContent=
 '#live-own-tap{left:auto!important;right:8px!important}'+

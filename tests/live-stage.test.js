@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261225live195/.test(sahati) && /live-stage-fix\.js\?v=20261225live195/.test(sahati) && /live-invite\.js\?v=20261225live195/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261226live196/.test(sahati) && /live-stage-fix\.js\?v=20261226live196/.test(sahati) && /live-invite\.js\?v=20261226live196/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -301,3 +301,10 @@ assert(stageFix.includes('live194-two-half-screen')&&live.includes('live194-two-
 assert(stageFix.includes('live195-main-shape-everywhere')&&live.includes('live195-main-shape-everywhere')&&stageFix.includes('__sahatiLive195'),'live195 main shape everywhere marker');
 assert(live.includes("if(isExperimental179())return 0.8; /* live195-main-shape-everywhere")&&!live.includes("objectFit=shape123()==='12'?'contain'")&&!stageFix.includes('object-fit:contain!important;background:#04150d'),'live195 every square 4/5 like solo, no tall contain seat');
 console.log('live195 assertions ok');
+
+const member196=fs.readFileSync('public/member.html','utf8');
+assert(member196.includes('live196-member-page')&&member196.includes('profile-card')&&member196.includes('profile-photo'),'live196 member page like own page');
+assert(!member196.includes('<h1>ساحة ')&&!member196.includes('بث مرئي'),'live196 no arena head/live buttons on member page');
+assert(member196.includes('own-actions')&&member196.includes('غيّر صورتك')&&member196.includes('عدّل اسمي ونبذتي'),'live196 own actions only for owner');
+assert(member196.includes('post-author')&&member196.includes('لا منشورات بعد في صفحة هذا العضو'),'live196 posts under profile');
+console.log('live196 assertions ok');
