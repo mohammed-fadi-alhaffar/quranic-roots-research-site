@@ -548,7 +548,7 @@
       if (!h || now - h.ts > 20000) { delete hereMap124[k]; return; }
       if (h.role === 'viewer') viewers++; else stage++;
     });
-    var known169=role==='guest'?(isExperimental179()?Math.max(2,parseInt(shape123(),10)-10):2):(role==='host'?1+Math.max(String(window.__sahatiStageGuests||'').split(',').filter(Boolean).length,(window.__remote164Listing||[]).length):0); /* live169-count live182-guest-sees-both-presence: العداد من الجالسين/الناشرين فعلاً لا من نبض messages المرفوض */
+    var known169=role==='guest'?2: /* live185-two-guests-stay-three: عداد الضيف من الجالسين فعلاً لا من مقاعد الشكل، فالمقعد الفارغ لا يُعدّ شخصاً */(role==='host'?1+Math.max(String(window.__sahatiStageGuests||'').split(',').filter(Boolean).length,(window.__remote164Listing||[]).length):0); /* live169-count live182-guest-sees-both-presence: العداد من الجالسين/الناشرين فعلاً لا من نبض messages المرفوض */
     if (known169>stage) stage=known169;
     if (!stage && role) stage = 1;
     countEl.textContent = 'على المسرح: ' + stage + ' • المشاهدون: ' + viewers;

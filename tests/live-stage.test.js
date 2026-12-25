@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261225live184/.test(sahati) && /live-stage-fix\.js\?v=20261225live184/.test(sahati) && /live-invite\.js\?v=20261225live184/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261225live185/.test(sahati) && /live-stage-fix\.js\?v=20261225live185/.test(sahati) && /live-invite\.js\?v=20261225live185/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -290,4 +290,6 @@ assert(stageFix.includes("'13': [[0, 0, 66.667, 100], [66.667, 0, 33.333, 50], [
 assert(stageFix.includes('live184-guest-count')&&stageFix.includes("'12', '13', '14', '15', '16', '17'")&&stageFix.includes('عدد المستضافين')&&stageFix.includes('ستة ضيوف'),'live184 guest count picker one to six');
 assert(live.includes('live184-guest-count')&&live.includes('المعاينة وعدد المستضافين'),'live184 preview guest count');
 assert(stageFix.includes('live184-spotlight-half')&&live.includes('spotLayout184')&&stageFix.includes('كبّرت صورته لنصف الشاشة'),'live184 tap seated person enlarges to half screen');
-console.log('live184 assertions ok');
+assert(stageFix.includes('live185-two-guests-stay-three')&&stageFix.includes('occupiedNow123()<seats'),'live185 plus invites into empty seat, two guests stay three never four');
+assert(stageFix.includes('live185-red-x-closes')&&invite.includes('live185-red-x-closes')&&invite.includes("setProperty('display','none','important')"),'live185 red X closes panel with important');
+console.log('live185 assertions ok');
