@@ -341,6 +341,7 @@
     if (b) {
       var s = b.getAttribute('data-shape');
       if (LAYOUTS123[s] || AUDIO_DIMS[s]) {
+        if (VISUAL_SHAPES123.indexOf(s) > -1) window.__live188GuestChosen = true; /* live188-solo-default: اختيار ضيف صريح في هذه الدخلة فقط */
         document.body.dataset.liveShape = s;
         try { localStorage.setItem('liveChosenShape', s); } catch (err) {}
         setTimeout(ensure, 60);
@@ -1029,7 +1030,29 @@
       var pv179=document.getElementById('live-preview');if(pv179)pv179.style.setProperty('grid-row','auto','important');
       var sched184=document.getElementById('live-sched134-box');if(sched184){sched184.style.setProperty('grid-column','1/-1','important');sched184.style.setProperty('grid-row','auto','important');}
       var cur184=document.body.dataset.liveShape;
-      if(VISUAL_SHAPES123.indexOf(cur184)<0){document.body.dataset.liveShape='12';try{localStorage.setItem('liveChosenShape','12');}catch(e){}picker.querySelectorAll('button[data-shape]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.shape==='12'?'true':'false');});}
+      /* live188-solo-default: محمد 19:05 — عند الدخول كل الضيوف مطفيين،
+         والمفعّل أوتوماتيكياً البث الفردي (شكل 11) بلا أيقونة جديدة وبلا
+         تغيير شكل الشاشة؛ كبس بث مباشر يطلع لوحده. اختيار ضيف صريح
+         في هذه الدخلة يبقى، والخروج من صفحة البث أو إنهاؤه يعيد الفردي
+         للدخلة التالية. الضيف المقبول بدعوة لا يُمسّ شكله. */
+      var stage188=document.getElementById('live-stage');
+      var broadcasting188=!!(stage188&&stage188.getBoundingClientRect().width>=80);
+      var guest188=false;try{guest188=sessionStorage.getItem('liveGuestStarted')==='1';}catch(e){}
+      var pickerVisible188=picker.getBoundingClientRect().height>0&&getComputedStyle(picker).display!=='none'&&getComputedStyle(picker).visibility!=='hidden';
+      if(broadcasting188){window.__live188WasBroadcasting=true;}
+      else if(!guest188){
+        if(!pickerVisible188){window.__live188GuestChosen=false;window.__live188WasBroadcasting=false;}
+        else{
+          if(window.__live188WasBroadcasting){window.__live188GuestChosen=false;window.__live188WasBroadcasting=false;}
+          if(!window.__live188GuestChosen){
+            if(cur184!=='11'){document.body.dataset.liveShape='11';try{localStorage.setItem('liveChosenShape','11');}catch(e){}}
+            picker.querySelectorAll('button[data-shape]').forEach(function(x){x.setAttribute('aria-pressed','false');});
+          }else if(VISUAL_SHAPES123.indexOf(cur184)<0){
+            document.body.dataset.liveShape='11';try{localStorage.setItem('liveChosenShape','11');}catch(e){}
+            picker.querySelectorAll('button[data-shape]').forEach(function(x){x.setAttribute('aria-pressed','false');});
+          }
+        }
+      }
     }
   }
   document.addEventListener('click', function (e) {
@@ -2159,3 +2182,8 @@ var st=document.createElement('style');st.id='live186-picker-inside-gold';st.tex
    (اللي فوق ممتاز لا يُكبَّر)، والعلم أصغر من الخط وداخل المستطيل
    بهامش من كل الجهات، لا ملزوق بأطرافه. مقاييس الصورة لا تُلمس. */
 (function(){'use strict';if(window.__sahatiLive187)return;window.__sahatiLive187=true;})();
+
+/* live188-solo-default: محمد 25 كانون الأول 19:05 — الضيف الواحد كان
+   مفعّلاً أصفر عند الدخول؛ صار كل الضيوف مطفيين والمفعّل أوتوماتيكياً
+   البث المباشر الفردي لوحده، بلا أيقونة جديدة وبلا تغيير شكل الشاشة. */
+(function(){'use strict';if(window.__sahatiLive188)return;window.__sahatiLive188=true;})();

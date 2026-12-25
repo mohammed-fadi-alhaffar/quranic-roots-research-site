@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261225live187/.test(sahati) && /live-stage-fix\.js\?v=20261225live187/.test(sahati) && /live-invite\.js\?v=20261225live187/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261225live188/.test(sahati) && /live-stage-fix\.js\?v=20261225live188/.test(sahati) && /live-invite\.js\?v=20261225live188/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -295,4 +295,5 @@ assert(stageFix.includes('live185-red-x-closes')&&invite.includes('live185-red-x
 assert(stageFix.includes('live186-picker-inside-gold')&&stageFix.includes('repeat(3,minmax(0,1fr))')&&!stageFix.includes('min-width:96px'),'live186 guest-count and preview icons inside gold border');
 assert(stageFix.includes('live187-bars-equal-flag-inside')&&stageFix.includes('var botH=topH')&&live.includes('live187-bars-equal-flag-inside')&&live.includes('var botH=topH'),'live187 green bars equal by shrinking bottom, flag inside rectangle');
 assert(stageFix.includes('live187-flags-wanted-only')&&stageFix.includes('KURD')&&stageFix.includes('UA')&&!stageFix.includes("'JP'")&&!/FLAG_CODES181='[^']*\bJP\b/.test(stageFix),'live187 flags wanted only: Arab world, Israel, Kurdish, US, Canada, Europe incl Ukraine Russia');
-console.log('live187 assertions ok');
+assert(stageFix.includes('live188-solo-default')&&stageFix.includes("document.body.dataset.liveShape='11'")&&stageFix.includes('__live188GuestChosen'),'live188 solo default, all guests off on entry, no new icon');
+console.log('live188 assertions ok');
