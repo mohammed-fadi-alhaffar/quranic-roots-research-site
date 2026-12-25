@@ -519,7 +519,7 @@
     if (ensureSig === lastEnsureSig) return;
     lastEnsureSig = ensureSig;
     var s = shape(), seats = seats123(s), total = seats.length;
-    if(!document.body.classList.contains('live191-full')){stage.style.setProperty('aspect-ratio', isExperimental179(s)?experimentalAspect179(s):'1/1', 'important'); if(isExperimental179(s))stage.style.setProperty('width','min(98vw,560px)','important');} /* live193-half-screen-stage: ملء الشاشة الفردي لا يعيد ensure عرضه لنصف الشاشة */
+    stage.style.setProperty('aspect-ratio', isExperimental179(s)?experimentalAspect179(s):'1/1', 'important'); /* live160-stage-16x9 live178-tv-single live179-tv-experimental */ if(isExperimental179(s))stage.style.setProperty('width','min(98vw,560px)','important');
     if (!stage.dataset.fixStyled) { stage.dataset.fixStyled = '1'; stage.style.cssText += ';position:relative!important;direction:ltr!important;width:min(100%,560px)!important;aspect-ratio:1/1!important;height:auto!important;margin:0 auto!important;background:#101613!important;overflow:hidden!important;border-radius:14px!important;'; }
     var sig = s + '|' + (audioMode() ? 'a' : 'v') + '|spot' + (window.__live184Spot==null?-1:window.__live184Spot); /* live184-spotlight-half */
     if (grid.dataset.fixGridSig !== sig) { grid.dataset.fixGridSig = sig; grid.style.cssText += ';position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;display:block!important;direction:ltr!important;z-index:8!important;background:transparent!important;'; /* live170-member-host-plus live160-stage-16x9: شبكة المقاعد تملأ المسرح لا مربعاً قديماً */ }
@@ -670,7 +670,7 @@
        كما كان قبل التنزيل تماماً (من موضع الصورة القديم)، فلا يكبر
        الشريط العلوي ولا يتغير مقاس الصورة. */
     var dyOld189=Math.max(0,(H-dh)*0.32);
-    var topH=Math.max(48,Math.round(H*0.093)); /* live193-half-screen-stage: المعاينة كالبث */
+    var topH=Math.min(Math.round(H*0.22),Math.max(Math.round(dyOld189),72));
     var botH=topH; /* live187-bars-equal-flag-inside: محمد 18:42 الشريطان الأخضران قد بعض بتصغير اللي تحت، اللي فوق ممتاز لا يُكبَّر */
     ctx.fillStyle='#14915e';ctx.fillRect(0,0,W,topH);
     ctx.fillStyle='#c9a227';ctx.fillRect(0,topH-3,W,3);
@@ -2042,7 +2042,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     });
     var vid = document.createElement('canvas'); /* live161-canvas-crop: المعاينة نفس Canvas البث */
     vid.id = 'live151-zoom-video';
-    vid.width=960; vid.height=['11','12','13','14','15','16','17','18'].indexOf(shape)>-1?Math.round(960/((Math.min(window.innerWidth*0.98,560)/(window.innerHeight*0.5))*SEATS151[shape][0][2]/SEATS151[shape][0][3])): /* live193-half-screen-stage: معاينة=بث بنسبة مقعد المضيف في مسرح نصف الشاشة */Math.round(960/(SEATS151[shape][0][2]/SEATS151[shape][0][3])); /* live168-frozen161 live178-tv-single */
+    vid.width=960; vid.height=['11','12','13','14','15','16','17','18'].indexOf(shape)>-1?1200: /* live179-tv-experimental */Math.round(960/(SEATS151[shape][0][2]/SEATS151[shape][0][3])); /* live168-frozen161 live178-tv-single */
     vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;transform:scaleX(-1)' /* live168-mirror: معاينة محمد يمينه يمين */; /* live160-stage-16x9: cover واحد كالبث، بلا تحويل ولا زوم */
     camBox.querySelector('#live160-preview-host-seat').appendChild(vid);
     screens.appendChild(shapeBox); /* أقصى اليمين */
@@ -2055,12 +2055,12 @@ try{window.__sahatiLive148=true;}catch(e){}
       navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: dims160(shape).width }, height: { ideal: dims160(shape).height }, aspectRatio: { ideal: dims160(shape).aspectRatio } }, audio: false }) /* live175-upright-no-rotate */ /* live161-canvas-crop: نفس مصدر وقصّ البث */
         .then(function (stream) {
           var srcVid=document.createElement('video');srcVid.muted=true;srcVid.playsInline=true;srcVid.srcObject=stream;srcVid.play();
-          var R=['11','12','13','14','15','16','17','18'].indexOf(shape)>-1?(Math.min(window.innerWidth*0.98,560)/(window.innerHeight*0.5))*SEATS151[shape][0][2]/SEATS151[shape][0][3]:SEATS151[shape][0][2]/SEATS151[shape][0][3] /* live193-half-screen-stage */,ctx=vid.getContext('2d'),raf=0; /* live178-tv-single */
+          var R=['11','12','13','14','15','16','17','18'].indexOf(shape)>-1?0.8:SEATS151[shape][0][2]/SEATS151[shape][0][3] /* live179-tv-experimental */,ctx=vid.getContext('2d'),raf=0; /* live178-tv-single */
           var draw=function(){if(!panel.isConnected)return;var sw=srcVid.videoWidth,sh=srcVid.videoHeight;
             if(sw&&sh){var cw,ch,src171=srcVid,sw171=sw,sh171=sh; /* live175-upright-no-rotate: لا دوران أبداً كالبث تماماً */
               /* live176-zoom-out live175-smooth-fill live171-tall-single: إبعاد الزوم شوي — الإطار كاملاً أصغر فيظهر الجسم أكثر كالفيديوهات الطبيعية، بلا قصّ وجه ولا مدّ ولا خطوط ولا وجه مكرر؛ ما حوله غسل لوني ناعم مموّه بقوة */
-              var zoom176=(['11','12','13','14','15','16','17','18'].indexOf(shape)>-1?0.94:(R<0.6?0.88:0.94)),fit176=Math.min(vid.width/sw171,vid.height/sh171)*zoom176 /* live193-half-screen-stage: الزوم 0.94 كما هو */,dw176=sw171*fit176,dh176=sh171*fit176,dx176=(vid.width-dw176)/2,dy176=(vid.height-dh176)*0.32,blur176=Math.max(24,Math.round(vid.width/6));
-              if(['11','12','13','14','15','16','17','18'].indexOf(shape)>-1){var barH189=Math.max(48,Math.round(vid.height*0.093));dy176=barH189+Math.max(0,(vid.height-2*barH189-dh176)/2);} /* live193-half-screen-stage */ /* live190-picture-centered: المعاينة كالبث — توسيط الصورة بين الشريطين بنفس مقاسها وزومها */
+              var zoom176=(R<0.6?0.88:0.94),fit176=Math.min(vid.width/sw171,vid.height/sh171)*zoom176,dw176=sw171*fit176,dh176=sh171*fit176,dx176=(vid.width-dw176)/2,dy176=(vid.height-dh176)*0.32,blur176=Math.max(24,Math.round(vid.width/6));
+              if(['11','12','13','14','15','16','17','18'].indexOf(shape)>-1){var barH189=Math.min(Math.round(vid.height*0.22),Math.max(Math.round(dy176),72));dy176=barH189+Math.max(0,(vid.height-2*barH189-dh176)/2);} /* live190-picture-centered: المعاينة كالبث — توسيط الصورة بين الشريطين بنفس مقاسها وزومها */
               /* live177-no-blur-fill: المعاينة كالبث — الطويل بلا تشفير فوق وتحت، خلفية صلبة وبنفس الزوم والموضع */
               if(R<0.6||['11','12','13','14','15','16','17','18'].indexOf(shape)>-1){ctx.fillStyle='#04150d';ctx.fillRect(0,0,vid.width,vid.height);}else{ /* live178-tv-single live179-tv-experimental: معاينة بلا تشفير */
               var bg176=Math.max(vid.width/sw171,vid.height/sh171)*1.18,bw176=sw171*bg176,bh176=sh171*bg176;
@@ -2205,112 +2205,3 @@ var st=document.createElement('style');st.id='live186-picker-inside-gold';st.tex
    الصورة صار الخط الأسود من فوق؛ وُسّطت الصورة بين الشريطين
    الأخضرين بنفس مقاسها وزومها، فالأسود فوقها قد اللي تحتها. */
 (function(){'use strict';if(window.__sahatiLive190)return;window.__sahatiLive190=true;})();
-
-/* live191-fullscreen-button: محمد 25 كانون الأول 20:33 — زر «ملء الشاشة»
-   متل زر التكبير عاليسار (والتكبير عاليمين كما قال)، وواحد من الشاشة
-   يصير شاشة التلفون كله عنده متل صورة التيك توك. طبقة ثابتة تملأ
-   نافذة الهاتف كلها بلا requestFullscreen (بلا إشارة متصفح بيضاء،
-   live141)، والصورة كما هي بلا قصّ ولا مدّ ولا لعب بالزوم، والشات
-   يبقى فوقها من تحت. كبسة ثانية ترجع كل شي كما كان. */
-(function(){'use strict';if(window.__sahatiLive191)return;window.__sahatiLive191=true;
-var css=document.createElement('style');css.id='live191-style';
-css.textContent=
-'#live-own-tap{left:auto!important;right:8px!important}'+
-'#live-fullscreen191{display:block;position:absolute;top:8px;left:8px;z-index:13;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:.3rem .7rem;cursor:pointer;font:inherit;font-size:.78rem;font-weight:800;-webkit-tap-highlight-color:transparent}'+
-'body.live191-full{overflow:hidden!important}'+
-'body.live191-full #live-room{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;z-index:9999!important;background:#000!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;margin:0!important;box-sizing:border-box!important}'+
-'body.live191-full #live-stage{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;aspect-ratio:auto!important;flex:none!important;margin:0!important;border:0!important;border-radius:0!important}'+
-'body.live191-full #live127-topbar,body.live191-full #live127-members,body.live191-full #live-toprow133{display:none!important}'+
-'body.live191-full #live-under124{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:20!important;width:100%!important;max-width:560px!important;margin:0 auto!important;padding:0 6px 6px!important;box-sizing:border-box!important;background:transparent!important}'+
-'body.live191-full #live-chat-log{max-height:26dvh!important;background:rgba(0,0,0,.35)!important}';
-(document.head||document.documentElement).appendChild(css);
-function ensure191(){
-  var stage=document.getElementById('live-stage');
-  if(!stage){document.body.classList.remove('live191-full');return;}
-  var old191=document.getElementById('live-fullscreen191');
-  if(old191&&old191.parentNode===stage)return;
-  if(old191)old191.remove(); /* المسرح يُستبدل عند بدء البث، فالزر يلحق المسرح الحالي لا القديم */
-  var b=document.createElement('button');b.type='button';b.id='live-fullscreen191';
-  b.textContent='⛶ ملء الشاشة';b.setAttribute('aria-label','ملء الشاشة');
-  b.setAttribute('aria-pressed','false');
-  b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
-    var on=document.body.classList.toggle('live191-full');
-    /* عرض المسرح مضبوط inline بـ!important في applyShape، فملء الشاشة يضبطه inline أيضاً ويرجعه عند التصغير */
-    if(on){/* أبٌ محوَّل يحصر fixed، فالمسرح والشات ينتقلان لجسم الصفحة وقت ملء الشاشة ويرجعان مكانهما عند التصغير */
-      if(!stage.__ph191){stage.__ph191=document.createComment('live191-stage');stage.parentNode.insertBefore(stage.__ph191,stage);document.body.appendChild(stage);
-        var u191=document.getElementById('live-under124');if(u191){u191.__ph191=document.createComment('live191-under');u191.parentNode.insertBefore(u191.__ph191,u191);document.body.appendChild(u191);stage.__u191=u191;}}
-      var fit191=function(){stage.style.setProperty('position','fixed','important');stage.style.setProperty('inset','0','important');stage.style.setProperty('margin','0','important');stage.style.setProperty('width','100vw','important');stage.style.setProperty('height','100dvh','important');stage.style.setProperty('aspect-ratio','auto','important');};
-      fit191();stage.__fit191=setInterval(fit191,400);} /* كود الشكل يعيد عرض المسرح دورياً، فملء الشاشة يثبّته */
-    else{if(stage.__fit191){clearInterval(stage.__fit191);stage.__fit191=null;}if(stage.__ph191){stage.__ph191.parentNode.insertBefore(stage,stage.__ph191);stage.__ph191.remove();stage.__ph191=null;
-        if(stage.__u191&&stage.__u191.__ph191){stage.__u191.__ph191.parentNode.insertBefore(stage.__u191,stage.__u191.__ph191);stage.__u191.__ph191.remove();stage.__u191.__ph191=null;stage.__u191=null;}}
-      stage.style.removeProperty('height');stage.style.setProperty('position','relative','important');stage.style.removeProperty('inset');stage.style.setProperty('margin','0 auto','important');stage.style.setProperty('width','min(98vw,560px)','important');var sh191=document.body.dataset.liveShape;stage.style.setProperty('aspect-ratio',({'11':'4/5','14':'4/5','12':'8/5','15':'8/5','18':'8/5','13':'6/5','16':'6/5','17':'2/1'})[sh191]||'1/1','important');}
-    b.textContent=on?'⛶ تصغير':'⛶ ملء الشاشة';
-    b.setAttribute('aria-pressed',on?'true':'false');};
-  stage.appendChild(b);
-}
-new MutationObserver(ensure191).observe(document.documentElement,{childList:true,subtree:true});
-ensure191();
-})();
-
-/* live192-fullscreen-visible: محمد 25 كانون الأول 21:36 — وقت حط وضع
-   ملء الشاشة صارت الشاشة سودة. السبب أن #live-room طبقة ثابتة سوداء
-   z-index:9999 بقيت فوق المسرح والشات المنقولين لجسم الصفحة بلا
-   ترتيب أعلى، فغطتهما كلها (والزر معهما). الإصلاح ترتيب فقط:
-   المسرح فوق الغرفة والشات فوق المسرح، بلا لمس مقاييس الصورة. */
-(function(){'use strict';if(window.__sahatiLive192)return;window.__sahatiLive192=true;
-var css=document.createElement('style');css.id='live192-style';
-css.textContent=
-'body.live191-full #live-stage{z-index:10000!important}'+
-'body.live191-full #live-under124{z-index:10001!important}';
-(document.head||document.documentElement).appendChild(css);
-})();
-
-/* live193-half-screen-stage: محمد 25 كانون الأول 22:23 — مع ضيف واحد
-   الشاشة أخذت ربع الشاشة من فوق؛ بدي إياها نص الشاشة بالظبط تنزل
-   لآخر «على المسرح» وبعدين بيجوا الأيقونات، هي أهم شغلة. وقبلها
-   قرر: ملء الشاشة فقط على البث الفردي عند الجميع، والأيقونة لا توجد
-   إلا على الوضع الفردي وتختفي على بقية الأوضاع لأنها مع اثنين
-   وثلاثة تشوّه الصورة وتعمل زوم. المسرح المرئي التجريبي ارتفاعه
-   50dvh بالظبط وعرضه كما هو، والمقاعد بنسبها، والصورة بنسبة مقعدها
-   الفعلية بلا قصّ ولا مدّ ولا لعب بالزوم 0.94، معاينة=بث، ويمينه
-   يمين. الأيقونات (تجربة/زائد والعداد والشات) بعد المسرح في التدفق
-   كما هي. */
-(function(){'use strict';if(window.__sahatiLive193)return;window.__sahatiLive193=true;
-var css=document.createElement('style');css.id='live193-style';
-var shapes193=['11','12','13','14','15','16','17','18'];
-css.textContent=shapes193.map(function(sh){
-  return 'body[data-live-shape="'+sh+'"] #live151-zoom-shape,body[data-live-shape="'+sh+'"] #live151-zoom-camera{aspect-ratio:var(--live193-stage-ratio,0.9)!important}'+
-  'body[data-live-shape="'+sh+'"]:not([data-live-mode="audio"]) #live-push-frame,body[data-live-shape="'+sh+'"]:not([data-live-mode="audio"]) #live-stage video[data-remote164]{object-fit:contain!important;background:#04150d!important}';
-}).join('');
-(document.head||document.documentElement).appendChild(css);
-function stageRatio193(){return Math.min(window.innerWidth*0.98,560)/(window.innerHeight*0.5);}
-window.__live193StageRatio=stageRatio193;
-function fit193(){
-  document.documentElement.style.setProperty('--live193-stage-ratio',String(stageRatio193()));
-  var shape=String(document.body.dataset.liveShape||'');
-  var exp=shapes193.indexOf(shape)>-1;
-  var audio=document.body.dataset.liveMode==='audio'||window.__liveMode==='audio';
-  var btn=document.getElementById('live-fullscreen191');
-  /* ملء الشاشة للفردي بس: الأيقونة تختفي ببقية الأوضاع عند الجميع */
-  if(btn)btn.style.display=(shape==='11'&&!audio)?'':'none';
-  if(document.body.classList.contains('live191-full')&&(shape!=='11'||audio)){
-    if(btn)btn.click(); else document.body.classList.remove('live191-full');
-    return;
-  }
-  var stage=document.getElementById('live-stage');
-  if(!stage)return;
-  if(document.body.classList.contains('live191-full')&&shape==='11'&&!audio){
-    stage.style.setProperty('position','fixed','important');stage.style.setProperty('inset','0','important');
-    stage.style.setProperty('margin','0','important');stage.style.setProperty('width','100vw','important');
-    stage.style.setProperty('height','100dvh','important');stage.style.setProperty('aspect-ratio','auto','important');
-  }else if(exp&&!audio&&!document.body.classList.contains('live191-full')){
-    stage.style.setProperty('width','min(98vw,560px)','important');
-    stage.style.setProperty('height','50dvh','important');
-    stage.style.setProperty('aspect-ratio','auto','important');
-    stage.style.setProperty('flex','none','important');
-  }else if(stage.style.height==='50dvh'){
-    stage.style.removeProperty('height');
-  }
-}
-setInterval(fit193,250);fit193();
-})();

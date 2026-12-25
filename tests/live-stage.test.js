@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261225live193/.test(sahati) && /live-stage-fix\.js\?v=20261225live193/.test(sahati) && /live-invite\.js\?v=20261225live193/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261225live190/.test(sahati) && /live-stage-fix\.js\?v=20261225live190/.test(sahati) && /live-invite\.js\?v=20261225live190/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -259,10 +259,10 @@ assert(stageFix.includes('__sahatiLive176')&&stageFix.includes('live176-zoom-out
 assert(sahati.includes('live176-tight-gap')&&sahati.includes('#profile-head{margin-top:2px'),'live176 tight gap menu/card');
 assert(videos174.includes('live176-video-land')&&videos174.includes('place176')&&videos174.includes('scroll-margin-top'),'live176 video landing exact');
 assert(stageFix.includes('__sahatiLive177')&&stageFix.includes('live177-no-blur-fill')&&live.includes('live177-no-blur-fill')&&live.includes("if(R<0.6||isExperimental179()){ctx.fillStyle='#04150d'")&&stageFix.includes("indexOf(shape)>-1){ctx.fillStyle='#04150d'"),'live177 tall seat solid fill no blur preview=live');
-assert(live.includes('zoom176=(isExperimental179()?0.94:(R<0.6?0.88:0.94))')&&stageFix.includes('?0.94:(R<0.6?0.88:0.94)'),'live193 experimental zoom 0.94 unchanged, tall non-experimental 0.88');
+assert(live.includes('zoom176=(R<0.6?0.88:0.94)')&&stageFix.includes('zoom176=(R<0.6?0.88:0.94)'),'live177 zoom unchanged from live176');
 assert(stageFix.includes('__sahatiLive178')&&stageFix.includes('live178-tv-single')&&live.includes('live178-tv-single')&&stageFix.includes("'11'")&&live.includes("'11': [[0, 0, 100, 100]]"),'live178 tv single shape beside existing');
 assert(live.includes("isExperimental179()")&&stageFix.includes('experimentalAspect179'),'live178 tv frame 4/5 preview=live');
-assert(live.includes('zoom176=(isExperimental179()?0.94:(R<0.6?0.88:0.94))'),'live193 zoom unchanged 0.94 experimental');
+assert(live.includes('zoom176=(R<0.6?0.88:0.94)')&&stageFix.includes('zoom176=(R<0.6?0.88:0.94)'),'live178 zoom unchanged');
 assert(stageFix.includes('__sahatiLive179')&&stageFix.includes('live179-tv-experimental')&&live.includes('live179-tv-experimental'),'live179 experimental marker');
 ['12','13','14','15','16','17','18'].forEach(function(sh){assert(live.includes("'"+sh+"':")&&stageFix.includes("'"+sh+"':"),'live179 experimental shape '+sh);});
 assert(stageFix.includes('live179-picker-label')&&stageFix.includes('تجربة')&&sahati.includes('live179-picker-label'),'live179 تجربة label under picker');
@@ -297,7 +297,4 @@ assert(stageFix.includes('live187-bars-equal-flag-inside')&&stageFix.includes('v
 assert(stageFix.includes('live187-flags-wanted-only')&&stageFix.includes('KURD')&&stageFix.includes('UA')&&!stageFix.includes("'JP'")&&!/FLAG_CODES181='[^']*\bJP\b/.test(stageFix),'live187 flags wanted only: Arab world, Israel, Kurdish, US, Canada, Europe incl Ukraine Russia');
 assert(stageFix.includes('live188-solo-default')&&stageFix.includes("document.body.dataset.liveShape='11'")&&stageFix.includes('__live188GuestChosen'),'live188 solo default, all guests off on entry, no new icon');
 assert(stageFix.includes('live189-picture-down-no-black')&&live.includes('live189-picture-down-no-black')&&live.includes('live190-picture-centered')&&stageFix.includes('live190-picture-centered')&&live.includes('(H-2*barH189-dh176)/2')&&stageFix.includes('(vid.height-2*barH189-dh176)/2'),'live190 picture centered between bars, black above equals black below, zoom untouched');
-assert(stageFix.includes('live191-fullscreen-button')&&stageFix.includes('__sahatiLive191')&&stageFix.includes('ملء الشاشة')&&stageFix.includes('body.live191-full #live-stage')&&stageFix.includes('100dvh'),'live191 fullscreen button left, stage fills whole phone, picture untouched');
-assert(stageFix.includes('live192-fullscreen-visible')&&stageFix.includes('__sahatiLive192')&&stageFix.includes('body.live191-full #live-stage{z-index:10000!important}')&&stageFix.includes('body.live191-full #live-under124{z-index:10001!important}'),'live192 fullscreen stage and chat above black room layer, picture untouched');
-assert(stageFix.includes('live193-half-screen-stage')&&stageFix.includes('__sahatiLive193')&&stageFix.includes("'50dvh'")&&stageFix.includes("shape==='11'")&&live.includes('live193-half-screen-stage')&&live.includes('window.innerHeight*0.5'),'live193 stage exactly half screen then icons, fullscreen solo only icon hidden otherwise, picture ratio actual seat no crop zoom 0.94');
-console.log('live193 assertions ok');
+console.log('live190 assertions ok');
