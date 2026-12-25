@@ -223,8 +223,8 @@
      عند الجميع، وتحت أبيض نصفين: العلم مرسوماً و«القناة الأولى» مع صفة
      البلد المختار. المضيف وحده يختار علمه وعلم ضيفه لأنه يعرف دولته،
      ويصل اختياره إلى الضيف برسالة flags181. مقاييس الصورة لا تُلمس. */
-  var DEMONYM181={SY:'السورية',IL:'الإسرائيلية',DZ:'الجزائرية',IT:'الإيطالية',US:'الأمريكية',SA:'السعودية',AE:'الإماراتية',GB:'البريطانية',KR:'الكورية الجنوبية',KP:'الكورية الشمالية',ZA:'الجنوب أفريقية',BA:'البوسنية',MK:'المقدونية',ME:'المونتينيغرية',PS:'الفلسطينية',AF:'الأفغانية',AM:'الأرمنية',AT:'النمساوية',KZ:'الكازاخية',UZ:'الأوزبكية',TM:'التركمانية',TJ:'الطاجيكية',KG:'القيرغيزية',PE:'البيروفية',KM:'القمرية',EU:'الأوروبية',XK:'الكوسوفية',VA:'الفاتيكانية',TW:'التايوانية',HK:'الهونغ كونغية',MO:'الماكاوية',PR:'البورتوريكية',GL:'الغرينلاندية',FO:'الفاروية',SJ:'السفالباردية',AQ:'القطبية الجنوبية'};
-  function countryName181(code){try{return new Intl.DisplayNames(['ar'],{type:'region'}).of(code)||code;}catch(e){return code;}}
+  var DEMONYM181={KURD:'الكردية',SY:'السورية',IL:'الإسرائيلية',DZ:'الجزائرية',IT:'الإيطالية',US:'الأمريكية',SA:'السعودية',AE:'الإماراتية',GB:'البريطانية',KR:'الكورية الجنوبية',KP:'الكورية الشمالية',ZA:'الجنوب أفريقية',BA:'البوسنية',MK:'المقدونية',ME:'المونتينيغرية',PS:'الفلسطينية',AF:'الأفغانية',AM:'الأرمنية',AT:'النمساوية',KZ:'الكازاخية',UZ:'الأوزبكية',TM:'التركمانية',TJ:'الطاجيكية',KG:'القيرغيزية',PE:'البيروفية',KM:'القمرية',EU:'الأوروبية',XK:'الكوسوفية',VA:'الفاتيكانية',TW:'التايوانية',HK:'الهونغ كونغية',MO:'الماكاوية',PR:'البورتوريكية',GL:'الغرينلاندية',FO:'الفاروية',SJ:'السفالباردية',AQ:'القطبية الجنوبية'};
+  function countryName181(code){if(code==='KURD')return 'كردستان';try{return new Intl.DisplayNames(['ar'],{type:'region'}).of(code)||code;}catch(e){return code;}}
   function demonym181(code){
     code=String(code||'SY').toUpperCase();
     if(DEMONYM181[code])return DEMONYM181[code];
@@ -237,7 +237,7 @@
     else n=n+'ية';
     return n.indexOf('ال')===0?n:'ال'+n;
   }
-  function flagEmoji181(code){return String(code||'SY').toUpperCase().replace(/./g,function(c){return String.fromCodePoint(127397+c.charCodeAt(0));});}
+  function flagEmoji181(code){if(String(code).toUpperCase()==='KURD')return '☀️';return String(code||'SY').toUpperCase().replace(/./g,function(c){return String.fromCodePoint(127397+c.charCodeAt(0));});}
   function seatFlags181(){
     if(window.__live181SeatFlags)return window.__live181SeatFlags;
     try{var f=JSON.parse(localStorage.getItem('live181SeatFlags')||'{}');window.__live181SeatFlags=f&&typeof f==='object'?f:{};}
@@ -245,27 +245,39 @@
     return window.__live181SeatFlags;
   }
   function flagForSeat181(i){return seatFlags181()[i]||seatFlags181()[String(i)]||'SY';}
-  function drawFlagHalf181(ctx,x,y,w,h,code){
-    ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-    ctx.font=Math.round(h*1.55)+'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+  function drawFlagHalf181(ctx,x,y,w,h,code){ /* live187-bars-equal-flag-inside: محمد 18:42 العلم أصغر من الخط، داخل المستطيل لا ملزوق بأطرافه */
+    var padX=Math.round(w*0.14),padY=Math.round(h*0.17),fw=w-padX*2,fh=h-padY*2;
+    if(String(code).toUpperCase()==='KURD'){ /* live187-flags-wanted-only: العلم الكردي مرسوماً أحمر أبيض أخضر وشمس صفراء */
+      ctx.save();ctx.beginPath();ctx.rect(x+padX,y+padY,fw,fh);ctx.clip();
+      ctx.fillStyle='#ed2024';ctx.fillRect(x+padX,y+padY,fw,fh/3);
+      ctx.fillStyle='#fff';ctx.fillRect(x+padX,y+padY+fh/3,fw,fh/3);
+      ctx.fillStyle='#278e43';ctx.fillRect(x+padX,y+padY+fh*2/3,fw,fh/3);
+      ctx.fillStyle='#fdb813';ctx.beginPath();ctx.arc(x+w/2,y+h/2,fh*0.21,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#fdb813';ctx.lineWidth=Math.max(2,fh*0.045);
+      for(var ri=0;ri<21;ri++){var ra=ri*Math.PI*2/21;ctx.beginPath();ctx.moveTo(x+w/2+Math.cos(ra)*fh*0.23,y+h/2+Math.sin(ra)*fh*0.23);ctx.lineTo(x+w/2+Math.cos(ra)*fh*0.34,y+h/2+Math.sin(ra)*fh*0.34);ctx.stroke();}
+      ctx.restore();return {x:x+padX,y:y+padY,w:fw,h:fh,padX:padX,padY:padY};}
+    ctx.save();ctx.beginPath();ctx.rect(x+padX,y+padY,fw,fh);ctx.clip();
+    ctx.font=Math.round(fh*1.55)+'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
     ctx.textAlign='center';ctx.textBaseline='middle';
-    var em=flagEmoji181(code),tw=ctx.measureText(em).width||h;
-    ctx.translate(x+w/2,y+h/2);ctx.scale(w/Math.max(tw,1),1);
-    ctx.fillText(em,0,h*0.06);ctx.restore();
+    var em=flagEmoji181(code),tw=ctx.measureText(em).width||fh;
+    ctx.translate(x+w/2,y+h/2);ctx.scale(fw/Math.max(tw,1),1);
+    ctx.fillText(em,0,fh*0.06);ctx.restore();
+    return {x:x+padX,y:y+padY,w:fw,h:fh,padX:padX,padY:padY};
   }
   function drawBottomBar181(ctx,W,y0,botH,code){
     ctx.fillStyle='#14915e';ctx.fillRect(0,y0,W,botH); /* live181: خلفية الشريطين خضراء فاتحة كلون الترويسة، لا بيضاء ولا غامقة */
     ctx.fillStyle='#c9a227';ctx.fillRect(0,y0,W,3);
-    drawFlagHalf181(ctx,0,y0+3,W/2,botH-3,code);
+    var flag187=drawFlagHalf181(ctx,0,y0,W/2,botH,code); /* live187-bars-equal-flag-inside */
     ctx.fillStyle='#ffe9a8';ctx.textAlign='center';ctx.textBaseline='middle';
     var label='القناة الأولى '+demonym181(code),fs=Math.min(botH*0.52,W/13);
     ctx.font='900 '+fs+'px Arial, sans-serif';
     while(ctx.measureText(label).width>W*0.46&&fs>10){fs*=0.92;ctx.font='900 '+fs+'px Arial, sans-serif';}
     ctx.fillText(label,W*0.75,y0+botH/2+1);
+    return flag187;
   }
   function drawBars181(ctx,W,H,dy,dh,code){
     var topH=Math.min(Math.round(H*0.22),Math.max(Math.round(dy),72));
-    var botH=Math.min(Math.round(H*0.26),Math.max(Math.round(H-dy-dh),88));
+    var botH=topH; /* live187-bars-equal-flag-inside: محمد 18:42 الشريطان الأخضران قد بعض بتصغير اللي تحت، اللي فوق ممتاز لا يُكبَّر */
     ctx.fillStyle='#14915e';ctx.fillRect(0,0,W,topH);
     ctx.fillStyle='#c9a227';ctx.fillRect(0,topH-3,W,3);
     ctx.fillStyle='#ffe9a8';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -273,8 +285,8 @@
     ctx.font='900 '+fs+'px Arial, sans-serif';
     while(ctx.measureText('قناة المنهج الكوني القرآني').width>W*0.94&&fs>10){fs*=0.92;ctx.font='900 '+fs+'px Arial, sans-serif';}
     ctx.fillText('قناة المنهج الكوني القرآني',W/2,topH/2+1);
-    drawBottomBar181(ctx,W,H-botH,botH,code);
-    return {topH:topH,botH:botH,flag:code,label:'القناة الأولى '+demonym181(code)};
+    var flagBox187=drawBottomBar181(ctx,W,H-botH,botH,code);
+    return {topH:topH,botH:botH,flag:code,flagBox:flagBox187,label:'القناة الأولى '+demonym181(code)}; /* live187-bars-equal-flag-inside */
   }
 
   function ownSeatIndex181(){var seats=SEATS123[shape123()];return role==='host'?0:Math.min(1,seats.length-1);}
