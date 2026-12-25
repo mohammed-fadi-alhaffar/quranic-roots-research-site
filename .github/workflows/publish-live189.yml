@@ -1,0 +1,66 @@
+name: publish-live189
+on:
+  push:
+    branches: [live189-20261225]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: live189-20261225
+      - name: Extract and publish live189
+        run: |
+          set -euo pipefail
+          if [ ! -f live189-publish.zip ]; then echo 'zip already processed'; exit 0; fi
+          python3 - <<'PY'
+          import zipfile, pathlib, shutil
+          z=zipfile.ZipFile('live189-publish.zip')
+          names=[n for n in z.namelist() if not n.endswith('/')]
+          print('\n'.join(sorted(names)))
+          print('total files', len(names))
+          z.extractall('/tmp/live189')
+          base=pathlib.Path('/tmp/live189')
+          if not (base/'publish').is_dir():
+              cands=[p for p in base.rglob('publish') if p.is_dir()]
+              assert len(cands)==1, cands
+              base=cands[0].parent
+          def files(p):
+              return sorted([x for x in p.rglob('*') if x.is_file()])
+          pub=files(base/'publish'/'public')
+          root=files(base/'publish'/'root')
+          tests=files(base/'tests')
+          print('public',len(pub),'root',len(root),'tests',len(tests))
+          assert len(pub)==52, len(pub)
+          assert len(root)==52, len(root)
+          assert len(tests)==4, len(tests)
+          assert len([x for x in pub if x.parent.name=='share'])==37
+          assert len([x for x in root if x.parent.name=='share'])==37
+          def copy(src,dst):
+              for x in files(src):
+                  d=dst/x.relative_to(src)
+                  d.parent.mkdir(parents=True,exist_ok=True)
+                  shutil.copy2(x,d)
+          copy(base/'publish'/'public', pathlib.Path('public'))
+          copy(base/'publish'/'root', pathlib.Path('.'))
+          copy(base/'tests', pathlib.Path('tests'))
+          PY
+          grep -q 'manhaj-v219-live189' public/sw.js
+          grep -q 'swPurge20261225live189' public/install.js
+          grep -q '__sahatiLive189' public/live-stage-fix.js
+          grep -q 'live189-picture-down-no-black' public/live-stage-fix.js
+          grep -q 'live189-channel-label' public/live-stage-fix.js
+          grep -q 'live189-picture-down-no-black' public/live.js
+          grep -q 'H-barH189-dh176' public/live.js
+          grep -q 'live.js?v=20261225live189' public/sahati.html
+          rm live189-publish.zip .github/workflows/publish-live189.yml
+          if [ -f package.json ]; then npm test; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Publish live189'
+          git push origin HEAD:live189-20261225
