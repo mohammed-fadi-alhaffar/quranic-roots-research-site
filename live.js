@@ -209,15 +209,11 @@
     var ctx=canvas.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
     var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
     var ideal=ideal161();
-    navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height}},audio:true}).then(function(stream){
+    navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},aspectRatio:{ideal:R<0.6?0.8:ideal.width/ideal.height}},audio:true}) /* live173-upright-no-rotate: نسبة عمودية للمقعد الطويل */.then(function(stream){
       srcStream161=stream;vid.srcObject=stream;return vid.play();
     }).then(function(){
-      var lastDraw170=0,rot171=null;var draw=function(ts170){if(canvas161!==canvas)return;if(R<0.6&&ts170&&ts170-lastDraw170<100){raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live171-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
-        if(sw&&sh){var cw,ch,src171=vid,sw171=sw,sh171=sh,rotated171=false;
-          if((shape123()==='2'||shape123()==='3')&&sw>sh*1.05){/* live171-no-tilt: مصدر أفقي في مقعد عمودي/مربع يُدار قائماً بلا ميلان */
-            if(!rot171)rot171=document.createElement('canvas');rot171.width=sh;rot171.height=sw;
-            var rctx171=rot171.getContext('2d');rctx171.save();rctx171.translate(sh,0);rctx171.rotate(Math.PI/2);rctx171.drawImage(vid,0,0);rctx171.restore();
-            src171=rot171;sw171=sh;sh171=sw;rotated171=true;}
+      var lastDraw170=0;var draw=function(ts170){if(canvas161!==canvas)return;if(R<0.6&&ts170&&ts170-lastDraw170<100){raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live171-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
+        if(sw&&sh){var cw,ch,src171=vid,sw171=sw,sh171=sh; /* live173-upright-no-rotate: لا دوران أبداً، محتوى المصدر قائم كما هو ولو أبعاده أفقية */
           if(R<0.6&&sw171/sh171>R*1.15){/* live171-tall-single: صورة واحدة كاملة العرض بلا قصّ وجه، وامتداد حافة السقف والجسم فقط يملأ المستطيل، بلا انعكاس ولا وجه مكرر */
             var dh=W/(sw171/sh171),dy=(H-dh)*0.38,edge171=Math.max(2,Math.round(sh171*0.02));
             ctx.drawImage(src171,0,0,sw171,edge171,0,0,W,dy+1);
@@ -226,7 +222,7 @@
             ctx.drawImage(src171,0,sh171-edge171,sw171,edge171,0,by-1,W,bh+1);
           }else{if(sw171/sh171>R){ch=sh171;cw=sh171*R;}else{cw=sw171;ch=sw171/R;}
           ctx.drawImage(src171,(sw171-cw)/2,(sh171-ch)/2,cw,ch,0,0,W,H);} /* live168-frozen161 */
-            window.__live162Source={w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(R<0.6?'tall171':'frozen161'),rotated171:rotated171};
+            window.__live162Source={w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(R<0.6?'tall173':'frozen161'),upright173:true};
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();
