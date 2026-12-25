@@ -1,0 +1,50 @@
+name: publish-live192-temp
+on:
+  push:
+    branches: [publish-live192]
+    paths: ['.github/workflows/publish-live192.yml']
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live192
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Extract live192 to destinations, test, and commit
+        run: |
+          set -euo pipefail
+          test -f live192-publish.zip
+          rm -rf /tmp/live192
+          mkdir -p /tmp/live192
+          unzip -q live192-publish.zip -d /tmp/live192
+          find /tmp/live192 -type f | sort
+          test "$(find /tmp/live192 -type f | wc -l)" -eq 108
+          test "$(find /tmp/live192/publish/public -maxdepth 1 -type f | wc -l)" -eq 15
+          test "$(find /tmp/live192/publish/public/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find /tmp/live192/publish/root -maxdepth 1 -type f | wc -l)" -eq 15
+          test "$(find /tmp/live192/publish/root/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find /tmp/live192/tests -type f | wc -l)" -eq 4
+          cp -a /tmp/live192/publish/public/. public/
+          cp -a /tmp/live192/publish/root/. ./
+          mkdir -p tests
+          cp -a /tmp/live192/tests/. tests/
+          grep -q 'manhaj-v222-live192' public/sw.js
+          grep -q 'swPurge20261225live192' public/install.js
+          grep -q '__sahatiLive192' public/live-stage-fix.js
+          grep -q 'live192-fullscreen-visible' public/live-stage-fix.js
+          grep -q 'live.js?v=20261225live192' public/sahati.html
+          npm test
+          rm -f live192-publish.zip .github/workflows/publish-live192.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git commit -m 'live192: publish extracted files'
+          git push origin HEAD:publish-live192
