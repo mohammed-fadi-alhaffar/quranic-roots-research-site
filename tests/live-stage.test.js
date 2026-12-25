@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261225live176/.test(sahati) && /live-stage-fix\.js\?v=20261225live176/.test(sahati) && /live-invite\.js\?v=20261225live176/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261225live177/.test(sahati) && /live-stage-fix\.js\?v=20261225live177/.test(sahati) && /live-invite\.js\?v=20261225live177/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -258,4 +258,6 @@ console.log('live175 assertions ok');
 assert(stageFix.includes('__sahatiLive176')&&stageFix.includes('live176-zoom-out')&&live.includes('live176-zoom-out')&&live.includes('zoom176')&&stageFix.includes('zoom176'),'live176 zoom out preview=live');
 assert(sahati.includes('live176-tight-gap')&&sahati.includes('#profile-head{margin-top:2px'),'live176 tight gap menu/card');
 assert(videos174.includes('live176-video-land')&&videos174.includes('place176')&&videos174.includes('scroll-margin-top'),'live176 video landing exact');
-console.log('live176 assertions ok');
+assert(stageFix.includes('__sahatiLive177')&&stageFix.includes('live177-no-blur-fill')&&live.includes('live177-no-blur-fill')&&live.includes("if(R<0.6){ctx.fillStyle='#04150d'")&&stageFix.includes("if(R<0.6){ctx.fillStyle='#04150d'"),'live177 tall seat solid fill no blur preview=live');
+assert(live.includes('zoom176=(R<0.6?0.88:0.94)')&&stageFix.includes('zoom176=(R<0.6?0.88:0.94)'),'live177 zoom unchanged from live176');
+console.log('live177 assertions ok');
