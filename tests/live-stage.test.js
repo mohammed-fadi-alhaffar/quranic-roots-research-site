@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261225live179/.test(sahati) && /live-stage-fix\.js\?v=20261225live179/.test(sahati) && /live-invite\.js\?v=20261225live179/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261225live180/.test(sahati) && /live-stage-fix\.js\?v=20261225live180/.test(sahati) && /live-invite\.js\?v=20261225live180/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -268,4 +268,6 @@ assert(stageFix.includes('__sahatiLive179')&&stageFix.includes('live179-tv-exper
 assert(stageFix.includes('live179-picker-label')&&stageFix.includes('تجربة')&&sahati.includes('live179-picker-label'),'live179 تجربة label under picker');
 assert(live.includes('syncExperimental179')&&live.includes('Math.min(8')&&stageFix.includes('isExperimental179()?8:MAX_HOSTING123'),'live179 auto-grow cap 8');
 assert(live.includes("'18': 'تجربة 8'")&&stageFix.includes('live179-experimental-plus'),'live179 preview seats and plus invite');
-console.log('live179 assertions ok');
+assert(live.includes('__sahatiLive180')&&stageFix.includes('__sahatiLive180')&&live.includes('live180-guest-sees-both'),'live180 guest sees both marker');
+assert(live.includes('syncExperimentalGuest180')&&live.includes('parseInt(m[2],10)<parseInt(cur180,10)'),'live180 stale invite shape cannot shrink guest experimental stage');
+console.log('live180 assertions ok');
