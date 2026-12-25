@@ -105,7 +105,7 @@
   var MAX_HOSTING123 = 10;
   function isExperimental179(sh){return ['11','12','13','14','15','16','17','18'].indexOf(String(sh||shape123()))>-1;} /* live179-tv-experimental */
   function experimentalAspect179(sh){return ({'11':'4/5','12':'8/5','13':'6/5','14':'4/5','15':'8/5','16':'6/5','17':'2/1','18':'8/5'})[String(sh||shape123())]||'1/1';} /* live179-tv-experimental: كل مقعد 4/5 */
-  window.__sahatiLive179=true;window.__sahatiLive180=true;window.__sahatiLive181=true;
+  window.__sahatiLive179=true;window.__sahatiLive180=true;window.__sahatiLive181=true;window.__sahatiLive182=true; /* live182-guest-sees-both-presence */
   window.__sahatiMaxHosting = MAX_HOSTING123;
   function shape123() {
     var sh = document.body.dataset.liveShape || '4';
@@ -357,7 +357,7 @@
       try{(pc.getReceivers?pc.getReceivers():[]).forEach(function(r){if(r.track){if(!v.srcObject)v.srcObject=new MediaStream();if(v.srcObject.getTracks().indexOf(r.track)<0)v.srcObject.addTrack(r.track);}});v.play().catch(function(){});showRemote169(v);}catch(e){}
     }).catch(function(){delete v.dataset.viewing164;});}catch(e){delete v.dataset.viewing164;}
   }
-  function refreshRemotes164(){if(role==='guest'&&(!window.__shape164At||Date.now()-window.__shape164At>4000)){window.__shape164At=Date.now();fetch(FB124.replace(/messages$/,'presence/mohammed-fadi-alhaffar')+'.json').then(function(r){return r.json();}).then(function(v){var m=v&&String(v.id||'').match(/(visual|audio)(\d+)/);if(m){var cur180=shape123();if(isExperimental179(cur180)&&isExperimental179(m[2])&&parseInt(m[2],10)<parseInt(cur180,10)){/* live180-guest-sees-both: معرّف الدعوة بشكلها الأول لا يصغّر التجربة عند الضيف بعد تكبير المضيف لها، وإلا غطّت صورته صورة المضيف ورأى حاله بس */}else{document.body.dataset.liveShape=m[2];try{sessionStorage.setItem('liveGuestShape',m[2]);localStorage.setItem('liveChosenShape',m[2]);}catch(e){}refreshRemotes164();}}}).catch(function(){});} /* live164-host-shape */try{if(pushFrame&&pushFrame.tagName==='CANVAS'){var __os=ownSeat164();pushFrame.style.setProperty('left',__os[0]+'%','important');pushFrame.style.setProperty('top',__os[1]+'%','important');pushFrame.style.setProperty('width',__os[2]+'%','important');pushFrame.style.setProperty('height',__os[3]+'%','important');}}catch(e){} /* live164-reposition */
+  function refreshRemotes164(){if(role==='guest'&&(!window.__shape164At||Date.now()-window.__shape164At>4000)){window.__shape164At=Date.now();fetch(FB124.replace(/messages$/,'presence/mohammed-fadi-alhaffar')+'.json').then(function(r){return r.json();}).then(function(v){var m=v&&String(v.id||'').match(/(visual|audio)(\d+)/);var hostShape182=(v&&v.shape)?String(v.shape):(m?m[2]:null);if(v&&v.flags&&typeof v.flags==='object')window.__live181SeatFlags=v.flags; /* live182-guest-sees-both-presence: أعلام المضيف من حضوره لا من messages المرفوضة */if(hostShape182&&SEATS123[hostShape182]){var cur180=shape123();if(isExperimental179(cur180)&&isExperimental179(hostShape182)&&parseInt(hostShape182,10)<parseInt(cur180,10)){/* live180-guest-sees-both: معرّف الدعوة بشكلها الأول لا يصغّر التجربة عند الضيف بعد تكبير المضيف لها، وإلا غطّت صورته صورة المضيف ورأى حاله بس */}else if(hostShape182!==cur180){try{sessionStorage.setItem('liveGuestShape',hostShape182);localStorage.setItem('liveChosenShape',hostShape182);}catch(e){}applyShapeLive124(hostShape182);refreshRemotes164();}}}) /* live182-guest-sees-both-presence: شكل المضيف الحالي من نبض حضوره ويُطبق كاملاً عند الضيف، لا dataset وحده */.catch(function(){});} /* live164-host-shape */try{if(pushFrame&&pushFrame.tagName==='CANVAS'){var __os=ownSeat164();pushFrame.style.setProperty('left',__os[0]+'%','important');pushFrame.style.setProperty('top',__os[1]+'%','important');pushFrame.style.setProperty('width',__os[2]+'%','important');pushFrame.style.setProperty('height',__os[3]+'%','important');}}catch(e){} /* live164-reposition */
     var guests=String(window.__sahatiStageGuests||'').split(',').filter(Boolean).map(function(g){return String(g).replace(/[-_]/g,'');});
     var desired169={};
     if(role==='guest'){desired169[String(HOST_STREAM).replace(/[-_]/g,'')]=0;ensureRemote164(HOST_STREAM,0);}
@@ -374,6 +374,9 @@
     if(role!=='guest'||videoOff()||!isExperimental179()||window.__syncGuest180)return;
     var now180=Date.now(),stage180=0;
     Object.keys(hereMap124).forEach(function(k){var h=hereMap124[k];if(h&&now180-h.ts<=20000&&h.role!=='viewer')stage180++;});
+    var hostVid182=remote164[String(HOST_STREAM).replace(/[-_]/g,'')];
+    if(remoteFrames169(hostVid182))stage180=Math.max(stage180,2); /* live182-guest-sees-both-presence: صورة المضيف واصلة فعلاً فالمقعدان لازمان ولو مات النبض */
+    if(channelStart124&&now180-channelStart124>8000)stage180=Math.max(stage180,2); /* live182-guest-sees-both-presence: ضيف جالس منذ ثوانٍ مع مضيفه لا يبقى بمقعد واحد يغطي المضيف */
     if(stage180<2)return; /* live180-guest-sees-both: لا تكبير قبل رؤية نبض المضيف حتى لا ينقطع اشتراك صورته */
     var occupied180=Math.min(8,stage180);
     var desired180=String(10+occupied180);
@@ -508,6 +511,23 @@
      فقط: عودة للمعاينة، عدد الحاضرين، الشات، كتابة مداخلة، إعجاب.
      الإعدادات (ميكروفون/كاميرا/دعوة/إنهاء/تغيير الشكل) في صفحة المعاينة. */
   function fbPut124(key, obj) {
+    /* live182-guest-sees-both-presence: كتابة messages الحقيقية مرفوضة 401،
+       فالشات والإعجاب يركبان خانة حضور المرسل المثبتة ويقرأهما الطرف الآخر
+       من قائمة الحضور؛ معرّف الدعوة في الخانة لا يُمس. */
+    if (obj && (obj.t === 'livechat' || obj.t === 'livelike')) {
+      window.__chat182 = obj;
+      var myId182 = '';
+      try { myId182 = localStorage.getItem('sahatiMemberId') || ''; } catch (e) {}
+      if (!myId182 && role === 'host') myId182 = 'mohammed-fadi-alhaffar';
+      if (myId182) {
+        try {
+          return fetch(FB124.replace(/messages$/, 'presence/' + encodeURIComponent(myId182)) + '.json', {
+            method: 'PUT', headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({ t: 'presence', id: 'p' + Date.now().toString(36), from: myChatName124(), fromId: myId182, ts: Date.now(), shape: parseInt(shape123(), 10) || 4, flags: window.__live181SeatFlags || {}, chat: obj })
+          }).catch(function () {});
+        } catch (e) { return Promise.resolve(); }
+      }
+    }
     try {
       return fetch(FB124 + '/' + encodeURIComponent(key) + '.json', {
         method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(obj)
@@ -525,7 +545,7 @@
       if (!h || now - h.ts > 20000) { delete hereMap124[k]; return; }
       if (h.role === 'viewer') viewers++; else stage++;
     });
-    var known169=role==='guest'?2:(role==='host'?1+String(window.__sahatiStageGuests||'').split(',').filter(Boolean).length:0); /* live169-count: جالس مقبول لا يبقى العداد 1 إن تأخر نبض الشات */
+    var known169=role==='guest'?(isExperimental179()?Math.max(2,parseInt(shape123(),10)-10):2):(role==='host'?1+Math.max(String(window.__sahatiStageGuests||'').split(',').filter(Boolean).length,(window.__remote164Listing||[]).length):0); /* live169-count live182-guest-sees-both-presence: العداد من الجالسين/الناشرين فعلاً لا من نبض messages المرفوض */
     if (known169>stage) stage=known169;
     if (!stage && role) stage = 1;
     countEl.textContent = 'على المسرح: ' + stage + ' • المشاهدون: ' + viewers;
@@ -582,6 +602,13 @@
             if (!data) return;
             Object.keys(data).sort(function (a, b) { return (data[a].ts || 0) - (data[b].ts || 0); })
               .forEach(function (k) { handleFbMsg124(data[k]); });
+          }).catch(function () {});
+        /* live182-guest-sees-both-presence: شات/إعجاب الطرف الآخر من خانة حضوره */
+        fetch(FB124.replace(/messages$/, 'presence') + '.json', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data) return;
+            Object.keys(data).forEach(function (k) { var e = data[k]; if (e && e.chat && (e.chat.ts || 0) >= channelStart124 - 5000) handleFbMsg124(e.chat); });
           }).catch(function () {});
       } catch (e) {}
     }, 5000);

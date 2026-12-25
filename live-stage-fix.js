@@ -807,6 +807,11 @@
             activeUntil = now + 300000; /* live172-sticky-invite-bar: ما دام البث مفتوحاً تبقى الدعوة حية والشريط ثابتاً، وإغلاقه يمسحها فوراً */
             clean = { t: 'presence', id: activeInvite.id, from: activeInvite.from || '', fromId: activeInvite.fromId, ts: now };
           }
+          /* live182-guest-sees-both-presence: شكل المضيف الحالي وأعلام مقاعده
+             في نبض حضوره المثبت، لأن كتابة messages الحقيقية مرفوضة 401
+             فلا يصل الضيفَ تكبيرُ الشكل فيبقى بمقعد واحد يرى حاله بس.
+             معرّف الدعوة نفسه لا يتغير فلا يتكرر الشريط الأحمر. */
+          try { clean.shape = parseInt(shape(), 10) || clean.shape; if (window.__live181SeatFlags) clean.flags = window.__live181SeatFlags; if (body.chat) clean.chat = body.chat; else if (window.__chat182 && now - (window.__chat182.ts || 0) < 60000) clean.chat = window.__chat182; } catch (e) {} /* live182-guest-sees-both-presence: الشات يبقى في خانة الحضور دقيقة فيصل الطرف الآخر */
           o = Object.assign({}, o, { headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(clean) });
         }
       }
@@ -860,6 +865,7 @@
   window.__live163ClearInvite = function () { activeInvite = null; activeUntil = 0; };
   window.__sahatiLive163 = true; /* live163-presence-invite */
   window.__sahatiLive164 = true; /* live164-seat-order */
+  window.__sahatiLive182 = true; /* live182-guest-sees-both-presence */
   function clearInviteOverlays() {
     document.querySelectorAll('#live77-invite-banner,#live99-invite-bar,[id*="invite-banner"]:not(#global-invite-bar)').forEach(function (x) { x.remove(); }); /* شريط المستقبِل العام لا يُمسّ: حذفه كان يخفي الدعوة عن العضو في صفحتي */
     document.querySelectorAll('div').forEach(function (d) {
