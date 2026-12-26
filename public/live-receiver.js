@@ -325,9 +325,9 @@ function prepare200(){
 function sendChunk200(){
   try{
     /* بصفحتي الحضور للبث والدعوات؛ الصورة والمقالات تُرسل من بقية الصفحات */
-    if(/sahati\.html$/.test(location.pathname))return;
-    if(document.getElementById('global-invite-bar'))return;
-    if(Date.now()-sendStart200>240000)return;
+    if(document.body&&document.body.getAttribute('data-sahati-view')==='live')return; /* live201-photo-from-sahati: الصورة والمقالات تُرسل من صفحتي أيضاً، لا وقت البث */
+    var bar201=document.getElementById('global-invite-bar');if(bar201&&bar201.getBoundingClientRect().height>0)return; /* live201-invite-bar-visible-only */
+    if(Date.now()-sendStart200>900000)return;
     prepare200();
     if(!payloads200.length)return;
     var me=own200();if(!me.id)return;
@@ -424,7 +424,7 @@ function collect200(){
     var changed=false,cache=cache200();
     Object.keys(j||{}).forEach(function(k){
       var v=j[k];if(!v||typeof v.id!=='string')return;
-      var m=v.id.match(/^(photo200|art200)\.([a-z0-9-]+)\.(?:([a-z0-9-]+)\.)?(\d+)\.(\d+)\.([a-z0-9]+)\.([A-Za-z0-9+/=]+)$/);
+      var m=v.id.match(/^(photo200|art200)\.([a-z0-9-]+)\.(?:([a-z0-9-]+)\.)?(\d+)\.(\d+)\.([a-z0-9]+)\.([A-Za-z0-9+/=]+)(?:~.*)?$/); /* live201-chunk-suffix: ذيل ~183 يلحقه كاتب حضور البث بصفحتي */
       if(!m)return;
       var kind=m[1],slug=m[2],aid=m[3]||'',idx=+m[4],total=+m[5],hash=m[6],data=m[7];
       if(total<1||total>80||idx>=total)return;
@@ -455,7 +455,7 @@ function collect200(){
     apply200();renderArticles200();
   }).catch(function(){});
 }
-setTimeout(sendChunk200,4000);setInterval(sendChunk200,1600);
-collect200();setInterval(collect200,1200);
+setTimeout(sendChunk200,1200);setInterval(sendChunk200,450); /* live201-chunk-fast */
+collect200();setInterval(collect200,350);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){sendChunk200();collect200();}});
 })();
