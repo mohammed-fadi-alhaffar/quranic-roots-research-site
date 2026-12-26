@@ -1,0 +1,25 @@
+name: tmp-publish-live220
+on:
+  push:
+    branches: [publish-live220]
+    paths: ['.github/workflows/tmp-publish-live220.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live220
+      - name: Inspect bundle
+        run: |
+          set -euo pipefail
+          unzip -l live220-publish.zip
+          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
+          unzip -o live220-publish.zip -d /tmp/bundle
+          echo '--- files ---'
+          find /tmp/bundle -type f | sort
+          echo '--- README-live220.md ---'
+          find /tmp/bundle -name 'README-live220.md' -exec cat {} \;
