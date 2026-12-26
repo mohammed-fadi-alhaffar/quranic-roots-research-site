@@ -141,7 +141,7 @@ function wire200(){
       try{var arts=JSON.parse(localStorage.getItem('sahatiArticles200')||'[]');
         if(editId){var found=false;arts=arts.map(function(a){if(a.id===editId){found=true;if(!art.image)art.image=a.image||'';return art;}return a;});if(!found)arts.unshift(art);}
         else arts.unshift(art);
-        localStorage.setItem('sahatiArticles200',JSON.stringify(arts.slice(0,12)));localStorage.removeItem('sahatiPhotoSent202');}catch(e){}
+        localStorage.setItem('sahatiArticles200',JSON.stringify(arts.slice(0,12)));localStorage.removeItem('sahatiPhotoSent203');}catch(e){}
       if(editId){window.__edit202='';document.getElementById('article-publish200').textContent='انشر';
         var oldEl=document.querySelector('.article200[data-aid="'+editId+'"]');if(oldEl)oldEl.remove();
         if(window.__renderArticles202)window.__renderArticles202();}
@@ -173,5 +173,5 @@ function wire200(){
   };
 }
 wire200();setInterval(wire200,1000);
-})();</script><script src="invitation-cards.js?v=20261220private11" defer></script><script src="live-receiver.js?v=20261226live202" defer></script></body>
+})();</script><script src="invitation-cards.js?v=20261220private11" defer></script><script src="live-receiver.js?v=20261226live203" defer></script></body>
 <script>(function(){if(window.__memberPhoto199)return;window.__memberPhoto199=true;/* live198-member-photo live200-member-photo-poll */function c198(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');}function f198(v){return c198(v).split(' ')[0]||'';}function poll199(){fetch('https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){var byName={};Object.keys(j||{}).forEach(function(k){var m=j[k];if(m&&m.name&&m.photo){byName[m.name]=m.photo;byName[c198(m.name)]=m.photo;byName[f198(m.name)]=m.photo;}});document.querySelectorAll('img').forEach(function(im){var ph=byName[im.alt]||byName[c198(im.alt)]||byName[f198(im.alt)];if(ph&&im.src!==ph)im.src=ph;});var head=document.querySelector('.member-head');var h1=head?head.querySelector('h1'):null;var nm=h1?h1.textContent.replace('ساحة ','').trim():'';var ph198=byName[nm]||byName[c198(nm)]||byName[f198(nm)];if(head&&nm&&ph198){var cur=head.querySelector('.profile-photo');if(cur){if(cur.src!==ph198)cur.src=ph198;}else{var ni=document.createElement('img');ni.className='profile-photo';ni.src=ph198;ni.alt=nm;var ini=head.querySelector('.profile-initial');if(ini)ini.replaceWith(ni);else head.insertBefore(ni,head.firstChild);}}}).catch(function(){});}poll199();setInterval(poll199,4000);})();</script></html>
