@@ -537,13 +537,32 @@ document.addEventListener('click',function(e){
     ((artCache200()[slug]||[]).concat(ownArticles200(me205))).forEach(function(a){if(a&&a.id===sid)art=a;});
     if(!art){var el205=shareBtn.closest('.article200');art={id:sid,title:(el205.querySelector('h2')||{}).textContent||'مقال'};}
     var author=NAME200[slug]||((document.querySelector('.profile-card h1')||{}).textContent||'').trim()||slug;
+    /* live206-article-share-image: صورة المقال واسمه معاً مثل العادة، والرابط يفتح المقال نفسه */
+    if(!art.image){var imgEl205=shareBtn.closest('.article200').querySelector('img');if(imgEl205)art.image=imgEl205.getAttribute('src')||'';}
     var url='https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/member.html?member='+encodeURIComponent(slug)+'#article-'+encodeURIComponent(art.id);
-    var title=art.title||'مقال';
-    if(navigator.share){navigator.share({title:title,text:title+' — '+author,url:url}).catch(function(){});}
-    else if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(url).then(function(){var t=shareBtn.textContent;shareBtn.textContent='✓ نُسخ رابط المقال';setTimeout(function(){shareBtn.textContent=t;},2500);})
-      .catch(function(){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener');});
-    }else window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener');
+    var title=art.title||'مقال';var text206=title+' — '+author+'\n'+url;
+    var fallback206=function(){
+      if(navigator.share){navigator.share({title:title,text:text206,url:url}).catch(function(){});}
+      else if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){var t=shareBtn.textContent;shareBtn.textContent='✓ نُسخ رابط المقال';setTimeout(function(){shareBtn.textContent=t;},2500);})
+        .catch(function(){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener');});
+      }else window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener');
+    };
+    var img206=art.image||'';var shared206=false;
+    if(/^data:image\//.test(img206)&&navigator.share&&navigator.canShare){
+      try{
+        var parts206=img206.split(',');var mime206=(parts206[0].match(/data:([^;]+)/)||[])[1]||'image/jpeg';
+        var bin206=atob(parts206[1]||'');var bytes206=new Uint8Array(bin206.length);
+        for(var i206=0;i206<bin206.length;i206++)bytes206[i206]=bin206.charCodeAt(i206);
+        var ext206=mime206.indexOf('png')>-1?'png':(mime206.indexOf('webp')>-1?'webp':'jpg');
+        var file206=new File([bytes206],'article.'+ext206,{type:mime206});
+        if(navigator.canShare({files:[file206]})){
+          shared206=true;
+          navigator.share({files:[file206],title:title,text:text206}).catch(function(e){if(!e||e.name!=='AbortError')fallback206();});
+        }
+      }catch(x){}
+    }
+    if(!shared206)fallback206();
     return;
   }
   var delBtn=e.target.closest&&e.target.closest('[data-del202]');
