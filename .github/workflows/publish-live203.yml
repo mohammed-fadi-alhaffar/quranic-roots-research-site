@@ -1,0 +1,55 @@
+name: Publish live203 files
+
+on:
+  push:
+    branches: [publish-live203]
+    paths: ['.github/workflows/publish-live203.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live203
+      - name: Extract and verify live203 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f live203-publish.zip
+          rm -rf /tmp/live203-package
+          mkdir -p /tmp/live203-package
+          unzip -q live203-publish.zip -d /tmp/live203-package
+          test "$(find /tmp/live203-package/publish/public -maxdepth 1 -type f | wc -l)" -eq 18
+          test "$(find /tmp/live203-package/publish/root -maxdepth 1 -type f | wc -l)" -eq 18
+          test "$(find /tmp/live203-package/publish/public/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find /tmp/live203-package/publish/root/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find /tmp/live203-package/tests -maxdepth 1 -type f | wc -l)" -eq 4
+          for base in /tmp/live203-package/publish/public /tmp/live203-package/publish/root; do
+            grep -qF 'manhaj-v233-live203' "$base/sw.js"
+            grep -qF 'swPurge20261226live203' "$base/install.js"
+            grep -qF 'live-receiver.js?v=20261226live203' "$base/install.js"
+            grep -qF 'live203-member-photo-identity' "$base/live-receiver.js"
+            grep -qF '__sahatiLive203' "$base/live-stage-fix.js"
+            grep -qF 'live203-daily-posts-screen' "$base/index.html"
+            grep -qF 'members-carousel.js?v=20261226live203' "$base/index.html"
+          done
+          mkdir -p public/share share tests
+          cp -a /tmp/live203-package/publish/public/. public/
+          cp -a /tmp/live203-package/publish/root/. .
+          cp -a /tmp/live203-package/tests/. tests/
+          rm -f live203-publish.zip .github/workflows/publish-live203.yml
+      - name: Commit published files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --stat
+          git commit -m 'Publish live203 files'
+          git push origin HEAD:publish-live203
