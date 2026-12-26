@@ -1,0 +1,19 @@
+name: publish-live221
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect bundle
+        run: |
+          set -eu
+          unzip -l live221-publish.zip
+          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
+          unzip -q live221-publish.zip -d /tmp/bundle
+          find /tmp/bundle -type f | sort
+          echo '===== README ====='
+          find /tmp/bundle -name 'README-live221.md' -exec cat {} +
+          echo '===== END README ====='
