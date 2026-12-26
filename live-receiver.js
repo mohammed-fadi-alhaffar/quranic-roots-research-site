@@ -419,17 +419,26 @@ function renderArticles200(){
     head.parentNode.insertBefore(grid,head.nextSibling);
   }
   if(grid.dataset.art200===sig)return;grid.dataset.art200=sig;
-  var old=grid.querySelectorAll('.article200');old.forEach(function(el){el.remove();});
+  var old=grid.querySelectorAll('.article200,.article-poster-sep205');old.forEach(function(el){el.remove();}); /* live205-article-poster-share */
   var own202=(me.slug===slug);
-  var html=arts.map(function(a,i203){
-    return (i203?'<div class="article-sep203" aria-hidden="true" style="height:2px;background:linear-gradient(90deg,transparent,#d9b45b,transparent);margin:1.4rem 2.2rem;border-radius:2px"></div>':'')+'<article class="post article200" data-aid="'+esc200(a.id)+'" style="margin:1.2rem 0">'+
+  var html=arts.map(function(a){
+    return '<article class="post article200" id="article-'+esc200(a.id)+'" data-aid="'+esc200(a.id)+'" style="margin:0">'+
       (/^data:image\//.test(a.image||'')?'<span class="img"><img src="'+a.image+'" alt=""></span>':'')+
       '<div class="body"><h2>'+esc200(a.title)+'</h2>'+
       (a.body?'<p>'+esc200(a.body)+'</p>':'')+
       (own202?'<div style="display:flex;gap:.6rem;margin-top:.8rem"><button type="button" data-edit202="'+esc200(a.id)+'" style="flex:1;border-radius:999px;padding:.7rem;font:inherit;font-weight:900;cursor:pointer;background:#fff;border:2px solid #d9b45b;color:#17301f">عدّل المقال ✏️</button><button type="button" data-del202="'+esc200(a.id)+'" style="flex:1;border-radius:999px;padding:.7rem;font:inherit;font-weight:900;cursor:pointer;background:#fff;border:2px solid #d9a0a0;color:#8a1f1f">احذف المقال 🗑️</button></div>':'')+
-      '</div></article>';
+      '<button type="button" data-share205="'+esc200(a.id)+'" style="display:block;width:100%;margin-top:.6rem;border:0;border-radius:999px;padding:.8rem;font:inherit;font-weight:900;cursor:pointer;background:#0b6b3a;color:#fff">شارك المقال 🔗</button>'+
+      '</div></article><div class="article-poster-sep205" aria-hidden="true" style="height:38px;background:#030b06;margin:-18px 0"></div>';
   }).join('');
   grid.insertAdjacentHTML('afterbegin',html);
+  /* live205: رابط مشاركة المقال يفتح صفحة العضو عند المقال نفسه */
+  try{
+    var hash205=decodeURIComponent((location.hash||'').replace(/^#/,'')); 
+    if(hash205.indexOf('article-')===0&&!window.__articleHash205){
+      var target205=document.getElementById(hash205);
+      if(target205){window.__articleHash205=hash205;[350,900,1700].forEach(function(ms){setTimeout(function(){var t=document.getElementById(hash205);if(t)t.scrollIntoView({block:'start'});},ms);});}
+    }
+  }catch(e){}
 }
 function apply200(){
   var cache=cache200();
@@ -517,7 +526,26 @@ function collect200(){
 }
 window.__renderArticles202=renderArticles200;
 /* live202-article-edit-delete: حذف/تعديل المقال من صفحة صاحبه */
+/* live205-article-poster-share: مشاركة المقال من صفحة العضو لأي مكان */
 document.addEventListener('click',function(e){
+  var shareBtn=e.target.closest&&e.target.closest('[data-share205]');
+  if(shareBtn&&shareBtn.closest('.article200')){
+    var sid=shareBtn.getAttribute('data-share205');
+    var slug='';try{slug=new URLSearchParams(location.search).get('member')||'';}catch(x){}
+    var me205=own200();if(!slug)slug=me205.slug;
+    var art=null;
+    ((artCache200()[slug]||[]).concat(ownArticles200(me205))).forEach(function(a){if(a&&a.id===sid)art=a;});
+    if(!art){var el205=shareBtn.closest('.article200');art={id:sid,title:(el205.querySelector('h2')||{}).textContent||'مقال'};}
+    var author=NAME200[slug]||((document.querySelector('.profile-card h1')||{}).textContent||'').trim()||slug;
+    var url='https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/member.html?member='+encodeURIComponent(slug)+'#article-'+encodeURIComponent(art.id);
+    var title=art.title||'مقال';
+    if(navigator.share){navigator.share({title:title,text:title+' — '+author,url:url}).catch(function(){});}
+    else if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){var t=shareBtn.textContent;shareBtn.textContent='✓ نُسخ رابط المقال';setTimeout(function(){shareBtn.textContent=t;},2500);})
+      .catch(function(){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener');});
+    }else window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener');
+    return;
+  }
   var delBtn=e.target.closest&&e.target.closest('[data-del202]');
   var editBtn=e.target.closest&&e.target.closest('[data-edit202]');
   if(delBtn){
