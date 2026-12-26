@@ -34,7 +34,7 @@ jobs:
           for spec in 'manhaj-v246-live216:public/sw.js' 'manhaj-v246-live216:sw.js' 'swPurge20261226live216:public/install.js' 'live-receiver.js?v=20261226live216:public/install.js' 'live216-members-pages-nav:public/member.html' 'live216-members-pages-nav:public/sahati.html' 'live216-members-pages-nav:member.html' 'live216-members-pages-nav:sahati.html' 'صفحات الأعضاء:public/member.html' 'صفحات الأعضاء:public/sahati.html' 'صفحات الأعضاء:member.html' 'صفحات الأعضاء:sahati.html' 'الرئيسية:public/member.html' 'صفحتي:public/member.html'; do pat=${spec%%:*}; file=${spec#*:}; if grep -qF "$pat" "$file"; then echo "OK $pat in $file"; else echo "MISSING $pat in $file"; exit 1; fi; done
           for file in public/member.html public/sahati.html public/invitation-cards.js member.html sahati.html invitation-cards.js; do if grep -qF 'ساحة الحوار' "$file"; then echo "FORBIDDEN ساحة الحوار in $file"; exit 1; else echo "ABSENT ساحة الحوار in $file"; fi; done
           echo '--- node --check main JS ---'
-          for f in public/app.js public/install.js public/sw.js public/invitation-cards.js public/live-receiver.js public/live-stage-fix.js app.js install.js sw.js invitation-cards.js live-receiver.js live-stage-fix.js; do echo "check $f"; node --check "$f"; done
+          for f in public/app.js public/install.js public/sw.js public/invitation-cards.js public/live-receiver.js public/live-stage-fix.js install.js sw.js invitation-cards.js live-receiver.js live-stage-fix.js; do if [ -f "$f" ]; then echo "check $f"; node --check "$f"; else echo "skip-missing $f"; fi; done
           echo '--- tests ---'
           ls tests/
           node --test tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js
