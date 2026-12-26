@@ -33,3 +33,25 @@ console.log('share-posts.test.js PASS');
     if((inst222.match(/shareLabels\(\)\.shareSite/g)||[]).length!==1) throw new Error('live222: share button must not depend on share-fix.js');
   }
 }
+
+// live223-share-before-my-page: مشاركة الموقع بالنهاية قبل صفحتي، بعد الأعضاء
+{
+  const fs223=require('fs'), path223=require('path');
+  const pub223=path223.join(__dirname,'..','public');
+  const read223=f=>fs223.existsSync(path223.join(pub223,f))?fs223.readFileSync(path223.join(pub223,f),'utf8'):'';
+  const idx223=read223('index.html');
+  if(idx223){
+    const members223=idx223.indexOf('data-i18n="nav_members212"');
+    const share223=idx223.indexOf('data-share-order223');
+    const mine223=idx223.indexOf('data-i18n="nav_sahati"');
+    if(!(members223>-1&&share223>members223&&mine223>share223))
+      throw new Error('live223: menu order must be members -> share site -> my page');
+    if(!idx223.includes('live223-share-before-my-page')) throw new Error('live223 marker missing in index.html');
+  }
+  const inst223=read223('install.js');
+  if(inst223){
+    if(!inst223.includes('live223-share-before-my-page')) throw new Error('live223 marker missing in install.js');
+    if(!inst223.includes('anchor223')) throw new Error('live223: nav order anchor missing');
+    if(!inst223.includes('mine223')) throw new Error('live223: share injection before my page missing');
+  }
+}
