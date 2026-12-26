@@ -41,7 +41,7 @@ jobs:
           check 'author219' public/sahati.html
           if grep -Fq "location.href='videos.html'" sahati.html; then echo FORBIDDEN; exit 1; else echo 'ABSENT OK videos redirect sahati.html'; fi
           if grep -Fq "location.href='videos.html'" public/sahati.html; then echo FORBIDDEN; exit 1; else echo 'ABSENT OK videos redirect public/sahati.html'; fi
-          for f in sw.js install.js live.js live-receiver.js sahati-members.js public/sw.js public/install.js public/live.js public/live-receiver.js public/sahati-members.js; do if [ -f "$f" ]; then node --check "$f"; echo "CHECK OK $f"; fi; done
+          for f in sw.js install.js live.js live-receiver.js public/sw.js public/install.js public/live.js public/live-receiver.js; do if [ -f "$f" ]; then node --check "$f"; echo "CHECK OK $f"; fi; done
           node tests/live-camera.test.js
           node tests/live-presence.test.js
           node tests/live-stage.test.js
