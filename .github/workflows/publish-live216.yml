@@ -1,0 +1,59 @@
+name: publish-live216-temp
+on:
+  push:
+    branches: [publish-live216]
+    paths: ['.github/workflows/publish-live216.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live216
+          fetch-depth: 0
+      - name: Unpack bundle, verify markers, run tests
+        run: |
+          set -euxo pipefail
+          unzip -l live216-publish.zip
+          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
+          unzip -o live216-publish.zip -d /tmp/bundle
+          find /tmp/bundle -maxdepth 5 -type f | sort
+          find /tmp/bundle -name 'README-live216.md' -exec echo '=== {} ===' \; -exec cat {} \;
+          PUB=$(find /tmp/bundle -maxdepth 3 -type d -name publish | head -n 1)
+          echo "PUB=$PUB"
+          test -n "$PUB"
+          test -d "$PUB/public"
+          cp -a "$PUB/public/." public/
+          if [ -d "$PUB/root" ]; then cp -a "$PUB/root/." ./; fi
+          if [ -d "$PUB/tests" ]; then mkdir -p tests && cp -a "$PUB/tests/." tests/; fi
+          for d in /tmp/bundle/tests /tmp/bundle/*/tests; do if [ -d "$d" ]; then mkdir -p tests && cp -a "$d/." tests/; fi; done
+          echo '--- markers ---'
+          grep -n 'manhaj-v246-live216' public/sw.js
+          grep -n 'swPurge20261226live216' public/install.js
+          grep -n 'live-receiver.js?v=20261226live216' public/install.js
+          grep -n 'live216-members-pages-nav' public/member.html
+          grep -n 'live216-members-pages-nav' public/sahati.html
+          grep -n 'صفحات الأعضاء' public/member.html
+          grep -n 'صفحات الأعضاء' public/sahati.html
+          grep -n 'الرئيسية' public/member.html | head
+          grep -n 'صفحتي' public/member.html | head
+          if grep -n 'ساحة الحوار' public/member.html public/sahati.html public/invitation-cards.js; then echo 'FORBIDDEN MARKER FOUND'; exit 1; else echo 'absence of ساحة الحوار confirmed'; fi
+          echo '--- node --check ---'
+          for f in public/*.js; do echo "check $f"; node --check "$f"; done
+          echo '--- tests ---'
+          ls tests/
+          node --test tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js
+      - name: Commit published files and remove zip
+        run: |
+          set -euxo pipefail
+          rm -f live216-publish.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git status --short
+          git add -A
+          git status --short
+          git commit -m 'Publish live216'
+          git push origin HEAD:publish-live216
