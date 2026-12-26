@@ -1,5 +1,8 @@
 name: publish-live221
-on: workflow_dispatch
+on:
+  push:
+    branches: [publish-live221]
+    paths: ['.github/workflows/publish-live221.yml']
 permissions:
   contents: write
 jobs:
