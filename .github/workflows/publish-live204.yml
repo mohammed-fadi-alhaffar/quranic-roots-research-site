@@ -1,0 +1,41 @@
+name: Publish live204 package
+on:
+  push:
+    branches: [publish-live204]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live204
+      - name: Extract live204 package to destinations
+        run: |
+          set -eux
+          test -f live204-publish.zip
+          rm -rf /tmp/live204
+          mkdir -p /tmp/live204
+          unzip -q live204-publish.zip -d /tmp/live204
+          find /tmp/live204 -type f | sort
+          test "$(find /tmp/live204/publish/public -maxdepth 1 -type f | wc -l)" -eq 18
+          test "$(find /tmp/live204/publish/public/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find /tmp/live204/publish/root -maxdepth 1 -type f | wc -l)" -eq 18
+          test "$(find /tmp/live204/publish/root/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find /tmp/live204/tests -type f | wc -l)" -eq 4
+          grep -q 'manhaj-v234-live204' /tmp/live204/publish/public/sw.js
+          grep -q 'swPurge20261226live204' /tmp/live204/publish/public/install.js
+          grep -q 'live204-short-daily-slide' /tmp/live204/publish/public/members-carousel.js
+          grep -q '__sahatiLive204' /tmp/live204/publish/public/live-stage-fix.js
+          mkdir -p public tests
+          cp -a /tmp/live204/publish/public/. public/
+          cp -a /tmp/live204/publish/root/. ./
+          cp -a /tmp/live204/tests/. tests/
+          rm live204-publish.zip .github/workflows/publish-live204.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Publish live204'
+          git push origin HEAD:publish-live204
