@@ -1,0 +1,58 @@
+name: publish-live222-temp
+on:
+  push:
+    branches: [publish-live222]
+    paths: ['.github/workflows/publish-live222.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live222
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Apply live222 bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f live222-publish.zip
+          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
+          unzip -o live222-publish.zip -d /tmp/bundle
+          echo '--- bundle tree ---'
+          find /tmp/bundle -maxdepth 4 -print | sort
+          README=$(find /tmp/bundle -name 'README-live222.md' | head -n1)
+          if [ -n "$README" ]; then echo '--- README-live222.md ---'; cat "$README"; fi
+          PUBLISH=$(find /tmp/bundle -type d -name publish | head -n1)
+          test -n "$PUBLISH"
+          BASE=$(dirname "$PUBLISH")
+          echo "PUBLISH=$PUBLISH BASE=$BASE"
+          if [ -d "$PUBLISH/public" ]; then mkdir -p public; cp -a "$PUBLISH/public/." public/; fi
+          if [ -d "$PUBLISH/root" ]; then cp -a "$PUBLISH/root/." ./; fi
+          if [ -d "$BASE/tests" ]; then mkdir -p tests; cp -a "$BASE/tests/." tests/; fi
+          if [ -d "$PUBLISH/tests" ]; then mkdir -p tests; cp -a "$PUBLISH/tests/." tests/; fi
+          echo '--- markers ---'
+          for m in 'manhaj-v252-live222' 'swPurge20261226live222' 'live-receiver.js?v=20261226live222' 'live222-site-share-visible' 'shareWholeSite222' 'site-share-pill222' 'مشاركة الموقع'; do grep -R -F -- "$m" public >/dev/null; echo "OK $m"; done
+          grep -F 'manhaj-v252-live222' public/sw.js
+          grep -F 'swPurge20261226live222' public/install.js
+          grep -F 'live-receiver.js?v=20261226live222' public/install.js
+          grep -F 'live222-site-share-visible' public/install.js
+          grep -F 'shareWholeSite222' public/install.js
+          grep -F 'site-share-pill222' public/index.html
+          grep -F 'مشاركة الموقع' public/index.html
+          echo '--- node --check ---'
+          for f in public/sw.js public/install.js public/live-receiver.js public/app.js public/main.js; do if [ -f "$f" ]; then echo "check $f"; node --check "$f"; fi; done
+          echo '--- tests ---'
+          npm test
+          node tests/share-posts.test.js
+          rm -f live222-publish.zip .github/workflows/publish-live222.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Apply live222 bundle (live222/v252)'
+          git push origin HEAD:publish-live222
