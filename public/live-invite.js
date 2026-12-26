@@ -18,7 +18,8 @@ var DEFS = [ { id: HOST_ID, label: 'محمد', aliases: [HOST, 'محمد فاد�
   { id: 'ehab', label: 'إيهاب', aliases: ['إيهاب عمر', 'إيهاب عيسى', 'ايهاب عيسى', 'ايهاب عمر', 'إيهاب', 'ايهاب', 'ehab'] },
   { id: 'abu-mohannad', label: 'أبو مهند', aliases: ['أبو مهند', 'ابو مهند', 'أبومهند', 'ابومهند', 'مهند', 'abu-mohannad', 'abu mohannad', 'abu muhannad', 'abu mohanad', 'mohannad', 'muhannad'] },
   { id: 'fawzan', label: 'فوزان', aliases: ['فوزان ملص', 'فوزان', 'فوران', 'fawzan'] },   { id: 'deniz', label: 'Deniz', aliases: ['Deniz', 'دينيز', 'deniz'] }, { id: 'nouf', label: 'نوف', aliases: ['نوف', 'Nouf', 'nouf'] }, { id: 'fusion', label: 'اندماج', aliases: ['اندماج', 'fusion', 'يزيد'] },
-  { id: 'bassam-mustafa', label: 'بسام مصطفى', aliases: ['بسام مصطفى', 'بسام', 'bassam-mustafa'] }
+  { id: 'bassam-mustafa', label: 'بسام مصطفى', aliases: ['بسام مصطفى', 'بسام', 'bassam-mustafa'] },
+  { id: 'aziz-labrahmi', label: 'عزيز لبراهمي', aliases: ['عزيز لبراهمي', 'عزيز', 'aziz-labrahmi'] } /* live208-aziz-approved */
 ];
 var DB = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app'; var LIVE_PATH = 'sahatiLive';
 var seenMsg = {}, esMsg = null, esPresence = null, replayTimer = 0, cleanupAt = 0;

@@ -18,7 +18,8 @@
     ['fawzan', ['فوزان ملص', 'فوزان ملاس', 'فوزان', 'fawzan']],
     ['deniz', ['Deniz', 'دينيز', 'deniz']],
     ['nouf', ['نوف', 'nouf']],
-    ['fusion', ['اندماج', 'يزيد', 'fusion']]
+    ['fusion', ['اندماج', 'يزيد', 'fusion']],
+    ['aziz-labrahmi', ['عزيز لبراهمي', 'عزيز', 'aziz-labrahmi']] /* live208-aziz-approved */
   ];
   function norm(s) {
     return String(s || '').trim().replace(/\s+/g, ' ')
@@ -249,8 +250,8 @@
    وبصفحة العضو. لا تُكتب فوق دعوة حية في خانة صاحبها. */
 (function(){'use strict';if(window.__live200MemberPhoto)return;window.__live200MemberPhoto=true;
 var FB200='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
-var NAME200={'ehab':'ايهاب عمر','fawzan':'فوزان ملص','fusion':'يزيد','lain':'لين','nouf':'نوف','abu-mohannad':'أبو مهند','deniz':'Deniz','bassam-mustafa':'بسام مصطفى'};
-var SLUG200={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','اندماج':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','ابومهند':'abu-mohannad','عصام':'abu-mohannad','بسام':'bassam-mustafa','deniz':'deniz','دينيز':'deniz','محمد':'mohammed-fadi-alhaffar'}; /* live203-member-photo-identity */
+var NAME200={'ehab':'ايهاب عمر','fawzan':'فوزان ملص','fusion':'يزيد','lain':'لين','nouf':'نوف','abu-mohannad':'أبو مهند','deniz':'Deniz','bassam-mustafa':'بسام مصطفى','aziz-labrahmi':'عزيز لبراهمي'};
+var SLUG200={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','اندماج':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','ابومهند':'abu-mohannad','عصام':'abu-mohannad','بسام':'bassam-mustafa','عزيز':'aziz-labrahmi','deniz':'deniz','دينيز':'deniz','محمد':'mohammed-fadi-alhaffar'}; /* live203-member-photo-identity */
 function ls200(k){try{return (localStorage.getItem(k)||'').trim();}catch(e){return '';}}
 function c200(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');}
 function slugOf200(name,id){
