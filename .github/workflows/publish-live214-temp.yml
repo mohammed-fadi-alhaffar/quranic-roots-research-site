@@ -1,0 +1,61 @@
+name: publish-live214-temp
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live214
+          fetch-depth: 0
+      - name: Unpack bundle, verify, test, commit
+        run: |
+          set -euo pipefail
+          echo '=== zip contents ==='
+          unzip -l live214-publish.zip
+          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
+          unzip -o -q live214-publish.zip -d /tmp/bundle
+          echo '=== bundle files ==='
+          find /tmp/bundle -type f | sort
+          echo '=== README-live214.md ==='
+          find /tmp/bundle -name 'README-live214.md' -exec cat {} \;
+          PUBDIR=$(find /tmp/bundle -type d -name publish | head -n 1)
+          echo "PUBDIR=$PUBDIR"
+          test -n "$PUBDIR"
+          BASE=$(dirname "$PUBDIR")
+          echo "BASE=$BASE"
+          test -d "$PUBDIR/public"
+          mkdir -p public tests
+          cp -a "$PUBDIR/public/." public/
+          if [ -d "$PUBDIR/root" ]; then cp -a "$PUBDIR/root/." ./; fi
+          if [ -d "$BASE/tests" ]; then cp -a "$BASE/tests/." tests/; fi
+          if [ -d "$PUBDIR/tests" ]; then cp -a "$PUBDIR/tests/." tests/; fi
+          echo '=== markers ==='
+          grep -n 'manhaj-v244-live214' public/sw.js
+          grep -n 'swPurge20261226live214' public/install.js
+          grep -n 'live-receiver.js?v=20261226live214' public/install.js
+          grep -n 'live214-swap-icons' public/sahati.html
+          grep -n 'live214-site-owner' public/sahati.html
+          grep -n 'live214-swap-icons' public/member.html
+          grep -n 'live214-site-owner' public/member.html
+          grep -n 'live214-site-owner' public/live-receiver.js
+          grep -n 'live214-owner-photo' public/live-receiver.js
+          echo '=== js files in public ==='
+          ls -1 public/*.js || true
+          echo '=== node --check ==='
+          for f in public/live-receiver.js public/install.js public/sw.js; do echo "check $f"; node --check "$f"; done
+          echo '=== tests ==='
+          for t in tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js; do echo "run $t"; node "$t"; done
+          rm -f live214-publish.zip .github/workflows/publish-live214-temp.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          echo '=== status ==='
+          git status --short
+          echo '=== diff stat ==='
+          git diff --cached --stat
+          git commit -m 'Publish live214'
+          git push origin HEAD:publish-live214
