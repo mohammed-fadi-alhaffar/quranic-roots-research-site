@@ -1,0 +1,24 @@
+name: Publish live223
+on:
+  push:
+    branches: [publish-live223]
+    paths: ['.github/workflows/publish-live223.yml']
+permissions:
+  contents: write
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/publish-live223'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live223
+      - name: Inspect bundle
+        run: |
+          set -e
+          ls -la
+          mkdir -p /tmp/bundle223
+          unzip -o live223-publish.zip -d /tmp/bundle223
+          find /tmp/bundle223 -type f | sort
+          echo '===== README-live223.md ====='
+          cat /tmp/bundle223/README-live223.md
