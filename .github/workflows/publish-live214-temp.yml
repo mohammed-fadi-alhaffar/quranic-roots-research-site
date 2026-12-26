@@ -36,7 +36,7 @@ jobs:
           grep -q -F 'swPurge20261226live214' public/install.js
           grep -q -F 'live-receiver.js?v=20261226live214' public/install.js
           grep -q -F 'live214-swap-icons' public/sahati.html
-          grep -q -F 'live214-site-owner' public/sahati.html
+          grep -q -F 'live214-swap-icons' public/member.html
           grep -q -F 'live214-site-owner' public/member.html
           grep -q -F 'live214-site-owner' public/live-receiver.js
           grep -q -F 'live214-owner-photo' public/live-receiver.js
