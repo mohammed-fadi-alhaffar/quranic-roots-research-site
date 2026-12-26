@@ -1,4 +1,5 @@
-/* منشورات الأعضاء في الصفحة الرئيسية: بطاقات متحركة بالصور داخل صندوق الأعضاء.
+/* live204-short-daily-slide: شريحة قصيرة فقط — صورة المقال واسمه الصغير وصورة صاحب المنشور واسمه، والكبس عليها ينقل للمنشور. لا إعجاب ولا تعديل ولا تعليقات ولا تاريخ ولا مقتطف هنا.
+   منشورات الأعضاء في الصفحة الرئيسية: بطاقات متحركة بالصور داخل صندوق الأعضاء.
    الاختيار اليومي: أحدث منشور محدّث لكل عضو، وتُستكمل البطاقات إلى عشر
    بمنشورات محمد الحقيقية بصورها، وكل منشور عضو معتمد يأخذ مكاناً من منشوراته حتى تكون الحركة واضحة. */
 (function () {
@@ -20,12 +21,6 @@
     return '';
   }
   function timeOf(v) { var t = Date.parse(v || ''); return isNaN(t) ? 0 : t; }
-  function dateAr(p) {
-    var t = timeOf(p.at);
-    if (!t) return '';
-    try { return new Date(t).toLocaleDateString(isEn ? 'en-GB' : 'ar', { day: 'numeric', month: 'long', year: 'numeric' }); }
-    catch (e) { return ''; }
-  }
   function memberPage(p) {
     var slug = p.memberSlug || p.slug || '';
     return slug ? 'member.html?member=' + encodeURIComponent(slug) : 'member.html';
@@ -61,7 +56,7 @@
     var st = document.createElement('style');
     st.id = 'members-carousel-style';
     st.textContent = [
-      '.mc{position:relative;container-type:inline-size}.mc *{box-sizing:border-box}',
+      '.mc{position:relative;container-type:inline-size}.mc *{box-sizing:border-box}.mc .lc-wrap{display:none!important}',
       '.mc-viewport{overflow:hidden;border-radius:18px;background:#fff;color:#17301f;border:1px solid rgba(212,175,55,.35)}',
       '.mc-viewport:focus{outline:2px solid #d4af37;outline-offset:2px}',
       '.mc-track{display:flex;transition:transform .6s ease;will-change:transform}' /* live203-daily-posts-screen */,
@@ -69,15 +64,12 @@
       '.mc-imglink{display:block;position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;background:linear-gradient(135deg,#14532d,#052e22 60%,#7c5a10)}',
       '.mc-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.2rem}',
       '.mc-imglink img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}', '.mc-video-badge{position:absolute;inset-inline-start:12px;bottom:12px;z-index:2;background:rgba(3,32,24,.85);color:#fff8e6;border:1px solid rgba(212,175,55,.85);border-radius:999px;padding:6px 12px;font-weight:800;line-height:1.4}',
-      '.mc-slide{display:flex;flex-direction:column;height:100%}.mc-body{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column;height:196px;overflow:hidden;box-sizing:border-box}.mc-member{margin-top:auto}.mc-title{min-height:2.6em}.mc-excerpt{min-height:3.9em}',
-      '.mc-title{margin:0 0 6px;color:#064e2a;font-size:1.35rem;line-height:1.55}',
+      '.mc-slide{display:flex;flex-direction:column}.mc-cardlink{display:block;color:inherit;text-decoration:none}.mc-body{padding:8px 12px 10px;box-sizing:border-box}',
+      '.mc-title{margin:0 0 6px;color:#064e2a;font-size:.95rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
       '.mc-title a{color:inherit;text-decoration:none}',
-      '.mc-excerpt{margin:0 0 12px;opacity:.88;line-height:1.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
       '.mc-member{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
       '.mc-member a{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:700}',
-      '.mc-member img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid rgba(212,175,55,.7)}',
-      '.mc-date{opacity:.75;font-size:.9rem}',
-      '.mc-read{margin-inline-start:auto;color:#0b6b3a;font-weight:700;text-decoration:none}',
+      '.mc-member img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid rgba(212,175,55,.7)}',
       '.mc-arrow{position:absolute;top:110px;top:calc(28.125cqw - 22px);z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(212,175,55,.65);background:rgba(3,32,24,.72);color:#f5d76e;font-size:1.7rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}',
       '.mc-prev{right:10px;left:auto}.mc-next{left:10px;right:auto}',
       '.mc-controls{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 4px 2px}',
@@ -93,22 +85,20 @@
   function card(p) {
     var video = videoOf(p), img = safeUrl(posterOf(p)), link = safeUrl(p.link) || video || memberPage(p);
     var photo = safeUrl(p.authorPhoto || p.photo), name = p.name || p.author || (isEn ? 'Member' : 'عضو');
-    var title = p.title || p.text || (isEn ? 'Member post' : 'منشور عضو'); var lcId = ((String(p.link || '').match(/#(post-[\w-]+)/) || [])[1]) || p.id || '';
+    var title = p.title || p.text || (isEn ? 'Member post' : 'منشور عضو');
     return '<article class="mc-slide" aria-roledescription="'+(isEn?'Post card':'بطاقة منشور')+'">' +
-      '<a class="mc-imglink" href="' + esc(link) + '" aria-label="' + esc(title) + '">' +
-        '<span class="mc-ph" aria-hidden="true">🌿</span>' +
-        (img ? '<img src="' + esc(img) + '" alt="' + esc(p.videoPosterAlt || p.imageAlt || (video ? (isEn ? 'Post video thumbnail: ' : 'صورة مصغرة لفيديو المنشور: ') + title : title)) + '" loading="lazy">' + (video ? '<span class="mc-video-badge">▶ ' + (isEn ? 'Video' : 'فيديو') + '</span>' : '') : '') +
-      '</a>' +
-      '<div class="mc-body">' +
-        '<h3 class="mc-title"><a href="' + esc(link) + '">' + esc(title) + '</a></h3>' +
-        (p.excerpt ? '<p class="mc-excerpt">' + esc(p.excerpt) + '</p>' : '') +
-        '<div class="mc-member">' +
-          '<span class="mc-author">' +
+      '<a class="mc-cardlink" href="' + esc(link) + '" aria-label="' + esc(title) + '">' +
+        '<span class="mc-imglink">' +
+          '<span class="mc-ph" aria-hidden="true">🌿</span>' +
+          (img ? '<img src="' + esc(img) + '" alt="' + esc(p.videoPosterAlt || p.imageAlt || title) + '" loading="lazy">' : '') +
+        '</span>' +
+        '<span class="mc-body" style="display:block">' +
+          '<span class="mc-title" style="display:-webkit-box">' + esc(title) + '</span>' +
+          '<span class="mc-member"><span class="mc-author">' +
             (photo ? '<img src="' + esc(photo) + '" alt="' + esc(name) + '" loading="lazy">' : '') +
-            '<span>' + esc(name) + '</span></span>' +
-          (dateAr(p) ? '<span class="mc-date">' + esc(dateAr(p)) + '</span>' : '') +
-        '</div>' +
-      '</div></article>';
+            '<span>' + esc(name) + '</span></span></span>' +
+        '</span>' +
+      '</a></article>';
   }
 
   function cloneCard(p) { return card(p).replace('mc-slide', 'mc-slide mc-clone" aria-hidden="true').replace(/<a /g, '<a tabindex="-1" ').replace('loading="lazy"', 'loading="eager"'); } function render(posts) {
