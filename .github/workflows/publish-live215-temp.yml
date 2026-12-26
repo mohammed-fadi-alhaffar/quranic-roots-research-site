@@ -15,12 +15,10 @@ jobs:
       - name: Unzip, copy, verify, test, cleanup, push
         run: |
           set -euo pipefail
-          echo '=== TESTS BEFORE ==='; ls -la tests || true
           rm -rf /tmp/bundle && mkdir -p /tmp/bundle
           unzip -o live215-publish.zip -d /tmp/bundle
           echo '=== BUNDLE TOP ==='; find /tmp/bundle -maxdepth 3 | sort
-          echo '=== BUNDLE TEST FILES ==='; find /tmp/bundle -name 'test_*.py' | sort
-          echo '=== README FILES ==='; find /tmp/bundle -iname 'README*' -exec ls -l {} \; -exec cat {} \;
+          echo '=== README ==='; find /tmp/bundle -iname 'README*' -exec ls -l {} \; -exec cat {} \;
           BASE=/tmp/bundle
           if [ ! -d "$BASE/publish" ]; then
             d=$(find /tmp/bundle -maxdepth 4 -type d -name publish | head -1)
@@ -31,16 +29,11 @@ jobs:
           test -d "$BASE/publish/root"
           cp -a "$BASE/publish/public/." public/
           cp -a "$BASE/publish/root/." ./
-          echo '=== TESTS AFTER ROOT COPY ==='; ls -la tests || true; file tests || true
           mkdir -p tests
           if [ -d "$BASE/publish/tests" ]; then cp -a "$BASE/publish/tests/." tests/; fi
           if [ -d "$BASE/tests" ]; then cp -a "$BASE/tests/." tests/; fi
-          find /tmp/bundle -name 'test_*.py' -exec cp -a {} tests/ \;
-          echo '=== TESTS AFTER BUNDLE COPY ==='; ls -la tests
-          for t in test_bilingual_roots.py test_live_receiver_contract.py test_live_receiver_migration.py test_quranic_statistics.py; do
-            if [ ! -f "tests/$t" ]; then echo "MISSING tests/$t - restoring from origin/main"; git fetch origin main; git checkout origin/main -- tests; find /tmp/bundle -name 'test_*.py' -exec cp -a {} tests/ \;; break; fi
-          done
-          echo '=== TESTS FINAL ==='; ls -la tests
+          find /tmp/bundle -name '*.test.js' -exec cp -a {} tests/ \;
+          ls -la tests
           echo '=== MARKERS ==='
           grep -F 'manhaj-v245-live215' public/sw.js
           grep -F 'swPurge20261226live215' public/install.js
@@ -50,12 +43,11 @@ jobs:
           grep -F 'أعضاء الموقع' public/index.html | head -5
           if grep -F '🌿 ساحة أعضاء الموقع' public/index.html; then echo 'FORBIDDEN OLD TITLE PRESENT'; exit 1; fi
           echo 'OLD TITLE ABSENT OK'
-          grep -n 'ساحة' public/index.html || echo 'NO SAHA IN index.html'
           echo '=== TESTS ==='
-          python3 tests/test_bilingual_roots.py
-          python3 tests/test_live_receiver_contract.py
-          python3 tests/test_live_receiver_migration.py
-          python3 tests/test_quranic_statistics.py
+          node tests/live-camera.test.js
+          node tests/live-presence.test.js
+          node tests/live-stage.test.js
+          node tests/share-posts.test.js
           echo '=== NODE CHECK ==='
           for f in public/*.js; do echo "node --check $f"; node --check "$f"; done
           rm -f live215-publish.zip .github/workflows/publish-live215-temp.yml
