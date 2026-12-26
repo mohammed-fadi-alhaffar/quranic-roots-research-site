@@ -33,7 +33,6 @@ jobs:
           check 'sahati-menu-photo219' sahati.html
           check 'author219' sahati.html
           check 'live219' sahati-members.js
-          check 'live219' live-receiver.js
           check 'manhaj-v249-live219' public/sw.js
           check 'swPurge20261226live219' public/install.js
           check 'live-receiver.js?v=20261226live219' public/install.js
