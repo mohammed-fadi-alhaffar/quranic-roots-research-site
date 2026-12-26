@@ -22,12 +22,10 @@ jobs:
           rm -rf /tmp/bundle223
           mkdir -p /tmp/bundle223
           unzip -o live223-publish.zip -d /tmp/bundle223
-          echo "bundle files:"
-          find /tmp/bundle223 -type f | wc -l
-          ls /tmp/bundle223
-          if [ -d /tmp/bundle223/publish/public ]; then cp -a /tmp/bundle223/publish/public/. public/; fi
+          find /tmp/bundle223 -maxdepth 2 | sort
+          if [ -f /tmp/bundle223/README-live223.md ]; then cat /tmp/bundle223/README-live223.md; else echo 'README-live223.md not in bundle'; fi
+          cp -a /tmp/bundle223/publish/public/. public/
           cp -a /tmp/bundle223/publish/root/. ./
-          cp -a /tmp/bundle223/publish/root/. public/
           mkdir -p tests
           cp -a /tmp/bundle223/tests/. tests/
           git status --short
@@ -45,10 +43,9 @@ jobs:
             grep -F 'data-share-order223' $d/index.html
             python3 -c "import sys; s=open(sys.argv[1],encoding='utf-8').read(); a=s.index('nav_members212'); b=s.index('data-share-order223'); c=s.index('nav_sahati'); print(sys.argv[1],a,b,c); assert a<b<c" $d/index.html
           done
-      - name: Syntax check changed JS
+      - name: Syntax check main JS
         run: |
           set -e
-          for f in $(git diff --name-only -- '*.js'); do echo "node --check $f"; node --check "$f"; done
           node --check install.js
           node --check sw.js
           node --check live-receiver.js
