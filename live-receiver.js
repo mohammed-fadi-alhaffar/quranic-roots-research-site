@@ -252,7 +252,7 @@
 (function(){'use strict';if(window.__live200MemberPhoto)return;window.__live200MemberPhoto=true;
 var FB200='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
 var NAME200={'ehab':'ايهاب عمر','fawzan':'فوزان ملص','fusion':'يزيد','lain':'لين','nouf':'نوف','abu-mohannad':'أبو مهند','deniz':'Deniz','bassam-mustafa':'بسام مصطفى','aziz-labrahmi':'عزيز لبراهمي'};
-var SLUG200={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','اندماج':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','ابومهند':'abu-mohannad','عصام':'abu-mohannad','بسام':'bassam-mustafa','عزيز':'aziz-labrahmi','deniz':'deniz','دينيز':'deniz','محمد':'mohammed-fadi-alhaffar'}; /* live203-member-photo-identity */
+var SLUG200={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','اندماج':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','ابومهند':'abu-mohannad','عصام':'abu-mohannad','بسام':'bassam-mustafa','عزيز':'aziz-labrahmi','deniz':'deniz','دينيز':'deniz','ehab':'ehab','ihab':'ehab','yazid':'fusion','fawzan':'fawzan','abu':'abu-mohannad','mohammed':'mohammed-fadi-alhaffar', /* live213-photo-first */'محمد':'mohammed-fadi-alhaffar'}; /* live203-member-photo-identity */
 function ls200(k){try{return (localStorage.getItem(k)||'').trim();}catch(e){return '';}}
 function c200(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');}
 function slugOf200(name,id){
@@ -277,15 +277,17 @@ function shrink200(src,cb){shrinkTo211(src,160,0.72,cb);}
 function shrinkTo211(src,maxPx,q211,cb){
   if(!src){cb('');return;}
   var img=new Image(); try{img.crossOrigin='anonymous';}catch(e){} /* live203-member-photo-small-chunks */
+  var done213=false;function fin213(v){if(done213)return;done213=true;cb(v);}
+  setTimeout(function(){fin213('');},8000); /* live213-photo-first: تصغير عالق لا يحبس الإرسال */
   img.onload=function(){try{
     var scale=Math.min(1,maxPx/Math.max(img.naturalWidth,img.naturalHeight));
     var canvas=document.createElement('canvas');
     canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
     canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
     canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-    cb(canvas.toDataURL('image/jpeg',q211));
-  }catch(e){cb('');}};
-  img.onerror=function(){cb('');};
+    fin213(canvas.toDataURL('image/jpeg',q211));
+  }catch(e){fin213('');}};
+  img.onerror=function(){fin213('');};
   img.src=src;
 }
 function hashOf200(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36);}
@@ -314,6 +316,8 @@ function ownArticles200(me){
 }
 /* live211-member-video: فيديو كبير يُضغط بالمتصفح نفسه لنسخة صغيرة تبثّ بالمقاطع، والصغير يبثّ كما هو */
 function smallVideo211(src,cb){
+  var called213=false,cb0=cb;cb=function(v){if(called213)return;called213=true;cb0(v);};
+  setTimeout(function(){cb('');},25000); /* live213-photo-first: فيديو عالق لا يحبس الصورة */
   if(!src){cb('');return;}
   if(src.length<=170000){cb(src);return;}
   var key211='sahatiVideoSmall211:'+hashOf200(src.slice(0,2000))+':'+src.length;
@@ -385,9 +389,11 @@ function prepare200(){
     prepare200.photoPending=true; /* live202: لا إرسال قبل جاهزية الصورة */
     shrink200(src,function(dataUrl){
       prepare200.photoPending=false;
-      if(!dataUrl)return;
+      if(!dataUrl&&/^data:image\//.test(src)&&src.length<400000)dataUrl=src; /* live213-photo-first */
+      if(!dataUrl){prepare200.mark='';return;}
       var b64=dataUrl.split(',')[1]||'';
       payloads200.unshift({kind:'photo200',aid:'',hash:hashOf200(b64),chunks:chunksOf200(b64)});
+      sendChunk200(); /* live213-photo-first: الصورة تطلع فوراً بلا دورة طويلة */
     });
   }
 }
@@ -400,12 +406,12 @@ function sendChunk200(){
   if(sending202)return;
   if(document.body&&document.body.getAttribute('data-sahati-view')==='live')return;
   prepare200();
-  if(prepare200.photoPending||prepare200.pending211){setTimeout(sendChunk200,700);return;}
+  /* live213-photo-first: الجاهز يُرسل الآن، ومقال/فيديو عالق لا يحبس الصورة والهوية */
   if(!payloads200.length)return;
   var me=own200();if(!me.id||!me.slug)return;
   var mark202=me.slug+'|'+payloads200.map(function(x){return x.kind+x.hash+x.chunks.length;}).join(',');
   try{
-    var sent202=JSON.parse(localStorage.getItem('sahatiPhotoSent212')||'{}');
+    var sent202=JSON.parse(localStorage.getItem('sahatiPhotoSent213')||'{}');
     if(sent202.mark===mark202&&Date.now()-(sent202.ts||0)<21600000)return;
   }catch(e){}
   sending202=true;
@@ -429,7 +435,7 @@ function sendChunk200(){
   function next202(){
     if(done+failed>=jobs.length){
       sending202=false;
-      if(!failed){try{localStorage.setItem('sahatiPhotoSent212',JSON.stringify({mark:mark202,ts:Date.now()}));}catch(e){}}
+      if(!failed){try{localStorage.setItem('sahatiPhotoSent213',JSON.stringify({mark:mark202,ts:Date.now()}));}catch(e){}}
       return;
     }
     var batch=jobs.slice(done+failed,done+failed+4),left=batch.length; /* live211: أربعة مقاطع معاً وإعادة مرة */
@@ -671,7 +677,7 @@ document.addEventListener('click',function(e){
     try{var arts=JSON.parse(localStorage.getItem('sahatiArticles200')||'[]');localStorage.setItem('sahatiArticles200',JSON.stringify(arts.filter(function(a){return a.id!==aid;})));}catch(x){}
     try{var posts=JSON.parse(localStorage.getItem('sahatiPosts')||'[]');localStorage.setItem('sahatiPosts',JSON.stringify(posts.filter(function(pp){var t=typeof pp==='string'?pp:(pp.title||pp.text||pp.post||'');return 'legacy-'+hashOf200(t)!==aid;})));}catch(x){}
     try{var dd=deleted202().filter(function(d){return d.id!==aid;});dd.unshift({id:aid,ts:Date.now()});localStorage.setItem('sahatiArticlesDeleted202',JSON.stringify(dd.slice(0,30)));}catch(x){}
-    try{localStorage.removeItem('sahatiPhotoSent212');}catch(x){}
+    try{localStorage.removeItem('sahatiPhotoSent213');}catch(x){}
     prepare200.mark='';sendChunk200();
     var el=delBtn.closest('.article200');if(el)el.remove();
     var grid=document.querySelector('.grid');if(grid)grid.dataset.art200='';
@@ -688,7 +694,9 @@ document.addEventListener('click',function(e){
       box.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}
   }
 });
-setTimeout(sendChunk200,300);setInterval(sendChunk200,15000); /* live203-member-photo-fast-send */ /* live202-photo-persistent-slots */
+window.__sendMember213=function(){prepare200.mark='';try{localStorage.removeItem('sahatiPhotoSent213');}catch(e){}sendChunk200();}; /* live213-photo-first */
+window.addEventListener('storage',function(e){if(e&&/sahatiPhoto|sahatiName|sahatiBio/.test(e.key||''))window.__sendMember213();});
+setTimeout(sendChunk200,300);setInterval(sendChunk200,3000); /* live203-member-photo-fast-send */ /* live202-photo-persistent-slots */
 collect200();setInterval(collect200,1500); /* live202 */
 document.addEventListener('visibilitychange',function(){if(!document.hidden){sendChunk200();collect200();}});
 })();
