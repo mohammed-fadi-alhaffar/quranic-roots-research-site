@@ -1,0 +1,49 @@
+name: publish-live217-temp
+on:
+  push:
+    branches: [publish-live217]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: "!contains(github.event.head_commit.message, '[skip publish]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live217
+          fetch-depth: 0
+      - name: Unpack verify test and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
+          unzip -o live217-publish.zip -d /tmp/bundle
+          find /tmp/bundle -maxdepth 4 -print | sort
+          README=$(find /tmp/bundle -name 'README-live217.md' | head -n 1)
+          echo "README=$README"
+          cat "$README"
+          PUB=$(find /tmp/bundle -type d -name publish | head -n 1)
+          test -n "$PUB"
+          BASE=$(dirname "$PUB")
+          if [ -d "$PUB/public" ]; then mkdir -p public; cp -a "$PUB/public/." public/; fi
+          if [ -d "$PUB/root" ]; then cp -a "$PUB/root/." ./; fi
+          if [ -d "$BASE/tests" ]; then mkdir -p tests; cp -a "$BASE/tests/." tests/; fi
+          if [ -d "$PUB/tests" ]; then mkdir -p tests; cp -a "$PUB/tests/." tests/; fi
+          pick() { if [ -e "public/$1" ]; then echo "public/$1"; elif [ -e "$1" ]; then echo "$1"; else find . -name "$1" | head -n 1; fi; }
+          SW=$(pick sw.js); echo "SW=$SW"; grep -F 'manhaj-v247-live217' "$SW"
+          INST=$(pick install.js); echo "INST=$INST"; grep -F 'swPurge20261226live217' "$INST"; grep -F 'live-receiver.js?v=20261226live217' "$INST"
+          LR=$(pick live-receiver.js); echo "LR=$LR"; grep -F 'live217-member-video' "$LR"; grep -F 'sahatiPhotoSent217' "$LR"; grep -F 'artMem217' "$LR"
+          if grep -F 'jobs.slice(0,6000)' "$LR"; then echo 'FORBIDDEN MARKER PRESENT'; exit 1; else echo 'absence confirmed jobs.slice(0,6000)'; fi
+          SAH=$(pick sahati.html); echo "SAH=$SAH"; grep -F 'خلي الصفحة مفتوحة دقيقة حتى ينتشر الفيديو كاملاً' "$SAH"
+          node --version
+          for t in tests/live-camera.test.js tests/live-durable.test.js tests/live-mesh.test.js tests/live-perf.test.js; do echo "TEST $t"; node "$t"; done
+          for f in public/*.js; do echo "CHECK $f"; node --check "$f"; done
+          for f in ./*.js tests/*.js; do if [ -e "$f" ]; then echo "CHECK $f"; node --check "$f"; fi; done
+          rm -f live217-publish.zip .github/workflows/publish-live217.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Publish live217 [skip publish]'
+          git push origin HEAD:publish-live217
