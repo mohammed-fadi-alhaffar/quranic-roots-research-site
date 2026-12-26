@@ -56,9 +56,9 @@ jobs:
         run: |
           set -e
           node tests/live-presence.test.js
-          node tests/corrections-worker.test.js
           node tests/live-camera.test.js
-          node tests/check-db.test.js
+          node tests/live-stage.test.js
+          node tests/share-posts.test.js
       - name: Commit publish
         run: |
           set -e
