@@ -769,9 +769,9 @@
   function addControls(box) {
     var under = document.createElement('div');
     under.id = 'live-under124';
-    under.style.cssText = 'max-width:560px;margin:.45rem auto 0;box-sizing:border-box';
+    under.style.cssText = 'max-width:560px;margin:.3rem auto 0;box-sizing:border-box'; /* live210-no-experimental-row: الأيقونتان لزقوا بالصندوق وتحت مكان أكبر للشات */
     var topRow = document.createElement('div'); topRow.id = 'live-toprow133'; /* live133 */
-    topRow.style.cssText = 'display:flex;align-items:center;gap:.5rem;justify-content:space-between;margin:.2rem 0 .45rem';
+    topRow.style.cssText = 'display:flex;align-items:center;gap:.5rem;justify-content:space-between;margin:0 0 .4rem'; /* live210-no-experimental-row */
     var backBtn = btn(videoOff() ? 'الإعدادات' : 'العودة للمعاينة', '#14532d', openPreview124);
     backBtn.id = 'live-back-preview-btn';
     backBtn.style.border = '2px solid #c9a227';
