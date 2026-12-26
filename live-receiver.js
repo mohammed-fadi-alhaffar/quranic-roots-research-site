@@ -42,7 +42,7 @@
   function identity() {
     try {
       var q = new URLSearchParams(location.search);
-      var p = q.get('member') || q.get('inviteName') || '';
+      var p = q.get('inviteName') || ''; /* live200-clicked-member-stays-offline: ?member= صفحة مفتوحة لا هوية */
       var pid = idForName(p) || (ALIASES.some(function (a) { return a[0] === p; }) ? p : '');
       if (pid) return pid;
       var sess = sessionStorage.getItem('sahatiInviteMemberId') || '';
@@ -238,55 +238,224 @@
   else poll();
 })();
 
-/* live199-member-photo-everywhere: محمد 26 كانون الأول 01:08 دخل على فوزان
-   وعلى كلهم ما لقي صورة. السبب بدليل: سجلات members الحقيقية بلا حقل
-   صورة أصلاً، ورفع live198 كان بصفحتي فقط فمن لم يفتح صفحتي بعد النشر
-   لم تُرفع صورته. هذا الملف يعمل بكل صفحة (install.js يحمّله)، فأي صفحة
-   يفتحها العضو ترفع صورته المحفوظة على جهازه وحدها، وتُعاد المحاولة حتى
-   تنجح. الاسم من أي مفتاح محفوظ أو من معرّفه. */
-(function(){'use strict';if(window.__live199MemberPhoto)return;window.__live199MemberPhoto=true;
-var DB199='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members';
-var NAME199={'ehab':'ايهاب عمر','fawzan':'فوزان ملص','fusion':'يزيد','lain':'لين','nouf':'نوف','abu-mohannad':'أبو مهند','deniz':'Deniz','bassam-mustafa':'بسام مصطفى'};
-function ls199(k){try{return (localStorage.getItem(k)||'').trim();}catch(e){return '';}}
-function ownName199(){
-  var n=ls199('sahatiName')||ls199('arenaName')||ls199('sahatiMemberName')||ls199('memberName');
-  if(n&&NAME199[n.toLowerCase()])n=NAME199[n.toLowerCase()];
-  if(!n)n=NAME199[ls199('sahatiMemberId').toLowerCase()]||'';
-  return n;
+/* live200-member-photo-presence: محمد 26 كانون الأول 01:26 ولا واحد إله
+   صورة. السبب بدليل من القاعدة الحقيقية: سجلات members الأربعة بلا حقل
+   صورة، وكتابة الصورة إلى members مرفوضة 401 (PATCH وPUT بحقل photo)،
+   فرفع live198/live199 لم يصل قط مهما فتح العضو الموقع. القناة الوحيدة
+   المثبتة كتابةً هي presence بخمسة حقول بالضبط t/id/from/fromId/ts
+   (live183، والدعوة والشكل والأعلام والشات تمرّ في ذيل id). فالصورة
+   تُصغّر وتُقسّم مقاطع في ذيل id حضور صاحبها نفسه دورياً، وكل صفحة
+   عند محمد تجمع المقاطع وتحفظ الصورة على جهازه وتطلعها بالأعضاء
+   وبصفحة العضو. لا تُكتب فوق دعوة حية في خانة صاحبها. */
+(function(){'use strict';if(window.__live200MemberPhoto)return;window.__live200MemberPhoto=true;
+var FB200='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
+var NAME200={'ehab':'ايهاب عمر','fawzan':'فوزان ملص','fusion':'يزيد','lain':'لين','nouf':'نوف','abu-mohannad':'أبو مهند','deniz':'Deniz','bassam-mustafa':'بسام مصطفى'};
+var SLUG200={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','بسام':'bassam-mustafa','deniz':'deniz','محمد':'mohammed-fadi-alhaffar'};
+function ls200(k){try{return (localStorage.getItem(k)||'').trim();}catch(e){return '';}}
+function c200(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');}
+function slugOf200(name,id){
+  if(id&&NAME200[id.toLowerCase()])return id.toLowerCase();
+  var first=c200(name).split(' ')[0];
+  return SLUG200[first]||id||'';
 }
-function upload199(name,dataUrl){
-  var keyName=name.trim().toLowerCase(),h=5381;
-  for(var i=0;i<keyName.length;i++)h=((h<<5)+h+keyName.charCodeAt(i))>>>0;
-  return fetch(DB199+'/m-'+h.toString(36)+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,photo:dataUrl,ts:Date.now()})});
+function own200(){
+  var name=ls200('sahatiName')||ls200('arenaName')||ls200('sahatiMemberName')||ls200('memberName');
+  var id=ls200('sahatiMemberId');
+  if(name&&NAME200[name.toLowerCase()]){id=name.toLowerCase();name=NAME200[id];}
+  if(!name&&id)name=NAME200[id.toLowerCase()]||'';
+  var slug=slugOf200(name,id);
+  return {name:name,id:id||slug,slug:slug};
 }
-function shrink199(src,cb){
-  if(!/^data:image\//.test(src)){cb(src);return;}
+/* ---- الإرسال: مقاطع الصورة في حضور صاحبها ---- */
+var payloads200=[],payIdx200=0,chunkIdx200=0,sendStart200=Date.now();
+function shrink200(src,cb){
+  if(!/^data:image\//.test(src)){cb('');return;}
   var img=new Image();
   img.onload=function(){try{
-    var scale=Math.min(1,320/Math.max(img.naturalWidth,img.naturalHeight));
+    var scale=Math.min(1,192/Math.max(img.naturalWidth,img.naturalHeight));
     var canvas=document.createElement('canvas');
     canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
     canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
     canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-    cb(canvas.toDataURL('image/jpeg',0.82));
-  }catch(e){}};
+    cb(canvas.toDataURL('image/jpeg',0.78));
+  }catch(e){cb('');}};
+  img.onerror=function(){cb('');};
   img.src=src;
 }
-function tryUpload199(){
+function hashOf200(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36);}
+function b64utf200(str){return btoa(unescape(encodeURIComponent(str)));}
+function chunksOf200(b64){var out=[];for(var j=0;j<b64.length;j+=800)out.push(b64.slice(j,j+800));return out;}
+function ownArticles200(me){
+  var arts=[];
+  try{arts=JSON.parse(localStorage.getItem('sahatiArticles200')||'[]');}catch(e){}
+  if(!Array.isArray(arts))arts=[];
+  /* منشورات قديمة على جهاز صاحبها (مقالا إيهاب) تُبثّ أيضاً فتطلع عند محمد */
   try{
-    var name=ownName199(),src=ls199('sahatiPhoto');
-    if(!name||name.indexOf('محمد فادي')===0)return;
-    if(!/^data:image\//.test(src)&&!/^https:\/\//.test(src))return;
-    var mark=name+'|'+src.length+'|'+src.slice(-24);
-    if(ls199('sahatiPhotoSent199')===mark||ls199('sahatiPhotoSent198')===mark)return;
-    shrink199(src,function(dataUrl){
-      upload199(name,dataUrl).then(function(r){
-        if(r&&r.ok){try{localStorage.setItem('sahatiPhotoSent199',mark);}catch(e){}}
-      }).catch(function(){});
+    var legacy=JSON.parse(localStorage.getItem('sahatiPosts')||'[]');
+    if(Array.isArray(legacy))legacy.forEach(function(post,i){
+      var title=typeof post==='string'?post:(post.title||post.text||post.post||'');
+      if(!title)return;
+      arts.push({id:'legacy-'+hashOf200(title),title:title,body:typeof post==='string'?'':(post.body||post.excerpt||''),image:typeof post==='string'?'':(post.image||post.photo||''),ts:typeof post==='string'?0:(post.ts||0)});
     });
   }catch(e){}
+  return arts.slice(0,12);
 }
-tryUpload199();
-setInterval(tryUpload199,15000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)tryUpload199();});
+function prepare200(){
+  var me=own200(),src=ls200('sahatiPhoto');
+  if(!me.name||!me.slug)return;
+  var arts=ownArticles200(me);
+  var mark=me.slug+'|'+src.length+'|'+src.slice(-24)+'|'+arts.map(function(a){return a.id;}).join(',');
+  if(prepare200.mark===mark)return;prepare200.mark=mark;
+  var list=[];
+  arts.forEach(function(a){
+    if(!a||!a.id||!a.title)return;
+    var payload=b64utf200(JSON.stringify({id:a.id,title:String(a.title).slice(0,300),body:String(a.body||'').slice(0,4000),image:/^data:image\//.test(a.image||'')?a.image:'',ts:a.ts||0}));
+    if(payload.length>60000)return;
+    list.push({kind:'art200',aid:a.id,hash:hashOf200(payload),chunks:chunksOf200(payload)});
+  });
+  payloads200=list;payIdx200=0;chunkIdx200=0;
+  if(me.slug!=='mohammed-fadi-alhaffar'&&/^data:image\//.test(src)){
+    shrink200(src,function(dataUrl){
+      if(!dataUrl)return;
+      var b64=dataUrl.split(',')[1]||'';
+      payloads200.unshift({kind:'photo200',aid:'',hash:hashOf200(b64),chunks:chunksOf200(b64)});
+    });
+  }
+}
+function sendChunk200(){
+  try{
+    /* بصفحتي الحضور للبث والدعوات؛ الصورة والمقالات تُرسل من بقية الصفحات */
+    if(/sahati\.html$/.test(location.pathname))return;
+    if(document.getElementById('global-invite-bar'))return;
+    if(Date.now()-sendStart200>240000)return;
+    prepare200();
+    if(!payloads200.length)return;
+    var me=own200();if(!me.id)return;
+    var slot=FB200+'/'+encodeURIComponent(me.id)+'.json';
+    fetch(slot+'?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(cur){
+      /* لا نمس دعوة حية وصلت صاحب الخانة */
+      if(cur&&/^invite\./.test(cur.id||'')&&Date.now()-(cur.ts||0)<300000)return;
+      var pay=payloads200[payIdx200%payloads200.length];
+      var id=pay.kind+'.'+me.slug+'.'+(pay.aid?pay.aid+'.':'')+chunkIdx200+'.'+pay.chunks.length+'.'+pay.hash+'.'+pay.chunks[chunkIdx200];
+      chunkIdx200++;
+      if(chunkIdx200>=pay.chunks.length){chunkIdx200=0;payIdx200++;}
+      return fetch(slot,{method:'PUT',headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify({t:'presence',id:id,from:me.name,fromId:me.id,ts:Date.now()})});
+    }).catch(function(){});
+  }catch(e){}
+}
+/* ---- الاستقبال: تجميع وحفظ وإظهار ---- */
+var partial200={};
+function cache200(){
+  try{return JSON.parse(localStorage.getItem('sahatiPhotoCache200')||'{}');}catch(e){return {};}
+}
+function artCache200(){
+  try{return JSON.parse(localStorage.getItem('sahatiArticlesCache200')||'{}');}catch(e){return {};}
+}
+function esc200(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function renderArticles200(){
+  var head=document.querySelector('.member-head');if(!head)return;
+  var slug='';
+  try{slug=new URLSearchParams(location.search).get('member')||'';}catch(e){}
+  if(!slug){var h1=head.querySelector('h1');slug=slugOf200(h1?h1.textContent.replace('ساحة ',''):'','');}
+  var arts=(artCache200()[slug]||[]).slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);});
+  /* مقالات صاحب الصفحة على جهازه نفسه تطلع فوراً */
+  var me=own200();
+  if(me.slug===slug){
+    ownArticles200(me).forEach(function(a){
+      if(a&&a.id&&!arts.some(function(x){return x.id===a.id;}))arts.push(a);
+    });
+    arts.sort(function(a,b){return (b.ts||0)-(a.ts||0);});
+  }
+  if(!arts.length)return;
+  var sig=arts.map(function(a){return a.id;}).join(',');
+  var grid=document.querySelector('.grid');
+  if(!grid){
+    grid=document.createElement('div');grid.className='grid';
+    var empty=document.querySelector('.empty');if(empty)empty.remove();
+    head.parentNode.insertBefore(grid,head.nextSibling);
+  }
+  if(grid.dataset.art200===sig)return;grid.dataset.art200=sig;
+  var old=grid.querySelectorAll('.article200');old.forEach(function(el){el.remove();});
+  var html=arts.map(function(a){
+    return '<article class="post article200" data-aid="'+esc200(a.id)+'">'+
+      (/^data:image\//.test(a.image||'')?'<span class="img"><img src="'+a.image+'" alt=""></span>':'')+
+      '<div class="body"><h2>'+esc200(a.title)+'</h2>'+
+      (a.body?'<p>'+esc200(a.body)+'</p>':'')+
+      '</div></article>';
+  }).join('');
+  grid.insertAdjacentHTML('afterbegin',html);
+}
+function apply200(){
+  var cache=cache200();
+  document.querySelectorAll('.member-chip,[data-sahati-member-name]').forEach(function(card){
+    var slug=card.getAttribute('data-member-id')||card.getAttribute('data-member-slug')||'';
+    if(!slug){var nm=card.getAttribute('data-sahati-member-name')||'';slug=slugOf200(nm,'');}
+    var ph=cache[slug];if(!ph)return;
+    var img=card.querySelector('img');
+    if(!img){
+      img=document.createElement('img');img.className='sahati-member-photo';
+      img.style.cssText='width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;margin:0 auto';
+      card.insertBefore(img,card.firstChild);
+      card.querySelectorAll('div,span').forEach(function(el){
+        if(!el.children.length&&(el.textContent||'').trim().length<=2&&!el.classList.contains('sahati-corner-dot')&&!el.classList.contains('sahati-presence-dot'))el.style.display='none';
+      });
+    }
+    if(img.getAttribute('src')!==ph){img.src=ph;img.alt=NAME200[slug]||slug;}
+  });
+  var head=document.querySelector('.member-head');
+  if(head){
+    var h1=head.querySelector('h1');
+    var slug2=slugOf200(h1?h1.textContent.replace('ساحة ',''):'','');
+    var ph2=cache[slug2];
+    if(ph2){
+      var cur=head.querySelector('.profile-photo');
+      if(cur){if(cur.getAttribute('src')!==ph2)cur.src=ph2;}
+      else{
+        var ni=document.createElement('img');ni.className='profile-photo';ni.src=ph2;ni.alt=NAME200[slug2]||slug2;
+        var ini=head.querySelector('.profile-initial');
+        if(ini)ini.replaceWith(ni);else head.insertBefore(ni,head.firstChild);
+      }
+    }
+  }
+}
+function collect200(){
+  fetch(FB200+'.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){
+    var changed=false,cache=cache200();
+    Object.keys(j||{}).forEach(function(k){
+      var v=j[k];if(!v||typeof v.id!=='string')return;
+      var m=v.id.match(/^(photo200|art200)\.([a-z0-9-]+)\.(?:([a-z0-9-]+)\.)?(\d+)\.(\d+)\.([a-z0-9]+)\.([A-Za-z0-9+/=]+)$/);
+      if(!m)return;
+      var kind=m[1],slug=m[2],aid=m[3]||'',idx=+m[4],total=+m[5],hash=m[6],data=m[7];
+      if(total<1||total>80||idx>=total)return;
+      var key=kind+'|'+slug+'|'+aid+'|'+hash;
+      if(!partial200[key])partial200[key]={total:total,parts:{}};
+      partial200[key].parts[idx]=data;
+      if(Object.keys(partial200[key].parts).length===total){
+        var b64='';for(var i=0;i<total;i++)b64+=partial200[key].parts[i];
+        if(kind==='photo200'){
+          var url='data:image/jpeg;base64,'+b64;
+          if(cache[slug]!==url){cache[slug]=url;changed=true;}
+        }else{
+          try{
+            var art=JSON.parse(decodeURIComponent(escape(atob(b64))));
+            if(art&&art.id&&art.title){
+              var ac=artCache200();if(!ac[slug])ac[slug]=[];
+              if(!ac[slug].some(function(x){return x.id===art.id;})){
+                ac[slug].push(art);ac[slug].sort(function(a,b){return (b.ts||0)-(a.ts||0);});
+                try{localStorage.setItem('sahatiArticlesCache200',JSON.stringify(ac));}catch(e){}
+              }
+            }
+          }catch(e){}
+        }
+        delete partial200[key];
+      }
+    });
+    if(changed){try{localStorage.setItem('sahatiPhotoCache200',JSON.stringify(cache));}catch(e){}}
+    apply200();renderArticles200();
+  }).catch(function(){});
+}
+setTimeout(sendChunk200,4000);setInterval(sendChunk200,1600);
+collect200();setInterval(collect200,1200);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){sendChunk200();collect200();}});
 })();
