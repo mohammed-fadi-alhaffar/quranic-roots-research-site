@@ -25,21 +25,15 @@ jobs:
           rm -rf /tmp/live212-bundle
           mkdir -p /tmp/live212-bundle
           unzip -q live212-publish.zip -d /tmp/live212-bundle
-          echo '=== BUNDLE FILES ==='
           find /tmp/live212-bundle -type f | sort
-          echo '=== README-live212.md ==='
           cat /tmp/live212-bundle/README-live212.md
-          echo '=== END README ==='
-          test -d /tmp/live212-bundle/public
-          cp -R /tmp/live212-bundle/public/. public/
-          if [ -d /tmp/live212-bundle/tests ]; then mkdir -p tests; cp -R /tmp/live212-bundle/tests/. tests/; fi
-          for f in /tmp/live212-bundle/*; do
-            if [ -f "$f" ]; then
-              base=$(basename "$f")
-              case "$base" in README-live212.md) ;; *) cp "$f" "./$base" ;; esac
-            fi
-          done
+          diff -r /tmp/live212-bundle/publish/public /tmp/live212-bundle/publish/root
+          cp -R /tmp/live212-bundle/publish/public/. public/
+          cp -R /tmp/live212-bundle/publish/root/. ./
+          mkdir -p tests
+          cp -R /tmp/live212-bundle/tests/. tests/
           grep -q 'manhaj-v242-live212' public/sw.js
+          grep -q 'manhaj-v242-live212' sw.js
           grep -q 'swPurge20261226live212' public/install.js
           grep -q 'live-receiver.js?v=20261226live212' public/install.js
           grep -q 'live212-member-vip-identity' public/live-receiver.js
@@ -53,24 +47,17 @@ jobs:
           grep -q '__sahatiLive212' public/live-stage-fix.js
           grep -q 'live212-my-page-members-only' public/install.js
           grep -q 'live212-nav-members' public/install.js
-          python3 - <<'PY'
-          import json
-          for path in ['public/members-feed.json','members-feed.json']:
-              try:
-                  data=json.load(open(path,encoding='utf-8'))
-              except Exception as e:
-                  print(path,e); continue
-              print('FEED',path)
-              print(json.dumps(data,ensure_ascii=False)[:4000])
-          PY
+          python3 -c "import json; d=json.load(open('public/members-feed.json',encoding='utf-8')); print(json.dumps(d,ensure_ascii=False)[:6000])"
+          grep -c '"role": "VIP"' public/members-feed.json || grep -c 'VIP' public/members-feed.json
           for f in public/sw.js public/install.js public/live-receiver.js public/live-stage-fix.js; do node --check "$f"; done
-          ls tests/*live212* 2>/dev/null || true
-          for t in tests/*live212*; do echo "RUN $t"; node "$t"; done
+          node tests/live-camera.test.js
+          node tests/live-presence.test.js
+          node tests/live-stage.test.js
+          node tests/share-posts.test.js
           rm -f live212-publish.zip .github/workflows/publish-live212.yml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          echo '=== STAGED ==='
           git diff --cached --name-status
           git diff --cached --quiet && { echo 'No changes to publish'; exit 1; }
           git commit -m 'Publish live212 member pages VIP and arena box'
