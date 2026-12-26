@@ -1,6 +1,7 @@
 name: publish-live214-temp
 on:
-  workflow_dispatch:
+  push:
+    branches: [publish-live214]
 permissions:
   contents: write
 jobs:
