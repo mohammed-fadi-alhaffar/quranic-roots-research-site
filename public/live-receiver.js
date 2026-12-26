@@ -678,6 +678,62 @@ function collect200(){
 window.__renderArticles202=renderArticles200;window.__debug211=function(){return{payloads:payloads200.map(function(x){return x.kind+':'+x.chunks.length;}),pending:prepare200.pending211||0,photoPending:!!prepare200.photoPending,sending:sending202,mark:prepare200.mark||''};};
 /* live202-article-edit-delete: حذف/تعديل المقال من صفحة صاحبه */
 /* live205-article-poster-share: مشاركة المقال من صفحة العضو لأي مكان */
+function makeShareCard220(photoSrc,artImg,title,author,cb){ /* live220-member-share-card: بطاقة المشاركة صورة صاحب المقال هي الرئيسية، والمنهج الكوني شريط صغير واضح */
+ function load(src,done){if(!src){done(null);return;}var im=new Image();var fin=false;var to=setTimeout(function(){if(!fin){fin=true;done(null);}},2500);
+  im.onload=function(){if(!fin){fin=true;clearTimeout(to);done(im);}};
+  im.onerror=function(){if(!fin){fin=true;clearTimeout(to);done(null);}};
+  if(!/^data:/.test(src))im.crossOrigin='anonymous';im.src=src;}
+ load(photoSrc,function(ph){load(/^data:image\//.test(artImg||'')?artImg:'',function(thumb){
+  try{
+   var cv=document.createElement('canvas');cv.width=1200;cv.height=630;var x=cv.getContext('2d');
+   var g=x.createLinearGradient(0,0,1200,630);g.addColorStop(0,'#0e5a33');g.addColorStop(1,'#052b17');
+   x.fillStyle=g;x.fillRect(0,0,1200,630);
+   x.strokeStyle='#d4af37';x.lineWidth=6;x.strokeRect(16,16,1168,598);
+   /* الصورة الرئيسية: صاحب المقال، يمين البطاقة وبكامل ارتفاعها، بلا مدّ ولا تشويه */
+   var px=700,pw=468,py=34,phh=562;
+   x.fillStyle='#04240f';x.fillRect(px,py,pw,phh);
+   if(ph){var sc=Math.min(pw/ph.naturalWidth,phh/ph.naturalHeight);var dw=ph.naturalWidth*sc,dh=ph.naturalHeight*sc;
+    x.drawImage(ph,px+(pw-dw)/2,py+(phh-dh)/2,dw,dh);}
+   else{x.beginPath();x.arc(px+pw/2,py+phh/2,150,0,7);x.fillStyle='#14532d';x.fill();
+    x.lineWidth=8;x.strokeStyle='#d4af37';x.stroke();
+    x.fillStyle='#f5d76e';x.font='900 170px sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.fillText((author||'؟').trim().charAt(0),px+pw/2,py+phh/2+8);}
+   x.strokeStyle='#d4af37';x.lineWidth=4;x.strokeRect(px,py,pw,phh);
+   x.textAlign='right';x.textBaseline='alphabetic';
+   /* شريط صغير واضح: البطاقة مبعوثة من المنهج الكوني */
+   x.fillStyle='#d4af37';x.font='900 34px sans-serif';
+   x.fillText('🌿 المنهج الكوني القرآني',650,92);
+   x.fillStyle='rgba(212,175,55,.85)';x.fillRect(120,112,530,3);
+   /* عنوان المقال */
+   x.fillStyle='#ffffff';x.font='900 54px sans-serif';
+   var words=String(title||'مقال').split(/\s+/),lines=[],line='';
+   words.forEach(function(w){var t=line?line+' '+w:w;if(x.measureText(t).width>560&&line){lines.push(line);line=w;}else line=t;});
+   if(line)lines.push(line);lines=lines.slice(0,4);
+   lines.forEach(function(l,i){x.fillText(l,650,190+i*72);});
+   var ay=190+lines.length*72+26;
+   x.fillStyle='#f5d76e';x.font='900 42px sans-serif';x.fillText('— '+author,650,ay);
+   if(thumb){var tw=190,th=128,tx=60,ty=440;var s2=Math.max(tw/thumb.naturalWidth,th/thumb.naturalHeight);
+    x.save();x.beginPath();x.rect(tx,ty,tw,th);x.clip();
+    x.drawImage(thumb,tx+(tw-thumb.naturalWidth*s2)/2,ty+(th-thumb.naturalHeight*s2)/2,thumb.naturalWidth*s2,thumb.naturalHeight*s2);x.restore();
+    x.strokeStyle='#d4af37';x.lineWidth=3;x.strokeRect(tx,ty,tw,th);}
+   x.fillStyle='rgba(255,255,255,.92)';x.font='700 27px sans-serif';
+   x.fillText('من صفحة العضو في موقع المنهج الكوني القرآني',650,592);
+   if(cv.toBlob)cv.toBlob(function(b){cb(b);},'image/jpeg',0.9);else cb(null);
+  }catch(e){cb(null);}
+ });});
+}
+function shareCardFile220(photoSrc,art,title,author,text,fallback){
+ if(!(navigator.share&&navigator.canShare)){fallback();return;}
+ makeShareCard220(photoSrc,art.image||'',title,author,function(blob){
+  if(!blob){fallback();return;}
+  try{
+   var file=new File([blob],'member-article-card.jpg',{type:'image/jpeg'});
+   if(!navigator.canShare({files:[file]})){fallback();return;}
+   window.__shareCard220={author:author,title:title,size:blob.size}; /* live220-member-share-card */
+   navigator.share({files:[file],title:title,text:text}).catch(function(e){if(!e||e.name!=='AbortError')fallback();});
+  }catch(e){fallback();}
+ });
+}
 document.addEventListener('click',function(e){
   var photoBtn214=e.target.closest&&e.target.closest('.own-actions .own-photo');
   if(photoBtn214){var me214=own200();var slug214='';try{slug214=new URLSearchParams(location.search).get('member')||'';}catch(x){}
@@ -709,21 +765,12 @@ document.addEventListener('click',function(e){
         .catch(function(){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener');});
       }else window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener');
     };
-    var img206=art.image||'';var shared206=false;
-    if(/^data:image\//.test(img206)&&navigator.share&&navigator.canShare){
-      try{
-        var parts206=img206.split(',');var mime206=(parts206[0].match(/data:([^;]+)/)||[])[1]||'image/jpeg';
-        var bin206=atob(parts206[1]||'');var bytes206=new Uint8Array(bin206.length);
-        for(var i206=0;i206<bin206.length;i206++)bytes206[i206]=bin206.charCodeAt(i206);
-        var ext206=mime206.indexOf('png')>-1?'png':(mime206.indexOf('webp')>-1?'webp':'jpg');
-        var file206=new File([bytes206],'article.'+ext206,{type:mime206});
-        if(navigator.canShare({files:[file206]})){
-          shared206=true;
-          navigator.share({files:[file206],title:title,text:text206}).catch(function(e){if(!e||e.name!=='AbortError')fallback206();});
-        }
-      }catch(x){}
-    }
-    if(!shared206)fallback206();
+    /* live220-member-share-card: بطاقته بصورته هو، الصورة الرئيسية صاحب المقال لا محمد ولا صورة الموقع */
+    var photo220=(cache200()[slug]||'');
+    if(!photo220){var pp220=document.querySelector('.profile-card .profile-photo');if(pp220)photo220=pp220.getAttribute('src')||'';}
+    if(!photo220&&me205.slug===slug){try{photo220=localStorage.getItem('sahatiPhoto')||'';}catch(x){}}
+    if(!photo220&&slug==='mohammed-fadi-alhaffar')photo220='mohammed-fadi-alhaffar.jpg';
+    shareCardFile220(photo220,art,title,author,text206,fallback206);
     return;
   }
   var delBtn=e.target.closest&&e.target.closest('[data-del202]');
