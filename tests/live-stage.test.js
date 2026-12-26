@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261226live197/.test(sahati) && /live-stage-fix\.js\?v=20261226live197/.test(sahati) && /live-invite\.js\?v=20261226live197/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261226live198/.test(sahati) && /live-stage-fix\.js\?v=20261226live198/.test(sahati) && /live-invite\.js\?v=20261226live198/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -309,3 +309,8 @@ assert(member196.includes('own-actions')&&member196.includes('غيّر صورت�
 assert(member196.includes('post-author')&&member196.includes('لا منشورات بعد في صفحة هذا العضو'),'live196 posts under profile');
 assert(member196.includes('live197-member-circle')&&member196.includes('.profile-card{display:block')&&member196.includes('.profile-card .profile-initial{width:190px;height:190px;aspect-ratio:1/1;flex:0 0 auto'),'live197 member circle not oval');
 console.log('live197 assertions ok');
+const members198 = stageFix;
+assert(members198.includes('live198-member-photo') && members198.includes('uploadExisting198') && members198.includes('sahatiPhotoSent198'), 'live198 existing member photo uploads itself');
+assert(members198.includes("}, true);") && members198.includes('apply198'), 'live198 capture before clear + canon name match');
+assert(member196.includes('live198-member-photo') && member196.includes('f198'), 'live198 member page canon photo match');
+console.log('live198 assertions ok');

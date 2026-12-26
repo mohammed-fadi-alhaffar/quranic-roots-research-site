@@ -2220,7 +2220,7 @@ var st=document.createElement('style');st.id='live186-picker-inside-gold';st.tex
    نافذة الهاتف بلا requestFullscreen، والشات فوقها من تحت، والمسرح
    والشات فوق الغرفة السوداء فلا سواد (21:36). الصورة كما هي بلا
    قصّ ولا مدّ ولا لعب بالزوم. */
-(function(){'use strict';if(window.__sahatiLive194)return;window.__sahatiLive194=true;window.__sahatiLive195=true;window.__sahatiLive196=true;window.__sahatiLive197=true; /* live197-member-circle */ /* live196-member-page */ /* live195-main-shape-everywhere */
+(function(){'use strict';if(window.__sahatiLive194)return;window.__sahatiLive194=true;window.__sahatiLive195=true;window.__sahatiLive196=true;window.__sahatiLive197=true;window.__sahatiLive198=true;/* live198-member-photo */ /* live197-member-circle */ /* live196-member-page */ /* live195-main-shape-everywhere */
 var css=document.createElement('style');css.id='live194-style';
 css.textContent=
 '#live-own-tap{left:auto!important;right:8px!important}'+
@@ -2269,4 +2269,96 @@ function ensure194(){
 new MutationObserver(ensure194).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-live-shape']});
 setInterval(ensure194,500);
 ensure194();
+})();
+
+/* live198-member-photo: صورة العضو اللي حاططها على جهازه تُرفع وحدها عند فتح
+   ساحتي وتطلع عند محمد بالأعضاء وبصفحة العضو. (ملف sahati-members.js القديم
+   فيه خطأ تركيبي قديم فلا يعمل أصلاً؛ لم نفعّله كله حتى لا ينكسر الموجود.) */
+(function(){'use strict';if(window.__live198MemberPhoto)return;window.__live198MemberPhoto=true;
+var DB198='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members';
+function c198(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');}
+function f198(v){return c198(v).split(' ')[0]||'';}
+var SLUG198={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','محمد':'mohammed-fadi-alhaffar','بسام':'bassam-mustafa','deniz':'deniz'};
+function ownName198(){try{return (localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'').trim();}catch(e){return '';}}
+function upload198(name,dataUrl){
+  var keyName=name.trim().toLowerCase(),h=5381;
+  for(var i=0;i<keyName.length;i++)h=((h<<5)+h+keyName.charCodeAt(i))>>>0;
+  return fetch(DB198+'/m-'+h.toString(36)+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,photo:dataUrl,ts:Date.now()})});
+}
+function shrink198(src,cb){
+  var img=new Image();
+  img.onload=function(){try{
+    var scale=Math.min(1,320/Math.max(img.naturalWidth,img.naturalHeight));
+    var canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    cb(canvas.toDataURL('image/jpeg',0.82));
+  }catch(e){}};
+  img.src=src;
+}
+function uploadExisting198(){
+  try{
+    var name=ownName198(),src=localStorage.getItem('sahatiPhoto')||'';
+    if(!name||!/^data:image\//.test(src))return;
+    var mark=name+'|'+src.length+'|'+src.slice(-24);
+    if(localStorage.getItem('sahatiPhotoSent198')===mark)return;
+    shrink198(src,function(dataUrl){
+      upload198(name,dataUrl).then(function(r){
+        if(r&&r.ok){try{localStorage.setItem('sahatiPhotoSent198',mark);}catch(e){}}
+      }).catch(function(){});
+    });
+  }catch(e){}
+}
+function watch198(){
+  var input=document.getElementById('photo-input');
+  if(!input||input.getAttribute('data-photo198'))return;
+  input.setAttribute('data-photo198','1');
+  /* الالتقاط قبل معالج الصفحة الذي يفرّغ input.value */
+  input.addEventListener('change',function(){
+    var file=input.files&&input.files[0];if(!file)return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      var name=ownName198();if(!name)return;
+      shrink198(String(reader.result||''),function(dataUrl){
+        upload198(name,dataUrl).then(function(r){
+          if(r&&r.ok){try{localStorage.setItem('sahatiPhotoSent198',name+'|'+String(reader.result).length+'|'+String(reader.result).slice(-24));}catch(e){}}
+        }).catch(function(){});
+      });
+    };
+    reader.readAsDataURL(file);
+  },true);
+}
+function apply198(members){
+  document.querySelectorAll('.member-chip,[data-sahati-member-name]').forEach(function(card){
+    var slug=card.getAttribute('data-member-id')||'';
+    var names=[card.getAttribute('data-sahati-member-name')||''];
+    card.querySelectorAll('b,strong,h2,h3,h4').forEach(function(el){names.push(el.textContent||'');});
+    var m=null;
+    members.forEach(function(x){
+      if(!x.photo)return;
+      if(slug&&SLUG198[f198(x.name)]===slug)m=x;
+      else if(names.some(function(n){return n&&(c198(n)===c198(x.name)||f198(n)===f198(x.name));}))m=x;
+    });
+    if(!m)return;
+    var img=card.querySelector('img');
+    if(!img){
+      img=document.createElement('img');img.className='sahati-member-photo';
+      img.style.cssText='width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;margin:0 auto';
+      card.insertBefore(img,card.firstChild);
+      card.querySelectorAll('div,span').forEach(function(el){
+        if(!el.children.length&&(el.textContent||'').trim().length<=2&&!el.classList.contains('sahati-corner-dot')&&!el.classList.contains('sahati-presence-dot'))el.style.display='none';
+      });
+    }
+    if(img.getAttribute('src')!==m.photo){img.src=m.photo;img.alt=m.name;}
+  });
+}
+function read198(){
+  fetch(DB198+'.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){
+    var members=[];Object.keys(j||{}).forEach(function(k){if(j[k]&&j[k].name&&j[k].photo)members.push(j[k]);});
+    if(members.length)apply198(members);
+  }).catch(function(){});
+}
+function init198(){watch198();uploadExisting198();read198();setInterval(function(){watch198();read198();},4000);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init198);else init198();
 })();
