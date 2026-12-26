@@ -768,21 +768,14 @@
   }
   window.__live181OpenFlagPanel=flagPanel181;
   function ensureExperimental179(stage,s,occupied,isGuest){
+    /* live210-no-experimental-row: محمد 26 كانون الأول 06:24 الشكل صار رئيسي
+       الموقع ما عاد تجربة؛ الدويرة اللي عليها زائد وكلمة «تجربة» انشالت،
+       والأيقونتان تحت الصندوق ارتفعوا ولزقوا فيه وتحت صار مكان أكبر للشات.
+       الدعوة تبقى من زائد المقعد الفارغ نفسه. الشريطان الأخضران باقيان. */
     var old=document.getElementById('live179-experimental-row');
-    if(!isExperimental179(s)||audioMode()){if(old)old.remove();var ov0=document.getElementById('live181-bars-overlay');if(ov0)ov0.remove();var fp0=document.getElementById('live181-flag-panel');if(fp0)fp0.style.display='none';return;}
+    if(old)old.remove();
+    if(!isExperimental179(s)||audioMode()){var ov0=document.getElementById('live181-bars-overlay');if(ov0)ov0.remove();var fp0=document.getElementById('live181-flag-panel');if(fp0)fp0.style.display='none';return;}
     barsOverlay181(stage,s,isGuest); /* live181-channel-flag-bars */
-    var row=old;
-    if(!row){row=document.createElement('div');row.id='live179-experimental-row';}
-    if(stage.parentNode&&row.parentNode!==stage.parentNode)stage.parentNode.insertBefore(row,stage.nextSibling);
-    else if(stage.nextSibling!==row&&stage.parentNode)stage.parentNode.insertBefore(row,stage.nextSibling);
-    var role179=liveRole126();
-    var canInvite179=(role179==='host'||!role179)&&occupied<7; /* live184-guest-count */
-    var sig179=s+'|'+occupied+'|'+role179+'|'+JSON.stringify(seatFlags181()); /* live181-channel-flag-bars */
-    if(row.dataset.sig179===sig179)return; row.dataset.sig179=sig179;
-    row.style.cssText='display:flex;align-items:center;justify-content:center;gap:.7rem;width:min(98vw,560px);margin:.35rem auto 0;box-sizing:border-box;color:#e8c766;font-weight:900';
-    row.innerHTML='';
-    var cap=document.createElement('span');cap.id='live179-experimental-label';cap.textContent='تجربة';cap.style.cssText='font-size:1.05rem';row.appendChild(cap);
-    if(canInvite179){var plus=document.createElement('button');plus.type='button';plus.id='live179-experimental-plus';plus.textContent='+';plus.setAttribute('aria-label','دعوة ضيف إلى شاشة التجربة');plus.title='دعوة ضيف';plus.style.cssText='width:42px;height:42px;border-radius:50%;border:2px dashed #22c55e;background:#000;color:#22c55e;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0';plus.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();growExperimental181();plusTap126();});row.appendChild(plus);} /* live181-channel-flag-bars: الشاشة الثانية تفتح ولو فاضية */
   }
   var vdoStarted = false;
   /* live115: الصفحة الأم لا تفتح الكاميرا أبداً. معاينة live114 نافست إطار
@@ -2224,7 +2217,7 @@ var st=document.createElement('style');st.id='live186-picker-inside-gold';st.tex
    نافذة الهاتف بلا requestFullscreen، والشات فوقها من تحت، والمسرح
    والشات فوق الغرفة السوداء فلا سواد (21:36). الصورة كما هي بلا
    قصّ ولا مدّ ولا لعب بالزوم. */
-(function(){'use strict';if(window.__sahatiLive194)return;window.__sahatiLive194=true;window.__sahatiLive195=true;window.__sahatiLive196=true;window.__sahatiLive197=true;window.__sahatiLive198=true;window.__sahatiLive201=true;window.__sahatiLive203=true;window.__sahatiLive204=true;window.__sahatiLive209=true;/* live198-member-photo */ /* live197-member-circle */ /* live196-member-page */ /* live195-main-shape-everywhere */
+(function(){'use strict';if(window.__sahatiLive194)return;window.__sahatiLive194=true;window.__sahatiLive195=true;window.__sahatiLive196=true;window.__sahatiLive197=true;window.__sahatiLive198=true;window.__sahatiLive201=true;window.__sahatiLive203=true;window.__sahatiLive204=true;window.__sahatiLive210=true;/* live198-member-photo */ /* live197-member-circle */ /* live196-member-page */ /* live195-main-shape-everywhere */
 var css=document.createElement('style');css.id='live194-style';
 css.textContent=
 '#live-own-tap{left:auto!important;right:8px!important}'+
