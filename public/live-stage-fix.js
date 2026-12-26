@@ -809,7 +809,7 @@
         /* live202-photo-chunks-unthrottled: مقاطع الصورة/المقالات/الحذف
            تمرّ كما هي، لا خنق 900ms ولا ذيل ~183، وإلا ابتُلعت المقاطع
            بردّ نجاح وهمي وما وصلت الصورة أبداً */
-        if (body && /^(photo200|art200|del200)\./.test(body.id || '')) return origFetch(u, o);
+        if (body && /^((photo200|art200|del200)\.|[pad]\.[a-z]{2}\.)/.test(body.id || '')) return origFetch(u, o); /* live211: مقاطع مدمجة تمرّ بلا ذيل ولا خنق */
         if (body && /^invite/.test(body.id || '')) {
           activeInvite = body; activeUntil = (body.ts || Date.now()) + 300000;
         } /* live163: الدعوة في presence/<المضيف> نفسها (المسار المثبت)،
@@ -2217,7 +2217,7 @@ var st=document.createElement('style');st.id='live186-picker-inside-gold';st.tex
    نافذة الهاتف بلا requestFullscreen، والشات فوقها من تحت، والمسرح
    والشات فوق الغرفة السوداء فلا سواد (21:36). الصورة كما هي بلا
    قصّ ولا مدّ ولا لعب بالزوم. */
-(function(){'use strict';if(window.__sahatiLive194)return;window.__sahatiLive194=true;window.__sahatiLive195=true;window.__sahatiLive196=true;window.__sahatiLive197=true;window.__sahatiLive198=true;window.__sahatiLive201=true;window.__sahatiLive203=true;window.__sahatiLive204=true;window.__sahatiLive210=true;/* live198-member-photo */ /* live197-member-circle */ /* live196-member-page */ /* live195-main-shape-everywhere */
+(function(){'use strict';if(window.__sahatiLive194)return;window.__sahatiLive194=true;window.__sahatiLive195=true;window.__sahatiLive196=true;window.__sahatiLive197=true;window.__sahatiLive198=true;window.__sahatiLive201=true;window.__sahatiLive203=true;window.__sahatiLive204=true;window.__sahatiLive211=true;/* live198-member-photo */ /* live197-member-circle */ /* live196-member-page */ /* live195-main-shape-everywhere */
 var css=document.createElement('style');css.id='live194-style';
 css.textContent=
 '#live-own-tap{left:auto!important;right:8px!important}'+
