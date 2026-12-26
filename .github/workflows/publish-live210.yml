@@ -1,0 +1,77 @@
+name: Publish live210
+
+on:
+  push:
+    branches:
+      - publish-live210
+    paths:
+      - live210-publish.zip
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/publish-live210'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout publish branch
+        uses: actions/checkout@v4
+        with:
+          ref: publish-live210
+          fetch-depth: 0
+
+      - name: Verify base and unpack live210
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f live210-publish.zip
+          rm -rf /tmp/live210-publish
+          mkdir -p /tmp/live210-publish
+          unzip -q live210-publish.zip -d /tmp/live210-publish
+          echo 'Archive contents:'
+          find /tmp/live210-publish -type f | sort
+          test "$(find /tmp/live210-publish/publish/public -maxdepth 1 -type f | wc -l)" -eq 20
+          test "$(find /tmp/live210-publish/publish/public/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find /tmp/live210-publish/publish/root -maxdepth 1 -type f | wc -l)" -eq 20
+          test "$(find /tmp/live210-publish/publish/root/share -maxdepth 1 -type f -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find /tmp/live210-publish/tests -maxdepth 1 -type f | wc -l)" -eq 4
+          mkdir -p public/share share tests
+          cp -a /tmp/live210-publish/publish/public/. public/
+          cp -a /tmp/live210-publish/publish/root/. ./
+          cp -a /tmp/live210-publish/tests/. tests/
+          grep -Fq 'manhaj-v240-live210' public/sw.js
+          grep -Fq 'swPurge20261226live210' public/install.js
+          grep -Fq 'live-receiver.js?v=20261226live210' public/install.js
+          grep -Fq 'live210-no-experimental-row' public/live-stage-fix.js
+          grep -Fq 'live210-no-experimental-row' public/live.js
+          grep -Fq 'members-carousel.js?v=20261226live210' public/index.html
+          grep -Fq '__sahatiLive210' public/live-stage-fix.js
+          rm -f live210-publish.zip
+          rm -f .github/workflows/publish-live210.yml
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run tests
+        run: npm test
+
+      - name: Commit published files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          echo 'Staged changes:'
+          git diff --cached --name-status
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo 'No changes to publish.'
+            exit 1
+          fi
+          git commit -m 'Publish live210'
+          git push origin HEAD:publish-live210
