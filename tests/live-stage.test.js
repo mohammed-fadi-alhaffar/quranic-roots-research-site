@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261226live201/.test(sahati) && /live-stage-fix\.js\?v=20261226live201/.test(sahati) && /live-invite\.js\?v=20261226live201/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261226live202/.test(sahati) && /live-stage-fix\.js\?v=20261226live202/.test(sahati) && /live-invite\.js\?v=20261226live202/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -317,13 +317,16 @@ console.log('live198 assertions ok');
 const receiver199=fs.readFileSync('public/live-receiver.js','utf8');const receiver200art=receiver199;
 const install199=fs.readFileSync('public/install.js','utf8');
 assert(receiver199.includes('live200-member-photo-presence') && receiver199.includes('photo200') && receiver199.includes('sahatiPhotoCache200'), 'live200 photo chunks via presence, cached at viewer');
-assert(install199.includes('live-receiver.js?v=20261226live201'), 'live200 receiver fresh on every page');
+assert(install199.includes('live-receiver.js?v=20261226live202'), 'live200 receiver fresh on every page');
 assert(member196.includes('live200-member-photo-poll') && member196.includes('setInterval(poll199,4000)'), 'live200 member page polls photo');
 assert(receiver200art.includes('art200') && receiver200art.includes('sahatiArticlesCache200') && receiver200art.includes('ownArticles200'), 'live200 articles via presence chunks');
 assert(member196.includes('live200-four-icons') && member196.includes('انشر مقال') && member196.includes('بث مباشر 🔴') && member196.includes('live200-article-composer'), 'live200 four icons + article composer');
 assert(fs.readFileSync('public/live-invite.js','utf8').includes('live200-clicked-member-stays-offline'),'live200 clicked member stays offline');
 console.log('live200 assertions ok');
 assert(fs.readFileSync('public/sahati.html','utf8').includes('live201-four-icons-sahati') && fs.readFileSync('public/sahati.html','utf8').includes('profile-article-btn') && fs.readFileSync('public/sahati.html','utf8').includes('profile-live-btn'),'live201 four icons on sahati profile itself');
-assert(receiver199.includes('live201-photo-from-sahati'),'live201 photo/articles sent from sahati too');
+assert(receiver199.includes('live202-photo-persistent-slots') && receiver199.includes('sahatiPhotoSent202') && receiver199.includes('sahatiPhotoCacheTs202'),'live202 photo chunks persist in own presence slots, newest wins');
 console.log('live201 assertions ok');
+assert(fs.readFileSync('public/sahati.html','utf8').includes('live202-articles-own-box') && fs.readFileSync('public/sahati.html','utf8').includes('data-del202') && fs.readFileSync('public/sahati.html','utf8').includes('data-edit202'),'live202 articles own box below header, edit+delete');
+assert(receiver199.includes('del200') && receiver199.includes('sahatiArticlesDeleted202'),'live202 delete tombstone reaches viewers');
+console.log('live202 assertions ok');
 
