@@ -1,8 +1,8 @@
 /* live118: حمّل مستقبِل دعوة البث في كل صفحة تحمّل install.js */
-(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261226live221';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261226live222';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* تثبيت الموقع على شاشة الهاتف بكبسة واحدة */ try { var ql = new URLSearchParams(location.search).get("lang"); if (["ar", "en", "it", "ru", "he", "de"].indexOf(ql) >= 0) localStorage.setItem("lang", ql); } catch (e) {}
 (function () {
-  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261226live221")){localStorage.setItem("swPurge20261226live221","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261226live221 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261226live221";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
+  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261226live222")){localStorage.setItem("swPurge20261226live222","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261226live222 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261226live222";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();setInterval(function(){r.update();},3600000);document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update();});}).catch(function(){});var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!__hadController)return;if(document.getElementById("live-stage"))return;try{if(sessionStorage.getItem("swReloaded"))return;sessionStorage.setItem("swReloaded","1");}catch(e){}location.reload();});
     });
@@ -221,6 +221,47 @@
   });
 })();
 
+// live222-site-share-visible: «مشاركة الموقع» ظاهرة بالرئيسية والقائمة والدائرة.
+// السبب: الرئيسية لا تحمّل share-fix.js، فكان shareLabels() يرمي خطأ ويموت
+// زر المشاركة قبل ظهوره (صورة محمد 26 كانون الأول 18:58: أربع دوائر بلا مشاركة).
+function shareSiteLabel222() {
+  try { if (typeof shareLabels === "function") return shareLabels().shareSite; } catch (e) {}
+  return "مشاركة الموقع";
+}
+function shareSiteUrl222() {
+  try { if (typeof sharePageUrl === "function") return sharePageUrl(""); } catch (e) {}
+  return location.origin + location.pathname.replace(/[^/]*$/, "");
+}
+function shareWholeSite222() {
+  var url = shareSiteUrl222();
+  if (navigator.share) { navigator.share({ url: url }).catch(function () {}); }
+  else if (window.openWhatsAppAppFirst) { window.openWhatsAppAppFirst(url); }
+  else { window.open("https://wa.me/?text=" + encodeURIComponent(url), "_blank", "noopener"); }
+}
+window.shareWholeSite222 = shareWholeSite222;
+(function () {
+  function ready222(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+  ready222(function () {
+    // الزر المكتوب الواضح بالرئيسية + أي عنصر مشاركة موقع
+    document.querySelectorAll("[data-share-site222]").forEach(function (el) {
+      el.addEventListener("click", function (ev) { ev.preventDefault(); shareWholeSite222(); });
+    });
+    // بند «مشاركة الموقع» بالقائمة الرئيسية إن غاب (بين من نحن والأعضاء)
+    var nav = document.querySelector(".nav-links");
+    if (nav && !nav.querySelector("[data-share-site222]")) {
+      var a = document.createElement("a");
+      a.href = "#"; a.setAttribute("data-share-site222", "");
+      a.innerHTML = "🔗 <span>" + shareSiteLabel222() + "</span>";
+      a.addEventListener("click", function (ev) { ev.preventDefault(); shareWholeSite222(); });
+      var members = nav.querySelector('a[href="member.html"],a[href="sahati.html"]');
+      if (members) nav.insertBefore(a, members); else nav.appendChild(a);
+    }
+  });
+})();
+
 // أيقونة مشاركة الموقع في الشريط العلوي
 (function () {
   function ready(fn) {
@@ -234,26 +275,15 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "top-icon site-share-btn";
-    btn.setAttribute("aria-label", shareLabels().shareSite);
-    btn.title = shareLabels().shareSite;
+    btn.setAttribute("aria-label", shareSiteLabel222());
+    btn.title = shareSiteLabel222();
     btn.innerHTML =
       '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" ' +
       'stroke-width="2.2" stroke-linecap="round" aria-hidden="true">' +
       '<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5" r="2.6"/>' +
       '<circle cx="17.5" cy="19" r="2.6"/>' +
       '<path d="M8.3 10.8 15.2 6.4M8.3 13.2l6.9 4.4"/></svg>';
-    btn.addEventListener("click", function () {
-      var url = sharePageUrl("");
-      // الرابط وحده دون نص قبله حتى يبني واتساب بطاقة المعاينة من Open Graph.
-      if (navigator.share) {
-        navigator.share({ url: url }).catch(function () {});
-      } else {
-        if (window.openWhatsAppAppFirst) { window.openWhatsAppAppFirst(url); } else { window.open(shareWhatsAppUrl(""), "_blank", "noopener"); }
-          /* واتساب: التطبيق أولاً ثم wa.me عند الحاجة */
-          /* تم */
-        // عند غياب المشاركة الأصلية يفتح واتساب بالرابط وحده.
-      }
-    });
+    btn.addEventListener("click", function () { shareWholeSite222(); });
     var donate = bar.querySelector(".top-donate");
     if (donate) { bar.insertBefore(btn, donate); } else { bar.appendChild(btn); }
   });
