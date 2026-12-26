@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261226live198/.test(sahati) && /live-stage-fix\.js\?v=20261226live198/.test(sahati) && /live-invite\.js\?v=20261226live198/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261226live199/.test(sahati) && /live-stage-fix\.js\?v=20261226live199/.test(sahati) && /live-invite\.js\?v=20261226live199/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -314,3 +314,9 @@ assert(members198.includes('live198-member-photo') && members198.includes('uploa
 assert(members198.includes("}, true);") && members198.includes('apply198'), 'live198 capture before clear + canon name match');
 assert(member196.includes('live198-member-photo') && member196.includes('f198'), 'live198 member page canon photo match');
 console.log('live198 assertions ok');
+const receiver199=fs.readFileSync('public/live-receiver.js','utf8');
+const install199=fs.readFileSync('public/install.js','utf8');
+assert(receiver199.includes('live199-member-photo-everywhere') && receiver199.includes('tryUpload199') && receiver199.includes('sahatiPhotoSent199'), 'live199 photo uploads from any page');
+assert(install199.includes('live-receiver.js?v=20261226live199'), 'live199 receiver fresh on every page');
+assert(member196.includes('live199-member-photo-poll') && member196.includes('setInterval(poll199,4000)'), 'live199 member page polls photo');
+console.log('live199 assertions ok');

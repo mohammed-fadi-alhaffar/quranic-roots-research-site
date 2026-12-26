@@ -237,3 +237,56 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poll);
   else poll();
 })();
+
+/* live199-member-photo-everywhere: محمد 26 كانون الأول 01:08 دخل على فوزان
+   وعلى كلهم ما لقي صورة. السبب بدليل: سجلات members الحقيقية بلا حقل
+   صورة أصلاً، ورفع live198 كان بصفحتي فقط فمن لم يفتح صفحتي بعد النشر
+   لم تُرفع صورته. هذا الملف يعمل بكل صفحة (install.js يحمّله)، فأي صفحة
+   يفتحها العضو ترفع صورته المحفوظة على جهازه وحدها، وتُعاد المحاولة حتى
+   تنجح. الاسم من أي مفتاح محفوظ أو من معرّفه. */
+(function(){'use strict';if(window.__live199MemberPhoto)return;window.__live199MemberPhoto=true;
+var DB199='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members';
+var NAME199={'ehab':'ايهاب عمر','fawzan':'فوزان ملص','fusion':'يزيد','lain':'لين','nouf':'نوف','abu-mohannad':'أبو مهند','deniz':'Deniz','bassam-mustafa':'بسام مصطفى'};
+function ls199(k){try{return (localStorage.getItem(k)||'').trim();}catch(e){return '';}}
+function ownName199(){
+  var n=ls199('sahatiName')||ls199('arenaName')||ls199('sahatiMemberName')||ls199('memberName');
+  if(n&&NAME199[n.toLowerCase()])n=NAME199[n.toLowerCase()];
+  if(!n)n=NAME199[ls199('sahatiMemberId').toLowerCase()]||'';
+  return n;
+}
+function upload199(name,dataUrl){
+  var keyName=name.trim().toLowerCase(),h=5381;
+  for(var i=0;i<keyName.length;i++)h=((h<<5)+h+keyName.charCodeAt(i))>>>0;
+  return fetch(DB199+'/m-'+h.toString(36)+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,photo:dataUrl,ts:Date.now()})});
+}
+function shrink199(src,cb){
+  if(!/^data:image\//.test(src)){cb(src);return;}
+  var img=new Image();
+  img.onload=function(){try{
+    var scale=Math.min(1,320/Math.max(img.naturalWidth,img.naturalHeight));
+    var canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    cb(canvas.toDataURL('image/jpeg',0.82));
+  }catch(e){}};
+  img.src=src;
+}
+function tryUpload199(){
+  try{
+    var name=ownName199(),src=ls199('sahatiPhoto');
+    if(!name||name.indexOf('محمد فادي')===0)return;
+    if(!/^data:image\//.test(src)&&!/^https:\/\//.test(src))return;
+    var mark=name+'|'+src.length+'|'+src.slice(-24);
+    if(ls199('sahatiPhotoSent199')===mark||ls199('sahatiPhotoSent198')===mark)return;
+    shrink199(src,function(dataUrl){
+      upload199(name,dataUrl).then(function(r){
+        if(r&&r.ok){try{localStorage.setItem('sahatiPhotoSent199',mark);}catch(e){}}
+      }).catch(function(){});
+    });
+  }catch(e){}
+}
+tryUpload199();
+setInterval(tryUpload199,15000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tryUpload199();});
+})();
