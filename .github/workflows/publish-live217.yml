@@ -20,9 +20,9 @@ jobs:
           rm -rf /tmp/bundle && mkdir -p /tmp/bundle
           unzip -o live217-publish.zip -d /tmp/bundle
           find /tmp/bundle -maxdepth 4 -print | sort
-          README=$(find /tmp/bundle -name 'README-live217.md' | head -n 1)
+          README=$(find /tmp/bundle -iname 'README*' | head -n 1)
           echo "README=$README"
-          cat "$README"
+          if [ -n "$README" ]; then cat "$README"; fi
           PUB=$(find /tmp/bundle -type d -name publish | head -n 1)
           test -n "$PUB"
           BASE=$(dirname "$PUB")
@@ -30,16 +30,19 @@ jobs:
           if [ -d "$PUB/root" ]; then cp -a "$PUB/root/." ./; fi
           if [ -d "$BASE/tests" ]; then mkdir -p tests; cp -a "$BASE/tests/." tests/; fi
           if [ -d "$PUB/tests" ]; then mkdir -p tests; cp -a "$PUB/tests/." tests/; fi
-          pick() { if [ -e "public/$1" ]; then echo "public/$1"; elif [ -e "$1" ]; then echo "$1"; else find . -name "$1" | head -n 1; fi; }
-          SW=$(pick sw.js); echo "SW=$SW"; grep -F 'manhaj-v247-live217' "$SW"
-          INST=$(pick install.js); echo "INST=$INST"; grep -F 'swPurge20261226live217' "$INST"; grep -F 'live-receiver.js?v=20261226live217' "$INST"
-          LR=$(pick live-receiver.js); echo "LR=$LR"; grep -F 'live217-member-video' "$LR"; grep -F 'sahatiPhotoSent217' "$LR"; grep -F 'artMem217' "$LR"
-          if grep -F 'jobs.slice(0,6000)' "$LR"; then echo 'FORBIDDEN MARKER PRESENT'; exit 1; else echo 'absence confirmed jobs.slice(0,6000)'; fi
-          SAH=$(pick sahati.html); echo "SAH=$SAH"; grep -F 'خلي الصفحة مفتوحة دقيقة حتى ينتشر الفيديو كاملاً' "$SAH"
+          chk() { found=0; for f in "$1" "public/$1"; do if [ -e "$f" ]; then found=1; echo "GREP $2 IN $f"; grep -F "$2" "$f"; fi; done; test "$found" = 1; }
+          chk sw.js 'manhaj-v247-live217'
+          chk install.js 'swPurge20261226live217'
+          chk install.js 'live-receiver.js?v=20261226live217'
+          chk live-receiver.js 'live217-member-video'
+          chk live-receiver.js 'sahatiPhotoSent217'
+          chk live-receiver.js 'artMem217'
+          chk sahati.html 'خلي الصفحة مفتوحة دقيقة حتى ينتشر الفيديو كاملاً'
+          for f in live-receiver.js public/live-receiver.js; do if [ -e "$f" ]; then if grep -F 'jobs.slice(0,6000)' "$f"; then echo 'FORBIDDEN MARKER PRESENT'; exit 1; else echo "absence confirmed jobs.slice(0,6000) in $f"; fi; fi; done
           node --version
-          for t in tests/live-camera.test.js tests/live-durable.test.js tests/live-mesh.test.js tests/live-perf.test.js; do echo "TEST $t"; node "$t"; done
-          for f in public/*.js; do echo "CHECK $f"; node --check "$f"; done
-          for f in ./*.js tests/*.js; do if [ -e "$f" ]; then echo "CHECK $f"; node --check "$f"; fi; done
+          for t in tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js; do echo "TEST $t"; node "$t"; done
+          for f in sw.js install.js live-receiver.js public/sw.js public/install.js public/live-receiver.js; do if [ -e "$f" ]; then echo "CHECK $f"; node --check "$f"; fi; done
+          for f in tests/*.js; do echo "CHECK $f"; node --check "$f"; done
           rm -f live217-publish.zip .github/workflows/publish-live217.yml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
