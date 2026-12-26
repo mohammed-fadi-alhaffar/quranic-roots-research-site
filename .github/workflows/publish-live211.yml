@@ -27,17 +27,17 @@ jobs:
           echo '--- archive contents ---'
           find /tmp/live211 -type f | sort
           echo '--- README-live211.md ---'
-          cat /tmp/live211/README-live211.md
+          find /tmp/live211 -name 'README-live211.md' -print -exec cat {} \;
           test -d /tmp/live211/publish/public
           test -d /tmp/live211/publish/root
           test -d /tmp/live211/tests
-          echo "public files: $(find /tmp/live211/publish/public -maxdepth 1 -type f | wc -l)"
-          echo "root files: $(find /tmp/live211/publish/root -maxdepth 1 -type f | wc -l)"
-          echo "test files: $(find /tmp/live211/tests -maxdepth 1 -type f | wc -l)"
-          cp -v /tmp/live211/publish/public/* public/
-          cp -v /tmp/live211/publish/root/* .
+          echo "public files: $(find /tmp/live211/publish/public -type f | wc -l)"
+          echo "root files: $(find /tmp/live211/publish/root -type f | wc -l)"
+          echo "test files: $(find /tmp/live211/tests -type f | wc -l)"
+          cp -Rv /tmp/live211/publish/public/. public/
+          cp -Rv /tmp/live211/publish/root/. .
           mkdir -p tests
-          cp -v /tmp/live211/tests/* tests/
+          cp -Rv /tmp/live211/tests/. tests/
           grep -q 'manhaj-v241-live211' public/sw.js
           grep -q 'swPurge20261226live211' public/install.js
           grep -q 'live-receiver.js?v=20261226live211' public/install.js
