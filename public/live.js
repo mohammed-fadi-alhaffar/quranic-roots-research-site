@@ -90,7 +90,7 @@
     '14': [[0, 0, 50, 50], [50, 0, 50, 50], [0, 50, 50, 50], [50, 50, 50, 50]], /* live179-tv-experimental: تجربة 4 */
     '15': [[0, 0, 50, 100], [50, 0, 25, 50], [75, 0, 25, 50], [50, 50, 25, 50], [75, 50, 25, 50]], /* live179-tv-experimental: تجربة 5 */
     '16': [[0, 0, 33.333, 50], [33.333, 0, 33.333, 50], [66.667, 0, 33.333, 50], [0, 50, 33.333, 50], [33.333, 50, 33.333, 50], [66.667, 50, 33.333, 50]], /* live179-tv-experimental: تجربة 6 */
-    '17': [[0, 0, 40, 100], [40, 0, 20, 50], [60, 0, 20, 50], [80, 0, 20, 50], [40, 50, 20, 50], [60, 50, 20, 50], [80, 50, 20, 50]], /* live179-tv-experimental: تجربة 7 */
+    '17': [[0, 16.667, 50, 66.667], [50, 0, 25, 33.333], [75, 0, 25, 33.333], [50, 33.333, 25, 33.333], [75, 33.333, 25, 33.333], [50, 66.667, 25, 33.333], [75, 66.667, 25, 33.333]] /* live209-six-guests-half: محمد 26 كانون الأول 05:56-05:57 صورتي نصف الشاشة والنصف الثاني مربعين مربعين مربعين بالطول، وكل مقعد 4/5 كالشكل الرئيسي فالصورة طبيعية بلا قص ولا مد، والأسود فوق صورة المضيف قد اللي تحتها */, /* live179-tv-experimental: تجربة 7 */
     '18': [[0, 0, 25, 50], [25, 0, 25, 50], [50, 0, 25, 50], [75, 0, 25, 50], [0, 50, 25, 50], [25, 50, 25, 50], [50, 50, 25, 50], [75, 50, 25, 50]], /* live179-tv-experimental: تجربة 8 حد أقصى */
     '2': [[0, 0, 50, 100], [50, 0, 50, 100]],
     '3': [[0, 0, 50, 100], [50, 0, 50, 50], [50, 50, 50, 50]],
@@ -104,7 +104,7 @@
   };
   var MAX_HOSTING123 = 10;
   function isExperimental179(sh){return ['11','12','13','14','15','16','17','18'].indexOf(String(sh||shape123()))>-1;} /* live179-tv-experimental */
-  function experimentalAspect179(sh){return ({'11':'4/5','12':'8/5','13':'6/5','14':'4/5','15':'8/5','16':'6/5','17':'2/1','18':'8/5'})[String(sh||shape123())]||'1/1';} /* live179-tv-experimental: كل مقعد 4/5 */
+  function experimentalAspect179(sh){return ({'11':'4/5','12':'8/5','13':'6/5','14':'4/5','15':'8/5','16':'6/5','17':'16/15' /* live209-six-guests-half */,'18':'8/5'})[String(sh||shape123())]||'1/1';} /* live179-tv-experimental: كل مقعد 4/5 */
   window.__sahatiLive179=true;window.__sahatiLive180=true;window.__sahatiLive181=true;window.__sahatiLive182=true;window.__sahatiLive183=true;window.__sahatiLive184=true; /* live184-close-no-invite live184-three-division */ /* live182-guest-sees-both-presence live183-invite-no-401 */
   window.__sahatiMaxHosting = MAX_HOSTING123;
   function shape123() {
@@ -484,7 +484,7 @@
       'body[data-live-shape="12"] #live-room:fullscreen #live-stage,body[data-live-shape="12"] #live-room.live128-fs #live-stage,body[data-live-shape="15"] #live-room:fullscreen #live-stage,body[data-live-shape="15"] #live-room.live128-fs #live-stage,body[data-live-shape="18"] #live-room:fullscreen #live-stage,body[data-live-shape="18"] #live-room.live128-fs #live-stage{width:min(100vw,160dvh,560px)!important;aspect-ratio:8/5!important}' + /* live179-tv-experimental */
       'body[data-live-shape="13"] #live-room:fullscreen #live-stage,body[data-live-shape="13"] #live-room.live128-fs #live-stage,body[data-live-shape="16"] #live-room:fullscreen #live-stage,body[data-live-shape="16"] #live-room.live128-fs #live-stage{width:min(100vw,120dvh,560px)!important;aspect-ratio:6/5!important}' +
       'body[data-live-shape="14"] #live-room:fullscreen #live-stage,body[data-live-shape="14"] #live-room.live128-fs #live-stage{width:min(100vw,80dvh,560px)!important;aspect-ratio:4/5!important}' +
-      'body[data-live-shape="17"] #live-room:fullscreen #live-stage,body[data-live-shape="17"] #live-room.live128-fs #live-stage{width:min(100vw,200dvh,560px)!important;aspect-ratio:2/1!important}' +
+      'body[data-live-shape="17"] #live-room:fullscreen #live-stage,body[data-live-shape="17"] #live-room.live128-fs #live-stage{width:min(100vw,106.667dvh,560px)!important;aspect-ratio:16/15!important} /* live209-six-guests-half */' +
       '#live-room:fullscreen #live-under124,#live-room.live128-fs #live-under124{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;width:100%!important;max-width:560px!important;margin:0 auto!important;padding:0 6px 6px!important;box-sizing:border-box!important}' +
       '#live-room:fullscreen #live-chat-log,#live-room.live128-fs #live-chat-log{flex:1 1 auto!important;height:auto!important;min-height:56px!important;max-height:none!important}'; stage.appendChild(fsStyle);     gridEl = document.createElement('div'); gridEl.id = 'live-grid'; gridEl.setAttribute('aria-hidden', 'true');     gridEl.style.cssText = 'position:absolute;inset:0;display:none;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);background:#000;z-index:5';     for (var slotIndex = 0; slotIndex < 10; slotIndex++) { var cell = document.createElement('span'); cell.style.cssText = 'display:flex;align-items:center;justify-content:center;color:#52525b;font-size:2rem;font-weight:300;border:1px solid rgba(255,255,255,.16);box-sizing:border-box;background:#000'; if (slotIndex > 0) cell.textContent = '+'; gridEl.appendChild(cell); }     stage.appendChild(gridEl);
       /* Full stage by default; six-slot hosting grid appears only after «افتح الاستضافة». */
