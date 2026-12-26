@@ -1,6 +1,6 @@
-/* الهوية البصرية المعتمدة — أخضر هادئ مع خلفية زهر فاتح.
+/* الهوية البصرية المعتمدة — أخضر هادئ مع خلفية كريمية موحّدة عند الجميع (live221-unified-colors، طلب محمد 26 كانون الأول 2026: لا ألوان زهر ولا بني).
    قرار محمد الأخير: ليس الأخضر مع الذهبي، بل الأخضر، الأخضر،
-   مع الخلفية زهر فاتح، حتى تكون الكلمات واضحة، لأن الأسود مع
+   مع الخلفية الكريمية، حتى تكون الكلمات واضحة، لأن الأسود مع
    الذهبي يتعب العيون ويتعب البصر. الأولوية للوضوح وليس للفخامة.
    لا أسود فاخر ولا ذهبي في الواجهة إطلاقاً.
    لا مساجد ولا مآذن في أي صورة أو أيقونة أو زخرفة.
@@ -8,6 +8,8 @@
    المرجع البصري: صفحة عمودية واحدة، عنوان أخضر كبير، شريط بحث بيضاوي بزر أخضر،
    بطاقات إحصاءات، ثم «أقسام الموقع» في بطاقتين بكل صف، ثم شريط مميزات، ثم تذييل. */
 :root {
+  color-scheme: light only; /* live221-unified-colors */
+  forced-color-adjust: none;
   --green: #1e6b4a;
   --green-dark: #14532d;
   --green-mid: #2e7d5b;
@@ -15,8 +17,8 @@
   --green-pale: #e6f4ec;
   --footer-bg: #14532d;
   --btn-hover-bg: #14532d;
-  --bg: #fdf2f4;
-  --bg-soft: #fff5f7;
+  --bg: #fff8e7;
+  --bg-soft: #f7f1da;
   --card: #ffffff;
   --ink: #14261c;
   --muted: #4b6357;
@@ -30,7 +32,7 @@
   --warn-bg: #fff3cd;
   --warn-ink: #7a5b00;
   --warn-border: #e0c36a;
-  --pink-border: #f3d9de;
+  --pink-border: #e3d3a8;
   --laqab1: #1565c0;
   --laqab2: #7b1fa2;
 }
@@ -347,17 +349,7 @@ p, li, .muted { overflow-wrap: break-word; }
 /* الوضع الليلي (من اقتراح أبو مهند): ألوان داكنة مريحة للقراءة ليلاً.
    يُفعَّل بزر «الوضع الليلي» ويُحفظ اختيار الزائر في جهازه فقط،
    أو تلقائياً لمن هاتفه على الوضع الداكن. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --green: #57b585; --green-dark: #a8d8b9; --green-mid: #6fbf8f;
-    --green-light: #1d3a2a; --green-pale: #16281f; --footer-bg: #16281f; --btn-hover-bg: #1a5c3e;
-    --bg: #121a15; --bg-soft: #1a2a21; --card: #1e2f26;
-    --ink: #e8f0e9; --muted: #a9bfae; --border: #2e4a38; --border-soft: #243d2e;
-    --red: #ff9d9d; --red-dark: #ffb4ab; --red-bg: #2a1512; --red-soft: #3a1d1d; --red-border: #e57373;
-    --warn-bg: #3a2f10; --warn-ink: #ffd97a; --warn-border: #8a6d2f; --pink-border: #4a2a2e;
-    --laqab1: #8ab4f8; --laqab2: #ce93d8;
-  }
-}
+/* live221-unified-colors: أُلغي الليلي التلقائي من إعداد الهاتف حتى تتوحد الألوان عند الجميع؛ الليلي بزر «الوضع الليلي» بالموقع فقط. */
 html.dark {
     --green: #57b585; --green-dark: #a8d8b9; --green-mid: #6fbf8f;
     --green-light: #1d3a2a; --green-pale: #16281f; --footer-bg: #16281f; --btn-hover-bg: #1a5c3e;
@@ -370,10 +362,10 @@ html.dark {
 html.light {
     --green: #1e6b4a; --green-dark: #14532d; --green-mid: #2e7d5b;
     --green-light: #d9ede2; --green-pale: #e6f4ec; --footer-bg: #14532d; --btn-hover-bg: #14532d;
-    --bg: #fdf2f4; --bg-soft: #fff5f7; --card: #ffffff;
+    --bg: #fff8e7; --bg-soft: #f7f1da; --card: #ffffff;
     --ink: #14261c; --muted: #4b6357; --border: #bcd8c6; --border-soft: #d9e8dd;
     --red: #c0392b; --red-dark: #7b1f16; --red-bg: #fff5f5; --red-soft: #fde8e8; --red-border: #c0392b;
-    --warn-bg: #fff3cd; --warn-ink: #7a5b00; --warn-border: #e0c36a; --pink-border: #f3d9de;
+    --warn-bg: #fff3cd; --warn-ink: #7a5b00; --warn-border: #e0c36a; --pink-border: #e3d3a8;
     --laqab1: #1565c0; --laqab2: #7b1fa2;
 }
 .mode-row { display: flex; gap: .5rem; flex-wrap: wrap; margin: .6rem 0 0; }
