@@ -53,7 +53,7 @@
     selected.sort(function (a, b) {
       return ((a.homepageOrder || 999) - (b.homepageOrder || 999)) || (timeOf(b.at) - timeOf(a.at));
     });
-    return byRecency;
+    return selected; /* live203-daily-posts-screen: عشرة مواضيع فقط */
   }
 
   function injectStyle() {
@@ -62,9 +62,9 @@
     st.id = 'members-carousel-style';
     st.textContent = [
       '.mc{position:relative;container-type:inline-size}.mc *{box-sizing:border-box}',
-      '#members-online-box,#members-online-box *{animation:none!important;transition:none!important}.mc-viewport{overflow:hidden;border-radius:18px;background:#fff;color:#17301f;border:1px solid rgba(212,175,55,.35)}',
+      '.mc-viewport{overflow:hidden;border-radius:18px;background:#fff;color:#17301f;border:1px solid rgba(212,175,55,.35)}',
       '.mc-viewport:focus{outline:2px solid #d4af37;outline-offset:2px}',
-      '.mc-track{display:flex;transition:none;will-change:transform}',
+      '.mc-track{display:flex;transition:transform .6s ease;will-change:transform}' /* live203-daily-posts-screen */,
       '.mc-slide{flex:0 0 100%;width:100%;min-width:0;margin:0;padding:0}',
       '.mc-imglink{display:block;position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;background:linear-gradient(135deg,#14532d,#052e22 60%,#7c5a10)}',
       '.mc-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.2rem}',
@@ -103,11 +103,10 @@
         '<h3 class="mc-title"><a href="' + esc(link) + '">' + esc(title) + '</a></h3>' +
         (p.excerpt ? '<p class="mc-excerpt">' + esc(p.excerpt) + '</p>' : '') +
         '<div class="mc-member">' +
-          '<a href="' + esc(memberPage(p)) + '" title="' + (isEn ? 'Space of ' : 'ساحة ') + esc(name) + '">' +
+          '<span class="mc-author">' +
             (photo ? '<img src="' + esc(photo) + '" alt="' + esc(name) + '" loading="lazy">' : '') +
-            '<span>' + esc(name) + '</span></a>' +
+            '<span>' + esc(name) + '</span></span>' +
           (dateAr(p) ? '<span class="mc-date">' + esc(dateAr(p)) + '</span>' : '') +
-          '<a class="mc-read" href="' + esc(link) + '">' + (video ? (isEn ? 'Watch the video ▶' : 'شاهد الفيديو ▶') : (isEn ? 'Read the post →' : 'اقرأ المنشور ←')) + '</a>' + (lcId ? '<div data-like-comment="' + esc(lcId) + '"></div>' : '') +
         '</div>' +
       '</div></article>';
   }
@@ -120,7 +119,7 @@
     }).join('');
     list.innerHTML =
       '<div class="mc" dir="rtl">' +
-        '<div class="mc-viewport" tabindex="0" role="region" aria-roledescription="'+(isEn?'Post viewer':'عارض منشورات')+'" aria-label="'+(isEn?'Members’ posts carousel':'منشورات الأعضاء المتحركة')+'">' +
+        '<div class="mc-viewport" tabindex="0" role="region" aria-roledescription="'+(isEn?'Post viewer':'عارض منشورات')+'" aria-label="'+(isEn?'Members’ daily posts':'المنشورات اليومية للأعضاء')+'">' +
           '<div class="mc-track">' + (posts.length > 1 ? cloneCard(posts[posts.length - 1]) + posts.map(card).join('') + cloneCard(posts[0]) : posts.map(card).join('')) + '</div>' +
         '</div>' +
         (posts.length > 1 ?
@@ -191,13 +190,13 @@
       if (justSwiped) { e.preventDefault(); e.stopPropagation(); }
     }, true);
 
-    if (false) { /* لا تبدل تلقائي: الصندوق ثابت، والتبديل يدوي فقط */
+    if (!reduced) { /* live203-daily-posts-screen: شاشة متحركة، كل موضوع يقف ثم يتحرك */
       setInterval(function () {
         if (paused || userPaused || document.hidden) return;
         if (feed && feed.hidden) return;
         if (!list.offsetParent) return;
         next();
-      }, 4500);
+      }, 3500);
     }
   }
 
