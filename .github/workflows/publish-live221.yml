@@ -13,10 +13,10 @@ jobs:
       - name: Inspect bundle
         run: |
           set -eu
-          unzip -l live221-publish.zip
           rm -rf /tmp/bundle && mkdir -p /tmp/bundle
           unzip -q live221-publish.zip -d /tmp/bundle
-          find /tmp/bundle -type f | sort
+          echo '===== TOP ====='
+          find /tmp/bundle -maxdepth 3 | sort | head -n 200
           echo '===== README ====='
           find /tmp/bundle -name 'README-live221.md' -exec cat {} +
-          echo '===== END README ====='
+          echo '===== END ====='
