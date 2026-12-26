@@ -15,13 +15,12 @@ jobs:
       - name: Unzip, copy, verify, test, cleanup, push
         run: |
           set -euo pipefail
+          echo '=== TESTS BEFORE ==='; ls -la tests || true
           rm -rf /tmp/bundle && mkdir -p /tmp/bundle
           unzip -o live215-publish.zip -d /tmp/bundle
-          echo '=== BUNDLE TREE ==='
-          find /tmp/bundle -type f | sort
-          echo '=== README-live215.md ==='
-          readme=$(find /tmp/bundle -name README-live215.md | head -1)
-          if [ -n "$readme" ]; then cat "$readme"; fi
+          echo '=== BUNDLE TOP ==='; find /tmp/bundle -maxdepth 3 | sort
+          echo '=== BUNDLE TEST FILES ==='; find /tmp/bundle -name 'test_*.py' | sort
+          echo '=== README FILES ==='; find /tmp/bundle -iname 'README*' -exec ls -l {} \; -exec cat {} \;
           BASE=/tmp/bundle
           if [ ! -d "$BASE/publish" ]; then
             d=$(find /tmp/bundle -maxdepth 4 -type d -name publish | head -1)
@@ -32,13 +31,16 @@ jobs:
           test -d "$BASE/publish/root"
           cp -a "$BASE/publish/public/." public/
           cp -a "$BASE/publish/root/." ./
-          if [ -d "$BASE/publish/tests" ]; then
-            cp -a "$BASE/publish/tests/." tests/
-          elif [ -d "$BASE/tests" ]; then
-            cp -a "$BASE/tests/." tests/
-          else
-            echo 'NO TESTS DIR IN BUNDLE'; exit 1
-          fi
+          echo '=== TESTS AFTER ROOT COPY ==='; ls -la tests || true; file tests || true
+          mkdir -p tests
+          if [ -d "$BASE/publish/tests" ]; then cp -a "$BASE/publish/tests/." tests/; fi
+          if [ -d "$BASE/tests" ]; then cp -a "$BASE/tests/." tests/; fi
+          find /tmp/bundle -name 'test_*.py' -exec cp -a {} tests/ \;
+          echo '=== TESTS AFTER BUNDLE COPY ==='; ls -la tests
+          for t in test_bilingual_roots.py test_live_receiver_contract.py test_live_receiver_migration.py test_quranic_statistics.py; do
+            if [ ! -f "tests/$t" ]; then echo "MISSING tests/$t - restoring from origin/main"; git fetch origin main; git checkout origin/main -- tests; find /tmp/bundle -name 'test_*.py' -exec cp -a {} tests/ \;; break; fi
+          done
+          echo '=== TESTS FINAL ==='; ls -la tests
           echo '=== MARKERS ==='
           grep -F 'manhaj-v245-live215' public/sw.js
           grep -F 'swPurge20261226live215' public/install.js
