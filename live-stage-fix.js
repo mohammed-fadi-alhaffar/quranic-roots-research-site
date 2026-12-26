@@ -2224,7 +2224,7 @@ var st=document.createElement('style');st.id='live186-picker-inside-gold';st.tex
    نافذة الهاتف بلا requestFullscreen، والشات فوقها من تحت، والمسرح
    والشات فوق الغرفة السوداء فلا سواد (21:36). الصورة كما هي بلا
    قصّ ولا مدّ ولا لعب بالزوم. */
-(function(){'use strict';if(window.__sahatiLive194)return;window.__sahatiLive194=true;window.__sahatiLive195=true;window.__sahatiLive196=true;window.__sahatiLive197=true;window.__sahatiLive198=true;window.__sahatiLive201=true;window.__sahatiLive203=true;window.__sahatiLive204=true;window.__sahatiLive207=true;/* live198-member-photo */ /* live197-member-circle */ /* live196-member-page */ /* live195-main-shape-everywhere */
+(function(){'use strict';if(window.__sahatiLive194)return;window.__sahatiLive194=true;window.__sahatiLive195=true;window.__sahatiLive196=true;window.__sahatiLive197=true;window.__sahatiLive198=true;window.__sahatiLive201=true;window.__sahatiLive203=true;window.__sahatiLive204=true;window.__sahatiLive208=true;/* live198-member-photo */ /* live197-member-circle */ /* live196-member-page */ /* live195-main-shape-everywhere */
 var css=document.createElement('style');css.id='live194-style';
 css.textContent=
 '#live-own-tap{left:auto!important;right:8px!important}'+
@@ -2282,7 +2282,7 @@ ensure194();
 var DB198='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members';
 function c198(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');}
 function f198(v){return c198(v).split(' ')[0]||'';}
-var SLUG198={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','محمد':'mohammed-fadi-alhaffar','بسام':'bassam-mustafa','deniz':'deniz'};
+var SLUG198={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','محمد':'mohammed-fadi-alhaffar','بسام':'bassam-mustafa','عزيز':'aziz-labrahmi','deniz':'deniz'};
 function ownName198(){try{return (localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'').trim();}catch(e){return '';}}
 function upload198(name,dataUrl){
   var keyName=name.trim().toLowerCase(),h=5381;

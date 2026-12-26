@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "updatedAt": "2026-12-18T18:16:00+01:00",
+  "updatedAt": "2026-12-26T05:25:00+01:00",
   "selectionNote": "الصفحة الرئيسية تعرض عشر بطاقات لمحمد فادي الحفار، كلها مقالات وقصائد بصور حقيقية جميلة، ويجوز أن تكون بطاقة فيديو عضو معتمد إذا حمل المنشور حقل video وصورة مصغرة videoPoster أو image، بلا بطاقات فيديو يوتيوب وبلا صور رمادية. الحركة دائرية سلسة: بعد العاشرة تكمل الأولى بنفس الاتجاه.",
   "members": [
     {
@@ -19,7 +19,8 @@
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
       "role": "عضوة معتمدة",
-      "bio": "عضوة في ساحة الموقع.", "inviteCards": 10
+      "bio": "عضوة في ساحة الموقع.",
+      "inviteCards": 10
     },
     {
       "slug": "ehab",
@@ -40,12 +41,64 @@
       "bio": "عضو في ساحة الموقع."
     },
     {
-      "slug": "fusion", "name": "يزيد", "initials": "ي", "photo": "", "photoStatus": "awaiting-approved-photo", "role": "Fusion · عضو معتمد", "bio": "عضو في ساحة الموقع." }, { "slug": "fawzan",
+      "slug": "fusion",
+      "name": "يزيد",
+      "initials": "ي",
+      "photo": "",
+      "photoStatus": "awaiting-approved-photo",
+      "role": "Fusion · عضو معتمد",
+      "bio": "عضو في ساحة الموقع."
+    },
+    {
+      "slug": "fawzan",
       "name": "فوزان",
       "initials": "ف",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "عضو نشط", "bio": "عضو في ساحة الموقع." }, { "slug": "nouf", "name": "نوف", "initials": "ن", "photo": "", "role": "عضو معتمد", "page": "member.html?member=nouf", "inviteCards": 10, "bio": "عضو معتمد."}, {"slug": "bassam-mustafa", "name": "بسام مصطفى", "initials": "ب", "photo": "", "photoStatus": "awaiting-approved-photo", "role": "عضو معتمد", "bio": "عضو في ساحة الموقع من صعيد مصر.", "inviteCards": 0}, {"slug": "deniz", "name": "Deniz", "initials": "D", "photo": "", "photoStatus": "awaiting-approved-photo", "role": "عضو معتمد", "page": "member.html?member=deniz", "inviteCards": 10, "bio": "عضو معتمد في ساحة الموقع."
+      "role": "عضو نشط",
+      "bio": "عضو في ساحة الموقع."
+    },
+    {
+      "slug": "nouf",
+      "name": "نوف",
+      "initials": "ن",
+      "photo": "",
+      "role": "عضو معتمد",
+      "page": "member.html?member=nouf",
+      "inviteCards": 10,
+      "bio": "عضو معتمد."
+    },
+    {
+      "slug": "bassam-mustafa",
+      "name": "بسام مصطفى",
+      "initials": "ب",
+      "photo": "",
+      "photoStatus": "awaiting-approved-photo",
+      "role": "عضو معتمد",
+      "bio": "عضو في ساحة الموقع من صعيد مصر.",
+      "inviteCards": 0
+    },
+    {
+      "slug": "deniz",
+      "name": "Deniz",
+      "initials": "D",
+      "photo": "",
+      "photoStatus": "awaiting-approved-photo",
+      "role": "عضو معتمد",
+      "page": "member.html?member=deniz",
+      "inviteCards": 10,
+      "bio": "عضو معتمد في ساحة الموقع."
+    },
+    {
+      "slug": "aziz-labrahmi",
+      "name": "عزيز لبراهمي",
+      "initials": "ع",
+      "photo": "",
+      "photoStatus": "awaiting-approved-photo",
+      "role": "عضو معتمد",
+      "bio": "عضو في ساحة الموقع.",
+      "page": "member.html?member=aziz-labrahmi",
+      "inviteCards": 0
     }
   ],
   "photoModeration": {
@@ -53,7 +106,14 @@
     "photoField": "members[].photo",
     "fallback": "initials"
   },
-  "videoField": {"path": "عندما يرفق العضو فيديو في ساحتي (حتى 3 ميغابايت) يظهر له فوراً على جهازه مع صورة مصغرة تُلتقط منه، وتُرسل نسخة بريد نصية تذكر اسم الفيديو وحجمه دون إرفاقه بسبب حدّ الحجم؛ وعند اعتماد المنشور يُرفع ملف الفيديو إلى الموقع ويُضاف رابطه في posts[].video وصورته المصغرة في posts[].videoPoster (أو posts[].image)، فيظهر مشغّلاً في ساحتي وبصورة مصغرة مع شارة فيديو في شريط الصفحة الرئيسية.", "videoField": "posts[].video", "posterField": "posts[].videoPoster", "maxLocalBytes": 3145728, "emailCopy": "note-only-size-limit"}, "posts": [
+  "videoField": {
+    "path": "عندما يرفق العضو فيديو في ساحتي (حتى 3 ميغابايت) يظهر له فوراً على جهازه مع صورة مصغرة تُلتقط منه، وتُرسل نسخة بريد نصية تذكر اسم الفيديو وحجمه دون إرفاقه بسبب حدّ الحجم؛ وعند اعتماد المنشور يُرفع ملف الفيديو إلى الموقع ويُضاف رابطه في posts[].video وصورته المصغرة في posts[].videoPoster (أو posts[].image)، فيظهر مشغّلاً في ساحتي وبصورة مصغرة مع شارة فيديو في شريط الصفحة الرئيسية.",
+    "videoField": "posts[].video",
+    "posterField": "posts[].videoPoster",
+    "maxLocalBytes": 3145728,
+    "emailCopy": "note-only-size-limit"
+  },
+  "posts": [
     {
       "id": "art-286",
       "memberSlug": "mohammed-fadi-alhaffar",
