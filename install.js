@@ -1,8 +1,8 @@
 /* live118: حمّل مستقبِل دعوة البث في كل صفحة تحمّل install.js */
-(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261226live222';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261226live223';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* تثبيت الموقع على شاشة الهاتف بكبسة واحدة */ try { var ql = new URLSearchParams(location.search).get("lang"); if (["ar", "en", "it", "ru", "he", "de"].indexOf(ql) >= 0) localStorage.setItem("lang", ql); } catch (e) {}
 (function () {
-  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261226live222")){localStorage.setItem("swPurge20261226live222","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261226live222 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261226live222";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
+  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261226live223")){localStorage.setItem("swPurge20261226live223","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261226live223 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261226live223";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();setInterval(function(){r.update();},3600000);document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update();});}).catch(function(){});var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!__hadController)return;if(document.getElementById("live-stage"))return;try{if(sessionStorage.getItem("swReloaded"))return;sessionStorage.setItem("swReloaded","1");}catch(e){}location.reload();});
     });
@@ -249,15 +249,18 @@ window.shareWholeSite222 = shareWholeSite222;
     document.querySelectorAll("[data-share-site222]").forEach(function (el) {
       el.addEventListener("click", function (ev) { ev.preventDefault(); shareWholeSite222(); });
     });
-    // بند «مشاركة الموقع» بالقائمة الرئيسية إن غاب (بين من نحن والأعضاء)
+    // بند «مشاركة الموقع» بالقائمة الرئيسية إن غاب (بالنهاية قبل صفحتي، live223)
     var nav = document.querySelector(".nav-links");
     if (nav && !nav.querySelector("[data-share-site222]")) {
       var a = document.createElement("a");
       a.href = "#"; a.setAttribute("data-share-site222", "");
       a.innerHTML = "🔗 <span>" + shareSiteLabel222() + "</span>";
       a.addEventListener("click", function (ev) { ev.preventDefault(); shareWholeSite222(); });
-      var members = nav.querySelector('a[href="member.html"],a[href="sahati.html"]');
-      if (members) nav.insertBefore(a, members); else nav.appendChild(a);
+      var mine223 = nav.querySelector('a[href="sahati.html"]');
+      var members223 = nav.querySelector('a[href="member.html"]');
+      if (mine223) nav.insertBefore(a, mine223);
+      else if (members223 && members223.nextSibling) nav.insertBefore(a, members223.nextSibling);
+      else nav.appendChild(a);
     }
   });
 })();
@@ -751,7 +754,12 @@ function applyNav212(){
       if(about.className)members.className=about.className.replace('active','').trim();
     }
     if(about.nextSibling!==members)about.parentNode.insertBefore(members,about.nextSibling);
-    if(mine&&members.nextSibling!==mine)members.parentNode.insertBefore(mine,members.nextSibling);
+    /* live223-share-before-my-page: «مشاركة الموقع» بالنهاية قبل «صفحتي»
+       (محمد 26 كانون الأول 19:03) — بعد «الأعضاء» للزائر، وقبل «صفحتي» للعضو. */
+    var share223=nav.querySelector('[data-share-site222]');
+    if(share223&&members.nextSibling!==share223)members.parentNode.insertBefore(share223,members.nextSibling);
+    var anchor223=share223||members;
+    if(mine&&anchor223.nextSibling!==mine)anchor223.parentNode.insertBefore(mine,anchor223.nextSibling);
   });
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyNav212);else applyNav212();
