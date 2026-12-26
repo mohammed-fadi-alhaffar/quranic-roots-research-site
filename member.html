@@ -45,9 +45,9 @@
   .profile-card h1{margin:0 0 6px;font-size:2rem;line-height:1.5;color:#14532d}
   .profile-bio{margin:0 auto;color:#3c4a42;font-size:1.12rem;max-width:34rem}
   .profile-role{margin:8px 0 0;color:#8a6d1a;font-weight:700}
-  .own-actions{display:grid;gap:12px;margin-top:20px}
+  .own-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px} /* live200-four-icons */
   .own-actions a{display:block;border-radius:999px;padding:14px 20px;font-size:1.15rem;font-weight:900;text-decoration:none}
-  .own-photo{background:#d4af37;color:#173b2a}
+  .own-photo{background:#d4af37;color:#173b2a}.own-article{background:#14532d;color:#fff;border:2px solid #d4af37;cursor:pointer;font:inherit}.own-live{background:#c0392b;color:#fff}.article-composer{display:none;margin-top:16px;text-align:right;background:#fff;border:2px solid #d4af37;border-radius:18px;padding:16px}.article-composer.open{display:block}.article-composer input,.article-composer textarea{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;border:1px solid #c9a227;border-radius:12px;font:inherit;color:#173b2a;background:#fff8e7}.article-composer button{background:#14532d;color:#fff;border:0;border-radius:999px;padding:12px 26px;font:inherit;font-weight:900;cursor:pointer}
   .own-edit{background:#fff;color:#173b2a;border:2px solid #d4af37}
   .post-author{display:flex;gap:10px;align-items:center;padding:14px 16px 0}
   .post-author img,.post-author .pa-initial{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #d4af37;flex:0 0 auto}
@@ -105,10 +105,10 @@
         .sort(function(a,b){return (timeOf(b.at)-timeOf(a.at))||(timeOf(b.updatedAt)-timeOf(a.updatedAt));});
       /* live196-member-posts: منشورات صفحتي تطلع على صفحة صاحبها متل أي عضو، ومنشورات المنهج الرسمية تبقى بالمنهج */
       if(slug==='mohammed-fadi-alhaffar') mine=mine.filter(function(p){return !/^(maqalat|qasaid)\.html/.test(p.link||'');});
-      var ownPage=false; try{var n196=(localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'').trim();ownPage=((localStorage.getItem('sahatiMemberId')||'')===slug||n196===member.name);}catch(e){}
+      var ownPage=false; try{var n196=(localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'').trim();ownPage=((localStorage.getItem('sahatiMemberId')||'')===slug||n196===member.name||canon(n196).split(' ')[0]===canon(member.name).split(' ')[0]);}catch(e){}
       if(ownPage){try{var local196=JSON.parse(localStorage.getItem('sahatiPosts')||'[]');var mapped196=local196.map(function(p,i){if(typeof p==='string')return{title:p,excerpt:'',at:'',_local:i};return{title:p.title||p.text||p.post||'',excerpt:p.excerpt||'',image:p.image||p.photo||'',at:p.at||p.date||'',link:p.link||'',_local:i};}).filter(function(p){return p.title;});mine=mapped196.concat(mine);}catch(e){}}
       document.title=member.name+' | المنهج الكوني القرآني';
-      var own=false; try{var ownName=(localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'').trim(); var ownId=localStorage.getItem('sahatiMemberId')||''; own=(ownId===slug||ownName===member.name);}catch(e){}
+      var own=false; try{var ownName=(localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'').trim(); var ownId=localStorage.getItem('sahatiMemberId')||''; own=(ownId===slug||ownName===member.name||canon(ownName).split(' ')[0]===canon(member.name).split(' ')[0]);}catch(e){}
       var photo=safeUrl(member.photo); if(!photo&&own){try{photo=localStorage.getItem('sahatiPhoto')||'';}catch(e){}}
       var bio=member.bio||member.role||'';
       app.innerHTML='<section class="profile-card member-head" data-member-page196="'+esc(slug)+'">'+
@@ -116,7 +116,8 @@
         '<h1>'+esc(member.name)+'</h1>'+
         (bio?'<p class="profile-bio">'+esc(bio)+'</p>':'')+
         (member.role&&member.bio&&member.role!==member.bio?'<p class="profile-role">'+esc(member.role)+'</p>':'')+
-        (own?'<div class="own-actions"><a class="own-photo" href="sahati.html#view-profile">غيّر صورتك 📷</a><a class="own-edit" href="sahati.html#view-identity">عدّل اسمي ونبذتي ✏️</a></div>':'')+
+        (own?'<div class="own-actions"><a class="own-photo" href="sahati.html#view-profile">غيّر صورتك 📷</a><button type="button" class="own-article" id="own-article200">انشر مقال ✍️</button><a class="own-edit" href="sahati.html#view-identity">عدّل اسمي ونبذتي ✏️</a><a class="own-live" href="sahati.html#view-live">بث مباشر 🔴</a></div>'+
+        '<div class="article-composer" id="article-composer200"><input id="article-title200" placeholder="عنوان المقال"><textarea id="article-body200" rows="5" placeholder="اكتب مقالك"></textarea><input type="file" id="article-photo200" accept="image/*"><button type="button" id="article-publish200">انشر</button></div>':'')+
         '</section>'+
         (mine.length?'<div class="grid">'+mine.map(function(p){return postCard(p,member,photo);}).join('')+'</div>':'<p class="empty">لا منشورات بعد في صفحة هذا العضو.</p>');
       app.querySelectorAll('img').forEach(function(im){im.addEventListener('error',function(){im.remove();});});
@@ -124,5 +125,46 @@
     .catch(function(){app.innerHTML='<p class="empty">تعذّر تحميل المنشورات الآن. <a href="index.html">عودة إلى الرئيسية</a></p>';});
 })();
 </script>
-<script>(function(){if(window.__memberPhoto199)return;window.__memberPhoto199=true;/* live198-member-photo live199-member-photo-poll */function c198(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');}function f198(v){return c198(v).split(' ')[0]||'';}function poll199(){fetch('https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){var byName={};Object.keys(j||{}).forEach(function(k){var m=j[k];if(m&&m.name&&m.photo){byName[m.name]=m.photo;byName[c198(m.name)]=m.photo;byName[f198(m.name)]=m.photo;}});document.querySelectorAll('img').forEach(function(im){var ph=byName[im.alt]||byName[c198(im.alt)]||byName[f198(im.alt)];if(ph&&im.src!==ph)im.src=ph;});var head=document.querySelector('.member-head');var h1=head?head.querySelector('h1'):null;var nm=h1?h1.textContent.replace('ساحة ','').trim():'';var ph198=byName[nm]||byName[c198(nm)]||byName[f198(nm)];if(head&&nm&&ph198){var cur=head.querySelector('.profile-photo');if(cur){if(cur.src!==ph198)cur.src=ph198;}else{var ni=document.createElement('img');ni.className='profile-photo';ni.src=ph198;ni.alt=nm;var ini=head.querySelector('.profile-initial');if(ini)ini.replaceWith(ni);else head.insertBefore(ni,head.firstChild);}}}).catch(function(){});}poll199();setInterval(poll199,4000);})();</script><script src="invitation-cards.js?v=20261220private11" defer></script><script src="live-receiver.js?v=20261226live199" defer></script></body>
-<script>(function(){if(window.__memberPhoto199)return;window.__memberPhoto199=true;/* live198-member-photo live199-member-photo-poll */function c198(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');}function f198(v){return c198(v).split(' ')[0]||'';}function poll199(){fetch('https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){var byName={};Object.keys(j||{}).forEach(function(k){var m=j[k];if(m&&m.name&&m.photo){byName[m.name]=m.photo;byName[c198(m.name)]=m.photo;byName[f198(m.name)]=m.photo;}});document.querySelectorAll('img').forEach(function(im){var ph=byName[im.alt]||byName[c198(im.alt)]||byName[f198(im.alt)];if(ph&&im.src!==ph)im.src=ph;});var head=document.querySelector('.member-head');var h1=head?head.querySelector('h1'):null;var nm=h1?h1.textContent.replace('ساحة ','').trim():'';var ph198=byName[nm]||byName[c198(nm)]||byName[f198(nm)];if(head&&nm&&ph198){var cur=head.querySelector('.profile-photo');if(cur){if(cur.src!==ph198)cur.src=ph198;}else{var ni=document.createElement('img');ni.className='profile-photo';ni.src=ph198;ni.alt=nm;var ini=head.querySelector('.profile-initial');if(ini)ini.replaceWith(ni);else head.insertBefore(ni,head.firstChild);}}}).catch(function(){});}poll199();setInterval(poll199,4000);})();</script></html>
+<script>(function(){if(window.__memberPhoto199)return;window.__memberPhoto199=true;/* live198-member-photo live200-member-photo-poll */function c198(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');}function f198(v){return c198(v).split(' ')[0]||'';}function poll199(){fetch('https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){var byName={};Object.keys(j||{}).forEach(function(k){var m=j[k];if(m&&m.name&&m.photo){byName[m.name]=m.photo;byName[c198(m.name)]=m.photo;byName[f198(m.name)]=m.photo;}});document.querySelectorAll('img').forEach(function(im){var ph=byName[im.alt]||byName[c198(im.alt)]||byName[f198(im.alt)];if(ph&&im.src!==ph)im.src=ph;});var head=document.querySelector('.member-head');var h1=head?head.querySelector('h1'):null;var nm=h1?h1.textContent.replace('ساحة ','').trim():'';var ph198=byName[nm]||byName[c198(nm)]||byName[f198(nm)];if(head&&nm&&ph198){var cur=head.querySelector('.profile-photo');if(cur){if(cur.src!==ph198)cur.src=ph198;}else{var ni=document.createElement('img');ni.className='profile-photo';ni.src=ph198;ni.alt=nm;var ini=head.querySelector('.profile-initial');if(ini)ini.replaceWith(ni);else head.insertBefore(ni,head.firstChild);}}}).catch(function(){});}poll199();setInterval(poll199,4000);})();</script><script>(function(){/* live200-article-composer: انشر مقال يظهر فوراً تحت الترويسة، الجديد أولاً */
+function wire200(){
+  var btn=document.getElementById('own-article200'),box=document.getElementById('article-composer200');
+  if(!btn||!box||btn.dataset.wired200)return;btn.dataset.wired200='1';
+  btn.onclick=function(){box.classList.toggle('open');};
+  document.getElementById('article-publish200').onclick=function(){
+    var title=document.getElementById('article-title200').value.trim();
+    var body=document.getElementById('article-body200').value.trim();
+    var file=document.getElementById('article-photo200').files[0];
+    if(!title&&!body)return;
+    function save(image){
+      var art={id:'a'+Date.now().toString(36),title:title||body.slice(0,80),body:body,image:image||'',ts:Date.now()};
+      try{var arts=JSON.parse(localStorage.getItem('sahatiArticles200')||'[]');arts.unshift(art);localStorage.setItem('sahatiArticles200',JSON.stringify(arts.slice(0,12)));}catch(e){}
+      box.classList.remove('open');
+      document.getElementById('article-title200').value='';document.getElementById('article-body200').value='';
+      var grid=document.querySelector('.grid');
+      if(!grid){grid=document.createElement('div');grid.className='grid';var head=document.querySelector('.member-head');var empty=document.querySelector('.empty');if(empty)empty.remove();head.parentNode.insertBefore(grid,head.nextSibling);}
+      grid.dataset.art200='';
+      var el=document.createElement('article');el.className='post article200';el.dataset.aid=art.id;
+      el.innerHTML=(art.image?'<span class="img"><img alt=""></span>':'')+'<div class="body"><h2></h2><p></p></div>';
+      if(art.image)el.querySelector('img').src=art.image;
+      el.querySelector('h2').textContent=art.title;el.querySelector('p').textContent=art.body;
+      grid.insertBefore(el,grid.firstChild);
+    }
+    if(file){
+      var reader=new FileReader();
+      reader.onload=function(){
+        var img=new Image();
+        img.onload=function(){try{
+          var scale=Math.min(1,320/Math.max(img.naturalWidth,img.naturalHeight));
+          var c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+          c.getContext('2d').drawImage(img,0,0,c.width,c.height);save(c.toDataURL('image/jpeg',0.78));
+        }catch(e){save('');}};
+        img.onerror=function(){save('');};
+        img.src=String(reader.result||'');
+      };
+      reader.readAsDataURL(file);
+    }else save('');
+  };
+}
+wire200();setInterval(wire200,1000);
+})();</script><script src="invitation-cards.js?v=20261220private11" defer></script><script src="live-receiver.js?v=20261226live200" defer></script></body>
+<script>(function(){if(window.__memberPhoto199)return;window.__memberPhoto199=true;/* live198-member-photo live200-member-photo-poll */function c198(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');}function f198(v){return c198(v).split(' ')[0]||'';}function poll199(){fetch('https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){var byName={};Object.keys(j||{}).forEach(function(k){var m=j[k];if(m&&m.name&&m.photo){byName[m.name]=m.photo;byName[c198(m.name)]=m.photo;byName[f198(m.name)]=m.photo;}});document.querySelectorAll('img').forEach(function(im){var ph=byName[im.alt]||byName[c198(im.alt)]||byName[f198(im.alt)];if(ph&&im.src!==ph)im.src=ph;});var head=document.querySelector('.member-head');var h1=head?head.querySelector('h1'):null;var nm=h1?h1.textContent.replace('ساحة ','').trim():'';var ph198=byName[nm]||byName[c198(nm)]||byName[f198(nm)];if(head&&nm&&ph198){var cur=head.querySelector('.profile-photo');if(cur){if(cur.src!==ph198)cur.src=ph198;}else{var ni=document.createElement('img');ni.className='profile-photo';ni.src=ph198;ni.alt=nm;var ini=head.querySelector('.profile-initial');if(ini)ini.replaceWith(ni);else head.insertBefore(ni,head.firstChild);}}}).catch(function(){});}poll199();setInterval(poll199,4000);})();</script></html>
