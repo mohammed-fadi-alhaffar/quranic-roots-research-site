@@ -7,10 +7,11 @@
       "slug": "mohammed-fadi-alhaffar",
       "name": "محمد فادي الحفار",
       "photo": "mohammed-fadi-alhaffar.jpg",
-      "role": "الباحث وصاحب الموقع",
+      "role": "VIP",
       "page": "member.html?member=mohammed-fadi-alhaffar",
       "initials": "م",
-      "photoStatus": "approved"
+      "photoStatus": "approved",
+      "bio": ""
     },
     {
       "slug": "lain",
@@ -18,8 +19,8 @@
       "initials": "ل",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "عضوة معتمدة",
-      "bio": "عضوة في ساحة الموقع.",
+      "role": "عضو معتمد",
+      "bio": "",
       "inviteCards": 10
     },
     {
@@ -28,8 +29,8 @@
       "initials": "إ",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "عضو معتمد",
-      "bio": "عضو في ساحة الموقع."
+      "role": "VIP",
+      "bio": ""
     },
     {
       "slug": "abu-mohannad",
@@ -37,8 +38,8 @@
       "initials": "أ",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "عضو معتمد",
-      "bio": "عضو في ساحة الموقع."
+      "role": "VIP",
+      "bio": ""
     },
     {
       "slug": "fusion",
@@ -46,8 +47,8 @@
       "initials": "ي",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "Fusion · عضو معتمد",
-      "bio": "عضو في ساحة الموقع."
+      "role": "VIP",
+      "bio": ""
     },
     {
       "slug": "fawzan",
@@ -55,8 +56,8 @@
       "initials": "ف",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "عضو نشط",
-      "bio": "عضو في ساحة الموقع."
+      "role": "عضو معتمد",
+      "bio": ""
     },
     {
       "slug": "nouf",
@@ -66,7 +67,7 @@
       "role": "عضو معتمد",
       "page": "member.html?member=nouf",
       "inviteCards": 10,
-      "bio": "عضو معتمد."
+      "bio": ""
     },
     {
       "slug": "bassam-mustafa",
@@ -75,7 +76,7 @@
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
       "role": "عضو معتمد",
-      "bio": "عضو في ساحة الموقع من صعيد مصر.",
+      "bio": "",
       "inviteCards": 0
     },
     {
@@ -87,7 +88,7 @@
       "role": "عضو معتمد",
       "page": "member.html?member=deniz",
       "inviteCards": 10,
-      "bio": "عضو معتمد في ساحة الموقع."
+      "bio": ""
     },
     {
       "slug": "aziz-labrahmi",
@@ -96,7 +97,7 @@
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
       "role": "عضو معتمد",
-      "bio": "عضو في ساحة الموقع.",
+      "bio": "",
       "page": "member.html?member=aziz-labrahmi",
       "inviteCards": 0
     }

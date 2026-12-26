@@ -166,7 +166,7 @@
   function loadApprovedMembers() {
     var box = membersBox();
     if (!box) return;
-    fetch('members-feed.json?v=20261226live211', { cache: 'no-store' })
+    fetch('members-feed.json?v=20261226live212', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         var members = (data && data.members) || [];
@@ -290,7 +290,7 @@
     card.setAttribute('data-server-member', canon(m.name));
     var img = card.querySelector('img');
     if (img && m.photo) { img.src = m.photo; img.alt = m.name; } else if (img && img.parentNode) { img.parentNode.textContent = m.name.charAt(0); }
-    var h = card.querySelector('h2, h3, h4, strong'); var leaves = card.querySelectorAll('div, span, p'); for (var li = 0; li < leaves.length; li++) { var lt = leaves[li].children.length === 0 ? canon(leaves[li].textContent) : ''; if (APPROVED.indexOf(leaves[li].textContent.trim()) > -1) { leaves[li].textContent = m.name; } else if (lt.indexOf('عضو معتمد') > -1 || lt.indexOf('صاحب الموقع') > -1) { leaves[li].textContent = (m.username ? m.username + ' · ' : '') + 'عضو جديد'; } }
+    var h = card.querySelector('h2, h3, h4, strong'); var leaves = card.querySelectorAll('div, span, p'); for (var li = 0; li < leaves.length; li++) { var lt = leaves[li].children.length === 0 ? canon(leaves[li].textContent) : ''; if (APPROVED.indexOf(leaves[li].textContent.trim()) > -1) { leaves[li].textContent = m.name; } else if ((lt.indexOf('عضو معتمد') > -1 || lt === 'vip') /* live212-member-vip */ || lt.indexOf('صاحب الموقع') > -1) { leaves[li].textContent = (m.username ? m.username + ' · ' : '') + 'عضو جديد'; } }
     if (h) { h.textContent = m.name; }
     var ps = card.querySelectorAll('p');
     if (ps.length) { ps[0].textContent = (m.username ? m.username + ' · ' : '') + (APPROVED.indexOf(m.name) > -1 ? 'عضو معتمد' : 'عضو جديد'); }
@@ -319,7 +319,7 @@
       }
       list.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
       list.forEach(function (m) {
-        if (!cardExists(m.name, m.username)) { addCard(m); } else { memberCards().forEach(function(card){ if (canon(card.textContent).indexOf(canon(m.name)) > -1) { var im = card.querySelector('img'); if (im && m.photo && im.src !== m.photo) { im.src = m.photo; im.alt = m.name; } if (APPROVED.indexOf(m.name) > -1) { card.querySelectorAll('p, span, small').forEach(function(el){ if (el.textContent.trim() === 'عضو جديد') el.textContent = 'عضو معتمد'; else if (el.textContent.trim() === 'جديد') el.textContent = 'معتمد'; }); } } }); document.querySelectorAll('.member-chip').forEach(function(chip){ if (canon(chip.textContent).indexOf(canon(m.name)) > -1 && m.photo) { var ci = chip.querySelector('img'); if (!ci) { ci = document.createElement('img'); chip.insertBefore(ci, chip.firstChild); } if (ci.src !== m.photo) { ci.src = m.photo; ci.alt = m.name; } } }); }
+        if (!cardExists(m.name, m.username)) { addCard(m); } else { memberCards().forEach(function(card){ if (canon(card.textContent).indexOf(canon(m.name)) > -1) { var im = card.querySelector('img'); if (im && m.photo && im.src !== m.photo) { im.src = m.photo; im.alt = m.name; } if (APPROVED.indexOf(m.name) > -1) { card.querySelectorAll('p, span, small').forEach(function(el){ if (el.textContent.trim() === 'عضو جديد') el.textContent = 'عضو معتمد'; else if (el.textContent.trim() === 'جديد' || el.textContent.trim() === 'معتمد') el.textContent = 'عضو معتمد'; }); } } }); document.querySelectorAll('.member-chip').forEach(function(chip){ if (canon(chip.textContent).indexOf(canon(m.name)) > -1 && m.photo) { var ci = chip.querySelector('img'); if (!ci) { ci = document.createElement('img'); chip.insertBefore(ci, chip.firstChild); } if (ci.src !== m.photo) { ci.src = m.photo; ci.alt = m.name; } } }); }
       });
       var own = '';
       try { own = (localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || '').trim(); } catch (e) { own = ''; }
