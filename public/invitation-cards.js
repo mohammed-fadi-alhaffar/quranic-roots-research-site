@@ -58,7 +58,7 @@
     return siteFile('invite.html') + '?invite=' + encodeURIComponent(code) + '&code=' + encodeURIComponent(code) + '&from=' + encodeURIComponent(person) + '&inviter=' + encodeURIComponent(name);
   }
   function inviteText() {
-    return 'رسالة خاصة لك فقط، لا تنشرها علنًا: دعوة خاصة إلى ساحة الحوار\n' + inviteLink();
+    return 'رسالة خاصة لك فقط، لا تنشرها علنًا: دعوة خاصة إلى صفحات الأعضاء\n' + inviteLink();
   }
   var section = document.createElement('section');
   section.id = 'invitation-cards';
@@ -68,7 +68,7 @@
     '<h2>🎟️ دعواتي للإرسال — بطاقات الدعوة</h2>' +
     '<figure style="margin:10px auto;text-align:center">' +
     '<img class="invite-cards-envelope" src="invitation-envelope.png" ' +
-    'alt="ظرف دعوة خاصة إلى ساحة الحوار" width="1080" height="1350" loading="lazy" ' +
+    'alt="ظرف دعوة خاصة إلى صفحات الأعضاء" width="1080" height="1350" loading="lazy" ' +
     'style="display:block;margin:auto;width:100%;max-width:320px;height:auto;border-radius:16px">' +
     '<figcaption>ظرف بطاقة الدعوة، ويظهر أيضاً في معاينة الرابط عند إرسالها كرسالة خاصة.</figcaption></figure>' +
     '<p class="invite-cards-count"></p>' +
@@ -134,7 +134,7 @@
   shareBtn.addEventListener('click', function () {
     if (!consume()) return;
     render();
-    var data = { title: 'دعوة خاصة | ساحة الحوار', text: inviteText() };
+    var data = { title: 'دعوة خاصة | صفحات الأعضاء', text: inviteText() };
     function sharePlain() {
       if (window.open) {
         window.open('https://wa.me/?text=' + encodeURIComponent(data.text), '_blank'); sentStatus('فُتحت رسالة خاصة لإرسال');
@@ -160,7 +160,7 @@
     render();
     var to = (emailEl.value || '').trim();
     location.href = 'mailto:' + encodeURIComponent(to) +
-      '?subject=' + encodeURIComponent('دعوة خاصة إلى ساحة الحوار') +
+      '?subject=' + encodeURIComponent('دعوة خاصة إلى صفحات الأعضاء') +
       '&body=' + encodeURIComponent(inviteText());
     sentStatus('فُتح بريدك لإرسال');
   });
