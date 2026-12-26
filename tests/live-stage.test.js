@@ -28,7 +28,7 @@ assert(!live.includes('&screen&webcam'), 'guest must publish webcam, not screen 
 assert(invite.includes('window.liveAdmitGuest(slot)'), 'accepted invite must admit guest');
 assert(invite.includes('ابومهند') && invite.includes('abu muhannad'), 'abu mohannad variants');
 assert(invite.indexOf("compact.indexOf('ابومهند')") < invite.indexOf("n.indexOf('الحفار') > -1) return HOST_ID"), 'abu mohannad before host surname');
-assert(/live\.js\?v=20261226live217/.test(sahati) && /live-stage-fix\.js\?v=20261226live217/.test(sahati) && /live-invite\.js\?v=20261226live217/.test(sahati), 'cache version bumped (live124)');
+assert(/live\.js\?v=20261226live218/.test(sahati) && /live-stage-fix\.js\?v=20261226live218/.test(sahati) && /live-invite\.js\?v=20261226live218/.test(sahati), 'cache version bumped (live124)');
 assert(invite.includes("fetch(dbUrl('presence'))"), 'presence must be replayed by fetch');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square stage');
 assert(live.includes('aspect-ratio:1/1'), 'live161 square solo/hosting');
@@ -317,22 +317,22 @@ console.log('live198 assertions ok');
 const receiver199=fs.readFileSync('public/live-receiver.js','utf8');const receiver200art=receiver199;
 const install199=fs.readFileSync('public/install.js','utf8');
 assert(receiver199.includes('live200-member-photo-presence') && receiver199.includes('photo200') && receiver199.includes('sahatiPhotoCache200'), 'live200 photo chunks via presence, cached at viewer');
-assert(install199.includes('live-receiver.js?v=20261226live217'), 'live200 receiver fresh on every page');
+assert(install199.includes('live-receiver.js?v=20261226live218'), 'live200 receiver fresh on every page');
 assert(member196.includes('live200-member-photo-poll') && member196.includes('setInterval(poll199,4000)'), 'live200 member page polls photo');
 assert(receiver200art.includes('art200') && receiver200art.includes('sahatiArticlesCache200') && receiver200art.includes('ownArticles200'), 'live200 articles via presence chunks');
 assert(member196.includes('live200-four-icons') && member196.includes('انشر مقال') && member196.includes('بث مباشر 🔴') && member196.includes('live200-article-composer'), 'live200 four icons + article composer');
 assert(fs.readFileSync('public/live-invite.js','utf8').includes('live200-clicked-member-stays-offline'),'live200 clicked member stays offline');
 console.log('live200 assertions ok');
 assert(fs.readFileSync('public/sahati.html','utf8').includes('live201-four-icons-sahati') && fs.readFileSync('public/sahati.html','utf8').includes('profile-article-btn') && fs.readFileSync('public/sahati.html','utf8').includes('profile-live-btn'),'live201 four icons on sahati profile itself');
-assert(receiver199.includes('live202-photo-persistent-slots') && receiver199.includes('sahatiPhotoSent217') && receiver199.includes('sahatiPhotoCacheTs202'),'live202 photo chunks persist in own presence slots, newest wins');
+assert(receiver199.includes('live202-photo-persistent-slots') && receiver199.includes('sahatiPhotoSent218') && receiver199.includes('sahatiPhotoCacheTs202'),'live202 photo chunks persist in own presence slots, newest wins');
 console.log('live201 assertions ok');
 assert(fs.readFileSync('public/sahati.html','utf8').includes('live202-articles-own-box') && fs.readFileSync('public/sahati.html','utf8').includes('data-del202') && fs.readFileSync('public/sahati.html','utf8').includes('data-edit202'),'live202 articles own box below header, edit+delete');
 assert(receiver199.includes('del200') && receiver199.includes('sahatiArticlesDeleted202'),'live202 delete tombstone reaches viewers');
 console.log('live202 assertions ok');
-assert(receiver199.includes('live203-member-photo-identity') && receiver199.includes('live203-member-photo-small-chunks') && receiver199.includes('sahatiPhotoSent217'),'live203 photo identity/small chunks/resend');
+assert(receiver199.includes('live203-member-photo-identity') && receiver199.includes('live203-member-photo-small-chunks') && receiver199.includes('sahatiPhotoSent218'),'live203 photo identity/small chunks/resend');
 console.log('live203 assertions ok');
 const carousel204=fs.readFileSync('public/members-carousel.js','utf8');const index204=fs.readFileSync('public/index.html','utf8');
-assert(carousel204.includes('live204-short-daily-slide') && index204.includes('live204-short-daily-slide') && index204.includes('members-carousel.js?v=20261226live217'),'live204 short daily slide marker/cache');
+assert(carousel204.includes('live204-short-daily-slide') && index204.includes('live204-short-daily-slide') && index204.includes('members-carousel.js?v=20261226live218'),'live204 short daily slide marker/cache');
 assert(!carousel204.includes('mc-excerpt') && !carousel204.includes('mc-date') && !carousel204.includes('dateAr') && !carousel204.includes('height:196px'),'live204 slide has no excerpt/date/tall body');
 assert(carousel204.includes('mc-cardlink') && carousel204.includes('mc-author'),'live204 whole slide is one link to the post, author photo+name only');
 assert(!index204.includes('single-post-view'),'live204 click navigates to the post, no overlay clone');
@@ -348,13 +348,13 @@ const member206=fs.readFileSync('public/member.html','utf8');
 assert(sahati205.includes('live206-article-share-image') && sahati205.includes('navigator.canShare') && sahati205.includes('files:[file]'),'live206 sahati share sends article image file + title + link');
 assert(receiver205.includes('live206-article-share-image') && receiver205.includes('navigator.canShare') && receiver205.includes('files:[file206]'),'live206 member page share sends article image file + title + link');
 assert(member206.includes('live206-article-share-image') && member206.includes('property="og:image"') && member206.includes('summary_large_image'),'live206 member link preview has site image, not blank');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v247-live217'),'live206 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v248-live218'),'live206 cache version');
 console.log('live206 assertions ok');
 
 const index207=fs.readFileSync('public/index.html','utf8');
 assert(index207.includes('live207-home-order-after-contributors') && index207.includes("querySelector('.donate-card')") && index207.includes('insertBefore(promo,donate207)') && index207.includes('insertBefore(w,donate207)'),'live207 promo + daily posts moved after contributors box, before donate card');
-assert(index207.includes('members-carousel.js?v=20261226live217'),'live207 carousel cache');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v247-live217'),'live207 cache version');
+assert(index207.includes('members-carousel.js?v=20261226live218'),'live207 carousel cache');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v248-live218'),'live207 cache version');
 console.log('live207 assertions ok');
 
 const stage209=fs.readFileSync('public/live-stage-fix.js','utf8');
@@ -365,7 +365,7 @@ assert(stage209.includes('[0, 16.667, 50, 66.667]')&&live209.includes('[0, 16.66
 assert(stage209.includes('[75, 66.667, 25, 33.333]')&&live209.includes('[75, 66.667, 25, 33.333]'),'live209 six guests two by three in other half');
 assert(!stage209.includes('[0, 0, 40, 100]')&&!live209.includes('[0, 0, 40, 100]')&&!sahati209.includes('[0,0,40,100]'),'live209 old three-column guest seats gone');
 assert(stage209.includes("'17':'16/15'")&&live209.includes("'17':'16/15'"),'live209 stage aspect 16/15');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v247-live217'),'live209 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v248-live218'),'live209 cache version');
 console.log('live209 assertions ok');
 
 const stage210=fs.readFileSync('public/live-stage-fix.js','utf8');
@@ -374,7 +374,7 @@ assert(stage210.includes('live210-no-experimental-row')&&live210.includes('live2
 assert(!stage210.includes('live179-experimental-plus')&&!stage210.includes('live179-experimental-label'),'live210 plus circle and experimental word gone');
 assert(stage210.includes('barsOverlay181(stage,s,isGuest)'),'live210 channel flag bars kept');
 assert(live210.includes("margin:.3rem auto 0")&&live210.includes("margin:0 0 .4rem"),'live210 icons stick to stage box');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v247-live217'),'live210 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v248-live218'),'live210 cache version');
 console.log('live210 assertions ok');
 
 const recv211=fs.readFileSync('public/live-receiver.js','utf8');
@@ -384,7 +384,7 @@ assert(recv211.includes('live211-member-photo-article-video')&&recv211.includes(
 assert(recv211.includes('live211-compact-chunks')&&recv211.includes('SLUG211'),'live211 compact chunk format');
 assert(recv211.includes('smallVideo211')&&recv211.includes('post.t')&&recv211.includes('post.v'),'live211 member video broadcast');
 assert(sahati211.includes('live211-color-scheme')&&member211.includes('live211-color-scheme')&&sahati211.includes('color-scheme:light only'),'live211 page colour stays green, no forced dark brown');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v247-live217'),'live211 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v248-live218'),'live211 cache version');
 console.log('live211 assertions ok');
 /* live212-member-vip-identity: صفحة العضو منفصلة عن ساحة الموقع */
 const recv212=fs.readFileSync('public/live-receiver.js','utf8');
@@ -398,7 +398,7 @@ assert(sahati212.includes('profile-vip212')&&sahati212.includes('vip212-own'),'l
 assert(feed212.members.filter(m=>m.role==='VIP').map(m=>m.slug).sort().join(',')==='abu-mohannad,ehab,fusion,mohammed-fadi-alhaffar'&&feed212.members.every(m=>!/ساحة/.test(m.bio||'')),'live212 feed VIP four only, rest approved, no arena bio');
 assert(index212.includes('arena-box212')&&index212.includes('أعضاء الموقع')&&index212.includes('الانضمام إلى الموقع')&&!index212.includes('ساحة أعضاء الموقع')&&fs.readFileSync('public/arena.html','utf8').includes('apply-confirm212')&&index212.includes('arena-box212-green'),'live212 home arena box plain green, two buttons');
 assert(fs.readFileSync('public/live-stage-fix.js','utf8').includes('live212-identity-exempt'),'live212 identity chunks exempt from tail');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v247-live217'),'live212 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v248-live218'),'live212 cache version');
 console.log('live212 assertions ok');
 
 /* live213-photo-first: صورة العضو تطلع فوراً ولا يحبسها فيديو/مقال عالق */
@@ -406,7 +406,7 @@ const recv213=fs.readFileSync('public/live-receiver.js','utf8');
 const sahati213=fs.readFileSync('public/sahati.html','utf8');
 assert(recv213.includes('live213-photo-first')&&recv213.includes('__sendMember213')&&!recv213.includes('if(prepare200.photoPending||prepare200.pending211)'),'live213 photo/identity not blocked by pending article/video');
 assert(sahati213.includes('live213-photo-first')&&sahati213.includes('__sendMember213'),'live213 photo shrunk before save and sent at once');
-assert(fs.readFileSync('public/sw.js','utf8').includes('live-receiver\\.js')&&fs.readFileSync('public/sw.js','utf8').includes('manhaj-v247-live217'),'live213 receiver no-store + cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('live-receiver\\.js')&&fs.readFileSync('public/sw.js','utf8').includes('manhaj-v248-live218'),'live213 receiver no-store + cache version');
 console.log('live213 photo-first assertions PASS');
 
 /* live214-swap-icons: انشر مقال مكان عدّل اسمي ونبذتي والعكس، وغيّر صورتك وبث مباشر كما هما */
@@ -416,7 +416,7 @@ const seg214=sahati214.slice(sahati214.indexOf('live214-swap-icons'));
 assert(seg214.indexOf('profile-photo-label')<seg214.indexOf('عدّل اسمي ونبذتي')&&seg214.indexOf('عدّل اسمي ونبذتي')<seg214.indexOf('انشر مقال')&&seg214.indexOf('انشر مقال')<seg214.indexOf('بث مباشر'),'live214 sahati icons order photo/edit/article/live');
 const segm214=member214.slice(member214.indexOf('live214-swap-icons'));
 assert(segm214.indexOf('غيّر صورتك')<segm214.indexOf('عدّل اسمي ونبذتي')&&segm214.indexOf('عدّل اسمي ونبذتي')<segm214.indexOf('انشر مقال')&&segm214.indexOf('انشر مقال')<segm214.indexOf('بث مباشر'),'live214 member icons order photo/edit/article/live');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v247-live217'),'live214 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v248-live218'),'live214 cache version');
 console.log('live214 swap-icons assertions PASS');
 
 /* live214-site-owner: صاحب الموقع يرى بطاقة العضو كبطاقته ويحذف مقالاتهم */
@@ -433,7 +433,7 @@ const index215=fs.readFileSync('public/index.html','utf8');
 assert(index215.includes('live215-members-box-title')&&index215.includes('<span class="arena-cta-title">أعضاء الموقع</span>')&&!index215.includes('🌿 ساحة أعضاء الموقع'),'live215 box title members only, no arena word or leaf');
 assert(index215.includes('ولا أيّ تقييم.<br><!-- live215-members-box-line -->زرّ «أعضاء الموقع» يفتح'),'live215 button sentence starts a new line');
 assert(index215.includes('arena-box212')&&index215.includes('الانضمام إلى الموقع'),'live215 box buttons unchanged');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v247-live217'),'live215 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v248-live218'),'live215 cache version');
 console.log('live215 members-box assertions PASS');
 
 /* live216-members-pages-nav: فوق بالذهبي الرئيسية صفحتي صفحات الأعضاء، بلا ساحة الحوار */
@@ -444,7 +444,7 @@ assert(member216.includes('live216-members-pages-nav')&&member216.includes('<a h
 assert(member216.includes('🏠 الرئيسية')&&member216.includes('⭐ صفحتي'),'live216 golden nav home and my page unchanged');
 assert(!member216.includes('ساحة الحوار')&&!sahati216.includes('ساحة الحوار')&&!cards216.includes('ساحة الحوار'),'live216 no dialogue arena name on member pages or sahati');
 assert(sahati216.includes('<a href="member.html">صفحات الأعضاء</a>'),'live216 sahati footer members pages');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v247-live217'),'live216 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v248-live218'),'live216 cache version');
 console.log('live216 members-pages assertions PASS');
 
 /* live217-member-video: فيديو العضو ينتشر كالمقالات (محمد 26 كانون الأول 18:07) */
@@ -453,8 +453,20 @@ const sahati217=fs.readFileSync('public/sahati.html','utf8');
 assert(recv217.includes('live217-member-video'),'live217 marker');
 assert(!recv217.includes('jobs=jobs.slice(0,6000)'),'live217 no 6000 chunk truncation');
 assert(!recv217.includes('setTimeout(function(){cb(\'\');},25000)'),'live217 no fixed 25s video kill');
-assert(recv217.includes('sahatiPhotoSent217'),'live217 fresh sent key forces full resend');
+assert(recv217.includes('sahatiPhotoSent218'),'live217 fresh sent key forces full resend');
 assert(recv217.includes('artMem217')&&recv217.includes('saveArtCache217'),'live217 receiver memory and quota-safe cache');
 assert(sahati217.includes('خلي الصفحة مفتوحة دقيقة حتى ينتشر الفيديو كاملاً'),'live217 publish message tells member to keep page open');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v247-live217'),'live217 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v248-live218'),'live217 cache version');
 console.log('live217 member-video assertions PASS');
+
+/* live218-long-video-vip: فيديو 3 ميجا وأطول، والطويل للـVIP وبرابط يوتيوب (محمد 26 كانون الأول 18:19) */
+const recv218=fs.readFileSync('public/live-receiver.js','utf8');
+const sahati218=fs.readFileSync('public/sahati.html','utf8');
+assert(recv218.includes('live218-long-video-vip'),'live218 marker');
+assert(recv218.includes('sahatiPhotoSent218'),'live218 fresh sent key');
+assert(recv218.includes('youtube-nocookie'),'live218 youtube long video embed');
+assert(recv218.includes('vip218?720000:400000'),'live218 VIP larger video budget');
+assert(!recv218.includes('payload.length>760000'),'live218 payload cap raised');
+assert(sahati218.includes('video-link218')&&sahati218.includes('VIP218?30:3'),'live218 VIP 30MB and youtube link field');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v248-live218'),'live218 cache version');
+console.log('live218 long-video-vip assertions PASS');
