@@ -1,8 +1,8 @@
 /* live118: حمّل مستقبِل دعوة البث في كل صفحة تحمّل install.js */
-(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261226live211';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261226live212';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* تثبيت الموقع على شاشة الهاتف بكبسة واحدة */ try { var ql = new URLSearchParams(location.search).get("lang"); if (["ar", "en", "it", "ru", "he", "de"].indexOf(ql) >= 0) localStorage.setItem("lang", ql); } catch (e) {}
 (function () {
-  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261226live211")){localStorage.setItem("swPurge20261226live211","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261226live211 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261226live211";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
+  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261226live212")){localStorage.setItem("swPurge20261226live212","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261226live212 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261226live212";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();setInterval(function(){r.update();},3600000);document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update();});}).catch(function(){});var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!__hadController)return;if(document.getElementById("live-stage"))return;try{if(sessionStorage.getItem("swReloaded"))return;sessionStorage.setItem("swReloaded","1");}catch(e){}location.reload();});
     });
@@ -680,3 +680,47 @@ setTimeout(move,800);
 /* مراقب دعوات عام في كل صفحات الموقع */
 /* مستقبِل الدعوة القديم عُطّل في live118: live-receiver.js يحل محله في كل الصفحات */
 (function(){return;var FB='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence.json';function identity(){if(location.hash==='#invite-test')return 'live88guest';if(location.hash==='#invite-test-ihab')return 'ihab-omar';try{var all='';for(var i=0;i<localStorage.length;i++)all+=' '+(localStorage.getItem(localStorage.key(i))||'');var own='';try{own=(localStorage.getItem('sahatiMemberId')||'')+' '+(localStorage.getItem('sahatiMemberName')||'')+' '+(localStorage.getItem('memberId')||'')+' '+(localStorage.getItem('memberName')||'');}catch(e){}if(/ehab|ihab|إيهاب|ايهاب/i.test(own))return 'ehab';if(/ehab|ihab|إيهاب|ايهاب/i.test(all)&&!/sahatiMemberId[^ ]*mohammed/i.test(all))return 'ehab';if(/mohammed-fadi|محمد فادي/.test(all))return 'mohammed-fadi-alhaffar';return (localStorage.getItem('sahatiMemberId')||'').toLowerCase();}catch(e){return '';}}function poll(){var me=identity();if(!me)return;fetch(FB+'?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){if(!d)return;for(var k in d){var v=d[k];if(!v||!v.id||String(v.id).indexOf('invite')!==0)continue;if(v.fromId===me)continue;if(Date.now()-(v.ts||0)>300000)continue;try{if(sessionStorage.getItem('dismissedInvite')===v.id)continue;}catch(e){}var m=String(v.id).slice(6).match(/^(.*?)(visual|audio)(\d+)/);if(!m)continue;var target=m[1],mine=target===me.replace(/-/g,'')||me.replace(/-/g,'').indexOf(target)>=0||target.indexOf(me.replace(/-/g,''))>=0||(target==='ehab'&&/ehab|ihab/.test(me))||(location.hash==='#invite-test-ihab'&&target==='live88guest');if(!mine)continue;if(document.getElementById('global-invite-bar'))return;var bar=document.createElement('div');bar.id='global-invite-bar';bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#c0392b;color:#fff;padding:14px;text-align:center;font-weight:700;font-size:16px';bar.innerHTML='📺 جاك دعوة بث مباشر من '+(v.from||'المضيف')+' <button id="gi-accept" style="background:#fff;color:#c0392b;border:0;border-radius:8px;padding:8px 14px;font-weight:700;margin:0 6px">قبول</button><button id="gi-reject" style="background:transparent;color:#fff;border:1px solid #fff;border-radius:8px;padding:8px 14px">رفض</button>';document.body.appendChild(bar);document.getElementById('gi-reject').onclick=function(){try{sessionStorage.setItem('dismissedInvite',v.id);}catch(e){}bar.remove();};document.getElementById('gi-accept').onclick=function(){try{sessionStorage.setItem('dismissedInvite',v.id);sessionStorage.setItem('liveGuestAccept','1');localStorage.setItem('liveChosenShape',m[3]);}catch(e){}location.href='sahati.html#view-live';};return;}}).catch(function(){});}setInterval(poll,1500);poll();})();
+
+/* live212-my-page-members-only: «صفحتي» بالقائمة للعضو فقط وتأخذه لصفحته هو؛ الزائر من برا لا يراها أصلاً */
+(function(){
+function isMember212(){
+  try{
+    var n=(localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||localStorage.getItem('sahatiMember')||'').trim();
+    var id=(localStorage.getItem('sahatiMemberId')||'').trim();
+    return !!(n||id);
+  }catch(e){return false;}
+}
+function apply212(){
+  if(isMember212())return;
+  document.querySelectorAll('nav a, header a, .nav-links a, #my-page-link').forEach(function(a){
+    var t=String(a.textContent||'').trim();
+    if(a.id==='my-page-link'||t==='صفحتي'||t==='👤 صفحتي'||t==='⭐ صفحتي')a.remove();
+  });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply212);else apply212();
+[300,900,1800,3500].forEach(function(ms){setTimeout(apply212,ms);});
+})();
+
+/* live212-nav-members: بعد «من نحن» يأتي «الأعضاء» للكل، وتحت منها «صفحتي» للعضو فقط */
+(function(){
+function applyNav212(){
+  document.querySelectorAll('.nav-links, nav').forEach(function(nav){
+    var about=null,members=null,mine=null;
+    nav.querySelectorAll('a').forEach(function(a){
+      var t=String(a.textContent||'').trim();
+      if(!about&&/about\.html/.test(a.getAttribute('href')||''))about=a;
+      if(!members&&t==='الأعضاء'&&/member\.html/.test(a.getAttribute('href')||''))members=a;
+      if(!mine&&(t==='صفحتي'||t==='👤 صفحتي'||a.id==='my-page-link'))mine=a;
+    });
+    if(!about)return;
+    if(!members){
+      members=document.createElement('a');members.href='member.html';members.textContent='الأعضاء';
+      if(about.className)members.className=about.className.replace('active','').trim();
+    }
+    if(about.nextSibling!==members)about.parentNode.insertBefore(members,about.nextSibling);
+    if(mine&&members.nextSibling!==mine)members.parentNode.insertBefore(mine,members.nextSibling);
+  });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyNav212);else applyNav212();
+[300,900,1800,3500].forEach(function(ms){setTimeout(applyNav212,ms);});
+})();
