@@ -1,0 +1,46 @@
+name: Publish live205
+on:
+  push:
+    branches: [publish-live205]
+    paths: ['.github/workflows/publish-live205.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live205
+      - name: Unpack live205 and verify markers
+        run: |
+          set -euo pipefail
+          test -f live205-publish.zip
+          rm -rf /tmp/live205 && mkdir -p /tmp/live205
+          unzip -q live205-publish.zip -d /tmp/live205
+          test "$(find /tmp/live205/publish/public -maxdepth 1 -type f | wc -l)" -eq 18
+          test "$(find /tmp/live205/publish/public/share -maxdepth 1 -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find /tmp/live205/publish/root -maxdepth 1 -type f | wc -l)" -eq 18
+          test "$(find /tmp/live205/publish/root/share -maxdepth 1 -name 'video-*.html' | wc -l)" -eq 37
+          test "$(find /tmp/live205/tests -maxdepth 1 -type f | wc -l)" -eq 4
+          mkdir -p public/share share tests
+          cp -a /tmp/live205/publish/public/. public/
+          cp -a /tmp/live205/publish/root/. .
+          cp -a /tmp/live205/tests/. tests/
+          grep -q 'manhaj-v235-live205' public/sw.js
+          grep -q 'swPurge20261226live205' public/install.js
+          grep -q 'live-receiver.js?v=20261226live205' public/install.js
+          grep -q 'live205-article-poster-share' public/live-receiver.js
+          grep -q 'live205-article-poster-share' public/sahati.html
+          grep -q 'members-carousel.js?v=20261226live205' public/index.html
+          grep -q '__sahatiLive205' public/live-stage-fix.js
+          rm -f live205-publish.zip .github/workflows/publish-live205.yml
+      - name: Commit live205
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Publish live205 article poster share'
+          git push origin HEAD:publish-live205
