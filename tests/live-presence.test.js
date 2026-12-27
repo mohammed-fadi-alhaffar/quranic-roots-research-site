@@ -29,8 +29,8 @@ assert.ok(invite.includes("presenceFresh(def.id) ? '1' : '.55'"), 'offline membe
 assert.ok(invite.includes('panel.dataset.ownerId184'), 'panel must rebuild on identity change');
 assert.ok(invite.includes('|| idForName(g.label))'), 'invite auto-admit for known member missing');
 assert.ok(live.includes('window.SahatiPresence.idForName(g.label)'), 'stage auto-admit for known member missing');
-assert.ok(/live\.js\?v=20261227live251/.test(sahati), 'live.js cache version (live124)');
-assert.ok(/live-invite\.js\?v=20261227live251/.test(sahati), 'live-invite.js cache version');
+assert.ok(/live\.js\?v=20261227live252/.test(sahati), 'live.js cache version (live124)');
+assert.ok(/live-invite\.js\?v=20261227live252/.test(sahati), 'live-invite.js cache version');
 assert(!invite.includes('كل الأعضاء') && !invite.includes('دعوة إلى الساحة'), 'picker must be photos only, no text rows');
 assert(invite.includes('live-presence-dot') && invite.includes('#22c55e') && invite.includes('#5b6b60'), 'presence dot green online dim offline');
 assert(invite.includes('width:40px;height:40px;border-radius:50%') && invite.includes('font-size:10px'), 'small photo, tiny name');
@@ -49,5 +49,19 @@ const aziz208=feed208.members.find((m)=>m.slug==='aziz-labrahmi');
 assert(aziz208&&aziz208.name==='عزيز لبراهمي'&&aziz208.role==='عضو مميز'&&aziz208.inviteCards===0,'live208 Aziz approved member, no invite cards');
 assert(fs.readFileSync('public/sahati-members.js','utf8').includes('live208-aziz-approved'),'live208 Aziz in sahati-members');
 assert(fs.readFileSync('public/live-invite.js','utf8').includes("'aziz-labrahmi'"),'live208 Aziz in live-invite defs');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v281-live251'),'live208 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v282-live252'),'live208 cache version');
 console.log('live208 assertions ok');
+
+/* live252-member-ownership: عبارة الملكية تحت كل صفحة عضو */
+const own252=fs.readFileSync('public/ownership252.js','utf8');
+const member252=fs.readFileSync('public/member.html','utf8');
+assert(own252.includes('live252-member-ownership'),'live252 ownership marker');
+assert(own252.includes('هذه الصفحة ومنشوراتها ملك لصاحبها، وحقوق أفكاره محفوظة له، ومسؤولية ما ينشره عليه وحده. موقع المنهج الكوني القرآني يضمن له ملكيته متى ثبت أن المنشور له.'),'live252 unnamed ownership phrase exact');
+assert(own252.includes('من يكتب باسمه الحقيقي كما في وثائقه الرسمية، نثبت اسمه هنا ونضمن له ملكية أفكاره باسمه.'),'live252 real-name small line exact');
+assert(own252.includes('هذه صفحة محمد فادي الحفار، صاحب موقع المنهج الكوني القرآني. أفكاره ومنشوراته هنا مسؤوليته ومسؤولية الموقع كله، وحقوق ملكيتها محفوظة له وللموقع.'),'live252 owner phrase exact');
+assert(own252.includes("'ehab':'إيهاب عمر'")&&own252.includes("'fusion':1"),'live252 real name in phrase, alias stays owner');
+['ar','en','it','ru','he','de','fr'].forEach((l)=>assert(own252.includes(l+':{unnamed:'),'live252 ownership language '+l));
+assert(member252.includes('ownership252.js?v=20261227live252'),'live252 member page loads ownership');
+assert(sahati.includes('ownership252.js?v=20261227live252'),'live252 sahati loads ownership');
+assert(!member252.includes('<footer>المنهج الكوني القرآني — الباحث محمد فادي الحفار</footer>'),'live252 old footer line replaced on member page');
+console.log('live252 assertions ok');
