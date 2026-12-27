@@ -1,0 +1,95 @@
+name: Publish live240 temporary
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live240
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and unzip copy only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f live240-publish.zip
+          size=$(stat -c%s live240-publish.zip)
+          echo "zip bytes: $size"
+          test "$size" = "10511424"
+          rm -rf /tmp/live240
+          mkdir -p /tmp/live240
+          unzip -q live240-publish.zip -d /tmp/live240
+          echo "extracted files:"
+          find /tmp/live240 -type f | sort
+          count=$(find /tmp/live240 -type f | wc -l)
+          echo "extracted count: $count"
+          test "$count" = "59"
+          test -d /tmp/live240/publish/public
+          test -d /tmp/live240/publish/root
+          test -d /tmp/live240/tests
+          if find /tmp/live240 -type d -name music | grep -q .; then echo "unexpected music in zip"; exit 1; fi
+          mkdir -p public tests
+          cp -a /tmp/live240/publish/public/. public/
+          cp -a /tmp/live240/publish/root/. ./
+          cp -a /tmp/live240/tests/. tests/
+          test -f music/danube.mp3
+          test -f public/music/danube.mp3
+      - name: Grep markers in root and public
+        shell: bash
+        run: |
+          set -euo pipefail
+          for m in manhaj-v270-live240 swPurge20261227live240 'live-receiver.js?v=20261227live240' live240-names-no-shake; do
+            echo "=== marker: $m ==="
+            echo "-- root --"
+            grep -R -n -F --exclude-dir=.git --exclude-dir=public --exclude-dir=.github --exclude=live240-publish.zip -- "$m" . | head -n 30 || true
+            echo "-- public --"
+            grep -R -n -F -- "$m" public | head -n 30 || true
+            if ! grep -R -q -F --exclude-dir=.git --exclude-dir=.github --exclude=live240-publish.zip -- "$m" .; then
+              echo "MISSING marker: $m"
+              exit 1
+            fi
+          done
+      - name: Node check main JS files
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          for f in ./*.js ./public/*.js; do
+            if [ -f "$f" ]; then echo "node --check $f"; node --check "$f"; fi
+          done
+      - name: Run four repository tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          for t in tests/live-camera.test.mjs tests/live-presence.test.mjs tests/live-stage.test.mjs tests/share-posts.test.mjs; do
+            echo "=== $t ==="
+            node "$t"
+          done
+      - name: Remove zip and temporary workflow and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f live240-publish.zip .github/workflows/publish-live240.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          echo "deletions:"
+          git diff --cached --name-only --diff-filter=D || true
+          for d in $(git diff --cached --name-only --diff-filter=D); do
+            case "$d" in
+              live240-publish.zip|.github/workflows/publish-live240.yml) ;;
+              *) echo "unexpected deletion: $d"; exit 1 ;;
+            esac
+          done
+          test -f music/danube.mp3
+          test -f public/music/danube.mp3
+          git commit -m "Publish live240"
+          git push origin HEAD:publish-live240
