@@ -24,14 +24,7 @@ jobs:
           rm -rf /tmp/live227-bundle
           mkdir -p /tmp/live227-bundle
           unzip -q live227-publish.zip -d /tmp/live227-bundle
-          echo '--- bundle files ---'
-          find /tmp/live227-bundle -type f | sort
           SRC=$(dirname "$(find /tmp/live227-bundle -maxdepth 3 -type d -name publish | head -n 1)")
-          echo "SRC=$SRC"
-          test -d "$SRC/publish/public"
-          test -d "$SRC/publish/root"
-          test -d "$SRC/tests"
-          echo '--- README-live227.md ---'
           cat "$SRC/README-live227.md"
           mkdir -p public tests
           cp -a "$SRC/publish/public/." public/
@@ -41,29 +34,36 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -n -F 'manhaj-v257-live227' public/sw.js
-          grep -n -F 'swPurge20261227live227' public/install.js
-          grep -n -F 'live-receiver.js?v=20261227live227' public/install.js
-          grep -n -F 'editor227.js?v=20261227live227' public/install.js
-          grep -n -F 'live227-article-editor' public/editor227.js
-          echo '--- markers anywhere in root/public ---'
-          grep -R -n -E 'live227|20261227live227|manhaj-v257' . --exclude-dir=.git --exclude='live227-publish.zip' | head -n 200
+          for d in . public; do
+            echo "== $d =="
+            grep -n -F 'manhaj-v257-live227' "$d/sw.js"
+            grep -n -F 'swPurge20261227live227' "$d/install.js"
+            grep -n -F 'live-receiver.js?v=20261227live227' "$d/install.js"
+            grep -n -F 'editor227.js?v=20261227live227' "$d/install.js"
+            grep -n -F 'live227-article-editor' "$d/editor227.js"
+            grep -n -F '#d32f2f' "$d/editor227.js"
+            grep -n -F 'live227-bio-tolerant' "$d/page-i18n226.js"
+            grep -n -F 'editor227' "$d/sahati.html" "$d/member.html"
+          done
       - name: Node syntax checks
         shell: bash
         run: |
           set -euo pipefail
-          node --check public/app.js
-          node --check public/install.js
-          node --check public/sw.js
-          node --check public/editor227.js
+          for d in . public; do
+            node --check "$d/install.js"
+            node --check "$d/sw.js"
+            node --check "$d/editor227.js"
+            node --check "$d/live-receiver.js"
+            node --check "$d/page-i18n226.js"
+          done
       - name: Repository tests (Node 22)
         shell: bash
         run: |
           set -euo pipefail
-          node tests/live-camera.test.mjs
-          node tests/live-presence.test.mjs
-          node tests/live-stage.test.mjs
-          node tests/share-posts.test.mjs
+          node tests/live-camera.test.js
+          node tests/live-presence.test.js
+          node tests/live-stage.test.js
+          node tests/share-posts.test.js
       - name: Remove zip and temporary workflow, commit
         shell: bash
         run: |
