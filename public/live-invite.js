@@ -13,11 +13,13 @@
 'use strict';
 var HOST = 'محمد فادي الحفار';
 var HOST_ID = 'mohammed-fadi-alhaffar';
+/* live225-members-order: محمد أولاً، بعده VIP (إيهاب، يزيد/اندماج، أبو مهند)، بعدهم المعتمدون بترتيبهم الثابت */
 var DEFS = [ { id: HOST_ID, label: 'محمد', aliases: [HOST, 'محمد فادي', 'محمد', 'فادي', 'fadi', HOST_ID] },
-  { id: 'lain', label: 'لين', aliases: ['لين', 'lain'] },
   { id: 'ehab', label: 'إيهاب', aliases: ['إيهاب عمر', 'إيهاب عيسى', 'ايهاب عيسى', 'ايهاب عمر', 'إيهاب', 'ايهاب', 'ehab'] },
+  { id: 'fusion', label: 'اندماج', aliases: ['اندماج', 'fusion', 'يزيد'] },
   { id: 'abu-mohannad', label: 'أبو مهند', aliases: ['أبو مهند', 'ابو مهند', 'أبومهند', 'ابومهند', 'مهند', 'abu-mohannad', 'abu mohannad', 'abu muhannad', 'abu mohanad', 'mohannad', 'muhannad'] },
-  { id: 'fawzan', label: 'فوزان', aliases: ['فوزان ملص', 'فوزان', 'فوران', 'fawzan'] },   { id: 'deniz', label: 'Deniz', aliases: ['Deniz', 'دينيز', 'deniz'] }, { id: 'nouf', label: 'نوف', aliases: ['نوف', 'Nouf', 'nouf'] }, { id: 'fusion', label: 'اندماج', aliases: ['اندماج', 'fusion', 'يزيد'] },
+  { id: 'lain', label: 'لين', aliases: ['لين', 'lain'] },
+  { id: 'fawzan', label: 'فوزان', aliases: ['فوزان ملص', 'فوزان', 'فوران', 'fawzan'] },   { id: 'deniz', label: 'Deniz', aliases: ['Deniz', 'دينيز', 'deniz'] }, { id: 'nouf', label: 'نوف', aliases: ['نوف', 'Nouf', 'nouf'] },
   { id: 'bassam-mustafa', label: 'بسام مصطفى', aliases: ['بسام مصطفى', 'بسام', 'bassam-mustafa'] },
   { id: 'aziz-labrahmi', label: 'عزيز لبراهمي', aliases: ['عزيز لبراهمي', 'عزيز', 'aziz-labrahmi'] } /* live208-aziz-approved */
 ];
@@ -419,4 +421,46 @@ function endAutoInvite126() {
   autoInvited126 = null; window.__live126AutoInvited = []; try { sessionStorage.removeItem('live142AutoInvited'); } catch (e) {}
 }
 window.liveInvite = { invite: invite, openPanel: openPanel, startMeter: startMeter, myId: myId, idForName: idForName, labelFor: labelFor, defs: DEFS, isOnline: isOnline, onlineIds: onlineIds, autoInviteAll126: autoInviteAll126, endAutoInvite126: endAutoInvite126 };
+})();
+
+/* live225-members-order: ترتيب صور الأعضاء في صفحتي وكل شريط أعضاء:
+   محمد فادي الحفار أول صورة دائماً، بعده VIP (إيهاب، يزيد/اندماج، أبو مهند)،
+   بعدهم الأعضاء المعتمدون بترتيبهم الثابت. لا ترتيب أبجدي. حارس DOM لأن
+   البطاقات تُبنى من أكثر من مصدر وتُضاف لاحقاً من الحضور. */
+(function () {
+  'use strict';
+  if (window.__live225MembersOrder) return;
+  window.__live225MembersOrder = true;
+  var R225 = { 'mohammed-fadi-alhaffar': 0, 'ehab': 1, 'fusion': 2, 'abu-mohannad': 3 };
+  function rank225(card) {
+    var slug = card.getAttribute('data-member-slug') || card.getAttribute('data-member-id') || '';
+    if (slug in R225) return R225[slug];
+    var t = card.textContent || '';
+    if (/محمد فادي/.test(t)) return 0;
+    if (/إيهاب|ايهاب/.test(t)) return 1;
+    if (/اندماج|يزيد|Fusion/i.test(t)) return 2;
+    if (/أبو مهند|ابو مهند/.test(t)) return 3;
+    return 10;
+  }
+  function order225() {
+    var groups = [];
+    document.querySelectorAll('.member-chip,[data-sahati-member-name]').forEach(function (card) {
+      var p = card.parentElement; if (!p) return;
+      var g = null;
+      groups.forEach(function (x) { if (x.parent === p) g = x; });
+      if (!g) { g = { parent: p, cards: [] }; groups.push(g); }
+      g.cards.push(card);
+    });
+    groups.forEach(function (g) {
+      if (g.cards.length < 2) return;
+      var sorted = g.cards.map(function (c, i) { return [rank225(c), i, c]; })
+        .sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; })
+        .map(function (x) { return x[2]; });
+      if (sorted.some(function (c, i) { return c !== g.cards[i]; })) {
+        sorted.forEach(function (c) { g.parent.appendChild(c); });
+      }
+    });
+  }
+  order225();
+  setInterval(order225, 1200);
 })();

@@ -1683,11 +1683,11 @@ window.__sahatiLive141=true;
   if (window.__sahatiLive144Mailbox) return;
   window.__sahatiLive144Mailbox = true;
   var FB144 = 'https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/messages';
+  /* live225-members-order: محمد أولاً، بعده VIP (إيهاب، يزيد، أبو مهند)، بعدهم المعتمدون */
   var MEMBERS144 = [
     ['mohammed-fadi-alhaffar', 'محمد فادي الحفار'],
-    ['lain', 'لين'], ['ehab', 'إيهاب'], ['abu-mohannad', 'أبو مهند'],
-    ['fawzan', 'فوزان'], ['deniz', 'Deniz'], ['nouf', 'نوف'],
-    ['fusion', 'يزيد (اندماج)']
+    ['ehab', 'إيهاب'], ['fusion', 'يزيد (اندماج)'], ['abu-mohannad', 'أبو مهند'],
+    ['lain', 'لين'], ['fawzan', 'فوزان'], ['deniz', 'Deniz'], ['nouf', 'نوف']
   ];
   /* أصحاب بطاقات الدعوة فقط: محمد بلا حد، والستة 10 لكل واحد */
   var CARDS144 = { 'mohammed-fadi-alhaffar': '∞', fusion: 10, ehab: 10,
@@ -1699,7 +1699,11 @@ window.__sahatiLive141=true;
       .replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
   }
   function myId144() {
-    var stored = ls('sahatiMemberId').toLowerCase();
+    var stored = (ls('sahatiSlug212') || ls('sahatiMemberId') || ls('memberId')).toLowerCase(); /* live225-invite-identity */
+    if (stored === 'yazid' || stored === 'yazeed') stored = 'fusion';
+    if (stored === 'ihab') stored = 'ehab';
+    if (stored === 'leen') stored = 'lain';
+    if (stored === 'abu-muhannad') stored = 'abu-mohannad';
     if (MEMBERS144.some(function (m) { return m[0] === stored; })) return stored;
     var n = norm144(ls('sahatiName') || ls('arenaName') || ls('sahatiMemberName') || ls('memberName'));
     if (!n) return stored || '';
@@ -1750,12 +1754,21 @@ window.__sahatiLive141=true;
     }
   }
   function build144() {
-    if (built144 && document.getElementById('mail144-panel')) return;
+    /* live225-invite-identity: إن ظهرت هوية مؤهل بعد بناء البريد أول مرة يُعاد البناء
+       فيظهر قسم دعواتي للإرسال، ولا يبقى مخفياً حتى تحديث الصفحة */
+    if (built144 && document.getElementById('mail144-panel')) {
+      var nowCards225 = Object.prototype.hasOwnProperty.call(CARDS144, myId144());
+      if (nowCards225 === window.__mail144HasCards225) return;
+      var oldPanel225 = document.getElementById('mail144-panel');
+      if (oldPanel225) oldPanel225.remove();
+      built144 = false;
+    }
     var host = document.querySelector('.sahati') || document.querySelector('main');
     if (!host) return;
     built144 = true;
     var me = myId144();
     var hasCards = Object.prototype.hasOwnProperty.call(CARDS144, me);
+    window.__mail144HasCards225 = hasCards;
     var st = document.createElement('style');
     st.textContent =
       '#mail144-panel{display:none;background:#fff8e6;color:#17351f;border:3px solid #d9b45b;border-radius:20px;padding:1rem;margin:1rem auto;max-width:640px;box-sizing:border-box;text-align:start}' +
