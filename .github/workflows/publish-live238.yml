@@ -1,0 +1,72 @@
+name: Publish live238 temporary
+on:
+  push:
+    branches: [publish-live238]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/publish-live238'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live238
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unzip and copy only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f live238-publish.zip
+          ls -l live238-publish.zip
+          rm -rf /tmp/live238
+          mkdir -p /tmp/live238
+          unzip -q -o live238-publish.zip -d /tmp/live238
+          echo "Extracted files:"
+          find /tmp/live238 -type f | sort
+          echo -n "Extracted file count: "
+          find /tmp/live238 -type f | wc -l
+          test -d /tmp/live238/publish/public
+          test -d /tmp/live238/publish/root
+          test -d /tmp/live238/tests
+          mkdir -p public tests
+          cp -a /tmp/live238/publish/public/. public/
+          cp -a /tmp/live238/publish/root/. ./
+          cp -a /tmp/live238/tests/. tests/
+      - name: Verify markers, syntax and tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          for marker in manhaj-v268-live238 swPurge20261227live238 'live-receiver.js?v=20261227live238' live238-flip-camera live238-record live238-opening; do
+            echo "Marker: $marker"
+            grep -R -n -F --exclude-dir=.git --exclude-dir=.github --exclude-dir=tests --exclude=live238-publish.zip -- "$marker" . public | head -20
+          done
+          for f in ./*.js public/*.js; do
+            if [ -f "$f" ]; then echo "node --check $f"; node --check "$f"; fi
+          done
+          node tests/live-camera.test.js
+          node tests/live-presence.test.js
+          node tests/live-stage.test.js
+          node tests/share-posts.test.js
+      - name: Remove temporary files and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f live238-publish.zip .github/workflows/publish-live238.yml
+          git add -A
+          echo "Staged changes:"
+          git status --short
+          echo "Deletions:"
+          git diff --cached --name-status --diff-filter=D || true
+          bad=$(git diff --cached --name-only --diff-filter=D | grep -v -x -e live238-publish.zip -e .github/workflows/publish-live238.yml || true)
+          if [ -n "$bad" ]; then echo "Unexpected deletions: $bad"; exit 1; fi
+          test -f music/danube.mp3 || test -d music
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish live238"
+          git push origin HEAD:publish-live238
