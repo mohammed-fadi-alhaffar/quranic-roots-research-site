@@ -29,8 +29,8 @@ assert.ok(invite.includes("presenceFresh(def.id) ? '1' : '.55'"), 'offline membe
 assert.ok(invite.includes('panel.dataset.ownerId184'), 'panel must rebuild on identity change');
 assert.ok(invite.includes('|| idForName(g.label))'), 'invite auto-admit for known member missing');
 assert.ok(live.includes('window.SahatiPresence.idForName(g.label)'), 'stage auto-admit for known member missing');
-assert.ok(/live\.js\?v=20261227live257/.test(sahati), 'live.js cache version (live124)');
-assert.ok(/live-invite\.js\?v=20261227live257/.test(sahati), 'live-invite.js cache version');
+assert.ok(/live\.js\?v=20261227live258/.test(sahati), 'live.js cache version (live124)');
+assert.ok(/live-invite\.js\?v=20261227live258/.test(sahati), 'live-invite.js cache version');
 assert(!invite.includes('كل الأعضاء') && !invite.includes('دعوة إلى الساحة'), 'picker must be photos only, no text rows');
 assert(invite.includes('live-presence-dot') && invite.includes('#22c55e') && invite.includes('#5b6b60'), 'presence dot green online dim offline');
 assert(invite.includes('width:40px;height:40px;border-radius:50%') && invite.includes('font-size:10px'), 'small photo, tiny name');
@@ -49,7 +49,7 @@ const aziz208=feed208.members.find((m)=>m.slug==='aziz-labrahmi');
 assert(aziz208&&aziz208.name==='عزيز لبراهمي'&&aziz208.role==='عضو مميز'&&aziz208.inviteCards===0,'live208 Aziz approved member, no invite cards');
 assert(fs.readFileSync('public/sahati-members.js','utf8').includes('live208-aziz-approved'),'live208 Aziz in sahati-members');
 assert(fs.readFileSync('public/live-invite.js','utf8').includes("'aziz-labrahmi'"),'live208 Aziz in live-invite defs');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v287-live257'),'live208 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v288-live258'),'live208 cache version');
 console.log('live208 assertions ok');
 
 /* live252-member-ownership: عبارة الملكية تحت كل صفحة عضو */
@@ -61,8 +61,8 @@ assert(own252.includes('من يكتب باسمه الحقيقي كما في وث
 assert(own252.includes('هذه صفحة محمد فادي الحفار، صاحب موقع المنهج الكوني القرآني. أفكاره ومنشوراته هنا مسؤوليته ومسؤولية الموقع كله، وحقوق ملكيتها محفوظة له وللموقع.'),'live252 owner phrase exact');
 assert(own252.includes("'ehab':'إيهاب عمر'")&&own252.includes("'fusion':1"),'live252 real name in phrase, alias stays owner');
 ['ar','en','it','ru','he','de','fr','uk'].forEach((l)=>assert(own252.includes(l+':{unnamed:'),'live252 ownership language '+l));
-assert(member252.includes('ownership252.js?v=20261227live257'),'live252 member page loads ownership');
-assert(sahati.includes('ownership252.js?v=20261227live257'),'live252 sahati loads ownership');
+assert(member252.includes('ownership252.js?v=20261227live258'),'live252 member page loads ownership');
+assert(sahati.includes('ownership252.js?v=20261227live258'),'live252 sahati loads ownership');
 assert(!member252.includes('<footer>المنهج الكوني القرآني — الباحث محمد فادي الحفار</footer>'),'live252 old footer line replaced on member page');
 console.log('live252 assertions ok');
 
@@ -86,9 +86,9 @@ assert(opening253.includes('Відкриття сайту'),'live253 opening Ukr
 assert(fs.existsSync('public/opening-uk.html')&&fs.readFileSync('public/opening-uk.html','utf8').includes('opening.html?lang=uk'),'live253 opening-uk share page');
 const share253=fs.readFileSync('public/share-card234.js','utf8');
 assert(share253.includes('Коранична методологія Становлення (Кун)'),'live253 share card Ukrainian');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v287-live257'),'live253 cache version');
-assert(fs.readFileSync('public/install.js','utf8').includes('swPurge20261227live257'),'live253 sw purge');
-assert(fs.readFileSync('public/install.js','utf8').includes('live-receiver.js?v=20261227live257'),'live253 receiver version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v288-live258'),'live253 cache version');
+assert(fs.readFileSync('public/install.js','utf8').includes('swPurge20261227live258'),'live253 sw purge');
+assert(fs.readFileSync('public/install.js','utf8').includes('live-receiver.js?v=20261227live258'),'live253 receiver version');
 console.log('live254 assertions ok');
 
 /* live255-auto-record-all: recording automatic on every host broadcast, no button */
@@ -100,9 +100,9 @@ assert(!fix255.includes('userStopped238=true'),'live255 nothing sets user-stoppe
 assert(fix255.includes("role==='host'&&!recInd")&&fix255.includes("role!=='host'&&recInd"),'live255 indicator host-only, removed for guest');
 assert(fix255.includes('if(!rec238)startRec238(keep255)'),'live255 auto-start/retry with host broadcast');
 assert(fix255.includes('live251-record-full'),'live255 keeps live251 full recording');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v287-live257'),'live255 cache version');
-assert(fs.readFileSync('public/install.js','utf8').includes('swPurge20261227live257'),'live255 sw purge');
-assert(fs.readFileSync('public/install.js','utf8').includes('live-receiver.js?v=20261227live257'),'live255 receiver version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v288-live258'),'live255 cache version');
+assert(fs.readFileSync('public/install.js','utf8').includes('swPurge20261227live258'),'live255 sw purge');
+assert(fs.readFileSync('public/install.js','utf8').includes('live-receiver.js?v=20261227live258'),'live255 receiver version');
 console.log('live255 assertions ok');
 
 /* live256-mail-invite-lang: mailbox, invitations and invitation card in reader language */
@@ -121,9 +121,9 @@ for(const l of ['en','it','ru','he','de','fr','uk']){
 }
 assert(fs.readFileSync('public/invite-it.html','utf8').includes('Un invito speciale a unirti al nostro sito'),'live256 invite-it description');
 assert(fs.readFileSync('public/invite-uk.html','utf8').includes('Особливе запрошення приєднатися до нашого сайту'),'live256 invite-uk description');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v287-live257'),'live256 cache version');
-assert(fs.readFileSync('public/install.js','utf8').includes('swPurge20261227live257'),'live256 sw purge');
-assert(fs.readFileSync('public/install.js','utf8').includes('live-receiver.js?v=20261227live257'),'live256 receiver version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v288-live258'),'live256 cache version');
+assert(fs.readFileSync('public/install.js','utf8').includes('swPurge20261227live258'),'live256 sw purge');
+assert(fs.readFileSync('public/install.js','utf8').includes('live-receiver.js?v=20261227live258'),'live256 receiver version');
 console.log('live256 assertions ok');
 
 /* live257-mail-clean: mail page only inbox, outbox, invitations to send */
@@ -135,7 +135,18 @@ assert(fix257.includes('body[data-sahati-view="mail"] .sahati>*:not(#mail144-pan
 assert(fix257.includes('mail257-photo')&&fix257.includes('mail257-name'),'live257 photo and name header');
 assert(!fix257.includes('mail257-photo')||!/mail257-head[\s\S]{0,400}✏️/.test(fix257),'live257 no pencil in mail header');
 assert(fix257.includes("id=\"mail144-list-in\"")&&fix257.includes("id=\"mail144-list-out\"")&&fix257.includes("id=\"mail144-cards-slot\""),'live257 three sections kept');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v287-live257'),'live257 cache version');
-assert(fs.readFileSync('public/install.js','utf8').includes('swPurge20261227live257'),'live257 sw purge');
-assert(fs.readFileSync('public/install.js','utf8').includes('live-receiver.js?v=20261227live257'),'live257 receiver version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v288-live258'),'live257 cache version');
+assert(fs.readFileSync('public/install.js','utf8').includes('swPurge20261227live258'),'live257 sw purge');
+assert(fs.readFileSync('public/install.js','utf8').includes('live-receiver.js?v=20261227live258'),'live257 receiver version');
 console.log('live257 assertions ok');
+
+/* live258-menu-refresh-fit: menu word and refresh pill separated, refresh centered */
+{
+  const inst258=fs.readFileSync('public/install.js','utf8');
+  assert(inst258.includes('live258-menu-refresh-fit'),'live258 marker');
+  assert(inst258.includes('#sahati-inline-menu>button{padding-left:142px'),'live258 reserved menu space');
+  assert(inst258.includes('obs258')&&inst258.includes('translateY(-50%)'),'live258 refresh centered observer');
+  assert(inst258.includes('swPurge20261227live258')&&inst258.includes('live-receiver.js?v=20261227live258'),'live258 markers');
+  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v288-live258'),'live258 cache version');
+  console.log('live258 assertions ok');
+}
