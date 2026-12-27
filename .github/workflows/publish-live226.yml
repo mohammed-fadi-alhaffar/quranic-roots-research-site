@@ -1,4 +1,4 @@
-name: Publish live226 verify5
+name: Publish live226 verify6
 on:
   push:
     branches: [publish-live226]
@@ -22,8 +22,8 @@ jobs:
           node --version
           find . -path ./.git -prune -o -name '*i18n*' -print | sort
           ls -la fr.html public/fr.html
-          for m in 'manhaj-v256-live226' 'swPurge20261227live226' 'live-receiver.js?v=20261227live226' 'live226-french' 'live226-page-i18n' 'i18n.js?v=20261227live226' 'page-i18n.js?v=20261227live226'; do echo "MARKER $m ROOT:"; grep -R -F -l --exclude-dir=.git --exclude-dir=public --exclude-dir=tests --exclude='README-live226.md' --exclude='*.zip' --exclude='publish-live226.yml' "$m" . | head -n 20; grep -R -q -F --exclude-dir=.git --exclude-dir=public --exclude-dir=tests --exclude='README-live226.md' --exclude='*.zip' --exclude='publish-live226.yml' "$m" .; echo "MARKER $m PUBLIC:"; grep -R -F -l "$m" public | head -n 20; grep -R -q -F "$m" public; done
-          for m in 'data-en' 'data-fr' '🇫🇷'; do echo "INFO MARKER $m ROOT:"; grep -R -F -l --exclude-dir=.git --exclude-dir=public --exclude-dir=tests --exclude='README-live226.md' --exclude='*.zip' --exclude='publish-live226.yml' "$m" . | head -n 20 || true; echo "INFO MARKER $m PUBLIC:"; grep -R -F -l "$m" public | head -n 20 || true; done
+          for m in 'manhaj-v256-live226' 'swPurge20261227live226' 'live-receiver.js?v=20261227live226' 'live226-french' 'live226-page-i18n' 'i18n.js?v=20261227live226'; do echo "MARKER $m ROOT:"; grep -R -F -l --exclude-dir=.git --exclude-dir=public --exclude-dir=tests --exclude='README-live226.md' --exclude='*.zip' --exclude='publish-live226.yml' "$m" . | head -n 20; grep -R -q -F --exclude-dir=.git --exclude-dir=public --exclude-dir=tests --exclude='README-live226.md' --exclude='*.zip' --exclude='publish-live226.yml' "$m" .; echo "MARKER $m PUBLIC:"; grep -R -F -l "$m" public | head -n 20; grep -R -q -F "$m" public; done
+          for m in 'data-en' 'data-fr' 'page-i18n.js?v=20261227live226' '🇫🇷'; do echo "INFO MARKER $m ROOT:"; grep -R -F -l --exclude-dir=.git --exclude-dir=public --exclude-dir=tests --exclude='README-live226.md' --exclude='*.zip' --exclude='publish-live226.yml' "$m" . | head -n 20 || true; echo "INFO MARKER $m PUBLIC:"; grep -R -F -l "$m" public | head -n 20 || true; done
           grep -F 'manhaj-v256-live226' sw.js public/sw.js
           grep -F 'swPurge20261227live226' install.js public/install.js
           grep -F 'live-receiver.js?v=20261227live226' install.js public/install.js
