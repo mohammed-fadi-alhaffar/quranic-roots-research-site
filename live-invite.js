@@ -19,7 +19,7 @@ var DEFS = [ { id: HOST_ID, label: 'محمد', aliases: [HOST, 'محمد فاد�
   { id: 'fusion', label: 'اندماج', aliases: ['اندماج', 'fusion', 'يزيد'] },
   { id: 'abu-mohannad', label: 'أبو مهند', aliases: ['أبو مهند', 'ابو مهند', 'أبومهند', 'ابومهند', 'مهند', 'abu-mohannad', 'abu mohannad', 'abu muhannad', 'abu mohanad', 'mohannad', 'muhannad'] },
   { id: 'lain', label: 'لين', aliases: ['لين', 'lain'] },
-  { id: 'fawzan', label: 'فوزان', aliases: ['فوزان ملص', 'فوزان', 'فوران', 'fawzan'] },   { id: 'deniz', label: 'Deniz', aliases: ['Deniz', 'دينيز', 'deniz'] }, { id: 'nouf', label: 'نوف', aliases: ['نوف', 'Nouf', 'nouf'] },
+  { id: 'fawzan', label: 'فوزان', aliases: ['فوزان ملص', 'فوزان ملاس', 'فوزان', 'فوران', 'fawzan'] /* live251-presence-invite */ },   { id: 'deniz', label: 'Deniz', aliases: ['Deniz', 'دينيز', 'deniz'] }, { id: 'nouf', label: 'نوف', aliases: ['نوف', 'Nouf', 'nouf'] },
   { id: 'bassam-mustafa', label: 'بسام مصطفى', aliases: ['بسام مصطفى', 'بسام', 'bassam-mustafa'] },
   { id: 'aziz-labrahmi', label: 'عزيز لبراهمي', aliases: ['عزيز لبراهمي', 'عزيز', 'aziz-labrahmi'] }, /* live208-aziz-approved */
   { id: 'rabia', label: 'Rabia', aliases: ['Rabia', 'رابيا', 'rabia'] } /* live250-rabia-member */
@@ -61,7 +61,7 @@ function defFor(id) {
   for (var i = 0; i < DEFS.length; i++) if (DEFS[i].id === id) return DEFS[i];
   return null;
 }
-function myName() { try { return localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || ''; } catch (e) { return ''; } }
+function myName() { try { return localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || localStorage.getItem('sahatiMemberName') || localStorage.getItem('memberName') || ''; } catch (e) { return ''; } } /* live251-presence-invite: اسم العضو بأي مفتاح محفوظ */
 function sessionGet(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
 /* رابط مثل sahati.html?member=ehab يثبّت معرّف العضو على جهازه مهما كان اسمه المعروض،
    ويسمح أيضاً بمحاكاة جهازين في تبويبين (الهوية في sessionStorage لكل تبويب). */
@@ -79,7 +79,7 @@ function applyUrlIdentity() {
 }
 function myId() { /* live200-clicked-member-stays-offline: فتح صفحة عضو لا يجعله أنا ولا online */ var byName = idForName(myName()); if (byName) { try { localStorage.setItem('sahatiMemberId', byName); } catch (e) {} return byName; } try { var s = sessionGet('sahatiInviteMemberId'); if (s && (s === HOST_ID || defFor(s))) return s; var stored = localStorage.getItem('sahatiMemberId') || ''; if (stored && (stored === HOST_ID || defFor(stored))) return stored; } catch (e) {} return ''; } function myDisplayName() { return sessionGet('sahatiInviteName') || myName() || labelFor(myId()); }
 function isHost() { return myId() === HOST_ID || window.role === 'host' || window.sahatiLiveRole === 'host' || (!!document.querySelector('#live-stage iframe') && window.role !== 'guest' && window.role !== 'viewer'); }
-/* قناة النشر الفعلية: MQTT عبر WebSocket على وسيط عام، لأن ntfy.sh يمنع النشر من صفحات ويب أخرى (403/CORS) فيصل الاشتراك ولا يخرج الإرسال. يبقى اشتراك ntfy احتياطاً للاستقبال فقط. */ /* قناة النشر والاشتراك: Firebase Realtime Database الخاصة بالموقع. */ function dbUrl(p) { return DB + '/' + LIVE_PATH + '/' + p + '.json'; } function msgKey(o) { return String(o.id || '').replace(/[^A-Za-z0-9_-]/g, '') + '-' + o.t; } function deliverMsg(m) { if (!m || !m.t) return; var age = Date.now() - (m.ts || 0); if (m.t === 'presence' || m.t === 'ping') { if (age > 90000) return; } else if (age > 300000) return; var key = msgKey(m) + '-' + (m.fromId || ''); if (seenMsg[key]) return; seenMsg[key] = 1; onMessage(m); } function handleDbEvent(e) { try { var d = JSON.parse(e.data); if (!d || !d.data) return; if (d.path && d.path !== '/') { if (d.data.t) deliverMsg(d.data); } else { Object.keys(d.data).forEach(function (k) { deliverMsg(d.data[k]); }); } } catch (err) {} } function publish(obj) { obj.ts = Date.now(); if (!obj.id) obj.id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); var isPresence = obj.t === 'presence' || obj.t === 'ping'; var path = isPresence ? 'presence/' + encodeURIComponent(obj.fromId || 'unknown') : 'messages/' + msgKey(obj); seenMsg[msgKey(obj) + '-' + (obj.fromId || '')] = 1; return fetch(dbUrl(path), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) }).then(function (r) { if (!r.ok) throw new Error('live channel ' + r.status); connOpen = true; refreshIndicator(); return true; }); } function publishBeacon(obj) { try { var path = (obj.t === 'presence' || obj.t === 'ping') ? 'presence/' + encodeURIComponent(obj.fromId || 'unknown') : 'messages'; var body = JSON.stringify(obj); if (navigator.sendBeacon && navigator.sendBeacon(dbUrl(path), new Blob([body], { type: 'text/plain' }))) return true; fetch(dbUrl(path), { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: body }).catch(function () {}); return true; } catch (e) { return false; } } var presenceWsQueue = []; function publishWs(obj) { try { var path = (obj.t === 'presence' || obj.t === 'ping') ? '/' + LIVE_PATH + '/presence/' + encodeURIComponent(obj.fromId || 'unknown') : '/' + LIVE_PATH + '/messages/' + encodeURIComponent(obj.id || String(Date.now())); var msg = JSON.stringify({ t: 'd', d: { r: Math.floor(Math.random() * 1000000000), a: 'p', b: { p: path, d: obj } } }); if (presenceWs && presenceWs.readyState === 1) { presenceWs.send(msg); return true; } presenceWsQueue.push(msg); subscribePresenceWs(); return true; } catch (e) { return false; } } function publishQuiet(obj) { obj.ts = Date.now(); if (!obj.id) obj.id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); publishWs(obj); var p = publish(obj); p.then(function () {}, function () { publishBeacon(obj); }); return p; }
+/* قناة النشر الفعلية: MQTT عبر WebSocket على وسيط عام، لأن ntfy.sh يمنع النشر من صفحات ويب أخرى (403/CORS) فيصل الاشتراك ولا يخرج الإرسال. يبقى اشتراك ntfy احتياطاً للاستقبال فقط. */ /* قناة النشر والاشتراك: Firebase Realtime Database الخاصة بالموقع. */ function dbUrl(p) { return DB + '/' + LIVE_PATH + '/' + p + '.json'; } function msgKey(o) { return String(o.id || '').replace(/[^A-Za-z0-9_-]/g, '') + '-' + o.t; } function deliverMsg(m) { if (!m || !m.t) return; var age = Date.now() - (m.ts || 0); if (m.t === 'presence' || m.t === 'ping') { if (age > 180000) return; } else if (age > 300000) return; var key = msgKey(m) + '-' + (m.fromId || ''); if (seenMsg[key]) return; seenMsg[key] = 1; onMessage(m); } function handleDbEvent(e) { try { var d = JSON.parse(e.data); if (!d || !d.data) return; if (d.path && d.path !== '/') { if (d.data.t) deliverMsg(d.data); } else { Object.keys(d.data).forEach(function (k) { deliverMsg(d.data[k]); }); } } catch (err) {} } function publish(obj) { obj.ts = Date.now(); if (!obj.id) obj.id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); var isPresence = obj.t === 'presence' || obj.t === 'ping'; var path = isPresence ? 'presence/' + encodeURIComponent(obj.fromId || 'unknown') : 'messages/' + msgKey(obj); seenMsg[msgKey(obj) + '-' + (obj.fromId || '')] = 1; return fetch(dbUrl(path), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) }).then(function (r) { if (!r.ok) throw new Error('live channel ' + r.status); connOpen = true; refreshIndicator(); return true; }); } function publishBeacon(obj) { try { var path = (obj.t === 'presence' || obj.t === 'ping') ? 'presence/' + encodeURIComponent(obj.fromId || 'unknown') : 'messages'; var body = JSON.stringify(obj); if (navigator.sendBeacon && navigator.sendBeacon(dbUrl(path), new Blob([body], { type: 'text/plain' }))) return true; fetch(dbUrl(path), { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: body }).catch(function () {}); return true; } catch (e) { return false; } } var presenceWsQueue = []; function publishWs(obj) { try { var path = (obj.t === 'presence' || obj.t === 'ping') ? '/' + LIVE_PATH + '/presence/' + encodeURIComponent(obj.fromId || 'unknown') : '/' + LIVE_PATH + '/messages/' + encodeURIComponent(obj.id || String(Date.now())); var msg = JSON.stringify({ t: 'd', d: { r: Math.floor(Math.random() * 1000000000), a: 'p', b: { p: path, d: obj } } }); if (presenceWs && presenceWs.readyState === 1) { presenceWs.send(msg); return true; } presenceWsQueue.push(msg); subscribePresenceWs(); return true; } catch (e) { return false; } } function publishQuiet(obj) { obj.ts = Date.now(); if (!obj.id) obj.id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); publishWs(obj); var p = publish(obj); p.then(function () {}, function () { publishBeacon(obj); }); return p; }
 function el(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; }
 function btn(text, bg, fn) { var b = el('button', 'background:' + bg + ';color:#fff;border:0;border-radius:999px;padding:.7rem 1.3rem;font:inherit;font-weight:900;cursor:pointer;margin:.25rem', text); b.type = 'button'; b.onclick = fn; return b; }
 function toast(text) { var t = el('div', 'position:fixed;bottom:1rem;inset-inline:1rem;z-index:99999;background:#123;color:#fff;padding:1rem;border-radius:14px;font-weight:900;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.35)', text); document.body.appendChild(t); setTimeout(function () { t.remove(); }, 6000); }
@@ -107,11 +107,14 @@ function refreshIndicator() {
   connEl.textContent = ''; connEl.setAttribute('aria-label', text); connEl.title = text;
   connEl.style.background = bg;
 }
-function publishOffline() { var id = myId(); if (id) publishQuiet({ t: 'offline', from: myDisplayName(), fromId: id }); } function pingPresence(force) { if (document.hidden) return; /* صفحة مخفية أو نائمة لا تُبقي صاحبها أخضر */
+function publishOffline() { var id = myId(); if (id) publishQuiet({ t: 'offline', from: myDisplayName(), fromId: id }); }
+function inviteSlotFresh251() { var v = window.__live251InviteSlot; return !!(v && Date.now() - v.ts < 300000); } /* live251-presence-invite: نبض الحضور لا يمسح دعوة حية من خانة المضيف */
+function pingPresence(force) { /* live251-presence-invite: العضو بالموقع ولو الصفحة بالخلفية يبين online وتصله الدعوة (فوزان 20:26) */
+  if (inviteSlotFresh251()) return;
   var id = myId();
   if (!id) return; /* المضيف ينشر حضوره أيضاً، وإلا رآه الأعضاء غير متصل دائماً */
   var now = Date.now();
-  if (now - lastPing < (force ? 5000 : 20000)) return;
+  if (now - lastPing < (force ? 5000 : 15000)) return;
   lastPing = now;
   publishQuiet({ t: 'presence', from: myDisplayName(), fromId: id }); } window.addEventListener('pagehide', publishOffline); document.addEventListener('visibilitychange', function () { if (!document.hidden) pingPresence(true); }); window.addEventListener('focus', function () { pingPresence(true); }); function pingPresenceAgain() {
 }
@@ -153,7 +156,7 @@ function startMeter() {
 }
 /* لوحة دعوة الأعضاء (للمضيف) — الحالة والحضور بمعرّف العضو لا باسمه المعروض */
 function setStatus(key, text) { var id = defFor(key) ? key : idForName(key); if (statusEl[id]) statusEl[id].textContent = text; }
-function presenceFresh(id) { return id === myId() || !!(presence[id] && Date.now() - presence[id] < 90000); }
+function presenceFresh(id) { return id === myId() || !!(presence[id] && Date.now() - presence[id] < 180000); }
 /* شبكة الأعضاء تقرأ نفس قناة حضور Firebase التي تقرأها لوحة الدعوات: لا حالة ثابتة. */  function onlineIds() { return [HOST_ID].concat(DEFS.map(function (d) { return d.id; })).filter(function (id) { return id === myId() || presenceFresh(id); }); }  function isOnline(nameOrId) { var id = (defFor(nameOrId) || nameOrId === HOST_ID) ? nameOrId : idForName(nameOrId); return !!id && (id === myId() || presenceFresh(id)); }  function cardMemberId(card) { var id = card.getAttribute('data-member-id') || ''; if (/^[a-z0-9-]+$/i.test(id)) return id; var name = card.getAttribute('data-sahati-member-name') || ((card.querySelector('b,strong') || {}).textContent || ''); return idForName(name); }  function makeCardClickable(card, id) { if (card.dataset.presenceClickable) return; card.dataset.presenceClickable = '1'; card.style.cursor = 'pointer'; card.setAttribute('role', 'link'); card.setAttribute('tabindex', '0'); card.setAttribute('title', 'فتح صفحة ' + labelFor(id)); var go = function () { location.href = 'member.html?member=' + encodeURIComponent(id); }; card.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a,button')) return; go(); }); card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }  function refreshGridPresence() { var seenCard = {}, me = myId(); Array.prototype.slice.call(document.querySelectorAll('.member-chip,[data-sahati-member-name]')).forEach(function (card) { var id = idForName(cardMemberId(card)) || cardMemberId(card); if (!id) return; var seenKey = (card.classList && card.classList.contains('member-chip') ? 'chip:' : 'card:') + id; if (seenCard[seenKey]) { var keep = seenCard[seenKey]; if (!keep.querySelector('img') && card.querySelector('img')) { keep.remove(); seenCard[seenKey] = card; } else { card.remove(); return; } } else seenCard[seenKey] = card; card.setAttribute('data-member-id', id); var online = id === me || presenceFresh(id); var dot = null; Array.prototype.slice.call(card.querySelectorAll('span,small,div,p')).forEach(function (el) { if (el.children.length) return; var t = el.textContent.trim(); if (el.classList.contains('sahati-presence-dot') || /حضوره غير معروف|أنت هنا|متصل الآن|غير متصل/.test(t)) { if (dot) { el.remove(); } else { dot = el; } } }); if (dot) { dot.classList.add('sahati-presence-dot'); dot.style.cssText += ';display:block;text-align:center;margin:.15rem auto 0'; } if (!dot) { dot = document.createElement('small'); card.appendChild(dot); } dot.classList.add('sahati-presence-dot'); var text = id === me ? '🟢 أنت هنا الآن' : (online ? '🟢 متصل الآن' : '⚪ ⚪'); if (dot.textContent !== text) dot.textContent = text; card.setAttribute('data-presence', online ? 'online' : 'offline'); card.classList.toggle('sahati-online', online); /* live174-members-green */ makeCardClickable(card, id); }); }  function emitPresence() { try { window.dispatchEvent(new CustomEvent('sahati-presence', { detail: { online: onlineIds(), me: myId() } })); } catch (e) {} }  function refreshDots() {
     DEFS.forEach(function (def) { var dot=dotEl[def.id]; if(!dot) return; var on=presenceFresh(def.id);
       dot.style.background=on?'#22c55e':'#5b6b60'; dot.style.boxShadow=on?'0 0 6px #22c55e':'none';
@@ -167,6 +170,7 @@ function sendPresenceInvite163(inviteId, toId163) {
   var mode163 = (window.__liveMode || 'visual');
   var id163 = /^invite\./.test(inviteId || '') ? inviteId : ('invite.' + (toId163 || 'all') + '.' + mode163 + '.' + shape163 + '.' + Date.now().toString(36));
   var from163 = myId() || HOST_ID;
+  window.__live251InviteSlot = { id: id163, ts: Date.now() }; /* live251-presence-invite */
   return fetch(dbUrl('presence/' + encodeURIComponent(from163)), { method: 'PUT', headers: { 'Content-Type': 'text/plain' },
     body: JSON.stringify({ t: 'presence', id: id163, from: myDisplayName() || HOST, fromId: from163, ts: Date.now() }) })
     .then(function (r) { if (!r.ok) throw new Error('http' + r.status); return true; });
@@ -289,7 +293,7 @@ function showInvite(msg) { if (window.__sahatiInviteReceiver) return; /* الش�
   row.appendChild(btn('نعم، أشارك', '#1b8a3c', function () { overlay.remove(); answerInvite(msg, true); }));
   row.appendChild(btn('لا', '#b91c1c', function () { overlay.remove(); answerInvite(msg, false); }));
   card.appendChild(row); overlay.appendChild(card); document.body.appendChild(overlay);
-  setTimeout(function () { if (overlay.parentNode) overlay.remove(); }, 90000);
+  setTimeout(function () { if (overlay.parentNode) overlay.remove(); }, 180000);
 }
 /* تفعيل المدعو تلقائياً بجانب المضيف عند وصوله لقائمة الضيوف:
    اسم الضيف في الفيديو قد يكون أي صورة من الاسم، فنطابق بالمعرّف أيضاً */
@@ -334,7 +338,8 @@ function onMessage(msg) {
   var me = myId();
   var fromId = idForName(msg.fromId) || idForName(msg.from) || msg.fromId; /* الاسم المعروف يغلب معرّفاً مسموماً: حضور فوزان ملص كان يصل بمعرّف المضيف */
   var toId = msg.toId || idForName(msg.to);
-  if (msg.t === 'offline' && fromId) { delete presence[fromId]; refreshDots(); } else if (msg.t === 'ping') { if (!isHost() && msg.mode && String(msg.mode).indexOf('-') > -1) { try { document.body.dataset.liveShape = String(parseInt(msg.shape || String(msg.mode).split('-')[1], 10) || 4); document.body.dataset.liveMode = (String(msg.mode).indexOf('audio') === 0 ? 'audio' : 'video'); window.__liveShape = document.body.dataset.liveShape; localStorage.setItem('liveChosenShape', document.body.dataset.liveShape); } catch (e) {} } /* live124: شكل المضيف الجديد يصل الضيف أثناء البث */
+  if (msg.t === 'offline' && fromId) { if (!presence[fromId] || (msg.ts || 0) >= presence[fromId]) delete presence[fromId]; refreshDots(); } /* live251-presence-invite: offline متأخر من صفحة سابقة لا يطفي حضوراً أحدث */ else if (msg.t === 'ping') { if (!isHost() && msg.mode && String(msg.mode).indexOf('-') > -1) { try { document.body.dataset.liveShape = String(parseInt(msg.shape || String(msg.mode).split('-')[1], 10) || 4); document.body.dataset.liveMode = (String(msg.mode).indexOf('audio') === 0 ? 'audio' : 'video'); window.__liveShape = document.body.dataset.liveShape; localStorage.setItem('liveChosenShape', document.body.dataset.liveShape); } catch (e) {} } /* live124: شكل المضيف الجديد يصل الضيف أثناء البث */
+    if (fromId && msg.ts && Date.now() - msg.ts < 180000) presence[fromId] = Math.min(Date.now(), msg.ts); refreshDots(); /* live251-presence-invite: ping حضور أيضاً */
     if (me && me !== fromId) pingPresence(true); /* المضيف يرد أيضاً فيظهر متصلاً عند الأعضاء */
   } else if (msg.t === 'presence' && /^invite\./.test(msg.id || '') && fromId && fromId !== me) {
     var mm163 = String(msg.id).match(/^invite\.([a-z0-9-]+)\.(visual|audio)\.([a-z0-9]+)\./);
@@ -343,9 +348,9 @@ function onMessage(msg) {
       markSeen(msg.id);
       showInvite({ t: 'invite', id: msg.id, from: msg.from, fromId: fromId, toId: me, mode: mm163[2] + '-' + mm163[3], shape: parseInt(mm163[3], 10) || 4, ts: msg.ts });
     }
-    if (msg.ts && Date.now() - msg.ts < 90000) presence[fromId] = Math.min(Date.now(), msg.ts); refreshDots();
+    if (msg.ts && Date.now() - msg.ts < 180000) presence[fromId] = Math.min(Date.now(), msg.ts); refreshDots();
   } else if (msg.t === 'presence' && fromId) {
-    if (msg.ts && Date.now() - msg.ts < 90000 && msg.ts - Date.now() < 60000) presence[fromId] = Math.min(Date.now(), msg.ts); refreshDots();
+    if (msg.ts && Date.now() - msg.ts < 180000 && msg.ts - Date.now() < 60000) presence[fromId] = Math.min(Date.now(), msg.ts); refreshDots();
   } else if (msg.t === 'invite') {
     var mine = (toId && me && toId === me) || (!toId && msg.to && msg.to === myName());
     if (!mine || fromId === me) return;
@@ -356,7 +361,7 @@ function onMessage(msg) {
   } else if (msg.t === 'shape' && !isHost() && msg.shape) { try { document.body.dataset.liveShape = String(parseInt(msg.shape, 10) || 4); if (msg.mode) document.body.dataset.liveMode = (msg.mode === 'audio' ? 'audio' : 'video'); window.__liveShape = document.body.dataset.liveShape; } catch (e) {} } else if (msg.t === 'ack' && isHost() && fromId) {
     } else if (msg.t === 'ack' && isHost() && fromId) { acked[fromId] = msg.id || '';
     if (ackTimers[fromId]) { clearTimeout(ackTimers[fromId]); delete ackTimers[fromId]; }
-    if (msg.ts && Date.now() - msg.ts < 90000) presence[fromId] = msg.ts; refreshDots();
+    if (msg.ts && Date.now() - msg.ts < 180000) presence[fromId] = msg.ts; refreshDots();
     setStatus(fromId, '✅ الدعوة وصلت إلى ' + labelFor(fromId) + ' — بانتظار قبوله');
   } else if (msg.t === 'accept' && isHost() && fromId) {
     accepted[fromId] = true;
@@ -364,7 +369,7 @@ function onMessage(msg) {
     if (msg.from) accepted[msg.from] = true;
     var def = defFor(fromId);
     if (def) def.aliases.forEach(function (a) { accepted[a] = true; });
-    if (msg.ts && Date.now() - msg.ts < 90000) presence[fromId] = msg.ts; refreshDots();
+    if (msg.ts && Date.now() - msg.ts < 180000) presence[fromId] = msg.ts; refreshDots();
     setStatus(fromId, '✅ قبل الدعوة — يدخل الآن بجانبك');
     toast('✅ قبل ' + (msg.from || labelFor(fromId)) + ' الدعوة ويدخل بجانبك في الفيديو');
   } else if (msg.t === 'decline' && isHost() && fromId) {
@@ -388,20 +393,16 @@ setInterval(function () {
 }, 3000);
 window.addEventListener('storage', function () { refreshIndicator(); placeButtons(); pingPresence(false); });
 new MutationObserver(placeButtons).observe(document.documentElement, { childList: true, subtree: true });
-window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, invite: invite, openPanel: openPanel }; setInterval(function () { try { var st = document.getElementById('live-stage'); if (isHost() && st && st.getBoundingClientRect().width > 80) publishQuiet({ t: 'ping', id: 'shape' + Date.now(), to: 'all', toId: 'all', shape: parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4, mode: (window.__liveMode || 'visual') + '-' + (parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4), from: myDisplayName() || HOST, fromId: myId() || HOST_ID }); } catch (e) {} }, 5000); window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, refresh: refreshDots }; 
+window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, invite: invite, openPanel: openPanel }; setInterval(function () { try { var st = document.getElementById('live-stage'); if (isHost() && st && st.getBoundingClientRect().width > 80 && !inviteSlotFresh251()) publishQuiet({ t: 'ping' /* live251-presence-invite: ping الشكل لا يمسح الدعوة */, id: 'shape' + Date.now(), to: 'all', toId: 'all', shape: parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4, mode: (window.__liveMode || 'visual') + '-' + (parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4), from: myDisplayName() || HOST, fromId: myId() || HOST_ID }); } catch (e) {} }, 5000); window.SahatiPresence = { isOnline: isOnline, onlineIds: onlineIds, myId: myId, idForName: idForName, refresh: refreshDots }; 
 /* live126: دعوة تلقائية للأعضاء جميعاً المعتمدين مرة واحدة عند فتح البث */
 var autoInvited126 = null;
 function autoInviteAll126() {
   if (String((document.body && document.body.dataset.liveShape) || '') === '11') return []; /* live188-solo-default: بث فردي لوحده، لا دعوة تلقائية */
   var me = myId();
   if (!me) { toast('⚠️ هويتك غير معروفة على هذا الجهاز، فلم تُرسل الدعوة التلقائية — سجّل اسمك في صفحتي أولاً'); return []; }
-  if (autoInvited126) return autoInvited126;
-  /* live142: دعوة تلقائية واحدة لكل عضو في الجلسة ولو أُعيد فتح البث
-     أو حُمّلت الصفحة؛ الذاكرة وحدها كانت تنسى فتتولد معرّفات جديدة. */
-  try {
-    var prev142 = JSON.parse(sessionStorage.getItem('live142AutoInvited') || '[]');
-    if (prev142.length) { autoInvited126 = prev142; window.__live126AutoInvited = prev142.slice(); return autoInvited126; }
-  } catch (e) {}
+  /* live251-presence-invite: كل بث جديد دعوة جديدة؛ كبح الجلسة القديم
+     كان يمنع الدعوة عن عضو موجود بالموقع (فوزان 20:26) لأن بثاً سابقاً
+     بنفس الجلسة استهلك الدعوة التلقائية. */
   if ((window.__sahatiAdmittedCount || 0) >= 9) { toast('اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى'); return []; }
   var shape = parseInt((document.body && document.body.dataset.liveShape) || window.__liveShape || '4', 10) || 4;
   var mode = (window.__liveMode || 'visual');
@@ -414,7 +415,7 @@ function autoInviteAll126() {
   try { sessionStorage.setItem('live142AutoInvited', JSON.stringify(autoInvited126)); } catch (e) {}
   return autoInvited126;
 }
-function endAutoInvite126() {
+function endAutoInvite126() { window.__live251InviteSlot = null; /* live251-presence-invite */
   if (window.__live163ClearInvite) window.__live163ClearInvite(); /* live163 */
   /* live172-sticky-invite-bar: إغلاق البث يمسح الدعوة من خانة المضيف
      فوراً فيروح الشريط الأحمر من عند الأعضاء، لا بعد نبض الحضور. */

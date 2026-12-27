@@ -2590,6 +2590,7 @@ css.textContent=
 (document.head||document.documentElement).appendChild(css);
 
 var rec238=null,chunks238=[],started238=0,timer238=0,actx238=null,dest238=null,srcNode238=null;
+var recCanvas238=null,recDraw238=0,mimeSaved238=''; /* live251-record-full */
 var userStopped238=false,session238=false,bytes238=0;
 function fmt238(ms){var s=Math.floor(ms/1000);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
   return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');}
@@ -2621,18 +2622,32 @@ function save238(blob,mime){
   x.style.cssText='display:block;margin:8px auto 0;background:none;border:0;color:#ffe9a8;font:inherit;font-weight:900;cursor:pointer';
   x.addEventListener('click',function(){box.remove();});
   box.appendChild(x);document.body.appendChild(box);
-  window.__live238Saved={name:name,size:blob.size,mime:mime};
+  window.__live238Saved={name:name,size:blob.size,mime:mime,durationMs:started238?Date.now()-started238:0,chunks:window.__live251ChunkCount||0}; /* live251-record-full */
 }
 function stopRec238(){
   if(!rec238)return;
-  var r=rec238;rec238=null;clearInterval(timer238);
+  var r=rec238;rec238=null;clearInterval(timer238);clearInterval(recDraw238);
+  try{if(r.state==='recording'&&r.requestData)r.requestData();}catch(e){} /* live251-record-full: آخر مقطع قبل الإيقاف */
   try{r.stop();}catch(e){}
 }
-window.__live238OnEnd=function(){ stopRec238(); session238=false; userStopped238=false; };
-function startRec238(){
-  if(rec238||!window.MediaRecorder)return false;
-  var canvas=window.__live238Canvas&&window.__live238Canvas();
-  if(!canvas||!canvas.captureStream)return false;
+/* live251-record-full: محمد 20:26 سجّل دقيقة ونص وطلع سبع ثواني.
+   إعادة بدء البث داخلياً (endLive صامتاً عند startLive) كانت توقف
+   التسجيل وتصفّر مقاطعه فيبقى آخر مقطع وحده. الصامت لا يقطع شيئاً:
+   التسجيل والمقاطع والجلسة تكمل، والإنهاء الحقيقي وحده يحفظ كله. */
+window.__live238OnEnd=function(silent251){ if(silent251)return; stopRec238(); session238=false; userStopped238=false; };
+function startRec238(keep251){
+  if(rec238&&rec238.state==='recording')return true; /* live251-record-full: لا تصفير مقاطع */
+  if(!window.MediaRecorder)return false;
+  var srcCanvas251=window.__live238Canvas&&window.__live238Canvas();
+  if(!srcCanvas251||!srcCanvas251.captureStream)return false;
+  /* لوحة تسجيل خاصة ترسم لوحة البث الحالية كل إطار، فتبديل لوحة
+     البث عند إعادة البدء أو عكس الكاميرا لا يجمّد التسجيل ولا يقطعه */
+  if(!recCanvas238){recCanvas238=document.createElement('canvas');
+    recCanvas238.width=srcCanvas251.width||720;recCanvas238.height=srcCanvas251.height||1280;}
+  clearInterval(recDraw238);
+  recDraw238=setInterval(function(){try{var c=window.__live238Canvas&&window.__live238Canvas();
+    if(c&&c.width&&c.height)recCanvas238.getContext('2d').drawImage(c,0,0,recCanvas238.width,recCanvas238.height);}catch(e){}},33);
+  var canvas=recCanvas238;
   var stream;
   try{stream=canvas.captureStream(30);}catch(e){return false;}
   try{
@@ -2647,11 +2662,17 @@ function startRec238(){
     rec238=new MediaRecorder(stream,{mimeType:mime||undefined,
       videoBitsPerSecond:2500000,audioBitsPerSecond:128000});
   }catch(e){try{rec238=new MediaRecorder(stream);}catch(e2){rec238=null;return false;}}
-  chunks238=[];bytes238=0;started238=Date.now();
+  if(!keep251){chunks238=[];bytes238=0;started238=Date.now();} /* live251-record-full */
+  mimeSaved238=mime||mimeSaved238;
+  var myRec251=rec238;
   rec238.ondataavailable=function(ev){if(ev.data&&ev.data.size){chunks238.push(ev.data);bytes238+=ev.data.size;}};
   rec238.onstop=function(){
-    var blob=new Blob(chunks238,{type:rec238?rec238.mimeType:(mime||'video/webm')});
-    chunks238=[];save238(blob,blob.type||mime);
+    if(rec238===myRec251)rec238=null;
+    if(session238&&!userStopped238&&started238){ /* توقف وحده أثناء البث: أكمل بنفس المقاطع */
+      setTimeout(function(){if(session238&&!userStopped238)startRec238(true);},300);return;}
+    window.__live251ChunkCount=chunks238.length;
+    var blob=new Blob(chunks238,{type:myRec251.mimeType||mimeSaved238||'video/webm'});
+    chunks238=[];save238(blob,blob.type||mimeSaved238);
   };
   rec238.start(5000);
   window.__live238Recording=true;
@@ -2674,7 +2695,7 @@ function ensure238(){
   var role=window.__live238Role?window.__live238Role():(window.__live126Role||'');
   var on=!!document.getElementById('live-stage')&&(role==='host'||role==='guest');
   var tools=document.getElementById('live238-tools');
-  if(!on){if(tools)tools.remove();if(!role){session238=false;userStopped238=false;}return;}
+  if(!on){if(tools)tools.remove();if(!role&&!rec238){session238=false;userStopped238=false;}return;} /* live251-record-full */
   if(!tools){
     tools=document.createElement('div');tools.id='live238-tools';
     var t=L238[lang238()];
