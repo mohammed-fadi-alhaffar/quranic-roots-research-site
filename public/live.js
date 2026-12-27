@@ -329,7 +329,7 @@
     var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
     var ideal=ideal161();
     navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},aspectRatio:{ideal:R<0.6?0.8:ideal.width/ideal.height}},audio:true}) /* live175-upright-no-rotate: نسبة عمودية للمقعد الطويل */.then(function(stream){
-      srcStream161=stream;try{var tr176=stream.getVideoTracks()[0],cap176=tr176.getCapabilities?tr176.getCapabilities():null;if(cap176&&cap176.zoom&&cap176.zoom.min<1)tr176.applyConstraints({advanced:[{zoom:cap176.zoom.min}]}).catch(function(){});}catch(e176){} /* live176-zoom-out: أبعد زوم تتيحه الكاميرا إن وجد */vid.srcObject=stream;return vid.play();
+      srcStream161=stream;try{if(window.__live238OnStream)window.__live238OnStream(stream);}catch(e238){} /* live238-record: تيار جديد عند عكس الكاميرا يصل التسجيل فلا ينقطع الصوت */try{var tr176=stream.getVideoTracks()[0],cap176=tr176.getCapabilities?tr176.getCapabilities():null;if(cap176&&cap176.zoom&&cap176.zoom.min<1)tr176.applyConstraints({advanced:[{zoom:cap176.zoom.min}]}).catch(function(){});}catch(e176){} /* live176-zoom-out: أبعد زوم تتيحه الكاميرا إن وجد */vid.srcObject=stream;return vid.play();
     }).then(function(){
       var lastDraw170=0;var draw=function(ts170){if(canvas161!==canvas)return;if(R<0.6&&ts170&&ts170-lastDraw170<100){raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live171-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
         if(sw&&sh){var cw,ch,src171=vid,sw171=sw,sh171=sh; /* live175-upright-no-rotate: لا دوران أبداً، محتوى المصدر قائم كما هو ولو أبعاده أفقية */
@@ -949,6 +949,8 @@
     if (mode !== 'user' && mode !== 'environment') return;
     facingMode = mode;
     updateFacingButtons();
+    /* live238-flip-camera: الأمامية معكوسة كما يرى نفسه، الخلفية طبيعية بلا عكس */
+    try { if (pushFrame && pushFrame.tagName === 'CANVAS') pushFrame.style.transform = mode === 'user' ? 'scaleX(-1)' : 'none'; } catch (e238) {}
     if (!pushFrame || videoOff()) return;
     setStatus(mode === 'user' ? 'جارٍ فتح الكاميرا الأمامية…' : 'جارٍ فتح الكاميرا الخلفية…');
     pushFrame.onload = function () {
@@ -958,7 +960,19 @@
       });
     };
     refreshPush161();
-  } function toggleMic() {
+  }
+  /* live238-flip-camera: أيقونة صغيرة بالبث تعكس الكاميرا دون الخروج منه */
+  window.__live238Facing = function () { return facingMode; };
+  window.__live238FlipCamera = function () {
+    setFacingMode(facingMode === 'user' ? 'environment' : 'user');
+    return facingMode;
+  };
+  /* live238-record: مصدر التسجيل لوحة البث نفسها (تبقى عند عكس الكاميرا)
+     + تيار المايك الحالي؛ استثناء صريح من محمد لبثه هو 27 كانون الأول */
+  window.__live238Canvas = function () { return canvas161; };
+  window.__live238MicStream = function () { return srcStream161; };
+  window.__live238Role = function () { return role; };
+  function toggleMic() {
     micOn = !micOn;
     if(window.__live161AudioTrack)window.__live161AudioTrack.enabled=micOn; else post(pushFrame, { mic: micOn });
     if (micBtn) {
@@ -1085,7 +1099,7 @@
     window.scrollTo(0,0);
   }
 
-  function endLive(silent) { var wasRole126 = role; if (role === 'host') setHostingOpen(false, true); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+  function endLive(silent) { try { if (window.__live238OnEnd) window.__live238OnEnd(); } catch (e238) {} /* live238-record: انتهاء البث يحفظ التسجيل كاملاً على الهاتف */ var wasRole126 = role; if (role === 'host') setHostingOpen(false, true); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
     if (poll) clearInterval(poll);
     poll = null;
     stopCanvas161(); [pushFrame, sceneFrame, directorFrame].forEach(function (f) {

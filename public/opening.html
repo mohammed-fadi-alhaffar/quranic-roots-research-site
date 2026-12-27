@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<!-- live238-opening: محمد 27 كانون الأول 08:02-08:05 CET — افتتاح الموقع
+     منتصف ليل رأس السنة بتوقيت إيطاليا، دعاية قبل بيومين على فيسبوك:
+     مؤقت ينقص، شجرة عيد ميلاد وألعاب نارية متحركة مرسومة بالموقع نفسه،
+     بكل اللغات السبع، ورابط قابل للمشاركة يحمل لغته. -->
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="color-scheme" content="light only">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎆 افتتاح الموقع — المنهج الكوني القرآني</title>
+<meta name="description" content="افتتاح موقع المنهج الكوني القرآني ببث مباشر منتصف ليل رأس السنة بتوقيت إيطاليا مع محمد فادي الحفار.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="المنهج الكوني القرآني">
+<meta property="og:title" content="🎆 افتتاح الموقع — بث مباشر منتصف ليل رأس السنة">
+<meta property="og:description" content="افتتاح موقع المنهج الكوني القرآني مع محمد فادي الحفار، منتصف ليل 1 كانون الثاني 2027 بتوقيت إيطاليا. افتح الرابط لترى المؤقت.">
+<meta property="og:image" content="https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/mohammed-fadi-alhaffar.jpg">
+<meta property="og:url" content="https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/opening.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:inherit;background:linear-gradient(180deg,#04150d,#0b3d2a 70%,#06281c);color:#f7f1da;min-height:100dvh;overflow-x:hidden}
+#fw238{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.wrap{position:relative;z-index:2;max-width:600px;margin:0 auto;padding:1rem;text-align:center}
+.card{background:rgba(10,31,22,.88);border:3px solid #c9a227;border-radius:24px;padding:1.2rem 1rem}
+.card img.face{width:150px;height:150px;object-fit:cover;border-radius:50%;border:4px solid #c9a227;display:block;margin:0 auto .6rem}
+h1{color:#e8c766;font-size:2rem;margin:.3rem 0;line-height:1.5}
+.sub{font-size:1.15rem;line-height:1.9}
+#open238-count{font-size:2.7rem;font-weight:900;color:#fff;direction:ltr;unicode-bidi:isolate;margin:.7rem 0 .2rem;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(232,199,102,.8)}
+#open238-state{font-size:1.3rem;font-weight:900;color:#e8c766}
+#open238-enter{display:none;margin:1rem auto 0;padding:1rem 2rem;border:0;border-radius:999px;background:#c40000;color:#fff;font:inherit;font-size:1.4rem;font-weight:900;cursor:pointer;text-decoration:none}
+.share{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:1.1rem}
+.share a,.share button{flex:1 1 30%;padding:.7rem .3rem;border-radius:999px;border:0;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;color:#fff;background:#14532d}
+/* شجرة عيد الميلاد مرسومة بالموقع نفسه */
+.tree238{position:relative;width:190px;height:300px;margin:.4rem auto 0}
+.tree238 .star{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:44px;filter:drop-shadow(0 0 12px gold);animation:tw238 1.2s ease-in-out infinite alternate;z-index:3}
+@keyframes tw238{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.18) rotate(8deg)}}
+.tree238 .tier{position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:solid transparent;border-right:solid transparent}
+.tree238 .t1{top:34px;border-left-width:42px;border-right-width:42px;border-bottom:74px solid #14663f}
+.tree238 .t2{top:92px;border-left-width:62px;border-right-width:62px;border-bottom:88px solid #0f5734}
+.tree238 .t3{top:158px;border-left-width:84px;border-right-width:84px;border-bottom:100px solid #0b4729}
+.tree238 .trunk{position:absolute;top:254px;left:50%;transform:translateX(-50%);width:30px;height:36px;background:#6b3f1d;border-radius:4px}
+.tree238 .ball{position:absolute;width:15px;height:15px;border-radius:50%;z-index:2;animation:blink238 1s ease-in-out infinite alternate}
+@keyframes blink238{from{filter:brightness(.65)}to{filter:brightness(1.5);box-shadow:0 0 14px currentColor}}
+</style></head><body>
+<canvas id="fw238" aria-hidden="true"></canvas>
+<main class="wrap"><section class="card" aria-label="افتتاح الموقع">
+<img class="face" src="mohammed-fadi-alhaffar.jpg" alt="محمد فادي الحفار">
+<h1 id="open238-title">🎆 افتتاح الموقع</h1>
+<div class="tree238" aria-hidden="true">
+<div class="star">⭐</div><div class="tier t1"></div><div class="tier t2"></div><div class="tier t3"></div><div class="trunk"></div>
+</div>
+<div class="sub" id="open238-sub"></div>
+<div id="open238-state"></div>
+<div id="open238-count" aria-live="off">--:--:--</div>
+<a id="open238-enter" href="sahati.html#view-live">🔴</a>
+<div class="share">
+<a id="open238-fb" target="_blank" rel="noopener" href="#">Facebook</a>
+<a id="open238-wa" target="_blank" rel="noopener" href="#">WhatsApp</a>
+<button type="button" id="open238-copy">🔗</button>
+</div>
+</section></main>
+<script>
+(function () {
+  'use strict';
+  /* منتصف ليل 1 كانون الثاني 2027 بتوقيت إيطاليا (Europe/Rome = UTC+1 شتاءً) */
+  var TARGET238 = Date.UTC(2026, 11, 31, 23, 0, 0);
+  window.__opening238Target = TARGET238;
+  var T238 = {
+    ar: { dir:'rtl', title:'🎆 افتتاح الموقع', sub:'بث مباشر مع محمد فادي الحفار من احتفالات رأس السنة، منتصف ليل 1 كانون الثاني 2027 بتوقيت إيطاليا',
+      before:'يبدأ الافتتاح بعد', live:'🔴 بدأ الافتتاح الآن', enter:'🔴 ادخل البث الآن',
+      fb:'مشاركة فيسبوك', wa:'مشاركة واتساب', copy:'نسخ الرابط', copied:'✓ نُسخ الرابط', day:'يوم' },
+    en: { dir:'ltr', title:'🎆 Website Opening', sub:'Live broadcast with Mohammed Fadi Al-Haffar from the New Year celebrations, at midnight on 1 January 2027, Italy time',
+      before:'The opening begins in', live:'🔴 The opening is live now', enter:'🔴 Enter the live broadcast',
+      fb:'Share on Facebook', wa:'Share on WhatsApp', copy:'Copy link', copied:'✓ Link copied', day:'days' },
+    it: { dir:'ltr', title:'🎆 Apertura del sito', sub:'Diretta con Mohammed Fadi Al-Haffar dai festeggiamenti di Capodanno, a mezzanotte del 1° gennaio 2027, ora italiana',
+      before:'L’apertura inizia tra', live:'🔴 L’apertura è in diretta', enter:'🔴 Entra nella diretta',
+      fb:'Condividi su Facebook', wa:'Condividi su WhatsApp', copy:'Copia il link', copied:'✓ Link copiato', day:'giorni' },
+    ru: { dir:'ltr', title:'🎆 Открытие сайта', sub:'Прямой эфир с Мохаммедом Фади Аль-Хаффаром с новогодних празднований, в полночь 1 января 2027 года по итальянскому времени',
+      before:'Открытие начнётся через', live:'🔴 Открытие уже в эфире', enter:'🔴 Войти в прямой эфир',
+      fb:'Поделиться в Facebook', wa:'Поделиться в WhatsApp', copy:'Копировать ссылку', copied:'✓ Ссылка скопирована', day:'дн.' },
+    he: { dir:'rtl', title:'🎆 פתיחת האתר', sub:'שידור חי עם מוחמד פאדי אל-חפאר מחגיגות ראש השנה, בחצות 1 בינואר 2027, שעון איטליה',
+      before:'הפתיחה מתחילה בעוד', live:'🔴 הפתיחה בשידור חי', enter:'🔴 היכנס לשידור החי',
+      fb:'שתף בפייסבוק', wa:'שתף בוואטסאפ', copy:'העתק קישור', copied:'✓ הקישור הועתק', day:'ימים' },
+    de: { dir:'ltr', title:'🎆 Website-Eröffnung', sub:'Live-Übertragung mit Mohammed Fadi Al-Haffar von den Neujahrsfeiern, um Mitternacht am 1. Januar 2027, italienische Zeit',
+      before:'Die Eröffnung beginnt in', live:'🔴 Die Eröffnung ist jetzt live', enter:'🔴 Zur Live-Übertragung',
+      fb:'Auf Facebook teilen', wa:'Auf WhatsApp teilen', copy:'Link kopieren', copied:'✓ Link kopiert', day:'Tage' },
+    fr: { dir:'ltr', title:'🎆 Ouverture du site', sub:'Diffusion en direct avec Mohammed Fadi Al-Haffar depuis les célébrations du Nouvel An, à minuit le 1er janvier 2027, heure italienne',
+      before:'L’ouverture commence dans', live:'🔴 L’ouverture est en direct', enter:'🔴 Entrer dans le direct',
+      fb:'Partager sur Facebook', wa:'Partager sur WhatsApp', copy:'Copier le lien', copied:'✓ Lien copié', day:'jours' }
+  };
+  var q = new URLSearchParams(location.search);
+  var L = (q.get('lang') || '').slice(0, 2).toLowerCase();
+  if (!T238[L]) { try { L = (localStorage.getItem('lang') || 'ar').slice(0, 2).toLowerCase(); } catch (e) { L = 'ar'; } }
+  if (!T238[L]) L = 'ar';
+  var t = T238[L];
+  document.documentElement.lang = L;
+  document.documentElement.dir = t.dir;
+  document.title = t.title + ' — المنهج الكوني القرآني';
+  document.getElementById('open238-title').textContent = t.title;
+  document.getElementById('open238-sub').textContent = t.sub;
+  var enter = document.getElementById('open238-enter');
+  enter.textContent = t.enter;
+  enter.href = 'sahati.html?lang=' + L + '#view-live';
+  var pageUrl = location.origin + location.pathname + '?lang=' + L;
+  var text = t.title + '\n' + t.sub;
+  var fb = document.getElementById('open238-fb');
+  fb.textContent = t.fb;
+  fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(pageUrl) +
+    '&quote=' + encodeURIComponent(text);
+  var wa = document.getElementById('open238-wa');
+  wa.textContent = t.wa;
+  wa.href = 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + pageUrl);
+  var copy = document.getElementById('open238-copy');
+  copy.textContent = '🔗 ' + t.copy;
+  copy.addEventListener('click', function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(pageUrl);
+    copy.textContent = t.copied;
+  });
+  /* كرات ملونة وامضة على الشجرة */
+  var tree = document.querySelector('.tree238');
+  var colors = ['#e02424', '#e8c766', '#3fa7ff', '#ff7ad9', '#7dff9a', '#ffffff'];
+  [[88,70],[70,120],[112,118],[52,178],[92,168],[132,180],[72,222],[116,224],[92,248],[42,232],[142,236],[95,100]]
+    .forEach(function (p, i) {
+      var b = document.createElement('span');
+      b.className = 'ball';
+      b.style.left = p[0] + 'px'; b.style.top = p[1] + 'px';
+      b.style.background = colors[i % colors.length];
+      b.style.color = colors[i % colors.length];
+      b.style.animationDelay = (i * 0.17) + 's';
+      tree.appendChild(b);
+    });
+  /* ألعاب نارية مرسومة بالموقع نفسه */
+  var cv = document.getElementById('fw238'), ctx = cv.getContext('2d');
+  var parts = [];
+  function size() { cv.width = innerWidth; cv.height = innerHeight; }
+  size(); addEventListener('resize', size);
+  function burst() {
+    var x = Math.random() * cv.width, y = cv.height * (0.12 + Math.random() * 0.4);
+    var c = colors[Math.floor(Math.random() * colors.length)];
+    for (var i = 0; i < 70; i++) {
+      var a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 4.2;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 55 + Math.random() * 45, c: c });
+    }
+  }
+  burst(); setInterval(burst, 1400);
+  (function draw() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter(function (p) { return p.life > 0; });
+    parts.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.life--;
+      ctx.globalAlpha = Math.max(0, p.life / 90);
+      ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  })();
+  /* المؤقت ينقص حتى منتصف الليل بتوقيت إيطاليا */
+  var countEl = document.getElementById('open238-count');
+  var stateEl = document.getElementById('open238-state');
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function tick() {
+    var left = TARGET238 - Date.now();
+    if (left <= 0) {
+      countEl.textContent = '00:00:00';
+      stateEl.textContent = t.live;
+      enter.style.display = 'inline-block';
+      return;
+    }
+    var s = Math.floor(left / 1000);
+    var days = Math.floor(s / 86400); s -= days * 86400;
+    var h = Math.floor(s / 3600); s -= h * 3600;
+    var m = Math.floor(s / 60); s -= m * 60;
+    countEl.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+    stateEl.textContent = t.before + (days ? ' ' + days + ' ' + t.day : '');
+    enter.style.display = 'none';
+  }
+  tick(); setInterval(tick, 250);
+})();
+</script></body></html>

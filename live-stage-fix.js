@@ -2560,3 +2560,157 @@ new MutationObserver(function(){if(pend235)return;pend235=true;setTimeout(functi
 setInterval(ensure235,500);
 ensure235();
 })();
+
+/* live238-flip-camera + live238-record: محمد 27 كانون الأول 08:05-08:08 CET
+   افتتاح الموقع منتصف ليل رأس السنة: أيقونة صغيرة بالبث تعكس الكاميرا
+   (أمامية/خلفية) دون الخروج من البث، بكل الأشكال وملء الشاشة، وزر
+   تسجيل يحفظ بثه كاملاً من بدايته لنهايته على هاتفه مهما طال — استثناء
+   صريح منه لقاعدة لا تسجيل، لبثه هو. التسجيل يبدأ وحده مع بدء بثه
+   المضيف حتى لا يفوته أوله، وكبسة الزر توقفه وتنزّل الملف، وانتهاء
+   البث يحفظه أيضاً. الصورة من لوحة البث نفسها فلا ينقطع التسجيل عند
+   عكس الكاميرا، والصوت يُعاد وصله بالتيار الجديد. */
+(function(){'use strict';if(window.__sahatiLive238)return;window.__sahatiLive238=true;
+var L238={ar:['عكس الكاميرا','خلفية','أمامية','تسجيل','يسجّل','حفظ التسجيل'],
+en:['Flip camera','Back','Front','Record','Recording','Save recording'],
+it:['Ruota camera','Posteriore','Frontale','Registra','Registrazione','Salva registrazione'],
+ru:['Перевернуть камеру','Задняя','Передняя','Запись','Идёт запись','Сохранить запись'],
+he:['הפוך מצלמה','אחורית','קדמית','הקלטה','מקליט','שמור הקלטה'],
+de:['Kamera wechseln','Hinten','Vorne','Aufnehmen','Aufnahme läuft','Aufnahme speichern'],
+fr:['Retourner la caméra','Arrière','Avant','Enregistrer','Enregistrement','Enregistrer le fichier']};
+function lang238(){var L='ar';try{L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||document.documentElement.lang||'ar';}catch(e){}L=String(L).slice(0,2).toLowerCase();return L238[L]?L:'ar';}
+var css=document.createElement('style');css.id='live238-style';
+css.textContent=
+'#live238-tools{position:fixed;left:10px;top:104px;z-index:10004;display:flex;flex-direction:column;gap:8px;align-items:flex-start}'+
+'body:not(.live233-true-full) #live238-tools{top:auto;bottom:150px}'+
+'#live238-tools button{border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:.42rem .8rem;font:inherit;font-size:.85rem;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;text-shadow:0 1px 2px #000}'+
+'#live238-rec.recording238{background:rgba(176,0,32,.85);border-color:#fff}'+
+'#live238-save{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10006;background:#0b3d2a;border:3px solid #c9a227;border-radius:18px;padding:14px 18px;color:#fff;text-align:center;font-weight:800;max-width:92vw}'+
+'#live238-save a{display:inline-block;margin-top:8px;background:#c40000;color:#fff;border-radius:999px;padding:.7rem 1.4rem;text-decoration:none;font-weight:900}';
+(document.head||document.documentElement).appendChild(css);
+
+var rec238=null,chunks238=[],started238=0,timer238=0,actx238=null,dest238=null,srcNode238=null;
+var userStopped238=false,session238=false,bytes238=0;
+function fmt238(ms){var s=Math.floor(ms/1000);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+  return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');}
+function mime238(){
+  var list=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4',
+    'video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  for(var i=0;i<list.length;i++){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(list[i]))return list[i];}catch(e){}}
+  return '';
+}
+function connectAudio238(stream){
+  if(!actx238||!dest238||!stream)return;
+  try{if(srcNode238)srcNode238.disconnect();}catch(e){}
+  try{srcNode238=actx238.createMediaStreamSource(stream);srcNode238.connect(dest238);}catch(e){}
+}
+window.__live238OnStream=function(stream){ if(rec238)connectAudio238(stream); };
+function save238(blob,mime){
+  var ext=mime.indexOf('mp4')>-1?'mp4':'webm';
+  var d=new Date(),pad=function(n){return String(n).padStart(2,'0');};
+  var name='live-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'.'+ext;
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  var t=L238[lang238()];
+  var old=document.getElementById('live238-save');if(old)old.remove();
+  var box=document.createElement('div');box.id='live238-save';
+  box.innerHTML='⏺ '+(blob.size/1048576).toFixed(1)+' MB<br>';
+  var link=document.createElement('a');link.href=url;link.download=name;link.textContent='⬇ '+t[5]+' ('+name+')';
+  box.appendChild(link);
+  var x=document.createElement('button');x.type='button';x.textContent='✕';
+  x.style.cssText='display:block;margin:8px auto 0;background:none;border:0;color:#ffe9a8;font:inherit;font-weight:900;cursor:pointer';
+  x.addEventListener('click',function(){box.remove();});
+  box.appendChild(x);document.body.appendChild(box);
+  window.__live238Saved={name:name,size:blob.size,mime:mime};
+}
+function stopRec238(){
+  if(!rec238)return;
+  var r=rec238;rec238=null;clearInterval(timer238);
+  try{r.stop();}catch(e){}
+}
+window.__live238OnEnd=function(){ stopRec238(); session238=false; userStopped238=false; };
+function startRec238(){
+  if(rec238||!window.MediaRecorder)return false;
+  var canvas=window.__live238Canvas&&window.__live238Canvas();
+  if(!canvas||!canvas.captureStream)return false;
+  var stream;
+  try{stream=canvas.captureStream(30);}catch(e){return false;}
+  try{
+    actx238=actx238||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx238.state==='suspended')actx238.resume();
+    dest238=actx238.createMediaStreamDestination();
+    connectAudio238(window.__live238MicStream&&window.__live238MicStream());
+    dest238.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);});
+  }catch(e){}
+  var mime=mime238();
+  try{
+    rec238=new MediaRecorder(stream,{mimeType:mime||undefined,
+      videoBitsPerSecond:2500000,audioBitsPerSecond:128000});
+  }catch(e){try{rec238=new MediaRecorder(stream);}catch(e2){rec238=null;return false;}}
+  chunks238=[];bytes238=0;started238=Date.now();
+  rec238.ondataavailable=function(ev){if(ev.data&&ev.data.size){chunks238.push(ev.data);bytes238+=ev.data.size;}};
+  rec238.onstop=function(){
+    var blob=new Blob(chunks238,{type:rec238?rec238.mimeType:(mime||'video/webm')});
+    chunks238=[];save238(blob,blob.type||mime);
+  };
+  rec238.start(5000);
+  window.__live238Recording=true;
+  timer238=setInterval(paint238,1000);
+  paint238();
+  return true;
+}
+window.addEventListener('beforeunload',function(e){
+  if(rec238){e.preventDefault();e.returnValue='';}
+});
+function paint238(){
+  var b=document.getElementById('live238-rec');if(!b)return;
+  var t=L238[lang238()];
+  if(rec238){b.classList.add('recording238');
+    b.textContent='⏺ '+t[4]+' '+fmt238(Date.now()-started238)+' · '+(bytes238/1048576).toFixed(0)+' MB';}
+  else{b.classList.remove('recording238');b.textContent='⏺ '+t[3];}
+  window.__live238Recording=!!rec238;
+}
+function ensure238(){
+  var role=window.__live238Role?window.__live238Role():(window.__live126Role||'');
+  var on=!!document.getElementById('live-stage')&&(role==='host'||role==='guest');
+  var tools=document.getElementById('live238-tools');
+  if(!on){if(tools)tools.remove();if(!role){session238=false;userStopped238=false;}return;}
+  if(!tools){
+    tools=document.createElement('div');tools.id='live238-tools';
+    var t=L238[lang238()];
+    var flip=document.createElement('button');flip.type='button';flip.id='live238-flip';
+    flip.setAttribute('aria-label',t[0]);flip.title=t[0];
+    flip.textContent='🔄 '+t[0];
+    flip.addEventListener('pointerdown',function(ev){
+      ev.preventDefault();ev.stopPropagation();
+      if(window.__live238FlipCamera){
+        var mode=window.__live238FlipCamera();
+        var tt=L238[lang238()];
+        flip.textContent='🔄 '+(mode==='environment'?tt[1]:tt[2]);
+      }
+    });
+    tools.appendChild(flip);
+    if(role==='host'){
+      var rec=document.createElement('button');rec.type='button';rec.id='live238-rec';
+      rec.setAttribute('aria-label',t[3]);rec.title=t[3];
+      rec.addEventListener('pointerdown',function(ev){
+        ev.preventDefault();ev.stopPropagation();
+        if(rec238){userStopped238=true;stopRec238();setTimeout(paint238,300);}
+        else{userStopped238=false;startRec238();}
+      });
+      tools.appendChild(rec);
+    }
+    document.body.appendChild(tools);
+    paint238();
+  }
+  /* التسجيل يبدأ وحده مع بث المضيف حتى يُحفظ من أوله لآخره */
+  if(role==='host'&&!session238){
+    var canvas=window.__live238Canvas&&window.__live238Canvas();
+    if(canvas){session238=true;if(!userStopped238)startRec238();}
+  }
+}
+var pend238=false;
+new MutationObserver(function(){if(pend238)return;pend238=true;setTimeout(function(){pend238=false;ensure238();},30);})
+  .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-live-shape']});
+setInterval(ensure238,700);
+ensure238();
+})();
