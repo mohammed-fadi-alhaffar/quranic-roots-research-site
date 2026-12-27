@@ -1,4 +1,4 @@
-/* live227-article-editor: أزرار المحرر مترجمة. live226-page-i18n: ترجمة صفحتي وصفحة العضو والأعضاء والبريد والدعوات
+/* live229-article-translate: مقالات ونبذ الأعضاء تُترجم آلياً بـtranslate229 ولا تُمسّ هنا. live227-article-editor: أزرار المحرر مترجمة. live226-page-i18n: ترجمة صفحتي وصفحة العضو والأعضاء والبريد والدعوات
    وكل نصوص الواجهة للغة المختارة. الاستثناء الوحيد: القرآن لا يُترجم
    (لا تُمسّ عقد داخل [data-quran]/.verse/.ayah ولا نصوص المنشورات).
    اسم محمد ونبذته بترجمات ثابتة؛ أسماء الأعضاء الآخرين ونبذهم كما كتبوها. */
@@ -21,7 +21,7 @@ var SUB=["باحث في المنهج الكوني القرآني والإحصا�
 var originals=new WeakMap(), attrOriginals=new WeakMap(), cur="ar";
 function skipNode(n){
   var el=n.parentElement; if(!el)return true;
-  if(el.closest("script,style,textarea,[data-quran],.verse,.ayah,.quran-text,.post-text"))return true;
+  if(el.closest("script,style,textarea,[data-quran],.verse,.ayah,.quran-text,.post-text,[data-tr229]"))return true;
   return false;
 }
 /* live227-bio-tolerant: نبذة محمد على هاتفه بصيغة تختلف عن المعروفة
