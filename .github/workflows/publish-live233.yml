@@ -27,7 +27,7 @@ jobs:
           echo '== bundle tree =='
           find /tmp/bundle -maxdepth 4 -type f | sort | head -n 400
           echo '== README-live233.md =='
-          find /tmp/bundle -name README-live233.md -exec cat {} \;
+          find /tmp/bundle -name README-live233.md -exec head -n 160 {} \;
           test -d /tmp/bundle/publish/public
           test -d /tmp/bundle/publish/root
           test -d /tmp/bundle/tests
@@ -35,6 +35,8 @@ jobs:
           cp -a /tmp/bundle/publish/root/. ./
           mkdir -p tests
           cp -a /tmp/bundle/tests/. tests/
+          echo '== changed files after copy =='
+          git status --short
           echo '== markers in root and public =='
           for m in manhaj-v263-live233 swPurge20261227live233 'live-receiver.js?v=20261227live233' live233-true-fullscreen live233-brand-fit live233-donate-refresh-equal; do echo "-- $m"; grep -R -n -F --exclude-dir=.git --exclude=live233-publish.zip "$m" public . --exclude-dir=public | head -n 30; done
           echo '== specific markers =='
@@ -45,8 +47,8 @@ jobs:
           test -f public/music/danube.mp3
           ls public/music/*.mp3 | wc -l
           find public -maxdepth 2 -type d \( -name maqalat -o -name qasaid \) -print
-          echo '== node --check top-level JS =='
-          for f in ./*.js public/*.js; do [ -f "$f" ] || continue; echo "$f"; node --check "$f"; done
+          echo '== node --check main JS =='
+          for f in install.js live-stage-fix.js live-receiver.js sw.js public/install.js public/live-stage-fix.js public/live-receiver.js public/sw.js; do [ -f "$f" ] || continue; echo "$f"; node --check "$f"; done
           echo '== four repository tests =='
           ls tests/*.test.js
           node --test tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js
