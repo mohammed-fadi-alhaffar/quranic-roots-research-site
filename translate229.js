@@ -81,6 +81,20 @@ function fetchChunk(text,lang){
       throw new Error("service");
     cache[key]=t;saveCache();
     return t;
+  }).catch(function(){
+    /* live235-article-link-lang: حصة MyMemory قد تنفد (429) فيبقى
+       المقال عربياً؛ مترجم احتياطي مجاني حتى يصل المقال بلغة الرابط */
+    var gu="https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl="+
+      encodeURIComponent(lang)+"&dt=t&q="+encodeURIComponent(text);
+    return fetch(gu).then(function(r){
+      if(!r.ok)throw new Error("http "+r.status);
+      return r.json();
+    }).then(function(j){
+      var t=(j&&j[0]||[]).map(function(x){return x&&x[0]||"";}).join("");
+      if(!t)throw new Error("service");
+      cache[key]=t;saveCache();
+      return t;
+    });
   });
 }
 function translateText(text,lang){
@@ -104,7 +118,20 @@ function targets(){
     "article.post .body h2",
     "article.post .body p"
   ].join(",");
-  return Array.prototype.slice.call(document.querySelectorAll(sel)).filter(function(el){
+  var els=Array.prototype.slice.call(document.querySelectorAll(sel));
+  /* live235-article-link-lang: محمد 06:35 CET رابط واتساب نقله لصفحة
+     إنجليزية لكن المنشور طالع عربي. المقال المفتوح/المقصود بالرابط
+     يترجم بلغة الرابط: عنوانه ونصه. */
+  var art235=null;
+  try{var h235=location.hash.replace('#','');
+    if(h235)art235=document.getElementById(h235);}catch(e){}
+  if(!art235)art235=document.querySelector('details.article[open]');
+  if(art235&&art235.classList.contains('article')){
+    art235.querySelectorAll('.post-name,.post-prefix,.article-body p,.article-body li').forEach(function(el){
+      if(els.indexOf(el)<0)els.push(el);
+    });
+  }
+  return els.filter(function(el){
     return !el.closest("[data-quran],.verse,.ayah,.quran-text,textarea,[contenteditable='true']");
   });
 }
@@ -119,7 +146,44 @@ function noteFail(el,lang){
   var n=document.createElement("span");n.className="tr229-note";n.textContent=NOTE[lang]||NOTE.en;
   el.parentNode.insertBefore(n,el.nextSibling);
 }
+/* live235-no-translate-shake: محمد 06:20-06:21 CET الشاشة تهتز كل
+   3-4 ثوانٍ بكل اللغات؛ المقال يطلع عربي أول ثانية ثم يقلب مترجماً
+   فتقفز الصفحة. إعادة الرسم الدورية ترجع النص العربي، والترجمة
+   كانت تنتظر الشبكة كل مرة. الآن الترجمة المحفوظة على الجهاز
+   تُطبّق فوراً بنفس اللحظة بلا وميض عربي، وارتفاع العنصر يُثبّت
+   فلا قفزة ولو تأخرت ترجمة جديدة. */
+function cachedText235(text,lang){
+  var parts=chunks(text),out=[];
+  for(var i=0;i<parts.length;i++){
+    if(!hasArabic(parts[i])){out.push(parts[i]);continue;}
+    var key=lang+"|"+hash(parts[i])+"|"+parts[i].length;
+    if(!cache[key])return null;
+    out.push(cache[key]);
+  }
+  return out.join("");
+}
+function syncTranslate235(el,lang){
+  var o=originals.get(el);
+  if(!o){
+    if(!hasArabic(el.textContent))return true;
+    o={html:el.innerHTML,lang:"ar"};originals.set(el,o);
+    el.setAttribute("data-tr229","1");
+  }
+  if(o.lang===lang&&!hasArabic(el.textContent))return true;
+  if(o.lang===lang&&hasArabic(el.textContent))o.html=el.innerHTML;
+  var probe=document.createElement("div");probe.innerHTML=o.html;
+  var walker=document.createTreeWalker(probe,NodeFilter.SHOW_TEXT),nodes=[],n,vals=[];
+  while(n=walker.nextNode()){if(hasArabic(n.nodeValue)){nodes.push(n);vals.push(cachedText235(n.nodeValue,lang));}}
+  if(vals.some(function(v){return v===null;}))return false;
+  nodes.forEach(function(node,i){node.nodeValue=vals[i];});
+  var h235=el.getBoundingClientRect?el.getBoundingClientRect().height:0;
+  el.innerHTML=probe.innerHTML;
+  o.lang=lang;el.setAttribute("dir",lang==="he"?"rtl":"ltr");
+  if(h235>0)el.style.minHeight=Math.max(h235,el.getBoundingClientRect().height)+"px";
+  return true;
+}
 function translateEl(el,lang){
+  if(syncTranslate235(el,lang))return Promise.resolve();
   var o=originals.get(el);
   if(!o){
     if(!hasArabic(el.textContent))return Promise.resolve(); /* مترجم أصلاً (نبذة محمد الثابتة) */
@@ -128,6 +192,8 @@ function translateEl(el,lang){
   }
   if(o.lang===lang&&!hasArabic(el.textContent))return Promise.resolve();
   if(o.lang===lang&&hasArabic(el.textContent))o.html=el.innerHTML; /* أعيد رسمها بالأصل (مزامنة الهوية) أو تغيّرت النبذة */
+  var lockH235=el.getBoundingClientRect?el.getBoundingClientRect().height:0;
+  if(lockH235>0)el.style.minHeight=lockH235+"px"; /* live235-no-translate-shake */
   el.innerHTML=o.html; /* دائماً من الأصل، فيبقى التنسيق الملوّن */
   var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[],n;
   while(n=walker.nextNode()){if(hasArabic(n.nodeValue))nodes.push(n);}
@@ -141,7 +207,8 @@ function translateEl(el,lang){
   });
   return chain.then(function(){
     if(failed){el.innerHTML=o.html;o.lang="ar";el.removeAttribute("dir");noteFail(el,lang);}
-    else{o.lang=lang;el.setAttribute("dir",lang==="he"?"rtl":"ltr");}
+    else{o.lang=lang;el.setAttribute("dir",lang==="he"?"rtl":"ltr");
+      if(lockH235>0)el.style.minHeight=Math.max(lockH235,el.getBoundingClientRect().height)+"px";}
   });
 }
 var curLang=null,scanning=false;
@@ -153,9 +220,12 @@ function scan(){
     els.forEach(function(el){if(originals.has(el))restore(el);});
     curLang=lang;return;
   }
+  /* live235-no-translate-shake: المسح المتزامن من الذاكرة يمشي دائماً
+     ولو ترجمة شبكية جارية، وإلا بقي المقال عربياً حتى تنتهي */
+  var pending235=els.filter(function(el){return !syncTranslate235(el,lang);});
   if(scanning&&lang===curLang)return;
   curLang=lang;scanning=true;
-  els.forEach(function(el){
+  pending235.forEach(function(el){
     queue=queue.then(function(){return translateEl(el,lang);}).catch(function(){});
   });
   queue=queue.then(function(){scanning=false;});
@@ -165,9 +235,10 @@ function boot(){scan();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 var scheduled=false;
 try{
+  /* live240-names-no-shake: مسح فوري لا بعد 400ms فلا وميض عربي */
   new MutationObserver(function(){
     if(scheduled)return;scheduled=true;
-    setTimeout(function(){scheduled=false;scan();},400);
+    queueMicrotask(function(){scheduled=false;scan();});
   }).observe(document.documentElement,{childList:true,subtree:true});
 }catch(e){}
 setInterval(scan,1500);
