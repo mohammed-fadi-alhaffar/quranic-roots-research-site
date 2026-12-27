@@ -1,0 +1,65 @@
+name: Publish live239 temp
+on:
+  push:
+    branches: [publish-live239]
+    paths: ['live239-publish.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live239
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unzip and copy only
+        run: |
+          set -euxo pipefail
+          ls -l live239-publish.zip
+          test "$(stat -c%s live239-publish.zip)" = "10525316"
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -q -o live239-publish.zip -d /tmp/pkg
+          find /tmp/pkg -type f | sort
+          echo "files=$(find /tmp/pkg -type f | wc -l)"
+          mkdir -p public tests
+          cp -a /tmp/pkg/publish/public/. public/
+          cp -a /tmp/pkg/publish/root/. ./
+          cp -a /tmp/pkg/tests/. tests/
+          test -d music
+          ls music | head
+      - name: Grep markers root and public
+        run: |
+          set -euo pipefail
+          for m in 'manhaj-v269-live239' 'swPurge20261227live239' 'live-receiver.js?v=20261227live239' 'live239-deniz-vip'; do
+            echo "== $m root =="
+            grep -R -F -n --exclude-dir=.git --exclude-dir=.github --exclude-dir=public --exclude-dir=tests --exclude-dir=music --exclude='live239-publish.zip' "$m" . | head -20
+            echo "== $m public =="
+            grep -R -F -n "$m" public | head -20
+          done
+      - name: Node check main JS
+        run: |
+          set -euo pipefail
+          node --version
+          for f in *.js public/*.js; do echo "check $f"; node --check "$f"; done
+      - name: Run four tests
+        run: |
+          set -euo pipefail
+          ls tests/*.test.js
+          test "$(ls tests/*.test.js | wc -l)" = "4"
+          for t in tests/*.test.js; do echo "== $t"; node "$t"; done
+      - name: Remove zip and workflow, commit
+        run: |
+          set -euxo pipefail
+          rm -f live239-publish.zip .github/workflows/publish-live239.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git diff --cached --stat | tail -20
+          git commit -m 'Publish live239'
+          git push origin HEAD:publish-live239
