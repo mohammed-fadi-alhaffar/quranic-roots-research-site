@@ -41,9 +41,10 @@ jobs:
             echo "== $m (public)"
             grep -RIn -m 5 -F "$m" public
           done
-          echo '--- node --check main JS ---'
+          echo '--- node --check main JS (package root/public) ---'
           node --version
-          for f in ./*.js public/*.js; do echo "check $f"; node --check "$f"; done
+          for f in /tmp/pkg/publish/root/*.js /tmp/pkg/publish/public/*.js; do echo "check $f"; node --check "$f"; done
+          for f in ./app.js ./install.js ./sw.js ./live-receiver.js ./live-stage-fix.js public/app.js public/install.js public/sw.js public/live-receiver.js public/live-stage-fix.js; do if [ -f "$f" ]; then echo "check $f"; node --check "$f"; fi; done
           echo '--- repository tests ---'
           for t in tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js; do echo "run $t"; node "$t"; done
           echo '--- music preserved ---'
