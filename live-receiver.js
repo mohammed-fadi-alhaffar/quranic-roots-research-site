@@ -510,7 +510,7 @@ function renderArticles200(){
   if(!slug){var h1=head.querySelector('h1');slug=slugOf200(h1?h1.textContent.replace('ساحة ',''):'','');}
   var arts=(artCache200()[slug]||[]).slice();
   (artMem217[slug]||[]).forEach(function(a){var ex=null;arts.forEach(function(x){if(x.id===a.id)ex=x;});
-    if(!ex)arts.push(a);else if((a.ts||0)>=(ex.ts||0)&&(a.video||'').length>=(ex.video||'').length)arts[arts.indexOf(ex)]=a;}); /* live217-member-video */
+    if(!ex)arts.push(a);else if((a.ts||0)>(ex.ts||0)||((a.ts||0)===(ex.ts||0)&&(a.video||'').length>(ex.video||'').length))arts[arts.indexOf(ex)]=a;}); /* live247-no-shake-comments: لا رجوع لنسخة أقدم أو أقصر */
   arts.sort(function(a,b){return (b.ts||0)-(a.ts||0);});
   /* مقالات صاحب الصفحة على جهازه نفسه تطلع فوراً */
   var me=own200();
@@ -521,7 +521,7 @@ function renderArticles200(){
     arts.sort(function(a,b){return (b.ts||0)-(a.ts||0);});
   }
   if(!arts.length)return;
-  var sig=arts.map(function(a){return a.id+(a.ts||0)+((a.video||'').length)+((a.html||'').length);}).join(',') /* live227-article-editor */ /* live217-member-video: وصول الفيديو يعيد الرسم */+'|'+(me.slug===slug?'own':(me.slug==='mohammed-fadi-alhaffar'?'owner214':''));
+  var sig=arts.map(function(a){return a.id+(a.ts||0)+((a.title||'').length)+((a.body||'').length)+((a.html||'').length)+((a.video||'').length)+((a.image||'').length);}).join(',') /* live247-no-shake-comments */ /* live227-article-editor */ /* live217-member-video: وصول الفيديو يعيد الرسم */+'|'+(me.slug===slug?'own':(me.slug==='mohammed-fadi-alhaffar'?'owner214':''));
   var grid=document.querySelector('.grid');
   if(!grid){
     grid=document.createElement('div');grid.className='grid';
@@ -533,12 +533,12 @@ function renderArticles200(){
   var own202=(me.slug===slug); var siteOwner214=(me.slug==='mohammed-fadi-alhaffar'); /* live214-site-owner: صاحب الموقع يحذف مقالات الأعضاء */
   var html=arts.map(function(a){
     return '<article class="post article200" id="article-'+esc200(a.id)+'" data-aid="'+esc200(a.id)+'" style="margin:0">'+
-      (/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+$/.test(a.video||'')?'<span class="img"><iframe src="'+a.video+'" title="فيديو يوتيوب" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;display:block;border:0;background:#000"></iframe></span> /* live218-long-video-vip: الفيديو الطويل كيوتيوب يظهر عند الكل */':(/^data:video\//.test(a.video||'')?'<span class="img"><video controls playsinline preload="metadata" style="width:100%;display:block" src="'+a.video+'"'+(/^data:image\//.test(a.poster||'')?' poster="'+a.poster+'"':'')+'></video></span>':(/^data:image\//.test(a.image||'')?'<span class="img"><img src="'+a.image+'" alt=""></span>':'')))+
+      (/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+$/.test(a.video||'')?'<span class="img"><iframe src="'+a.video+'" title="فيديو يوتيوب" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;display:block;border:0;background:#000"></iframe></span>' /* live218-long-video-vip live247: التعليق خارج نص HTML فلا يظهر بالمقال */:(/^data:video\//.test(a.video||'')?'<span class="img"><video controls playsinline preload="metadata" style="width:100%;display:block" src="'+a.video+'"'+(/^data:image\//.test(a.poster||'')?' poster="'+a.poster+'"':'')+'></video></span>':(/^data:image\//.test(a.image||'')?'<span class="img"><img src="'+a.image+'" alt=""></span>':'')))+
       '<div class="body"><h2>'+esc200(a.title)+'</h2>'+
       (a.body?'<p class="post-text" style="white-space:pre-wrap">'+((a.html&&window.__editor227)?window.__editor227.sanitize(a.html):esc200(a.body))+'</p>':'')+ /* live227-article-editor */
       ((own202||siteOwner214)?'<div style="display:flex;gap:.6rem;margin-top:.8rem">'+(own202?'<button type="button" data-edit202="'+esc200(a.id)+'" style="flex:1;border-radius:999px;padding:.7rem;font:inherit;font-weight:900;cursor:pointer;background:#fff;border:2px solid #d9b45b;color:#17301f">عدّل المقال ✏️</button>':'')+'<button type="button" data-del202="'+esc200(a.id)+'" style="flex:1;border-radius:999px;padding:.7rem;font:inherit;font-weight:900;cursor:pointer;background:#fff;border:2px solid #d9a0a0;color:#8a1f1f">احذف المقال 🗑️</button></div>':'')+
       '<button type="button" data-share205="'+esc200(a.id)+'" style="display:block;width:100%;margin-top:.6rem;border:0;border-radius:999px;padding:.8rem;font:inherit;font-weight:900;cursor:pointer;background:#0b6b3a;color:#fff">شارك المقال 🔗</button>'+
-      '</div></article><div class="article-poster-sep205" aria-hidden="true" style="height:38px;background:#030b06;margin:-18px 0"></div>';
+      '</div><div class="lc241" data-lc247-placeholder="1" aria-hidden="true" style="min-height:64px"></div></article><div class="article-poster-sep205" /* live247-no-shake-comments: مكان الإعجاب والتعليقات محجوز من أول رسم */ aria-hidden="true" style="height:38px;background:#030b06;margin:-18px 0"></div>';
   }).join('');
   grid.insertAdjacentHTML('afterbegin',html);
   /* live205: رابط مشاركة المقال يفتح صفحة العضو عند المقال نفسه */
@@ -670,15 +670,15 @@ function collect200(){
                 ac[slug]=ac[slug].filter(function(x){return x.id!==art.id;});
                 if(artMem217[slug])artMem217[slug]=artMem217[slug].filter(function(x){return x.id!==art.id;}); /* live217-member-video */
                 saveArtCache217(ac); /* live217-member-video */
-                var g202=document.querySelector('.grid');if(g202)g202.dataset.art200='';
+                /* live247-no-shake-comments: الحذف يغيّر التوقيع بنفسه، بلا تصفير يعيد رسم كل المقالات */
               }else if(art.title&&!((tomb[slug]||{})[art.id]>=(art.ts||0))){
                 if(!artMem217[slug])artMem217[slug]=[];
                 var exM217=null;artMem217[slug].forEach(function(x){if(x.id===art.id)exM217=x;});
                 if(!exM217)artMem217[slug].push(art);
-                else if((art.ts||0)>=(exM217.ts||0)&&(art.video||'').length>=(exM217.video||'').length)artMem217[slug][artMem217[slug].indexOf(exM217)]=art;
+                else if((art.ts||0)>(exM217.ts||0)||((art.ts||0)===(exM217.ts||0)&&(art.video||'').length>(exM217.video||'').length))artMem217[slug][artMem217[slug].indexOf(exM217)]=art; /* live247-no-shake-comments */
                 var ex202=null;ac[slug].forEach(function(x){if(x.id===art.id)ex202=x;});
                 if(!ex202){ac[slug].push(art);}
-                else if((art.ts||0)>=(ex202.ts||0)&&((art.video||'').length!==(ex202.video||'').length||(art.ts||0)>(ex202.ts||0))){ac[slug][ac[slug].indexOf(ex202)]=art;var g203=document.querySelector('.grid');if(g203)g203.dataset.art200='';} /* live217-member-video: نسخة الفيديو تحل محل نسخة النص */
+                else if((art.ts||0)>(ex202.ts||0)||((art.ts||0)===(ex202.ts||0)&&(art.video||'').length>(ex202.video||'').length)){ac[slug][ac[slug].indexOf(ex202)]=art;} /* live247-no-shake-comments: نسخة الفيديو تحل محل نسخة النص ولا ترجع، وبلا تصفير يعيد رسم المقالات ويخفي الإعجاب والتعليقات كل دورة */
                 ac[slug].sort(function(a,b){return (b.ts||0)-(a.ts||0);});
                 saveArtCache217(ac); /* live217-member-video */
               }
