@@ -37,24 +37,45 @@
 var q=new URLSearchParams(location.search);
 var invite=q.get('invite')||q.get('code')||'';var inviter=q.get('inviter')||'';
 var from=q.get('from')||'';
-if(inviter||from)document.getElementById('from').textContent='الدعوة من: '+(inviter||from);
-if(invite)document.getElementById('code').textContent='رمز الدعوة: '+invite;
-var p=new URLSearchParams();if(invite){p.set('invite',invite);p.set('code',invite);}if(from)p.set('from',from);if(inviter)p.set('inviter',inviter);document.getElementById('enter').href='arena.html'+(p.toString()?'?'+p.toString():'');
+window.__inviteFrom256=inviter||from;
+window.__inviteCode256=invite;
+var p=new URLSearchParams();if(invite){p.set('invite',invite);p.set('code',invite);}if(from)p.set('from',from);if(inviter)p.set('inviter',inviter);var lg256=q.get('lang');if(lg256)p.set('lang',lg256);document.getElementById('enter').href='arena.html'+(p.toString()?'?'+p.toString():'');
 </script>
-<script>/* live235-invite-our-site: نص الدعوة بلغة القارئ */
-(function(){var T={en:['🎟️ A special invitation to join our site','You have received a special invitation card to join our site, the Quranic Formation Methodology site.','Enter our site','A special invitation to join our site'],
-it:['🎟️ Un invito speciale a unirti al nostro sito','Hai ricevuto una carta di invito speciale per unirti al nostro sito, il sito del Metodo Cosmico Coranico.','Entra nel nostro sito','Un invito speciale a unirti al nostro sito'],
-ru:['🎟️ Особое приглашение присоединиться к нашему сайту','Вы получили особую пригласительную карточку присоединиться к нашему сайту — сайту Коранической методологии становления.','Войти на наш сайт','Особое приглашение присоединиться к нашему сайту'],
-he:['🎟️ הזמנה מיוחדת להצטרף לאתר שלנו','קיבלת כרטיס הזמנה מיוחד להצטרף לאתר שלנו, אתר השיטה הקוסמית הקוראנית.','כניסה לאתר שלנו','הזמנה מיוחדת להצטרף לאתר שלנו'],
-de:['🎟️ Eine besondere Einladung, unserer Website beizutreten','Du hast eine besondere Einladungskarte erhalten, unserer Website beizutreten, der Website der Koranischen Formationsmethodik.','Unsere Website betreten','Eine besondere Einladung, unserer Website beizutreten'],
-fr:['🎟️ Une invitation spéciale à rejoindre notre site','Vous avez reçu une carte d\'invitation spéciale pour rejoindre notre site, le site de la Méthodologie coranique de la formation.','Entrer sur notre site','Une invitation spéciale à rejoindre notre site']};
+<script>/* live256-mail-invite-lang: صفحة الدعوة كلها بلغة الرابط باللغات
+   الثماني، واسم الداعي ورمزها ووصفها بنفس اللغة */
+(function(){var T={
+ar:['🎟️ دعوة خاصة للانضمام إلى موقعنا','وصلتك بطاقة دعوة خاصة للانضمام إلى موقعنا، موقع المنهج الكوني القرآني.','الدخول إلى موقعنا','دعوة خاصة للانضمام إلى موقعنا','الدعوة من: ','رمز الدعوة: ','ظرف دعوة خاصة للانضمام إلى موقعنا','دعوة خاصة للانضمام إلى موقعنا، موقع المنهج الكوني القرآني للباحث محمد فادي الحفار.'],
+en:['🎟️ A special invitation to join our site','You have received a special invitation card to join our site, the Quranic Formation Methodology site.','Enter our site','A special invitation to join our site','Invitation from: ','Invitation code: ','Envelope of a special invitation to join our site','A special invitation to join our site, the Quranic Formation Methodology site of researcher Mohammed Fadi Al-Haffar.'],
+it:['🎟️ Un invito speciale a unirti al nostro sito','Hai ricevuto una carta di invito speciale per unirti al nostro sito, il sito della Metodologia coranica della Formazione (Kun).','Entra nel nostro sito','Un invito speciale a unirti al nostro sito','Invito da: ','Codice di invito: ','Busta di un invito speciale a unirti al nostro sito','Un invito speciale a unirti al nostro sito, il sito della Metodologia coranica della Formazione (Kun) del ricercatore Mohammed Fadi Al-Haffar.'],
+ru:['🎟️ Особое приглашение присоединиться к нашему сайту','Вы получили особую пригласительную карточку присоединиться к нашему сайту — сайту Коранической методологии Формирования (Кун).','Войти на наш сайт','Особое приглашение присоединиться к нашему сайту','Приглашение от: ','Код приглашения: ','Конверт особого приглашения присоединиться к нашему сайту','Особое приглашение присоединиться к нашему сайту — сайту Коранической методологии Формирования (Кун) исследователя Мохаммеда Фади Аль-Хаффара.'],
+he:['🎟️ הזמנה מיוחדת להצטרף לאתר שלנו','קיבלת כרטיס הזמנה מיוחד להצטרף לאתר שלנו, אתר מתודולוגיית ההתהוות הקוראנית (Kun).','כניסה לאתר שלנו','הזמנה מיוחדת להצטרף לאתר שלנו','הזמנה מ: ','קוד ההזמנה: ','מעטפת הזמנה מיוחדת להצטרף לאתר שלנו','הזמנה מיוחדת להצטרף לאתר שלנו, אתר מתודולוגיית ההתהוות הקוראנית (Kun) של החוקר מוחמד פאדי אל-חפאר.'],
+de:['🎟️ Eine besondere Einladung, unserer Website beizutreten','Du hast eine besondere Einladungskarte erhalten, unserer Website beizutreten, der Website der Koranischen Bildungsmethodik (Kun).','Unsere Website betreten','Eine besondere Einladung, unserer Website beizutreten','Einladung von: ','Einladungscode: ','Umschlag einer besonderen Einladung, unserer Website beizutreten','Eine besondere Einladung, unserer Website beizutreten, der Website der Koranischen Bildungsmethodik (Kun) des Forschers Mohammed Fadi Al-Haffar.'],
+fr:['🎟️ Une invitation spéciale à rejoindre notre site','Vous avez reçu une carte d’invitation spéciale pour rejoindre notre site, le site de la Méthodologie coranique de la Formation (Kun).','Entrer sur notre site','Une invitation spéciale à rejoindre notre site','Invitation de : ','Code d’invitation : ','Enveloppe d’une invitation spéciale à rejoindre notre site','Une invitation spéciale à rejoindre notre site, le site de la Méthodologie coranique de la Formation (Kun) du chercheur Mohammed Fadi Al-Haffar.'],
+uk:['🎟️ Особливе запрошення приєднатися до нашого сайту','Ви отримали особливу запрошувальну картку приєднатися до нашого сайту — сайту коранічної методології Становлення (Кун).','Увійти на наш сайт','Особливе запрошення приєднатися до нашого сайту','Запрошення від: ','Код запрошення: ','Конверт особливого запрошення приєднатися до нашого сайту','Особливе запрошення приєднатися до нашого сайту — сайту коранічної методології Становлення (Кун) дослідника Мохаммеда Фаді Аль-Хаффара.']};
+var NAMES256={'محمد فادي الحفار':{en:'Mohammed Fadi Al-Haffar',it:'Mohammed Fadi Al-Haffar',ru:'Мохаммед Фади Аль-Хаффар',he:'מוחמד פאדי אל-חפאר',de:'Mohammed Fadi Al-Haffar',fr:'Mohammed Fadi Al-Haffar',uk:'Мохаммед Фаді Аль-Хаффар'},
+'إيهاب':{en:'Ihab',it:'Ihab',ru:'Ихаб',he:'איהאב',de:'Ihab',fr:'Ihab',uk:'Іхаб'},'ايهاب':{en:'Ihab',it:'Ihab',ru:'Ихаб',he:'איהאב',de:'Ihab',fr:'Ihab',uk:'Іхаб'},
+'يزيد':{en:'Yazid',it:'Yazid',ru:'Язид',he:'יזיד',de:'Yazid',fr:'Yazid',uk:'Язід'},'اندماج':{en:'Fusion',it:'Fusion',ru:'Фьюжн',he:'פיוז׳ן',de:'Fusion',fr:'Fusion',uk:'Фьюжн'},
+'أبو مهند':{en:'Abu Muhannad',it:'Abu Muhannad',ru:'Абу Муханнад',he:'אבו מוהנד',de:'Abu Muhannad',fr:'Abu Muhannad',uk:'Абу Муханнад'},
+'لين':{en:'Leen',it:'Leen',ru:'Лин',he:'לין',de:'Leen',fr:'Leen',uk:'Лін'},'نوف':{en:'Nouf',it:'Nouf',ru:'Нуф',he:'נוף',de:'Nouf',fr:'Nouf',uk:'Нуф'},
+'فوزان':{en:'Fawzan',it:'Fawzan',ru:'Фавзан',he:'פאוזאן',de:'Fawzan',fr:'Fawzan',uk:'Фавзан'},
+'mohammed':{ar:'محمد فادي الحفار'},'yazid':{ar:'يزيد'},'ihab':{ar:'إيهاب'},'abu':{ar:'أبو مهند'},'leen':{ar:'لين'},'deniz':{ar:'Deniz'},'nouf':{ar:'نوف'}};
 var l='';try{l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||'ar';}catch(e){}
-l=String(l).slice(0,2);var t=T[l];if(!t)return;
-document.documentElement.lang=l;document.documentElement.dir=(l==='he')?'rtl':'ltr';
+l=String(l).slice(0,2);var t=T[l]||T.ar;if(!T[l])l='ar';
+document.documentElement.lang=l;document.documentElement.dir=(l==='ar'||l==='he')?'rtl':'ltr';
 document.getElementById('invite-h1').textContent=t[0];
 document.getElementById('invite-p').textContent=t[1];
 document.getElementById('enter').textContent=t[2];
-document.title=t[3];})();
+document.title=t[3];
+var img=document.querySelector('img.envelope');if(img)img.alt=t[6];
+var from=window.__inviteFrom256||'';
+if(from){var shown=(NAMES256[from]&&NAMES256[from][l])||from;
+  document.getElementById('from').textContent=t[4]+shown;}
+if(window.__inviteCode256)document.getElementById('code').textContent=t[5]+window.__inviteCode256;
+document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]').forEach(function(m){m.setAttribute('content',t[7]);});
+document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]').forEach(function(m){m.setAttribute('content',t[3]);});
+document.querySelectorAll('meta[property="og:image:alt"],meta[name="twitter:image:alt"]').forEach(function(m){m.setAttribute('content',t[6]);});
+var loc=document.querySelector('meta[property="og:locale"]');
+if(loc)loc.setAttribute('content',{ar:'ar_AR',en:'en_US',it:'it_IT',ru:'ru_RU',he:'he_IL',de:'de_DE',fr:'fr_FR',uk:'uk_UA'}[l]);})();
 </script>
-<script src="live-receiver.js?v=20261227live255" defer></script></body>
+<script src="live-receiver.js?v=20261227live256" defer></script></body>
 </html>
