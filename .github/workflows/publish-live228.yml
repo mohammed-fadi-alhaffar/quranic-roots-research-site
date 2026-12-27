@@ -28,9 +28,8 @@ jobs:
           mkdir -p /tmp/bundle
           unzip -q /tmp/live228-publish.zip -d /tmp/bundle
           find /tmp/bundle -maxdepth 3 -type f | sort | head -n 300
-          echo '--- README-live228.md ---'
-          find /tmp/bundle -name 'README-live228.md' -exec cat {} \;
-          echo '--- copy ---'
+          echo '--- README-live228.md ---' | tee -a "$GITHUB_STEP_SUMMARY"
+          find /tmp/bundle -name 'README-live228.md' -exec cat {} \; | tee -a "$GITHUB_STEP_SUMMARY"
           cp -a /tmp/bundle/publish/public/. public/
           cp -a /tmp/bundle/publish/root/. ./
           if [ -d /tmp/bundle/tests ]; then cp -a /tmp/bundle/tests/. tests/; fi
@@ -46,15 +45,16 @@ jobs:
           grep -n 'music228.js?v=20261227live228' install.js
           grep -R -n 'live228' --include='*.js' --include='*.html' --include='*.md' . --exclude-dir=.git | head -n 200
           grep -R -n 'live228' public | head -n 100 || true
-      - name: Node check main JS
+      - name: Node check main JS from bundle
         run: |
           set -eux
           node --version
-          for f in *.js; do echo "node --check $f"; node --check "$f"; done
+          find /tmp/bundle/publish -name '*.js' -type f | sort | tee /tmp/jslist.txt
+          while IFS= read -r f; do echo "node --check $f"; node --check "$f"; done < /tmp/jslist.txt
       - name: Repository tests Node 22
         run: |
           set +e
-          for t in tests/live-camera.test.mjs tests/live-presence.test.mjs tests/live-stage.test.mjs tests/share-posts.test.mjs; do echo "=== $t ==="; node "$t"; echo "EXIT $t $?"; done
+          for t in tests/live-camera.test.mjs tests/live-presence.test.mjs tests/live-stage.test.mjs tests/share-posts.test.mjs; do echo "=== $t ===" | tee -a "$GITHUB_STEP_SUMMARY"; node "$t" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; echo "EXIT $t ${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"; done
           exit 0
       - name: Remove zip and workflow, commit and push
         run: |
