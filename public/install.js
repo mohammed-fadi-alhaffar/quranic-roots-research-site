@@ -1,12 +1,12 @@
-/* live229-article-translate live229-icon-above-label */ (function(){try{if(window.__translate229||document.querySelector('script[src*="translate229.js"]'))return;var s=document.createElement('script');s.src='translate229.js?v=20261227live230';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live228-music-player live228-lang-dropdown */ (function(){try{if(window.__music228||document.querySelector('script[src*="music228.js"]'))return;var s=document.createElement('script');s.src='music228.js?v=20261227live230';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live227-article-editor */ (function(){try{if(window.__editor227||document.querySelector('script[src*="editor227.js"]'))return;var s=document.createElement('script');s.src='editor227.js?v=20261227live230';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live226-page-i18n */ (function(){try{if(window.__pageI18n226||document.querySelector('script[src*="page-i18n226.js"]'))return;window.__pageI18n226=1;var s=document.createElement('script');s.src='page-i18n226.js?v=20261227live230';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live229-article-translate live229-icon-above-label */ (function(){try{if(window.__translate229||document.querySelector('script[src*="translate229.js"]'))return;var s=document.createElement('script');s.src='translate229.js?v=20261227live231';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live228-music-player live228-lang-dropdown */ (function(){try{if(window.__music228||document.querySelector('script[src*="music228.js"]'))return;var s=document.createElement('script');s.src='music228.js?v=20261227live231';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live227-article-editor */ (function(){try{if(window.__editor227||document.querySelector('script[src*="editor227.js"]'))return;var s=document.createElement('script');s.src='editor227.js?v=20261227live231';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live226-page-i18n */ (function(){try{if(window.__pageI18n226||document.querySelector('script[src*="page-i18n226.js"]'))return;window.__pageI18n226=1;var s=document.createElement('script');s.src='page-i18n226.js?v=20261227live231';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* live118: حمّل مستقبِل دعوة البث في كل صفحة تحمّل install.js */
-(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261227live230';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261227live231';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* تثبيت الموقع على شاشة الهاتف بكبسة واحدة */ try { var ql = new URLSearchParams(location.search).get("lang"); if (["ar", "en", "it", "ru", "he", "de", "fr"] /* live226-french */.indexOf(ql) >= 0) localStorage.setItem("lang", ql); } catch (e) {}
 (function () {
-  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261227live230")){localStorage.setItem("swPurge20261227live230","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261227live230 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261227live230";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
+  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261227live231")){localStorage.setItem("swPurge20261227live231","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261227live231 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261227live231";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();setInterval(function(){r.update();},3600000);document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update();});}).catch(function(){});var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!__hadController)return;if(document.getElementById("live-stage"))return;try{if(sessionStorage.getItem("swReloaded"))return;sessionStorage.setItem("swReloaded","1");}catch(e){}location.reload();});
     });
@@ -832,4 +832,43 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fix);
   else fix();
   [300, 900, 1800, 3500, 6000].forEach(function (ms) { setTimeout(fix, ms); });
+})();
+
+/* live231-refresh-gap live231-donate-big: أيقونة التحديث كانت ملزوقة
+   بالكلمة (لقطة صفحتي بالإيطالية Aggiorna، محمد 27 كانون الأول
+   03:33 CET) فمسافة جميلة بين الأيقونة والكلمة بكل اللغات؛ وزر
+   «تبرع» فوق أكبر وأوضح بكل اللغات دون كسر الشريط العلوي (03:46 CET). */
+(function () {
+  function css231() {
+    if (document.getElementById("live231-css")) return;
+    var st = document.createElement("style"); st.id = "live231-css";
+    st.textContent =
+      "#sahati-refresh{display:inline-flex!important;align-items:center;gap:.55rem!important}" +
+      "#sahati-refresh .refresh-icon231{font-size:1.05em;line-height:1;flex:none}" +
+      ".refresh-wrap{display:inline-flex;align-items:center;gap:.45rem;margin-top:.55rem}" +
+      ".top-donate{font-size:1.05rem!important;font-weight:900!important;" +
+      "padding:.32rem 1.15rem!important;min-height:2.5rem;height:auto!important;" +
+      "border:3px solid #d4af37!important;box-shadow:0 3px 12px rgba(0,0,0,.3);" +
+      "display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}" +
+      "@media(max-width:560px){.top-donate{font-size:1rem!important;padding:.3rem 1rem!important;min-height:2.45rem}}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function fix231() {
+    css231();
+    document.querySelectorAll("#sahati-refresh").forEach(function (b) {
+      if (b.querySelector(".refresh-icon231")) return;
+      var t = b.textContent.trim();
+      var m = t.match(/^(\S+)\s+(.+)$/);
+      if (!m) return;
+      b.textContent = "";
+      var i = document.createElement("span"); i.className = "refresh-icon231";
+      i.setAttribute("aria-hidden", "true"); i.textContent = m[1];
+      var w = document.createElement("span"); w.className = "refresh-word231";
+      w.textContent = m[2];
+      b.appendChild(i); b.appendChild(w);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fix231);
+  else fix231();
+  [300, 900, 1800, 3500, 6000].forEach(function (ms) { setTimeout(fix231, ms); });
 })();
