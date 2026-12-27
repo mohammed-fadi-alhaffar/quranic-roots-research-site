@@ -1,0 +1,47 @@
+name: verify-live228-temp
+on:
+  push:
+    branches: [publish-live228]
+    paths: ['.github/workflows/verify-live228.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live228
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Markers and checks
+        run: |
+          set -x
+          pwd; ls -la; ls -la tests; ls -lh music/*.mp3 public/music/*.mp3 | head -n 60
+          grep -n 'manhaj-v258-live228' sw.js public/sw.js
+          grep -n 'swPurge20261227live228' install.js public/install.js
+          grep -n 'live-receiver.js?v=20261227live228' install.js public/install.js
+          grep -n 'music228.js?v=20261227live228' install.js public/install.js
+          grep -n 'live228-music-player' music228.js public/music228.js
+          grep -n 'live228-lang-flags' lang228.js public/lang228.js
+          grep -n 'calm-music' install.js public/install.js || echo 'no calm-music in install.js (expected)'
+          ls live228-publish.zip 2>/dev/null || echo 'no zip in repo (expected)'
+          ls .github/workflows/
+          node --version
+          node --check music228.js && node --check lang228.js && node --check install.js && node --check live-receiver.js && echo 'NODE_CHECK_OK'
+      - name: Repository tests Node 22 full
+        run: |
+          set +e
+          for t in tests/live-camera.test.mjs tests/live-presence.test.mjs tests/live-stage.test.mjs tests/share-posts.test.mjs; do echo "=== $t ===" | tee -a "$GITHUB_STEP_SUMMARY"; head -n 20 "$t"; node "$t" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; echo "EXIT $t ${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"; done
+          exit 0
+      - name: Remove verify workflow
+        if: always()
+        run: |
+          set -eux
+          rm -f .github/workflows/verify-live228.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Remove temp verify workflow live228' || echo 'nothing to commit'
+          git push origin HEAD:publish-live228
