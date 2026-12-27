@@ -2,7 +2,7 @@ name: Publish live239 temp
 on:
   push:
     branches: [publish-live239]
-    paths: ['live239-publish.zip']
+    paths: ['live239-publish.zip', '.github/workflows/publish-live239.yml']
   workflow_dispatch:
 permissions:
   contents: write
