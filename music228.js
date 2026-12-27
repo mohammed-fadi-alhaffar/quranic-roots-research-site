@@ -1,4 +1,7 @@
-/* live230-music-choice live230-menu-fixes: زر الموسيقى ♪ يفتح خيارين (محمد 27 كانون الأول
+/* live231-next-track live231-volume-pair: زر «اللي بعدها» انتقال حر بين
+   الأغاني الخمس بيد المشاهد بلا رجوع للقائمة ويدور من الأخيرة للأولى،
+   وسماعتا تعلاية/توطاية الصوت جنب بعض (محمد 27 كانون الأول 03:42-03:43 CET).
+   live230-music-choice live230-menu-fixes: زر الموسيقى ♪ يفتح خيارين (محمد 27 كانون الأول
    03:21-03:27 CET): «شاهد الفيديوهات مع الموسيقى» وفي قائمتها أغنية
    السلام التي وضعها محمد (فيديو تالا «كل عام وانت بخير حبيبي» من
    calm-music.js، يوتيوب e4-g3Er7q_g)، أو «اسمع موسيقى فقط» بلا فتح
@@ -65,13 +68,13 @@
 
   /* ---------- music player: watch / listen choice (live230) ---------- */
   var UI = {
-    ar: { watch: "🎬 شاهد الفيديوهات مع الموسيقى", listen: "🎵 اسمع موسيقى فقط", music: "الموسيقى", close: "إغلاق المشغل", play: "تشغيل / إيقاف", up: "تعلاية الصوت", down: "توطاية الصوت", full: "ملء الشاشة" },
-    en: { watch: "🎬 Watch the videos with music", listen: "🎵 Listen to music only", music: "Music", close: "Close player", play: "Play / pause", up: "Volume up", down: "Volume down", full: "Fullscreen" },
-    it: { watch: "🎬 Guarda i video con la musica", listen: "🎵 Ascolta solo la musica", music: "Musica", close: "Chiudi il lettore", play: "Riproduci / pausa", up: "Alza il volume", down: "Abbassa il volume", full: "Schermo intero" },
-    ru: { watch: "🎬 Смотреть видео с музыкой", listen: "🎵 Слушать только музыку", music: "Музыка", close: "Закрыть плеер", play: "Играть / пауза", up: "Громче", down: "Тише", full: "Во весь экран" },
-    he: { watch: "🎬 לצפות בסרטונים עם מוזיקה", listen: "🎵 להאזין למוזיקה בלבד", music: "מוזיקה", close: "סגירת הנגן", play: "נגן / השהה", up: "הגברת עוצמה", down: "הנמכת עוצמה", full: "מסך מלא" },
-    de: { watch: "🎬 Videos mit Musik ansehen", listen: "🎵 Nur Musik hören", music: "Musik", close: "Player schließen", play: "Abspielen / Pause", up: "Lauter", down: "Leiser", full: "Vollbild" },
-    fr: { watch: "🎬 Regarder les vidéos avec musique", listen: "🎵 Écouter la musique seulement", music: "Musique", close: "Fermer le lecteur", play: "Lecture / pause", up: "Monter le son", down: "Baisser le son", full: "Plein écran" }
+    ar: { watch: "🎬 شاهد الفيديوهات مع الموسيقى", listen: "🎵 اسمع موسيقى فقط", music: "الموسيقى", close: "إغلاق المشغل", play: "تشغيل / إيقاف", up: "تعلاية الصوت", down: "توطاية الصوت", full: "ملء الشاشة", next: "اللي بعدها" },
+    en: { watch: "🎬 Watch the videos with music", listen: "🎵 Listen to music only", music: "Music", close: "Close player", play: "Play / pause", up: "Volume up", down: "Volume down", full: "Fullscreen", next: "Next song" },
+    it: { watch: "🎬 Guarda i video con la musica", listen: "🎵 Ascolta solo la musica", music: "Musica", close: "Chiudi il lettore", play: "Riproduci / pausa", up: "Alza il volume", down: "Abbassa il volume", full: "Schermo intero", next: "Brano successivo" },
+    ru: { watch: "🎬 Смотреть видео с музыкой", listen: "🎵 Слушать только музыку", music: "Музыка", close: "Закрыть плеер", play: "Играть / пауза", up: "Громче", down: "Тише", full: "Во весь экран", next: "Следующая песня" },
+    he: { watch: "🎬 לצפות בסרטונים עם מוזיקה", listen: "🎵 להאזין למוזיקה בלבד", music: "מוזיקה", close: "סגירת הנגן", play: "נגן / השהה", up: "הגברת עוצמה", down: "הנמכת עוצמה", full: "מסך מלא", next: "השיר הבא" },
+    de: { watch: "🎬 Videos mit Musik ansehen", listen: "🎵 Nur Musik hören", music: "Musik", close: "Player schließen", play: "Abspielen / Pause", up: "Lauter", down: "Leiser", full: "Vollbild", next: "Nächstes Lied" },
+    fr: { watch: "🎬 Regarder les vidéos avec musique", listen: "🎵 Écouter la musique seulement", music: "Musique", close: "Fermer le lecteur", play: "Lecture / pause", up: "Monter le son", down: "Baisser le son", full: "Plein écran", next: "Chanson suivante" }
   };
   var ui = UI[LANG] || UI.ar;
   var TRACKS = [
@@ -188,6 +191,12 @@
     audio.play().catch(function () {});
     syncPlay();
   }
+  function nextTrack() { /* live231-next-track: free move, wraps last->first */
+    var i = current ? TRACKS.indexOf(current) : -1;
+    if (!mode) mode = "listen";
+    choiceEl.classList.remove("open"); listEl.classList.remove("open");
+    setTrack(TRACKS[(i + 1) % TRACKS.length], true);
+  }
   function isPlaying() { return videoOn || !audio.paused; }
   function syncPlay() {
     if (!playBtn) return;
@@ -232,8 +241,9 @@
       "</div>" +
       '<div class="list228"></div>' +
       '<div class="bar228">' +
-      '<button type="button" data-act="vol-down" aria-label="' + ui.down + '">🔉</button>' +
       '<button type="button" data-act="play" aria-label="' + ui.play + '">▶</button>' +
+      '<button type="button" data-act="next" aria-label="' + ui.next + '" title="' + ui.next + '">⏭</button>' +
+      '<button type="button" data-act="vol-down" aria-label="' + ui.down + '">🔉</button>' +
       '<button type="button" data-act="vol-up" aria-label="' + ui.up + '">🔊</button>' +
       '<button type="button" data-act="full" aria-label="' + ui.full + '">⛶</button>' +
       "</div>";
@@ -261,6 +271,7 @@
         if (isPlaying()) stopAll();
         else if (current) setTrack(current, true);
       }
+      if (act === "next") nextTrack();
       if (act === "vol-up" || act === "vol-down") {
         audio.volume = Math.max(0, Math.min(1,
           Math.round((audio.volume + (act === "vol-up" ? 0.1 : -0.1)) * 10) / 10));
@@ -275,7 +286,7 @@
     audio.addEventListener("pause", syncPlay);
     setTrack(TRACKS[1], false); syncPlay();
     window.__music228Audio = audio;
-    window.__music230 = {
+    window.__music231 = window.__music230 = {
       get mode() { return mode; },
       get current() { return current && current.id; },
       get videoOn() { return videoOn; },
