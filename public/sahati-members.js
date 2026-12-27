@@ -166,7 +166,7 @@
   function loadApprovedMembers() {
     var box = membersBox();
     if (!box) return;
-    fetch('members-feed.json?v=20261226live223', { cache: 'no-store' })
+    fetch('members-feed.json?v=20261227live224', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         var members = (data && data.members) || [];
