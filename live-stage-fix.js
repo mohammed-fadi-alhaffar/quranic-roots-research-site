@@ -2562,7 +2562,12 @@ setInterval(ensure235,500);
 ensure235();
 })();
 
-/* live238-flip-camera + live238-record: محمد 27 كانون الأول 08:05-08:08 CET
+/* live255-auto-record-all: محمد 27 كانون الأول 22:34 CET: التسجيل
+   تلقائياً على كل البثوث بلا زر تسجيل، مجرد ما يبلش البث هو عم
+   يتسجل وينزل كاملاً على جهاز صاحب البث وهو حر يحذفه. عمّم استثناءه
+   السابق لبثه على كل مضيف بقراره الصريح. العدّاد والحجم ظاهران
+   للمضيف بلا زر يوقفه بالغلط، والضيوف لا يسجلون بث غيرهم.
+   live238-flip-camera + live238-record: محمد 27 كانون الأول 08:05-08:08 CET
    افتتاح الموقع منتصف ليل رأس السنة: أيقونة صغيرة بالبث تعكس الكاميرا
    (أمامية/خلفية) دون الخروج من البث، بكل الأشكال وملء الشاشة، وزر
    تسجيل يحفظ بثه كاملاً من بدايته لنهايته على هاتفه مهما طال — استثناء
@@ -2571,19 +2576,21 @@ ensure235();
    البث يحفظه أيضاً. الصورة من لوحة البث نفسها فلا ينقطع التسجيل عند
    عكس الكاميرا، والصوت يُعاد وصله بالتيار الجديد. */
 (function(){'use strict';if(window.__sahatiLive238)return;window.__sahatiLive238=true;
-var L238={ar:['عكس الكاميرا','خلفية','أمامية','تسجيل','يسجّل','حفظ التسجيل'],
-en:['Flip camera','Back','Front','Record','Recording','Save recording'],
-it:['Ruota camera','Posteriore','Frontale','Registra','Registrazione','Salva registrazione'],
-ru:['Перевернуть камеру','Задняя','Передняя','Запись','Идёт запись','Сохранить запись'],
-he:['הפוך מצלמה','אחורית','קדמית','הקלטה','מקליט','שמור הקלטה'],
-de:['Kamera wechseln','Hinten','Vorne','Aufnehmen','Aufnahme läuft','Aufnahme speichern'],
-fr:['Retourner la caméra','Arrière','Avant','Enregistrer','Enregistrement','Enregistrer le fichier']};
+var L238={ar:['عكس الكاميرا','خلفية','أمامية','تسجيل تلقائي','يسجّل','حفظ التسجيل'],
+en:['Flip camera','Back','Front','Auto recording','Recording','Save recording'],
+it:['Ruota camera','Posteriore','Frontale','Registrazione automatica','Registrazione','Salva registrazione'],
+ru:['Перевернуть камеру','Задняя','Передняя','Автозапись','Идёт запись','Сохранить запись'],
+he:['הפוך מצלמה','אחורית','קדמית','הקלטה אוטומטית','מקליט','שמור הקלטה'],
+de:['Kamera wechseln','Hinten','Vorne','Automatische Aufnahme','Aufnahme läuft','Aufnahme speichern'],
+fr:['Retourner la caméra','Arrière','Avant','Enregistrement automatique','Enregistrement','Enregistrer le fichier'],
+uk:['Перевернути камеру','Задня','Передня','Автозапис','Йде запис','Зберегти запис']};
 function lang238(){var L='ar';try{L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||document.documentElement.lang||'ar';}catch(e){}L=String(L).slice(0,2).toLowerCase();return L238[L]?L:'ar';}
 var css=document.createElement('style');css.id='live238-style';
 css.textContent=
 '#live238-tools{position:fixed;left:10px;top:104px;z-index:10004;display:flex;flex-direction:column;gap:8px;align-items:flex-start}'+
 'body:not(.live233-true-full) #live238-tools{top:auto;bottom:150px}'+
 '#live238-tools button{border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:.42rem .8rem;font:inherit;font-size:.85rem;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;text-shadow:0 1px 2px #000}'+
+'#live238-rec{border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:.42rem .8rem;font-size:.85rem;font-weight:900;text-shadow:0 1px 2px #000;pointer-events:none}'+ /* live255-auto-record-all: مؤشر عدّاد فقط، ليس زراً */
 '#live238-rec.recording238{background:rgba(176,0,32,.85);border-color:#fff}'+
 '#live238-save{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10006;background:#0b3d2a;border:3px solid #c9a227;border-radius:18px;padding:14px 18px;color:#fff;text-align:center;font-weight:800;max-width:92vw}'+
 '#live238-save a{display:inline-block;margin-top:8px;background:#c40000;color:#fff;border-radius:999px;padding:.7rem 1.4rem;text-decoration:none;font-weight:900}';
@@ -2623,6 +2630,7 @@ function save238(blob,mime){
   x.addEventListener('click',function(){box.remove();});
   box.appendChild(x);document.body.appendChild(box);
   window.__live238Saved={name:name,size:blob.size,mime:mime,durationMs:started238?Date.now()-started238:0,chunks:window.__live251ChunkCount||0}; /* live251-record-full */
+  started238=0;bytes238=0; /* live255-auto-record-all: البث التالي يبدأ عدّاده وحجمه من الصفر */
 }
 function stopRec238(){
   if(!rec238)return;
@@ -2636,7 +2644,7 @@ function stopRec238(){
    التسجيل والمقاطع والجلسة تكمل، والإنهاء الحقيقي وحده يحفظ كله. */
 window.__live238OnEnd=function(silent251){ if(silent251)return; stopRec238(); session238=false; userStopped238=false; };
 function startRec238(keep251){
-  if(rec238&&rec238.state==='recording')return true; /* live251-record-full: لا تصفير مقاطع */
+  if(rec238)return true; /* live251-record-full: لا تصفير مقاطع؛ live255-auto-record-all: لا مسجّل ثانٍ فوق الأول */
   if(!window.MediaRecorder)return false;
   var srcCanvas251=window.__live238Canvas&&window.__live238Canvas();
   if(!srcCanvas251||!srcCanvas251.captureStream)return false;
@@ -2711,23 +2719,22 @@ function ensure238(){
       }
     });
     tools.appendChild(flip);
-    if(role==='host'){
-      var rec=document.createElement('button');rec.type='button';rec.id='live238-rec';
-      rec.setAttribute('aria-label',t[3]);rec.title=t[3];
-      rec.addEventListener('pointerdown',function(ev){
-        ev.preventDefault();ev.stopPropagation();
-        if(rec238){userStopped238=true;stopRec238();setTimeout(paint238,300);}
-        else{userStopped238=false;startRec238();}
-      });
-      tools.appendChild(rec);
-    }
     document.body.appendChild(tools);
-    paint238();
   }
-  /* التسجيل يبدأ وحده مع بث المضيف حتى يُحفظ من أوله لآخره */
-  if(role==='host'&&!session238){
+  /* live255-auto-record-all: مؤشر التسجيل للمضيف وحده، عدّاد وحجم
+     بلا أي زر، فلا يوقفه بالغلط؛ والضيف لا مؤشر عنده ولا تسجيل */
+  var recInd=document.getElementById('live238-rec');
+  if(role==='host'&&!recInd){
+    var tt2=L238[lang238()];
+    recInd=document.createElement('span');recInd.id='live238-rec';
+    recInd.setAttribute('role','status');recInd.setAttribute('aria-label',tt2[3]);recInd.title=tt2[3];
+    tools.appendChild(recInd);paint238();
+  }else if(role!=='host'&&recInd){recInd.remove();}
+  /* التسجيل يبدأ وحده مع بث كل مضيف ويكمل لآخره، وإن تعثر بدؤه
+     أول لحظة يُعاد حتى يبدأ، بنفس المقاطع إن كان بدأ قبلاً */
+  if(role==='host'){
     var canvas=window.__live238Canvas&&window.__live238Canvas();
-    if(canvas){session238=true;if(!userStopped238)startRec238();}
+    if(canvas){var keep255=session238&&!!started238;session238=true;if(!rec238)startRec238(keep255);}
   }
 }
 var pend238=false;
