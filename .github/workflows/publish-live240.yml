@@ -1,6 +1,8 @@
 name: Publish live240 temporary
 on:
-  workflow_dispatch:
+  push:
+    branches: [publish-live240]
+    paths: ['.github/workflows/publish-live240.yml', 'live240-publish.zip']
 permissions:
   contents: write
 jobs:
