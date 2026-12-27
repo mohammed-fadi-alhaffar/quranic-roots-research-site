@@ -5,7 +5,7 @@
 // يُحمَّل قبل install.js في index.html وmaqalat.html وqasaid.html. لا يلمس البث.
 (function () {
   var BASE = "https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/";
-  var LANG_PAGES = { en: "en.html", it: "it.html", ru: "ru.html", he: "he.html", de: "de.html" };
+  var LANG_PAGES = { en: "en.html", it: "it.html", ru: "ru.html", he: "he.html", de: "de.html", fr: "fr.html" };
   function lang() {
     try {
       var q = new URLSearchParams(location.search).get("lang");
@@ -17,7 +17,11 @@
   // ""          -> الصفحة الرئيسية بلغة الواجهة (بطاقة الموقع كله)
   window.sharePageUrl = function (hash) {
     var m = /^#(post|poem)-(\d+)$/.exec(hash || "");
-    if (m) return BASE + "share/" + m[1] + "-" + m[2] + ".html" + (m[1] === "post" ? "?v=20261224" : "");
+    /* live235-share-lang-topic: محمد 06:31 CET نشر الرابط الإنجليزي
+       على فيسبوك وكبس عليه فدخله عربي. رابط المشاركة يحمل اللغة
+       والموضوع نفسه، وصفحة المشاركة تمرّر اللغة لصفحة الموضوع. */
+    if (m) return BASE + "share/" + m[1] + "-" + m[2] + ".html" +
+      (m[1] === "post" ? "?v=20261224&lang=" : "?lang=") + lang();
     var l = lang();
     return BASE + (LANG_PAGES[l] || "");
   };

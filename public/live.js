@@ -546,19 +546,40 @@
     /* live182-guest-sees-both-presence: كتابة messages الحقيقية مرفوضة 401،
        فالشات والإعجاب يركبان خانة حضور المرسل المثبتة ويقرأهما الطرف الآخر
        من قائمة الحضور؛ معرّف الدعوة في الخانة لا يُمس. */
-    if (obj && (obj.t === 'livechat' || obj.t === 'livelike')) {
+    if (obj && (obj.t === 'livechat' || obj.t === 'livelike' || obj.t === 'liveheart')) {
+      /* live235-chat-everyone: عيب «كل واحد يرى مداخلته فقط» سببه أن
+         المداخلة كانت تُرمّز كاملة في ذيل معرّف الحضور، فيتجاوز المعرّف
+         حد 120 حرفاً المثبت وتردّه القواعد 401 بصمت، ومن لا معرّف عضو
+         عنده كان يسقط لمسار messages المرفوض أصلاً. الآن المداخلة
+         والقلب والإعجاب تُقسّم مقاطع قصيرة في خانات حضور مستقلة
+         (نفس قناة الصورة/المقال المثبتة live211) فيقرأها الجميع. */
       window.__chat182 = obj;
       var myId182 = '';
       try { myId182 = localStorage.getItem('sahatiMemberId') || ''; } catch (e) {}
       if (!myId182 && role === 'host') myId182 = 'mohammed-fadi-alhaffar';
-      if (myId182) {
-        try {
-          return fetch(FB124.replace(/messages$/, 'presence/' + encodeURIComponent(myId182)) + '.json', {
+      if (!myId182) myId182 = 'guest-' + String(session124 || 'x').replace(/[^a-zA-Z0-9-]/g, '');
+      try {
+        var pay235 = btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
+          .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        var hash235 = 5381;
+        for (var hi235 = 0; hi235 < obj.id.length; hi235++) hash235 = ((hash235 << 5) + hash235 + obj.id.charCodeAt(hi235)) >>> 0;
+        var h235 = hash235.toString(36);
+        var chunks235 = [];
+        for (var ci235 = 0; ci235 < pay235.length; ci235 += 84) chunks235.push(pay235.slice(ci235, ci235 + 84));
+        var jobs235 = chunks235.map(function (data235, i235) {
+          var slot235 = myId182 + '-c' + h235 + '-' + i235;
+          return fetch(FB124.replace(/messages$/, 'presence/' + encodeURIComponent(slot235)) + '.json', {
             method: 'PUT', headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify({ t: 'presence', id: 'p' + Date.now().toString(36), from: myChatName124(), fromId: myId182, ts: Date.now() }) /* live183-invite-no-401: لا حقول زائدة؛ الغلاف يرمّز الشكل والأعلام والشات في ذيل المعرّف */
+            body: JSON.stringify({ t: 'presence', id: 'c.' + h235 + '.' + i235 + '.' + chunks235.length + '.' + data235, from: myChatName124(), fromId: slot235, ts: Date.now() })
           }).catch(function () {});
-        } catch (e) { return Promise.resolve(); }
-      }
+        });
+        /* نبضة الحضور نفسها أيضاً حتى يبقى ذيل الشكل/الأعلام حياً */
+        jobs235.push(fetch(FB124.replace(/messages$/, 'presence/' + encodeURIComponent(myId182)) + '.json', {
+          method: 'PUT', headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ t: 'presence', id: 'p' + Date.now().toString(36), from: myChatName124(), fromId: myId182, ts: Date.now() })
+        }).catch(function () {}));
+        return Promise.all(jobs235);
+      } catch (e) { return Promise.resolve(); }
     }
     try {
       return fetch(FB124 + '/' + encodeURIComponent(key) + '.json', {
@@ -589,11 +610,12 @@
     if (m.t === 'livechat' && m.id && !chatSeen124[m.id]) {
       chatSeen124[m.id] = 1;
       addChat(m.from || 'مشاهد', m.text || '', m.ts || Date.now());
-    } else if (m.t === 'livelike' && m.id && !likeSeen124[m.id]) {
+    } else if ((m.t === 'livelike' || m.t === 'liveheart') && m.id && !likeSeen124[m.id]) {
       likeSeen124[m.id] = 1;
       likeCount124++;
       if (likeBtn124) likeBtn124.textContent = '❤️' + (likeCount124 ? ' ' + likeCount124 : '');
-      addChat(m.from || 'مشاهد', '❤️ أعجب بالبث', m.ts || Date.now(), true);
+      addChat(m.from || 'مشاهد', m.t === 'liveheart' ? '🤍 أرسل قلباً' : '👍 أعجب بالبث', m.ts || Date.now(), true);
+      if (window.__live235Float) window.__live235Float(m.t); /* live235-side-icons */
     } else if (m.t === 'liveshape' && role && role !== 'host' && m.shape &&
         (m.ts || 0) >= channelStart124 - 5000 && String(m.shape) !== appliedShape124) {
       applyShapeLive124(String(m.shape));
@@ -640,7 +662,13 @@
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (data) {
             if (!data) return;
-            Object.keys(data).forEach(function (k) { var e = data[k]; if (!e) return; var cm183 = String(e.id || '').match(/~183\.\d+\.[A-Za-z-]+\.([A-Za-z0-9_-]+)(?:\.\d+)?$/); var chat183 = e.chat || null; if (!chat183 && cm183 && cm183[1] !== '-') { try { chat183 = JSON.parse(decodeURIComponent(escape(atob(cm183[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (err183) {} } if (chat183 && (chat183.ts || 0) >= channelStart124 - 5000) handleFbMsg124(chat183); }); /* live183-invite-no-401: الشات من ذيل معرّف الحضور */
+            var parts235 = {}; /* live235-chat-everyone: تجميع مقاطع مداخلات الجميع */ Object.keys(data).forEach(function (k) { var e = data[k]; if (!e) return; var pm235 = String(e.id || '').match(/^c\.([a-z0-9]+)\.(\d+)\.(\d+)\.([A-Za-z0-9_-]+)$/); if (pm235) { var g235 = parts235[pm235[1]] || (parts235[pm235[1]] = { n: +pm235[3], got: {} }); g235.got[+pm235[2]] = pm235[4]; return; } var cm183 = String(e.id || '').match(/~183\.\d+\.[A-Za-z-]+\.([A-Za-z0-9_-]+)(?:\.\d+)?$/); var chat183 = e.chat || null; if (!chat183 && cm183 && cm183[1] !== '-') { try { chat183 = JSON.parse(decodeURIComponent(escape(atob(cm183[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (err183) {} } if (chat183 && (chat183.ts || 0) >= channelStart124 - 5000) handleFbMsg124(chat183); }); /* live183-invite-no-401: الشات من ذيل معرّف الحضور */
+            Object.keys(parts235).forEach(function (h235) { var g235 = parts235[h235];
+              if (Object.keys(g235.got).length !== g235.n) return;
+              try { var joined235 = ''; for (var i235 = 0; i235 < g235.n; i235++) joined235 += g235.got[i235];
+                var msg235 = JSON.parse(decodeURIComponent(escape(atob(joined235.replace(/-/g, '+').replace(/_/g, '/')))));
+                if (msg235 && (msg235.ts || 0) >= channelStart124 - 5000) handleFbMsg124(msg235);
+              } catch (err235) {} });
           }).catch(function () {});
       } catch (e) {}
     }, 5000);
@@ -682,6 +710,14 @@
           shape: sh, mode: liveMode, from: myChatName124(), ts: Date.now() });
     }
     if (sceneFrame) sceneFrame.src = sceneSrc();
+    /* live235-no-dark-rectangle: هندسة إطار الكاميرا تتبع مقعد الشكل
+       الجديد فوراً؛ بقاؤها على مقعد الشكل السابق (نصف الشاشة) كان
+       المستطيل الغامق الخفيف فوق يسار ملء الشاشة على هاتف محمد */
+    try { if (pushFrame && pushFrame.tagName === 'CANVAS') { var __os235 = ownSeat164();
+      pushFrame.style.setProperty('left', __os235[0] + '%', 'important');
+      pushFrame.style.setProperty('top', __os235[1] + '%', 'important');
+      pushFrame.style.setProperty('width', __os235[2] + '%', 'important');
+      pushFrame.style.setProperty('height', __os235[3] + '%', 'important'); } } catch (e235) {}
     sendFlags181(true); /* live181-channel-flag-bars */
     /* live132: عبور الشكل بين طويل ومربع يبدّل أبعاد المصدر، فيُعاد
        تحميل إطار الدفع وحده بالأبعاد الجديدة؛ داخل الفئة نفسها لا مساس. */
@@ -851,6 +887,12 @@
     /* live130: أيقونة مشاركة صغيرة فقط بلا كبسولة */
     shareBtn128.style.cssText += ';flex:0 0 auto;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:.2rem .25rem!important;min-height:0!important;font-size:1.3rem!important;line-height:1!important';
     chatRow.appendChild(shareBtn128);
+    window.__live235Send = function (type235) { /* live235-side-icons: قلب/إعجاب الأيقونات البيضاء يصلان الجميع بنفس قناة المداخلات */
+      var m235 = { t: type235, id: type235 + '-' + session124 + '-' + Date.now().toString(36) +
+        Math.random().toString(36).slice(2, 6), from: myChatName124(), ts: Date.now() };
+      handleFbMsg124(m235);
+      fbPut124(m235.id, m235);
+    };
     under.appendChild(chatRow);
     /* حاوية مخفية تستقبل حقن طبقة الدعوات القديمة فلا تتكاثر أزرارها
        ولا يظهر منها شيء تحت البث. */
