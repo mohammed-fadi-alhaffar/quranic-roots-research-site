@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- live238-opening: محمد 27 كانون الأول 08:02-08:05 CET — افتتاح الموقع
+<!-- live238-opening live242-opening-share-lang: محمد 27 كانون الأول 08:02-08:05 CET — افتتاح الموقع
      منتصف ليل رأس السنة بتوقيت إيطاليا، دعاية قبل بيومين على فيسبوك:
      مؤقت ينقص، شجرة عيد ميلاد وألعاب نارية متحركة مرسومة بالموقع نفسه،
      بكل اللغات السبع، ورابط قابل للمشاركة يحمل لغته. -->
@@ -100,7 +100,9 @@ h1{color:#e8c766;font-size:2rem;margin:.3rem 0;line-height:1.5}
   var enter = document.getElementById('open238-enter');
   enter.textContent = t.enter;
   enter.href = 'sahati.html?lang=' + L + '#view-live';
-  var pageUrl = location.origin + location.pathname + '?lang=' + L;
+  /* live242: رابط المشاركة صفحة بلغة الرابط نفسها، بطاقتها على
+     فيسبوك/واتساب بتلك اللغة وتنقل لصفحة الافتتاح بلغتها */
+  var pageUrl = location.origin + location.pathname.replace(/opening(-[a-z]{2})?\.html$/, 'opening-' + L + '.html');
   var text = t.title + '\n' + t.sub;
   var fb = document.getElementById('open238-fb');
   fb.textContent = t.fb;

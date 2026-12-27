@@ -1,13 +1,13 @@
-/* live234-share-card-lang live234-share-card-clean */ (function(){try{if(window.__shareCard234||document.querySelector('script[src*="share-card234.js"]'))return;var s=document.createElement('script');s.src='share-card234.js?v=20261227live241';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live229-article-translate live229-icon-above-label */ (function(){try{if(window.__translate229||document.querySelector('script[src*="translate229.js"]'))return;var s=document.createElement('script');s.src='translate229.js?v=20261227live241';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live228-music-player live228-lang-dropdown */ (function(){try{if(window.__music228||document.querySelector('script[src*="music228.js"]'))return;var s=document.createElement('script');s.src='music228.js?v=20261227live241';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live227-article-editor */ (function(){try{if(window.__editor227||document.querySelector('script[src*="editor227.js"]'))return;var s=document.createElement('script');s.src='editor227.js?v=20261227live241';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live226-page-i18n */ (function(){try{if(window.__pageI18n226||document.querySelector('script[src*="page-i18n226.js"]'))return;window.__pageI18n226=1;var s=document.createElement('script');s.src='page-i18n226.js?v=20261227live241';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live234-share-card-lang live234-share-card-clean */ (function(){try{if(window.__shareCard234||document.querySelector('script[src*="share-card234.js"]'))return;var s=document.createElement('script');s.src='share-card234.js?v=20261227live242';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live229-article-translate live229-icon-above-label */ (function(){try{if(window.__translate229||document.querySelector('script[src*="translate229.js"]'))return;var s=document.createElement('script');s.src='translate229.js?v=20261227live242';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live228-music-player live228-lang-dropdown */ (function(){try{if(window.__music228||document.querySelector('script[src*="music228.js"]'))return;var s=document.createElement('script');s.src='music228.js?v=20261227live242';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live227-article-editor */ (function(){try{if(window.__editor227||document.querySelector('script[src*="editor227.js"]'))return;var s=document.createElement('script');s.src='editor227.js?v=20261227live242';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live226-page-i18n */ (function(){try{if(window.__pageI18n226||document.querySelector('script[src*="page-i18n226.js"]'))return;window.__pageI18n226=1;var s=document.createElement('script');s.src='page-i18n226.js?v=20261227live242';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* live118: حمّل مستقبِل دعوة البث في كل صفحة تحمّل install.js */
-(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261227live241';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261227live242';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* تثبيت الموقع على شاشة الهاتف بكبسة واحدة */ try { var ql = new URLSearchParams(location.search).get("lang"); if (["ar", "en", "it", "ru", "he", "de", "fr"] /* live226-french */.indexOf(ql) >= 0) localStorage.setItem("lang", ql); } catch (e) {}
 (function () {
-  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261227live241")){localStorage.setItem("swPurge20261227live241","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261227live241 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261227live241";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
+  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261227live242")){localStorage.setItem("swPurge20261227live242","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261227live242 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261227live242";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();setInterval(function(){r.update();},3600000);document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update();});}).catch(function(){});var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!__hadController)return;if(document.getElementById("live-stage"))return;try{if(sessionStorage.getItem("swReloaded"))return;sessionStorage.setItem("swReloaded","1");}catch(e){}location.reload();});
     });
@@ -1039,4 +1039,54 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fix237);
   else fix237();
   [300, 900, 1800, 3500, 6000].forEach(function (ms) { setTimeout(fix237, ms); });
+})();
+
+/* live242-opening-menu: محمد 27 كانون الأول 09:14-09:15 CET —
+   «افتتاح الموقع» بالقائمة الرئيسية بلغته الحالية، تفتح صفحة
+   الافتتاح بنفس اللغة: حوّل الموقع روسي يلاقيها بالروسي
+   ويفتحها روسي. */
+(function () {
+  var LBL242 = {
+    ar: "🎆 افتتاح الموقع",
+    en: "🎆 Website Opening",
+    it: "🎆 Apertura del sito",
+    ru: "🎆 Открытие сайта",
+    he: "🎆 פתיחת האתר",
+    de: "🎆 Website-Eröffnung",
+    fr: "🎆 Ouverture du site"
+  };
+  function lang242() {
+    var L = "ar";
+    try { L = new URLSearchParams(location.search).get("lang") || localStorage.getItem("lang") || document.documentElement.lang || "ar"; } catch (e) {}
+    L = String(L).slice(0, 2).toLowerCase();
+    return LBL242[L] ? L : "ar";
+  }
+  function fix242() {
+    if (/opening(-[a-z]{2})?\.html$/.test(location.pathname)) return;
+    var L = lang242();
+    document.querySelectorAll(".nav-links").forEach(function (nav) {
+      var a = nav.querySelector("[data-opening242]");
+      if (!a) {
+        a = document.createElement("a");
+        a.setAttribute("data-opening242", "1");
+        nav.appendChild(a);
+      }
+      var href = "opening.html?lang=" + L;
+      if (a.getAttribute("href") !== href) a.setAttribute("href", href);
+      if (a.textContent.trim() !== LBL242[L]) a.textContent = LBL242[L];
+      /* بعد مشاركة الموقع وقبل صفحتي إن وجدتا */
+      var share = nav.querySelector("[data-share-site222]");
+      var mine = nav.querySelector('#my-page-link, a[href="sahati.html"]');
+      if (mine && a.nextSibling !== mine) nav.insertBefore(a, mine);
+      else if (!mine && share && share.nextSibling !== a) nav.insertBefore(a, share.nextSibling);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fix242);
+  else fix242();
+  [300, 900, 1800, 3500, 6000, 8000].forEach(function (ms) { setTimeout(fix242, ms); });
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".lang-btn")) {
+      [100, 600, 1500].forEach(function (ms) { setTimeout(fix242, ms); });
+    }
+  });
 })();
