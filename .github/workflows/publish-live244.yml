@@ -1,0 +1,72 @@
+name: Publish live244 temporary
+on:
+  push:
+    branches: [publish-live244]
+    paths: ['.github/workflows/publish-live244.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live244
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unzip and copy only
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test -f live244-publish.zip
+          ls -l live244-publish.zip
+          unzip -l live244-publish.zip
+          rm -rf /tmp/live244 && mkdir -p /tmp/live244
+          unzip -o live244-publish.zip -d /tmp/live244
+          find /tmp/live244 -type f | sort
+          echo "file count: $(find /tmp/live244 -type f | wc -l)"
+          test -d /tmp/live244/publish/public
+          test -d /tmp/live244/publish/root
+          mkdir -p public tests
+          cp -a /tmp/live244/publish/public/. public/
+          cp -a /tmp/live244/publish/root/. ./
+          if [ -d /tmp/live244/tests ]; then cp -a /tmp/live244/tests/. tests/; fi
+          if [ -d /tmp/live244/publish/tests ]; then cp -a /tmp/live244/publish/tests/. tests/; fi
+          test -f music/danube.mp3
+      - name: Verify markers in root and public
+        shell: bash
+        run: |
+          set -euxo pipefail
+          for m in 'manhaj-v274-live244' 'swPurge20261227live244' 'live-receiver.js?v=20261227live244' 'live244-header-one-row'; do echo "== $m"; grep -R -F -n --exclude-dir=.git "$m" public $(find . -maxdepth 1 -type f) | head -n 20; done
+      - name: Node check main JS
+        shell: bash
+        run: |
+          set -euxo pipefail
+          node --version
+          for f in $(find . -maxdepth 1 -name '*.js' -type f; find public -maxdepth 2 -name '*.js' -type f); do echo "node --check $f"; node --check "$f"; done
+      - name: Run four tests
+        shell: bash
+        run: |
+          set -euxo pipefail
+          ls -l tests
+          node tests/live-camera.test.js
+          node tests/live-presence.test.js
+          node tests/live-stage.test.js
+          node tests/share-posts.test.js
+      - name: Remove zip and temporary workflow, commit
+        shell: bash
+        run: |
+          set -euxo pipefail
+          rm -f live244-publish.zip .github/workflows/publish-live244.yml
+          test -f music/danube.mp3
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git diff --cached --stat
+          if git diff --cached --name-only | grep -E '^music/'; then echo 'music must not change'; exit 1; fi
+          git commit -m 'Publish live244'
+          git push origin HEAD:publish-live244
