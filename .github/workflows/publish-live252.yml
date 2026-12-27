@@ -52,9 +52,13 @@ jobs:
           echo '--- markers ---'
           for m in 'manhaj-v282-live252' 'swPurge20261227live252' 'live-receiver.js?v=20261227live252' 'live252-member-ownership'; do
             echo "== $m (root)"
-            grep -R -I -n -F --exclude-dir=.git --exclude-dir=public --exclude-dir=music --exclude=live252-publish.zip "$m" . | head -20
+            grep -R -I -n -F --exclude-dir=.git --exclude-dir=.github --exclude-dir=public --exclude-dir=tests --exclude-dir=music --exclude=live252-publish.zip "$m" . > /tmp/marker-root.txt
+            head -20 /tmp/marker-root.txt
+            echo "root matches: $(wc -l < /tmp/marker-root.txt)"
             echo "== $m (public)"
-            grep -R -I -n -F --exclude-dir=music "$m" public | head -20
+            grep -R -I -n -F --exclude-dir=music "$m" public > /tmp/marker-public.txt
+            head -20 /tmp/marker-public.txt
+            echo "public matches: $(wc -l < /tmp/marker-public.txt)"
           done
           echo '--- node --check main JS (root + public, excluding sahati-members.js, sahati-menu.js) ---'
           for f in ./*.js public/*.js; do
@@ -66,22 +70,24 @@ jobs:
             node --check "$f"
           done
           echo '--- repository tests (Node 22) ---'
-          node tests/live-invite-security.test.mjs
-          node tests/live-receiver.test.mjs
-          node tests/sahati-auth.test.mjs
-          node tests/sahati-live.test.mjs
+          node tests/live-camera.test.js
+          node tests/live-presence.test.js
+          node tests/live-stage.test.js
+          node tests/share-posts.test.js
           echo '--- music preserved ---'
-          ls music | head -20
+          ls music > /tmp/music-list.txt
+          head -20 /tmp/music-list.txt
           test -f music/danube.mp3 || test -f public/music/danube.mp3
           rm -f live252-publish.zip .github/workflows/publish-live252.yml
           echo '--- git status ---'
           git status --short
           git add -A
           echo '--- staged deletions (must be only zip + temporary workflow) ---'
-          git diff --cached --name-status | grep '^D' || true
-          bad_deletions="$(git diff --cached --name-status | awk '$1=="D" && $2!="live252-publish.zip" && $2!=".github/workflows/publish-live252.yml"')"
+          git diff --cached --name-status > /tmp/staged.txt
+          grep '^D' /tmp/staged.txt || true
+          bad_deletions="$(awk '$1=="D" && $2!="live252-publish.zip" && $2!=".github/workflows/publish-live252.yml"' /tmp/staged.txt)"
           if [ -n "$bad_deletions" ]; then echo "ERROR unexpected deletions: $bad_deletions" >&2; exit 1; fi
-          if git diff --cached --name-only | grep -E '(^|/)music/'; then echo 'ERROR: music/ touched' >&2; exit 1; fi
+          if grep -E '(^|/)music/' /tmp/staged.txt; then echo 'ERROR: music/ touched' >&2; exit 1; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Publish live252'
