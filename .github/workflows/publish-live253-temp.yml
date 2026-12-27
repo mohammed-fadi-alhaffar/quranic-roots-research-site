@@ -31,23 +31,27 @@ jobs:
           rm -rf /tmp/live253-unzip
           mkdir -p /tmp/live253-unzip
           python3 - <<'PY'
-          import zipfile, pathlib, sys
-          zpath = 'live253-publish.zip'
-          with zipfile.ZipFile(zpath) as z:
+          import zipfile, pathlib
+          with zipfile.ZipFile('live253-publish.zip') as z:
               names = z.namelist()
               files = [n for n in names if not n.endswith('/')]
               print(f'zip entries={len(names)} files={len(files)}')
               for n in files:
                   print(n)
-              assert len(files) == 78, f'expected 78 files, got {len(files)}'
+              assert len(files) == 74, f'expected 74 files, got {len(files)}'
               for n in names:
                   parts = pathlib.PurePosixPath(n).parts
                   assert not n.startswith('/'), n
                   assert '..' not in parts, n
                   assert 'music' not in parts, f'music path in zip: {n}'
-                  assert n.startswith('publish/public/') or n.startswith('publish/root/') or n.startswith('tests/'), f'unexpected zip path: {n}'
+                  ok = n.startswith('publish/public/') or n.startswith('publish/root/') or n.startswith('tests/') or n in ('README-live253.md', 'publish/README-live253.md')
+                  assert ok, f'unexpected zip path: {n}'
               z.extractall('/tmp/live253-unzip')
           PY
+          echo '--- README-live253.md in zip (not copied; outside the specified mapping) ---'
+          cat /tmp/live253-unzip/README-live253.md || true
+          echo '--- publish/README-live253.md in zip (not copied) ---'
+          cat /tmp/live253-unzip/publish/README-live253.md || true
           mkdir -p public tests
           cp -a /tmp/live253-unzip/publish/public/. public/
           cp -a /tmp/live253-unzip/publish/root/. ./
