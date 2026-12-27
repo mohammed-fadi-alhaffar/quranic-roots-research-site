@@ -140,7 +140,7 @@ function collect241(){
   }).catch(function(){});
 }
 /* ---- الواجهة ---- */
-var css241='.lc241{margin:12px 0;padding:12px;border:1px solid rgba(201,162,39,.55);border-radius:14px;text-align:start;font:inherit}'
+var css241='.lc241{margin:12px 0;padding:12px;min-height:64px;box-sizing:border-box; /* live247-no-shake-comments: ارتفاع محجوز فلا تقفز الصفحة */border:1px solid rgba(201,162,39,.55);border-radius:14px;text-align:start;font:inherit}'
  +'.lc241-row{display:flex;gap:8px;flex-wrap:wrap}'
  +'.lc241-btn{padding:8px 18px;border:2px solid #1e7a46;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:900;cursor:pointer}'
  +'.lc241-btn[aria-pressed="true"]{background:#c62828;border-color:#c62828;color:#fff}'
@@ -167,9 +167,12 @@ function photo241(slug){
 function name241(name){try{return window.__name240?window.__name240(name):name;}catch(e){return name;}}
 var mounts241=[];
 function mount241(host,target){
-  if(!host||host.querySelector(':scope > .lc241'))return;
+  var existing241=host?host.querySelector(':scope > .lc241'):null;
+  if(!host||(existing241&&!existing241.hasAttribute('data-lc247-placeholder')))return;
   var L=L241[lang241()],me=own241();
-  var wrap=document.createElement('div');wrap.className='lc241';wrap.setAttribute('data-lc241',target);
+  var wrap=existing241||document.createElement('div'); /* live247-no-shake-comments: تبنّي المكان المحجوز نفسه فلا يختفي ولا يقفز */
+  wrap.removeAttribute('data-lc247-placeholder');wrap.removeAttribute('aria-hidden');wrap.removeAttribute('style');
+  wrap.className='lc241';wrap.setAttribute('data-lc241',target);
   wrap.innerHTML='<div class="lc241-row">'
     +'<button type="button" class="lc241-btn lc241-like" aria-pressed="false"></button>'
     +'<button type="button" class="lc241-btn lc241-toggle" aria-expanded="false"></button></div>'
@@ -179,7 +182,7 @@ function mount241(host,target){
        +'<button type="submit" class="lc241-submit">'+esc241(L.publish)+'</button></form>'
       :'<div class="lc241-note">'+esc241(L.visitor)+'</div>')
     +'</div>';
-  host.appendChild(wrap);
+  if(!existing241)host.appendChild(wrap);
   var likeBtn=wrap.querySelector('.lc241-like'),tog=wrap.querySelector('.lc241-toggle'),
       panel=wrap.querySelector('.lc241-panel'),list=wrap.querySelector('.lc241-list');
   var sig243='';
@@ -237,10 +240,10 @@ function mount241(host,target){
       slug:me2.slug,name:me2.name,text:text.slice(0,500),ts:Date.now()});
     panel.hidden=false;tog.setAttribute('aria-expanded','true');
   });
-  mounts241.push({target:target,render:render});
+  mounts241.push({target:target,render:render,wrap:wrap}); /* live247-no-shake-comments */
   render();
 }
-function renderAll241(){mounts241.forEach(function(m){m.render();});}
+function renderAll241(){mounts241=mounts241.filter(function(m){return m.wrap&&m.wrap.isConnected;});mounts241.forEach(function(m){m.render();});} /* live247-no-shake-comments: لا تراكم صناديق ميتة */
 function memberSlug241(){
   var slug='';try{slug=new URLSearchParams(location.search).get('member')||'';}catch(e){}
   if(CODE241[slug])return slug;
@@ -248,7 +251,7 @@ function memberSlug241(){
   slug=slugOf241(h1?h1.textContent.replace('ساحة ',''):'','');
   return CODE241[slug]?slug:own241().slug;
 }
-function scan241(){
+function scan241(){mounts241=mounts241.filter(function(m){return m.wrap&&m.wrap.isConnected;}); /* live247-no-shake-comments */
   document.querySelectorAll('.video-card').forEach(function(card){
     var th=card.querySelector('[data-video]');
     if(th)mount241(card,'vid:'+th.getAttribute('data-video'));
@@ -263,7 +266,7 @@ scan241();collect241();broadcast241(false);
 setInterval(function(){scan241();collect241();},4000);
 if('MutationObserver' in window){
   var t241=null;
-  new MutationObserver(function(){clearTimeout(t241);t241=setTimeout(scan241,300);})
+  new MutationObserver(function(){clearTimeout(t241);t241=setTimeout(scan241,60);}) /* live247-no-shake-comments: رجوع فوري إن أعيد رسم مقال */
     .observe(document.documentElement,{childList:true,subtree:true});
 }
 window.__interact241={visible:visible241,collect:collect241,scan:scan241};
