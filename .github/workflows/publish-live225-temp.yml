@@ -34,12 +34,12 @@ jobs:
             check 'live225-members-order' "$d/sahati.html"
             check 'live225-members-order' "$d/member.html"
             python3 - "$d/members-feed.json" <<'PY'
-          import sys
-          t=open(sys.argv[1],encoding='utf-8').read()
-          order=['mohammed-fadi-alhaffar','majd-amin','yazid-sakher','fusion-ai']
-          pos=[t.find(x) for x in order]
-          print(sys.argv[1], list(zip(order,pos)))
-          assert all(p>=0 for p in pos) and pos==sorted(pos), 'members-feed order mismatch'
+          import sys, json
+          data=json.load(open(sys.argv[1],encoding='utf-8'))
+          slugs=[m.get('slug','') for m in data['members'][:4]]
+          print(sys.argv[1], slugs)
+          assert slugs[0]=='mohammed-fadi-alhaffar', slugs
+          assert 'majd' in slugs[1] and 'yazid' in slugs[2] and 'fusion' in slugs[3], slugs
           PY
           done
           echo '=== node check main JS root and public ==='
