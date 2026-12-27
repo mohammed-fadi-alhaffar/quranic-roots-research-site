@@ -24,12 +24,9 @@ jobs:
           test -f live231-publish.zip
           rm -rf /tmp/bundle && mkdir -p /tmp/bundle
           unzip -q live231-publish.zip -d /tmp/bundle
-          echo '--- bundle files ---'
           find /tmp/bundle -type f | sort
-          echo '--- README-live231.md ---'
           README=$(find /tmp/bundle -name 'README-live231.md' | head -n 1)
-          test -n "$README"
-          cat "$README"
+          test -n "$README" && cat "$README"
           PUB=$(find /tmp/bundle -maxdepth 4 -type d -path '*/publish/public' | head -n 1)
           ROOTD=$(find /tmp/bundle -maxdepth 4 -type d -path '*/publish/root' | head -n 1)
           TESTD=$(find /tmp/bundle -maxdepth 4 -type d -name tests | head -n 1)
@@ -39,31 +36,30 @@ jobs:
           cp -a "$PUB/." public/
           cp -a "$ROOTD/." .
           if [ -n "$TESTD" ]; then cp -a "$TESTD/." tests/; fi
-          echo '--- markers root and public ---'
           for d in . public; do
-            echo "== $d =="
+            echo "== markers $d =="
             grep -n 'manhaj-v261-live231' "$d/sw.js"
             grep -n 'swPurge20261227live231' "$d/install.js"
             grep -n 'live-receiver.js?v=20261227live231' "$d/install.js"
             grep -n 'music228.js?v=20261227live231' "$d/install.js"
+            grep -n 'live231-refresh-gap' "$d/install.js"
+            grep -n 'live231-donate-big' "$d/install.js"
             grep -n 'live231-next-track' "$d/music228.js"
+            grep -n 'live231-volume-pair' "$d/music228.js"
           done
-          echo '--- node --check main JS ---'
           for f in install.js sw.js music228.js live-receiver.js public/install.js public/sw.js public/music228.js public/live-receiver.js; do
-            if [ -f "$f" ]; then echo "check $f"; node --check "$f"; fi
+            if [ -f "$f" ]; then echo "node --check $f"; node --check "$f"; fi
           done
-          ls -l music/danube.mp3 public/music/danube.mp3 || ls -l music/danube.mp3
-          echo '--- four repository tests ---'
-          ls tests/*.test.mjs
-          count=$(ls tests/*.test.mjs | wc -l)
+          ls -l music/danube.mp3 public/music/danube.mp3
+          ls tests/*.test.js
+          count=$(ls tests/*.test.js | wc -l)
           test "$count" -eq 4
-          for t in tests/*.test.mjs; do echo "RUN $t"; node "$t"; done
+          for t in tests/*.test.js; do echo "RUN $t"; node "$t"; done
           rm -f live231-publish.zip .github/workflows/publish-live231.yml
-          echo '--- git status ---'
           git status --short
           git add -A
           git diff --cached --name-status
-          if git diff --cached --diff-filter=D --name-only origin/main -- . | grep -v -E '^(live231-publish.zip|.github/workflows/publish-live231.yml)$' | grep .; then echo 'Unexpected deletions vs main'; exit 1; fi
+          if git diff --cached --diff-filter=D --name-only origin/main -- . | grep .; then echo 'Unexpected deletions vs main'; exit 1; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Publish live231'
