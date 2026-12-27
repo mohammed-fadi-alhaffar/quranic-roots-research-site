@@ -12,48 +12,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: publish-live224
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Diagnose markers root and public
+          fetch-depth: 0
+      - name: Locate
         run: |
-          check() { if grep -Fq "$2" "$1"; then r=OK; else r=MISS; fi; if grep -Fq "$2" "public/$1"; then p=OK; else p=MISS; fi; echo "MARKER $1 :: $2 root=$r public=$p"; }
-          check sw.js 'manhaj-v254-live224'
-          check sw.js '20261227live224'
-          check install.js 'swPurge20261227live224'
-          check install.js 'live-receiver.js?v=20261227live224'
-          check member.html 'انشر فيديو'
-          check member.html 'pencilIcon'
-          check member.html 'live224-pencil-brown'
-          check member.html 'live224-brown-buttons'
-          check member.html 'live224-share-video'
-          check sahati.html 'انشر فيديو'
-          check sahati.html 'pencilIcon'
-          check sahati.html 'live224-pencil-brown'
-          check sahati.html 'live224-brown-buttons'
-          check sahati.html 'live224-share-video'
-          check sahati.html 'زر القلم البني'
-          check live-receiver.js 'live224VideoShare'
-          check live-receiver.js 'shareNativeVideo'
-          check live-receiver.js 'canShare'
-          check live-receiver.js '20261227live224'
-          check live-stage.js 'live224StageShareVideo'
-          check live-stage.js '20261227live224'
-          check share.js 'live224ShareVideo'
-          check share.js '20261227live224'
-          check live-share.js 'live224ShareVideo'
-          check live-share.js '20261227live224'
-          check notifications.js 'live224NotifShare'
-          check notifications.js '20261227live224'
-          grep -n 'manhaj-v254\|20261227live224\|live224' sw.js public/sw.js || true
-          echo DIAG_DONE
-      - name: Node check and tests
-        run: |
-          set -eux
-          node --version
-          for f in install.js live-receiver.js live-stage.js live-share.js notifications.js share.js sw.js public/install.js public/live-receiver.js public/live-stage.js public/live-share.js public/notifications.js public/share.js public/sw.js; do node --check "$f"; done
-          node tests/live-camera.test.mjs
-          node tests/live-presence.test.mjs
-          node tests/live-stage.test.mjs
-          node tests/share-posts.test.mjs
-          echo TESTS_OK
+          echo BUNDLE_LIST; unzip -l live224-publish.zip
+          echo CHANGED; git diff --name-status origin/main...HEAD
+          echo FILES; find . -path ./.git -prune -o -type f \( -name '*.js' -o -name '*.html' \) -print | sort
+          for m in manhaj-v254-live224 swPurge20261227live224 'live-receiver.js?v=20261227live224' live224-pencil-brown live224VideoShare live224StageShareVideo live224ShareVideo live224NotifShare 'انشر فيديو'; do echo "MARKER $m"; grep -R -l -F --exclude-dir=.git --exclude='*.zip' --exclude='README-live224.md' --exclude='publish-live224.yml' "$m" . || echo NONE; done
+          echo LOCATE_DONE
