@@ -29,7 +29,7 @@ jobs:
           find /tmp/live247 -type f | sort
           count=$(find /tmp/live247 -type f | wc -l)
           echo "Extracted file count: $count"
-          test "$count" = "85"
+          test "$count" = "81"
           test -d /tmp/live247/publish/public
           test -d /tmp/live247/publish/root
           test -d /tmp/live247/tests
