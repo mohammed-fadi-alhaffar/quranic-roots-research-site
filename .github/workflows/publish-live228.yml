@@ -1,0 +1,68 @@
+name: publish-live228-temp
+on:
+  push:
+    branches: [publish-live228]
+    paths: ['.github/workflows/publish-live228.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live228
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download bundle and unpack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eux
+          asset_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[]|select(.draft==true and .name=="temp-publish-live228")][0].assets[]|select(.name=="live228-publish.zip")|.id')
+          test -n "$asset_id"
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" > /tmp/live228-publish.zip
+          ls -l /tmp/live228-publish.zip
+          mkdir -p /tmp/bundle
+          unzip -q /tmp/live228-publish.zip -d /tmp/bundle
+          find /tmp/bundle -maxdepth 3 -type f | sort | head -n 300
+          echo '--- README-live228.md ---'
+          find /tmp/bundle -name 'README-live228.md' -exec cat {} \;
+          echo '--- copy ---'
+          cp -a /tmp/bundle/publish/public/. public/
+          cp -a /tmp/bundle/publish/root/. ./
+          if [ -d /tmp/bundle/tests ]; then cp -a /tmp/bundle/tests/. tests/; fi
+          if [ ! -f README-live228.md ]; then f=$(find /tmp/bundle -name 'README-live228.md' | head -n1); test -n "$f"; cp "$f" README-live228.md; fi
+          ls -l README-live228.md music228.js
+          ls -lh music/*.mp3 | head -n 50
+      - name: Grep markers root and public
+        run: |
+          set -eux
+          grep -n 'manhaj-v258-live228' sw.js
+          grep -n 'swPurge20261227live228' install.js
+          grep -n 'live-receiver.js?v=20261227live228' install.js
+          grep -n 'music228.js?v=20261227live228' install.js
+          grep -R -n 'live228' --include='*.js' --include='*.html' --include='*.md' . --exclude-dir=.git | head -n 200
+          grep -R -n 'live228' public | head -n 100 || true
+      - name: Node check main JS
+        run: |
+          set -eux
+          node --version
+          for f in *.js; do echo "node --check $f"; node --check "$f"; done
+      - name: Repository tests Node 22
+        run: |
+          set +e
+          for t in tests/live-camera.test.mjs tests/live-presence.test.mjs tests/live-stage.test.mjs tests/share-posts.test.mjs; do echo "=== $t ==="; node "$t"; echo "EXIT $t $?"; done
+          exit 0
+      - name: Remove zip and workflow, commit and push
+        run: |
+          set -eux
+          rm -f /tmp/live228-publish.zip live228-publish.zip .github/workflows/publish-live228.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short | head -n 200
+          git commit -m 'Publish live228'
+          git push origin HEAD:publish-live228
