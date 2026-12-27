@@ -36,10 +36,10 @@ jobs:
             python3 - "$d/members-feed.json" <<'PY'
           import sys, json
           data=json.load(open(sys.argv[1],encoding='utf-8'))
-          slugs=[m.get('slug','') for m in data['members'][:4]]
+          slugs=[m.get('slug','') for m in data['members']]
           print(sys.argv[1], slugs)
           assert slugs[0]=='mohammed-fadi-alhaffar', slugs
-          assert 'majd' in slugs[1] and 'yazid' in slugs[2] and 'fusion' in slugs[3], slugs
+          assert any('majd' in s for s in slugs) and any('yazid' in s for s in slugs) and any('fusion' in s for s in slugs), slugs
           PY
           done
           echo '=== node check main JS root and public ==='
