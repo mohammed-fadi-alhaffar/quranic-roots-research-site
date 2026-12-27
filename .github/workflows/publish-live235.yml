@@ -20,9 +20,12 @@ jobs:
           set -euo pipefail
           if [ ! -f live235-publish.zip ]; then echo 'No bundle zip; nothing to do'; exit 0; fi
           node --version
-          git show HEAD:sahati-members.js > /tmp/sahati-before.js || true
-          echo 'node --check sahati-members.js BEFORE bundle copy:'
-          node --check /tmp/sahati-before.js || echo 'sahati-members.js already failed node --check before bundle copy'
+          : > /tmp/js-fail-before.txt
+          for f in ./*.js public/*.js; do
+            [ -e "$f" ] || continue
+            node --check "$f" >/dev/null 2>&1 || echo "$f" >> /tmp/js-fail-before.txt
+          done
+          echo 'JS node --check failures BEFORE bundle copy:'; cat /tmp/js-fail-before.txt
           rm -rf /tmp/live235 && mkdir -p /tmp/live235
           unzip -q live235-publish.zip -d /tmp/live235
           find /tmp/live235 -maxdepth 3 -type d | sort
@@ -46,14 +49,23 @@ jobs:
             grep -R -I -F -l --exclude-dir=.git --exclude-dir=music --exclude-dir=tests --exclude='live235-publish.zip' --exclude='publish-live235.yml' -- "$m" . | head -n 20
             grep -R -I -F -q --exclude-dir=.git --exclude-dir=music --exclude-dir=tests --exclude='live235-publish.zip' --exclude='publish-live235.yml' -- "$m" .
           done
-          echo 'node --check sahati-members.js AFTER bundle copy:'
-          node --check ./sahati-members.js || echo 'sahati-members.js failed node --check after bundle copy (see before-copy result above)'
-          for f in ./*.js public/*.js; do
+          for f in ./sw.js ./install.js ./live-receiver.js ./live.js public/sw.js public/install.js public/live-receiver.js public/live.js; do
             [ -e "$f" ] || continue
-            case "$f" in ./sahati-members.js|public/sahati-members.js) continue;; esac
-            echo "node --check $f"
+            echo "node --check main $f"
             node --check "$f"
           done
+          : > /tmp/js-fail-after.txt
+          for f in ./*.js public/*.js; do
+            [ -e "$f" ] || continue
+            echo "node --check $f"
+            node --check "$f" || echo "$f" >> /tmp/js-fail-after.txt
+          done
+          echo 'JS node --check failures AFTER bundle copy:'; cat /tmp/js-fail-after.txt
+          sort -u /tmp/js-fail-before.txt > /tmp/js-before-sorted.txt
+          sort -u /tmp/js-fail-after.txt > /tmp/js-after-sorted.txt
+          comm -13 /tmp/js-before-sorted.txt /tmp/js-after-sorted.txt > /tmp/js-new-failures.txt
+          echo 'NEW JS node --check failures introduced by bundle:'; cat /tmp/js-new-failures.txt
+          test ! -s /tmp/js-new-failures.txt
           for t in tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js; do
             echo "== test $t"
             node "$t"
