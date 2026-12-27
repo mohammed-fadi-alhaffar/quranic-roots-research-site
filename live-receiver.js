@@ -56,7 +56,7 @@
       idForName(ls('sahatiMemberName')) || idForName(ls('memberName'));
     if (byName) return byName;
     var stored = ls('sahatiMemberId').toLowerCase();
-    if (stored) return stored;
+    if (stored) return idForName(stored) || stored; /* live251-presence-invite */
     return '';
   }
   function parseInvite(id) {
@@ -221,7 +221,7 @@
      فيظهر بقائمة المضيف (أبو مهند كان أونلاين ولا يراه محمد لأن الحضور
      كان يُنشر من صفحتي فقط). لا نكتب فوق دعوة حية في خانة المضيف نفسه. */
   function heartbeat172() {
-    if (document.hidden || /sahati\.html$/.test(location.pathname)) return;
+    if (/sahati\.html$/.test(location.pathname)) return; /* live251-presence-invite: بالموقع ولو بالخلفية online */
     var me = identity(); if (!me) return;
     var slot = FB.replace(/\/presence\.json$/, '/presence/') + encodeURIComponent(me) + '.json';
     fetch(slot + '?x=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (cur) {

@@ -1111,7 +1111,7 @@
     window.scrollTo(0,0);
   }
 
-  function endLive(silent) { try { if (window.__live238OnEnd) window.__live238OnEnd(); } catch (e238) {} /* live238-record: انتهاء البث يحفظ التسجيل كاملاً على الهاتف */ var wasRole126 = role; if (role === 'host') setHostingOpen(false, true); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+  function endLive(silent) { try { if (window.__live238OnEnd) window.__live238OnEnd(silent); } catch (e238) {} /* live251-record-full: إعادة بدء داخلية لا تقطع التسجيل */ /* live238-record: انتهاء البث يحفظ التسجيل كاملاً على الهاتف */ var wasRole126 = role; if (role === 'host') setHostingOpen(false, true); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
     if (poll) clearInterval(poll);
     poll = null;
     stopCanvas161(); [pushFrame, sceneFrame, directorFrame].forEach(function (f) {
