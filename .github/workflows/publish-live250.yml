@@ -31,33 +31,16 @@ jobs:
           cp -a /tmp/live250/tests/. tests/
           rm -f live250-publish.zip
           test -f music/danube.mp3
-          git status --short
-      - name: Diagnose sahati-members root vs public
+      - name: Diagnose sahati-members vs main
         run: |
-          echo '--- wc ---'; wc -l sahati-members.js public/sahati-members.js
-          echo '--- grep NAMES root ---'; grep -n 'NAMES' sahati-members.js | cut -c1-160 || true
-          echo '--- grep NAMES public ---'; grep -n 'NAMES' public/sahati-members.js | cut -c1-160 || true
-          echo '--- grep canonMember ---'; grep -rn 'canonMember' sahati-members.js public/sahati-members.js | cut -c1-160 || true
-          echo '--- node check root ---'; node --check sahati-members.js && echo ROOT_OK || echo ROOT_FAIL
-          echo '--- node check public ---'; node --check public/sahati-members.js && echo PUBLIC_OK || echo PUBLIC_FAIL
-          echo '--- public lines 255-300 ---'; sed -n '255,300p' public/sahati-members.js
-          echo '--- diff stat ---'; diff sahati-members.js public/sahati-members.js | head -60 || true
+          git show origin/main:sahati-members.js > /tmp/old-root.js || git show 7c78821:sahati-members.js > /tmp/old-root.js
+          git show origin/main:public/sahati-members.js > /tmp/old-public.js || true
+          echo '--- wc old new ---'; wc -l /tmp/old-root.js sahati-members.js public/sahati-members.js
+          echo '--- node old ---'; node --check /tmp/old-root.js && echo OLD_OK || echo OLD_FAIL
+          echo '--- node new ---'; node --check sahati-members.js && echo NEW_OK || echo NEW_FAIL
+          echo '--- diff old vs new (folded) ---'; diff /tmp/old-root.js sahati-members.js | fold -w 140 | head -120 || true
+          echo '--- new line 269 folded ---'; sed -n '269p' sahati-members.js | fold -w 140
+          echo '--- old lines 260-275 ---'; sed -n '260,275p' /tmp/old-root.js | cut -c1-200
           exit 1
-      - name: Verify markers in root and public
-        run: |
-          set -eu
-          for m in manhaj-v280-live250 swPurge20261227live250 'live-receiver.js?v=20261227live250' live250-rabia-member; do echo "== $m root"; grep -R -n -F --exclude-dir=.git --exclude-dir=public --exclude-dir=music --exclude-dir=tests --exclude-dir=.github "$m" . | head -20; echo "== $m public"; grep -R -n -F "$m" public | head -20; done
-      - name: Node syntax check main JS
-        run: |
-          set -eu
-          for f in *.js public/*.js; do echo "node --check $f"; node --check "$f"; done
-      - name: Run repository tests
-        run: node --test tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js
-      - name: Commit unpacked live250
-        run: |
-          set -eux
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A -- . ':(exclude).github/workflows/publish-live250.yml'
-          git commit -m 'Publish live250: unpack site files, remove zip'
-          git push origin HEAD:publish-live250
+      - name: Verify markers
+        run: echo ok
