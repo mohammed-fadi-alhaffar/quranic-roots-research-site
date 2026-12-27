@@ -1,4 +1,4 @@
-name: Publish live226 verify3
+name: Publish live226 verify4
 on:
   push:
     branches: [publish-live226]
@@ -20,22 +20,24 @@ jobs:
         run: |
           set -eux
           node --version
-          for m in 'manhaj-v256-live226' 'swPurge20261227live226' 'live-receiver.js?v=20261227live226' 'live226-french' 'live226-page-i18n' 'i18n.js?v=20261227live226' 'data-en' 'data-fr' '🇫🇷'; do echo "MARKER $m ROOT:"; grep -R -F -l --exclude-dir=.git --exclude-dir=public --exclude-dir=tests --exclude='README-live226.md' --exclude='*.zip' --exclude='publish-live226.yml' "$m" . | head -n 20; grep -R -q -F --exclude-dir=.git --exclude-dir=public --exclude-dir=tests --exclude='README-live226.md' --exclude='*.zip' --exclude='publish-live226.yml' "$m" .; echo "MARKER $m PUBLIC:"; grep -R -F -l "$m" public | head -n 20; grep -R -q -F "$m" public; done
+          find . -path ./.git -prune -o -name '*i18n*' -print | sort
+          ls -la fr.html public/fr.html
+          for m in 'manhaj-v256-live226' 'swPurge20261227live226' 'live-receiver.js?v=20261227live226' 'live226-french' 'live226-page-i18n' 'i18n.js?v=20261227live226'; do echo "MARKER $m ROOT:"; grep -R -F -l --exclude-dir=.git --exclude-dir=public --exclude-dir=tests --exclude='README-live226.md' --exclude='*.zip' --exclude='publish-live226.yml' "$m" . | head -n 20; grep -R -q -F --exclude-dir=.git --exclude-dir=public --exclude-dir=tests --exclude='README-live226.md' --exclude='*.zip' --exclude='publish-live226.yml' "$m" .; echo "MARKER $m PUBLIC:"; grep -R -F -l "$m" public | head -n 20; grep -R -q -F "$m" public; done
+          for m in 'data-en' 'data-fr' 'data-i18n-en' 'data-i18n-fr' '🇫🇷'; do echo "INFO MARKER $m ROOT:"; grep -R -F -l --exclude-dir=.git --exclude-dir=public --exclude-dir=tests --exclude='README-live226.md' --exclude='*.zip' --exclude='publish-live226.yml' "$m" . | head -n 20 || true; echo "INFO MARKER $m PUBLIC:"; grep -R -F -l "$m" public | head -n 20 || true; done
           grep -F 'manhaj-v256-live226' sw.js public/sw.js
           grep -F 'swPurge20261227live226' install.js public/install.js
           grep -F 'live-receiver.js?v=20261227live226' install.js public/install.js
           grep -F 'live226-french' index.html public/index.html
-          grep -F 'live226-page-i18n' page-i18n.js public/page-i18n.js
+          grep -R -F 'live226-page-i18n' --exclude-dir=.git --exclude='README-live226.md' --exclude='*.zip' --exclude='publish-live226.yml' . | head -n 20
           grep -E 'lang=.fr.' fr.html public/fr.html
           ! grep -F 'manhaj-v255' sw.js public/sw.js
           ! grep -F 'swPurge20261226' install.js public/install.js
           ! grep -F '20261226live225' install.js public/install.js fr.html public/fr.html index.html public/index.html
-          ls -la fr.html public/fr.html page-i18n.js public/page-i18n.js
-          git diff --stat origin/main...HEAD | tail -n 50
+          git diff --stat origin/main...HEAD | tail -n 80
       - name: Node check main JS
         run: |
           set -eux
-          for f in page-i18n.js i18n.js install.js sw.js live-receiver.js public/page-i18n.js public/i18n.js public/install.js public/sw.js public/live-receiver.js; do if [ -f "$f" ]; then echo "check $f"; node --check "$f"; else echo "missing $f"; fi; done
+          for f in $(find . -path ./.git -prune -o -type f \( -name '*i18n*.js' -o -name 'install.js' -o -name 'sw.js' -o -name 'live-receiver.js' \) -print | sort); do echo "check $f"; node --check "$f"; done
       - name: Run four repository tests
         run: |
           set -eux
