@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euxo pipefail
           ls -l tests/
-          for t in tests/*.test.mjs; do echo "=== $t ==="; node "$t"; done
+          for t in tests/*.test.js; do echo "=== $t ==="; node "$t"; done
       - name: Remove zip and temporary workflow, commit and push
         run: |
           set -euxo pipefail
