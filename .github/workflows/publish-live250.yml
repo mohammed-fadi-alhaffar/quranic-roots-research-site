@@ -20,51 +20,25 @@ jobs:
           node-version: '22'
       - name: Unpack live250 (copy only)
         run: |
-          set -euxo pipefail
-          test -f live250-publish.zip
-          ls -l live250-publish.zip
+          set -eu
           rm -rf /tmp/live250 && mkdir -p /tmp/live250
           unzip -q live250-publish.zip -d /tmp/live250
-          echo "file count: $(find /tmp/live250 -type f | wc -l)"
-          test -d /tmp/live250/publish/public && test -d /tmp/live250/publish/root && test -d /tmp/live250/tests
           mkdir -p public tests
           cp -a /tmp/live250/publish/public/. public/
           cp -a /tmp/live250/publish/root/. ./
           cp -a /tmp/live250/tests/. tests/
           rm -f live250-publish.zip
-          test -f music/danube.mp3
-          git status --short
-      - name: Diagnose and fix sahati-members extra IIFE closing
+      - name: Diagnose structure and variants
         run: |
-          echo '--- line lengths 265-285 ---'; awk 'NR>=265 && NR<=285 {print NR, length($0)}' sahati-members.js
-          echo '--- tail of line 269 ---'; sed -n '269p' sahati-members.js | tail -c 600; echo
-          echo '--- lines 268-285 short ---'; sed -n '268,285p' sahati-members.js | cut -c1-200
-          echo '--- all JS check before fix ---'
-          for f in *.js public/*.js; do node --check "$f" 2>/dev/null && echo "OK $f" || echo "FAIL $f"; done
-          echo '--- applying fix: remove duplicate })(); at end of line 269 if present ---'
-          perl -i -pe 's/\}\)\(\);\}\)\(\);\s*$/})();\n/ if $.==269' sahati-members.js public/sahati-members.js
-          echo '--- tail of line 269 after ---'; sed -n '269p' sahati-members.js | tail -c 600; echo
-          node --check sahati-members.js && echo SAHATI_ROOT_OK
-          node --check public/sahati-members.js && echo SAHATI_PUBLIC_OK
-      - name: Verify markers in root and public
-        run: |
-          set -eu
-          for m in manhaj-v280-live250 swPurge20261227live250 'live-receiver.js?v=20261227live250' live250-rabia-member; do echo "== marker: $m (root)"; grep -R -n -F --exclude-dir=.git --exclude-dir=public --exclude-dir=music --exclude-dir=tests --exclude-dir=.github "$m" . | head -20; echo "== marker: $m (public)"; grep -R -n -F "$m" public | head -20; done
-      - name: Node syntax check main JS
-        run: |
-          set -eu
-          node --version
-          for f in *.js public/*.js; do echo "node --check $f"; node --check "$f"; done
-      - name: Run repository tests
-        run: |
-          set -eux
-          node --test tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js
-      - name: Commit unpacked live250
-        run: |
-          set -eux
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A -- . ':(exclude).github/workflows/publish-live250.yml'
-          git status --short
-          git commit -m 'Publish live250: unpack, remove zip, fix sahati-members extra IIFE closing'
-          git push origin HEAD:publish-live250
+          echo '--- head members ---'; head -n 25 sahati-members.js | cut -c1-200
+          echo '--- grep closing lines members ---'; grep -n '^})' sahati-members.js || true
+          echo '--- grep IIFE openings members ---'; grep -n '^(function' sahati-members.js | cut -c1-160 || true
+          echo '--- menu node error ---'; node --check sahati-menu.js || true
+          echo '--- menu head/tail ---'; head -n 15 sahati-menu.js | cut -c1-200; tail -n 15 sahati-menu.js | cut -c1-200
+          echo '--- variants members ---'
+          sed '271d' sahati-members.js > /tmp/v1.js; node --check /tmp/v1.js && echo V1_DELETE271_OK || echo V1_FAIL
+          sed '271s/.*/}/' sahati-members.js > /tmp/v2.js; node --check /tmp/v2.js && echo V2_BRACE_OK || echo V2_FAIL
+          sed '270,271d' sahati-members.js > /tmp/v3.js; node --check /tmp/v3.js && echo V3_DELETE270271_OK || echo V3_FAIL
+          echo '--- last 120 chars line269 ---'; sed -n '269p' sahati-members.js | tail -c 120; echo
+          echo '--- first 200 chars line269 ---'; sed -n '269p' sahati-members.js | cut -c1-200
+          exit 1
