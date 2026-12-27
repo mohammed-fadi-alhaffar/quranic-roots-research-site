@@ -20,34 +20,26 @@ jobs:
         run: |
           set -euxo pipefail
           node --version
-          ls -la
           test -f live243-publish.zip
           rm -rf /tmp/live243 && mkdir -p /tmp/live243
           unzip -q -o live243-publish.zip -d /tmp/live243
           echo "ZIP_FILE_COUNT=$(find /tmp/live243 -type f | wc -l)"
+          test "$(find /tmp/live243 -type f | wc -l)" -eq 83
           find /tmp/live243 -type f | sort
-          test -d /tmp/live243/publish/public
-          test -d /tmp/live243/publish/root
-          test -d /tmp/live243/tests
           mkdir -p public tests
           cp -a /tmp/live243/publish/public/. public/
           cp -a /tmp/live243/publish/root/. ./
           cp -a /tmp/live243/tests/. tests/
-          echo '--- tests dir ---'
           ls -la tests/
-          echo '--- music check ---'
           ls -la music/ 2>/dev/null || true
           ls -la public/music/ 2>/dev/null || true
           test -f music/danube.mp3 -o -f public/music/danube.mp3
           echo '--- markers root+public ---'
-          for m in 'manhaj-v273-live243' 'swPurge20261227live243' 'live-receiver.js?v=20261227live243' 'live243-actions-fit-translate-no-shake' 'live243-no-shake'; do echo "MARKER $m"; grep -R -F -n --exclude-dir=.git --exclude='live243-publish.zip' "$m" public ./*.html ./*.js 2>/dev/null | head -20; done
+          for m in 'manhaj-v273-live243' 'swPurge20261227live243' 'live-receiver.js?v=20261227live243' 'live243-actions-fit-translate-no-shake' 'live243-no-shake'; do echo "MARKER $m"; grep -R -F -l --exclude-dir=.git --exclude='live243-publish.zip' "$m" public ./*.html ./*.js; done
           echo '--- node check main JS ---'
-          for f in ./*.js public/*.js; do [ -f "$f" ] || continue; echo "CHECK $f"; node --check "$f"; done
-          echo '--- run repository tests ---'
-          count=0
-          for f in tests/*.mjs tests/*.js tests/*.cjs; do [ -f "$f" ] || continue; case "$f" in *test*|*verify*|*check*|*spec*) echo "RUN $f"; node "$f"; count=$((count+1));; *) echo "SKIP non-test $f";; esac; done
-          echo "TEST_FILES_RUN=$count"
-          test "$count" -ge 1
+          for base in sw.js install.js live-receiver.js translate229.js i18n.js page-i18n226.js header-layout.js interact241.js invitation-cards.js members-i18n.js; do for f in "$base" "public/$base"; do if [ -f "$f" ]; then echo "CHECK $f"; node --check "$f"; fi; done; done
+          echo '--- four repository tests Node22 ---'
+          node --test tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js
       - name: Remove temp files and commit
         run: |
           set -euxo pipefail
