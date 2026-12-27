@@ -37,9 +37,9 @@ jobs:
           echo '--- markers root and public ---'
           for m in 'manhaj-v266-live236' 'swPurge20261227live236' 'live-receiver.js?v=20261227live236' 'live236-no-fullscreen-lock'; do
             echo "== $m (root)"
-            grep -RIn --exclude-dir=.git --exclude-dir=public --exclude='live236-publish.zip' -F "$m" . | head -20
+            grep -RIn -m 5 --exclude-dir=.git --exclude-dir=public --exclude='live236-publish.zip' -F "$m" .
             echo "== $m (public)"
-            grep -RIn -F "$m" public | head -20
+            grep -RIn -m 5 -F "$m" public
           done
           echo '--- node --check main JS ---'
           node --version
