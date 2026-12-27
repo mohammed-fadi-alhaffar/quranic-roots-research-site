@@ -74,8 +74,9 @@
     ru: ['Личное сообщение только для вас, не публикуйте его: особое приглашение присоединиться к нашему сайту', 'Особое приглашение присоединиться к нашему сайту'],
     he: ['הודעה פרטית רק בשבילך, אל תפרסם אותה: הזמנה מיוחדת להצטרף לאתר שלנו', 'הזמנה מיוחדת להצטרף לאתר שלנו'],
     de: ['Eine private Nachricht nur für dich, veröffentliche sie nicht: eine besondere Einladung, unserer Website beizutreten', 'Eine besondere Einladung, unserer Website beizutreten'],
-    fr: ['Un message privé pour vous seul, ne le publiez pas : une invitation spéciale à rejoindre notre site', 'Une invitation spéciale à rejoindre notre site']
-  };
+    fr: ['Un message privé pour vous seul, ne le publiez pas : une invitation spéciale à rejoindre notre site', 'Une invitation spéciale à rejoindre notre site'],
+    uk: ['Особисте повідомлення тільки для вас, не публікуйте його: особливе запрошення приєднатися до нашого сайту', 'Особливе запрошення приєднатися до нашого сайту']
+  }; /* live253-ukrainian */
   function inviteLang235() {
     var l = '';
     try { l = new URLSearchParams(location.search).get('lang') || ls('lang') || document.documentElement.lang || 'ar'; } catch (e) {}

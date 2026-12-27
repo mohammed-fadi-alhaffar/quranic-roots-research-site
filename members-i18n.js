@@ -12,6 +12,24 @@
   L = String(L).slice(0, 2).toLowerCase();
 
   var T = {
+    uk: { /* live253-ukrainian */
+      aria: "Учасники зараз онлайн — дописи учасників відкриті для всіх, а публікація та приєднання — лише для схвалених учасників",
+      online: "🟢 Учасники зараз онлайн", onlineNow: "🟢 Учасники зараз онлайн",
+      posts: "Дописи учасників — читати можуть усі, публікувати — лише схвалені учасники",
+      live: "Прямий ефір: приєднання — лише для схвалених учасників",
+      readNo: "Читати без членства й входу",
+      readAll: "Читання — для всіх, публікація — лише для схвалених учасників (VIP).",
+      show: "Читати дописи учасників зараз →", hide: "Сховати дописи учасників ↑",
+      feed: "Публічні дописи учасників", carousel: "Карусель дописів учасників",
+      viewer: "Переглядач допису", card: "Картка допису", memberPost: "Допис учасника", member: "Учасник",
+      readPost: "Читати допис →", watch: "Дивитися відео ▶", video: "Відео",
+      thumb: "Мініатюра відео допису", prev: "Попередній допис", next: "Наступний допис",
+      pause: "Призупинити автоматичний рух", resume: "Відновити автоматичний рух", post: "Допис",
+      spaceOf: "Простір", photoOf: "Фото", approved: "Визначний учасник ⭐⭐⭐⭐⭐",
+      presenceOn: "🟢 Зараз онлайн", presenceOff: "⚪ Не в мережі",
+      closed: "закрита читацька спільнота", readAllShort: "читання для всіх без членства",
+      months: ["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"]
+    },
     fr: {
       aria: "Membres actuellement en ligne — les posts des membres sont ouverts à tous, tandis que publier et rejoindre sont réservés aux membres approuvés",
       online: "🟢 Membres actuellement en ligne", onlineNow: "🟢 Membres actuellement en ligne",
@@ -160,7 +178,7 @@
   ];
   var M = {};
   PAIRS.forEach(function (p) { M[p[0]] = t[p[1]]; });
-  M["المشاركة للأعضاء المعتمدين فقط"] = {     en: "Posting is for approved members only",     ru: "Участие — только для подтверждённых участников",     it: "La partecipazione è riservata ai membri approvati",     he: "ההשתתפות לחברים מאושרים בלבד",     de: "Teilnahme nur für genehmigte Mitglieder", fr: "La participation est réservée aux membres approuvés" /* live226-french */   }[L];   if (L === "de") {
+  M["المشاركة للأعضاء المعتمدين فقط"] = {     en: "Posting is for approved members only",     ru: "Участие — только для подтверждённых участников",     it: "La partecipazione è riservata ai membri approvati",     he: "ההשתתפות לחברים מאושרים בלבד",     de: "Teilnahme nur für genehmigte Mitglieder", fr: "La participation est réservée aux membres approuvés", uk: "Участь — лише для схвалених учасників" /* live253-ukrainian */   }[L];   if (L === "de") {
     // Variants left behind when de.js translates part of a string first.
     M["إخفاء Beiträge der Mitglieder ↑"] = t.hide;
     M["Lesen دون عضوية ولا تسجيل دخول"] = t.readNo;

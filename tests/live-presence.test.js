@@ -29,8 +29,8 @@ assert.ok(invite.includes("presenceFresh(def.id) ? '1' : '.55'"), 'offline membe
 assert.ok(invite.includes('panel.dataset.ownerId184'), 'panel must rebuild on identity change');
 assert.ok(invite.includes('|| idForName(g.label))'), 'invite auto-admit for known member missing');
 assert.ok(live.includes('window.SahatiPresence.idForName(g.label)'), 'stage auto-admit for known member missing');
-assert.ok(/live\.js\?v=20261227live252/.test(sahati), 'live.js cache version (live124)');
-assert.ok(/live-invite\.js\?v=20261227live252/.test(sahati), 'live-invite.js cache version');
+assert.ok(/live\.js\?v=20261227live253/.test(sahati), 'live.js cache version (live124)');
+assert.ok(/live-invite\.js\?v=20261227live253/.test(sahati), 'live-invite.js cache version');
 assert(!invite.includes('كل الأعضاء') && !invite.includes('دعوة إلى الساحة'), 'picker must be photos only, no text rows');
 assert(invite.includes('live-presence-dot') && invite.includes('#22c55e') && invite.includes('#5b6b60'), 'presence dot green online dim offline');
 assert(invite.includes('width:40px;height:40px;border-radius:50%') && invite.includes('font-size:10px'), 'small photo, tiny name');
@@ -49,7 +49,7 @@ const aziz208=feed208.members.find((m)=>m.slug==='aziz-labrahmi');
 assert(aziz208&&aziz208.name==='عزيز لبراهمي'&&aziz208.role==='عضو مميز'&&aziz208.inviteCards===0,'live208 Aziz approved member, no invite cards');
 assert(fs.readFileSync('public/sahati-members.js','utf8').includes('live208-aziz-approved'),'live208 Aziz in sahati-members');
 assert(fs.readFileSync('public/live-invite.js','utf8').includes("'aziz-labrahmi'"),'live208 Aziz in live-invite defs');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v282-live252'),'live208 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v283-live253'),'live208 cache version');
 console.log('live208 assertions ok');
 
 /* live252-member-ownership: عبارة الملكية تحت كل صفحة عضو */
@@ -60,8 +60,32 @@ assert(own252.includes('هذه الصفحة ومنشوراتها ملك لصاح
 assert(own252.includes('من يكتب باسمه الحقيقي كما في وثائقه الرسمية، نثبت اسمه هنا ونضمن له ملكية أفكاره باسمه.'),'live252 real-name small line exact');
 assert(own252.includes('هذه صفحة محمد فادي الحفار، صاحب موقع المنهج الكوني القرآني. أفكاره ومنشوراته هنا مسؤوليته ومسؤولية الموقع كله، وحقوق ملكيتها محفوظة له وللموقع.'),'live252 owner phrase exact');
 assert(own252.includes("'ehab':'إيهاب عمر'")&&own252.includes("'fusion':1"),'live252 real name in phrase, alias stays owner');
-['ar','en','it','ru','he','de','fr'].forEach((l)=>assert(own252.includes(l+':{unnamed:'),'live252 ownership language '+l));
-assert(member252.includes('ownership252.js?v=20261227live252'),'live252 member page loads ownership');
-assert(sahati.includes('ownership252.js?v=20261227live252'),'live252 sahati loads ownership');
+['ar','en','it','ru','he','de','fr','uk'].forEach((l)=>assert(own252.includes(l+':{unnamed:'),'live252 ownership language '+l));
+assert(member252.includes('ownership252.js?v=20261227live253'),'live252 member page loads ownership');
+assert(sahati.includes('ownership252.js?v=20261227live253'),'live252 sahati loads ownership');
 assert(!member252.includes('<footer>المنهج الكوني القرآني — الباحث محمد فادي الحفار</footer>'),'live252 old footer line replaced on member page');
 console.log('live252 assertions ok');
+
+/* live253-stop-war-song + live253-ukrainian */
+const music253=fs.readFileSync('public/music228.js','utf8');
+assert(music253.includes('live253-stop-war-song')&&music253.includes('video: "H7098tJ6pKM"'),'live253 stop-war official YouTube track');
+assert(music253.indexOf('"stop-war"')>music253.indexOf('"peace"')&&music253.indexOf('"stop-war"')<music253.indexOf('"bach-air"'),'live253 stop-war second after peace song');
+assert(music253.includes('ЗУПИНІТЬ ВІЙНУ')&&music253.includes('أوقفوا الحرب'),'live253 stop-war titles');
+assert(!/stop-war[^}]*file:/.test(music253),'live253 stop-war not copied to site');
+assert(music253.includes('ytFallback')&&music253.includes('https://www.youtube.com/watch?v='),'live253 embed-blocked YouTube link fallback');
+assert(music253.includes('uk: "🇺🇦"')&&music253.includes('Дивитися відео з музикою'),'live253 ukrainian flag + music UI');
+const i18n253=fs.readFileSync('public/i18n.js','utf8');
+assert(i18n253.includes('live253-ukrainian')&&/\n    uk: \{/.test(i18n253),'live253 ukrainian dictionary');
+assert(i18n253.includes('Мохаммед Фаді Аль-Хаффар'),'live253 Mohammed name in Ukrainian');
+assert(/\n    ru: \{/.test(i18n253),'live253 Russian stays');
+const index253=fs.readFileSync('public/index.html','utf8');
+assert(index253.includes('data-lang="uk"')&&index253.includes('Українська')&&index253.includes('data-lang="ru"'),'live253 uk button, ru stays');
+const opening253=fs.readFileSync('public/opening.html','utf8');
+assert(opening253.includes('Відкриття сайту'),'live253 opening Ukrainian');
+assert(fs.existsSync('public/opening-uk.html')&&fs.readFileSync('public/opening-uk.html','utf8').includes('opening.html?lang=uk'),'live253 opening-uk share page');
+const share253=fs.readFileSync('public/share-card234.js','utf8');
+assert(share253.includes('Коранична методологія Становлення (Кун)'),'live253 share card Ukrainian');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v283-live253'),'live253 cache version');
+assert(fs.readFileSync('public/install.js','utf8').includes('swPurge20261227live253'),'live253 sw purge');
+assert(fs.readFileSync('public/install.js','utf8').includes('live-receiver.js?v=20261227live253'),'live253 receiver version');
+console.log('live253 assertions ok');

@@ -26,12 +26,12 @@
         localStorage.getItem("lang") || document.documentElement.lang || "ar";
     } catch (e) {}
     L = String(L).slice(0, 2).toLowerCase();
-    return ["ar", "en", "it", "ru", "he", "de", "fr"].indexOf(L) >= 0 ? L : "ar";
+    return ["ar", "en", "it", "ru", "he", "de", "fr", "uk"].indexOf(L) >= 0 ? L : "ar"; /* live253-ukrainian */
   }
   var LANG = siteLang();
 
   /* ---------- language dropdown: vertical, flags, close on select/outside ---------- */
-  var FLAGS = { ar: "🇸🇦", en: "🇬🇧", it: "🇮🇹", ru: "🇷🇺", he: "🇮🇱", de: "🇩🇪", fr: "🇫🇷" };
+  var FLAGS = { ar: "🇸🇦", en: "🇬🇧", it: "🇮🇹", ru: "🇷🇺", he: "🇮🇱", de: "🇩🇪", fr: "🇫🇷", uk: "🇺🇦" }; /* live253-ukrainian */
   function langCss() {
     if (document.getElementById("lang228-css")) return;
     var st = document.createElement("style"); st.id = "lang228-css";
@@ -74,31 +74,35 @@
     ru: { watch: "🎬 Смотреть видео с музыкой", listen: "🎵 Слушать только музыку", music: "Музыка", close: "Закрыть плеер", play: "Играть / пауза", up: "Громче", down: "Тише", full: "Во весь экран", next: "Следующая песня" },
     he: { watch: "🎬 לצפות בסרטונים עם מוזיקה", listen: "🎵 להאזין למוזיקה בלבד", music: "מוזיקה", close: "סגירת הנגן", play: "נגן / השהה", up: "הגברת עוצמה", down: "הנמכת עוצמה", full: "מסך מלא", next: "השיר הבא" },
     de: { watch: "🎬 Videos mit Musik ansehen", listen: "🎵 Nur Musik hören", music: "Musik", close: "Player schließen", play: "Abspielen / Pause", up: "Lauter", down: "Leiser", full: "Vollbild", next: "Nächstes Lied" },
-    fr: { watch: "🎬 Regarder les vidéos avec musique", listen: "🎵 Écouter la musique seulement", music: "Musique", close: "Fermer le lecteur", play: "Lecture / pause", up: "Monter le son", down: "Baisser le son", full: "Plein écran", next: "Chanson suivante" }
-  };
+    fr: { watch: "🎬 Regarder les vidéos avec musique", listen: "🎵 Écouter la musique seulement", music: "Musique", close: "Fermer le lecteur", play: "Lecture / pause", up: "Monter le son", down: "Baisser le son", full: "Plein écran", next: "Chanson suivante" },
+    uk: { watch: "🎬 Дивитися відео з музикою", listen: "🎵 Слухати тільки музику", music: "Музика", close: "Закрити плеєр", play: "Грати / пауза", up: "Гучніше", down: "Тихіше", full: "На весь екран", next: "Наступна пісня", openYt: "▶ Відкрити на YouTube" }
+  }; /* live253-ukrainian */
   var ui = UI[LANG] || UI.ar;
   var TRACKS = [
     { id: "peace", video: "e4-g3Er7q_g", icon: "🕊️",
       scene: "linear-gradient(180deg,#0a2e4a 0%,#14532d 50%,#d4af37 130%)",
-      t: { ar: "أغنية السلام — تالا", en: "Song of Peace — Tala", it: "Canzone della pace — Tala", ru: "Песня мира — Тала", he: "שיר השלום — טאלה", de: "Friedenslied — Tala", fr: "Chanson de la paix — Tala" } },
+      t: { ar: "أغنية السلام — تالا", en: "Song of Peace — Tala", it: "Canzone della pace — Tala", ru: "Песня мира — Тала", he: "שיר השלום — טאלה", de: "Friedenslied — Tala", fr: "Chanson de la paix — Tala", uk: "Пісня миру — Тала" } },
+    { id: "stop-war", video: "H7098tJ6pKM", start: 0, icon: "🇺🇦", /* live253-stop-war-song: «ЗУПИНІТЬ ВІЙНУ» Antigrav، تشغيل من يوتيوب الرسمي عند أصحابها، بلا نسخ على الموقع (محمد 27 كانون الأول 21:43 CET) */
+      scene: "linear-gradient(180deg,#1a4a8a 0%,#2e7dc2 45%,#f2c94c 90%,#8a6a14 100%)",
+      t: { ar: "أوقفوا الحرب — بالأوكرانية 🇺🇦", en: "Stop the War — in Ukrainian 🇺🇦", it: "Fermate la guerra — in ucraino 🇺🇦", ru: "Остановите войну — на украинском 🇺🇦", he: "עצרו את המלחמה — באוקראינית 🇺🇦", de: "Stoppt den Krieg — auf Ukrainisch 🇺🇦", fr: "Arrêtez la guerre — en ukrainien 🇺🇦", uk: "ЗУПИНІТЬ ВІЙНУ — Antigrav 🇺🇦" } },
     { id: "bach-air", file: "music/bach-air.mp3", icon: "🎻", /* live237-new-tracks: باخ آريا على وتر صول، Air Force Strings، ملك عام */
       scene: "linear-gradient(180deg,#1a2e4a 0%,#2e5a7d 45%,#d4af37 110%)",
-      t: { ar: "آريا على وتر صول — باخ", en: "Air on the G String — Bach", it: "Aria sulla quarta corda — Bach", ru: "Ария на струне соль — Бах", he: "אריה על מיתר סול — באך", de: "Air auf der G-Saite — Bach", fr: "Air sur la corde de sol — Bach" } },
+      t: { ar: "آريا على وتر صول — باخ", en: "Air on the G String — Bach", it: "Aria sulla quarta corda — Bach", ru: "Ария на струне соль — Бах", he: "אריה על מיתר סול — באך", de: "Air auf der G-Saite — Bach", fr: "Air sur la corde de sol — Bach", uk: "Арія на струні соль — Бах" } },
     { id: "pachelbel", file: "music/pachelbel.mp3", icon: "🕊️", /* live237-new-tracks: كانون باخلبيل، Strolling Strings، ملك عام */
       scene: "linear-gradient(180deg,#0a2e2a 0%,#14665a 45%,#7dc2a8 80%,#06201c 100%)",
-      t: { ar: "كانون — باخلبيل", en: "Canon — Pachelbel", it: "Canone — Pachelbel", ru: "Канон — Пахельбель", he: "קנון — פכלבל", de: "Kanon — Pachelbel", fr: "Canon — Pachelbel" } },
+      t: { ar: "كانون — باخلبيل", en: "Canon — Pachelbel", it: "Canone — Pachelbel", ru: "Канон — Пахельбель", he: "קנון — פכלבל", de: "Kanon — Pachelbel", fr: "Canon — Pachelbel", uk: "Канон — Пахельбель" } },
     { id: "danube", file: "music/danube.mp3", icon: "🌊",
       scene: "linear-gradient(180deg,#0b3d66 0%,#14608f 45%,#2e8fb8 70%,#0a2e4a 100%)",
-      t: { ar: "الدانوب الأزرق — شتراوس", en: "The Blue Danube — Strauss", it: "Il bel Danubio blu — Strauss", ru: "Голубой Дунай — Штраус", he: "הדנובה הכחולה — שטראוס", de: "An der schönen blauen Donau — Strauss", fr: "Le Beau Danube bleu — Strauss" } },
+      t: { ar: "الدانوب الأزرق — شتراوس", en: "The Blue Danube — Strauss", it: "Il bel Danubio blu — Strauss", ru: "Голубой Дунай — Штраус", he: "הדנובה הכחולה — שטראוס", de: "An der schönen blauen Donau — Strauss", fr: "Le Beau Danube bleu — Strauss", uk: "Блакитний Дунай — Штраус" } },
     { id: "flowers", file: "music/flowers.mp3", icon: "🌸",
       scene: "linear-gradient(180deg,#3d1452 0%,#7a2a6e 45%,#c25e8a 75%,#2a0e3a 100%)",
-      t: { ar: "فالس الزهور — تشايكوفسكي", en: "Waltz of the Flowers — Tchaikovsky", it: "Valzer dei fiori — Čajkovskij", ru: "Вальс цветов — Чайковский", he: "ואלס הפרחים — צ'ייקובסקי", de: "Blumenwalzer — Tschaikowski", fr: "Valse des fleurs — Tchaïkovski" } },
+      t: { ar: "فالس الزهور — تشايكوفسكي", en: "Waltz of the Flowers — Tchaikovsky", it: "Valzer dei fiori — Čajkovskij", ru: "Вальс цветов — Чайковский", he: "ואלס הפרחים — צ'ייקובסקי", de: "Blumenwalzer — Tschaikowski", fr: "Valse des fleurs — Tchaïkovski", uk: "Вальс квітів — Чайковський" } },
     { id: "radetzky", file: "music/radetzky.mp3", icon: "🎺",
       scene: "linear-gradient(180deg,#5a3a08 0%,#a06a14 45%,#d4af37 75%,#3d2705 100%)",
-      t: { ar: "مسيرة راديتسكي — شتراوس", en: "Radetzky March — Strauss", it: "Marcia di Radetzky — Strauss", ru: "Марш Радецкого — Штраус", he: "מארש רדצקי — שטראוס", de: "Radetzky-Marsch — Strauss", fr: "Marche de Radetzky — Strauss" } },
+      t: { ar: "مسيرة راديتسكي — شتراوس", en: "Radetzky March — Strauss", it: "Marcia di Radetzky — Strauss", ru: "Марш Радецкого — Штраус", he: "מארש רדצקי — שטראוס", de: "Radetzky-Marsch — Strauss", fr: "Marche de Radetzky — Strauss", uk: "Марш Радецького — Штраус" } },
     { id: "merry", file: "music/merry.mp3", icon: "🎄",
       scene: "linear-gradient(180deg,#0a2e1a 0%,#14532d 45%,#1e7d46 75%,#06200f 100%)",
-      t: { ar: "نتمنى لك عاماً سعيداً", en: "We Wish You a Merry Christmas", it: "Ti auguriamo un buon Natale", ru: "Желаем вам счастливого Рождества", he: "אנו מאחלים לך חג מולד שמח", de: "Wir wünschen frohe Weihnachten", fr: "Nous vous souhaitons un joyeux Noël" } }
+      t: { ar: "نتمنى لك عاماً سعيداً", en: "We Wish You a Merry Christmas", it: "Ti auguriamo un buon Natale", ru: "Желаем вам счастливого Рождества", he: "אנו מאחלים לך חג מולד שמח", de: "Wir wünschen frohe Weihnachten", fr: "Nous vous souhaitons un joyeux Noël", uk: "Бажаємо вам щасливого Різдва" } }
   ];
   function title(t) { return t.t[LANG] || t.t.ar; }
 
@@ -153,6 +157,29 @@
     if (!frame || !frame.contentWindow) return;
     frame.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*");
   }
+  var OPENYT = { ar: "▶ افتحها على يوتيوب", en: "▶ Open on YouTube", it: "▶ Apri su YouTube", ru: "▶ Открыть на YouTube", he: "▶ לפתוח ביוטיוב", de: "▶ Auf YouTube öffnen", fr: "▶ Ouvrir sur YouTube", uk: "▶ Відкрити на YouTube" };
+  function ytFallback(t) { /* live253-stop-war-song: إن منع يوتيوب التضمين، رابط يفتحه عند أصحابه */
+    if (!box || !t || !t.video) return;
+    stopVideo();
+    var a = box.querySelector(".ytlink253");
+    if (!a) {
+      a = document.createElement("a"); a.className = "ytlink253";
+      a.target = "_blank"; a.rel = "noopener";
+      a.style.cssText = "position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;" +
+        "background:rgba(6,24,15,.88);color:#ffd700;font-weight:900;font-size:1rem;text-decoration:none;text-align:center;padding:1rem";
+      box.appendChild(a);
+    }
+    a.href = "https://www.youtube.com/watch?v=" + t.video;
+    a.textContent = OPENYT[LANG] || OPENYT.ar;
+    a.style.display = "flex";
+    syncPlay();
+  }
+  window.addEventListener("message", function (e) {
+    if (!/youtube(-nocookie)?\.com$/.test(String(e.origin || "").replace(/^https?:\/\//, ""))) return;
+    var d = e.data;
+    try { if (typeof d === "string") d = JSON.parse(d); } catch (err) { return; }
+    if (d && d.event === "onError" && current && current.video) ytFallback(current);
+  });
   function stopVideo() {
     if (!videoOn && !frame) return;
     ytCommand("pauseVideo"); videoOn = false;
@@ -168,9 +195,12 @@
     frame.allow = "autoplay; encrypted-media; picture-in-picture";
     frame.setAttribute("allowfullscreen", "");
     frame.src = "https://www.youtube.com/embed/" + t.video +
-      "?autoplay=1&start=10&loop=1&playlist=" + t.video +
+      "?autoplay=1&start=" + (t.start != null ? t.start : 10) + "&loop=1&playlist=" + t.video +
       "&controls=0&disablekb=1&modestbranding=1&iv_load_policy=3&fs=0&rel=0&playsinline=1&enablejsapi=1";
+    var oldLink = box.querySelector(".ytlink253");
+    if (oldLink) oldLink.style.display = "none";
     frame.addEventListener("load", function () {
+      try { frame.contentWindow.postMessage('{"event":"listening","id":253}', "*"); } catch (e) {}
       [400, 1200, 2500].forEach(function (d) {
         setTimeout(function () {
           if (videoOn) { ytCommand("setVolume", [Math.round(audio.volume * 100)]); ytCommand("playVideo"); }

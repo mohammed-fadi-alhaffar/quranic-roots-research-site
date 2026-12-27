@@ -85,8 +85,11 @@ h1{color:#e8c766;font-size:2rem;margin:.3rem 0;line-height:1.5}
       fb:'Auf Facebook teilen', wa:'Auf WhatsApp teilen', copy:'Link kopieren', copied:'✓ Link kopiert', day:'Tage' },
     fr: { dir:'ltr', title:'🎆 Ouverture du site', sub:'Diffusion en direct avec Mohammed Fadi Al-Haffar depuis les célébrations du Nouvel An, à minuit le 1er janvier 2027, heure italienne',
       before:'L’ouverture commence dans', live:'🔴 L’ouverture est en direct', enter:'🔴 Entrer dans le direct',
-      fb:'Partager sur Facebook', wa:'Partager sur WhatsApp', copy:'Copier le lien', copied:'✓ Lien copié', day:'jours' }
-  };
+      fb:'Partager sur Facebook', wa:'Partager sur WhatsApp', copy:'Copier le lien', copied:'✓ Lien copié', day:'jours' },
+    uk: { dir:'ltr', title:'🎆 Відкриття сайту', sub:'Прямий ефір з Мохаммедом Фаді Аль-Хаффаром з новорічних святкувань, опівночі 1 січня 2027 року за італійським часом',
+      before:'Відкриття почнеться за', live:'🔴 Відкриття вже в ефірі', enter:'🔴 Увійти в прямий ефір',
+      fb:'Поділитися у Facebook', wa:'Поділитися у WhatsApp', copy:'Копіювати посилання', copied:'✓ Посилання скопійовано', day:'дн.' }
+  }; /* live253-ukrainian */
   var q = new URLSearchParams(location.search);
   var L = (q.get('lang') || '').slice(0, 2).toLowerCase();
   if (!T238[L]) { try { L = (localStorage.getItem('lang') || 'ar').slice(0, 2).toLowerCase(); } catch (e) { L = 'ar'; } }
@@ -94,7 +97,7 @@ h1{color:#e8c766;font-size:2rem;margin:.3rem 0;line-height:1.5}
   var t = T238[L];
   document.documentElement.lang = L;
   document.documentElement.dir = t.dir;
-  document.title = t.title + ' — المنهج الكوني القرآني';
+  document.title = t.title + (L === 'uk' ? ' — Коранична методологія Становлення (Кун)' : ' — المنهج الكوني القرآني'); /* live253-ukrainian */
   document.getElementById('open238-title').textContent = t.title;
   document.getElementById('open238-sub').textContent = t.sub;
   var enter = document.getElementById('open238-enter');

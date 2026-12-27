@@ -16,8 +16,8 @@
 (function(){
 "use strict";
 if(window.__translate229)return;window.__translate229=true;
-var LANGS=["ar","en","it","ru","he","de","fr"];
-var NOTE={en:"Translation did not arrive — original shown.",it:"Traduzione non arrivata — mostrato l'originale.",ru:"Перевод не пришёл — показан оригинал.",he:"התרגום לא הגיע — מוצג המקור.",de:"Übersetzung kam nicht an — Original wird gezeigt.",fr:"Traduction non reçue — original affiché."};
+var LANGS=["ar","en","it","ru","he","de","fr","uk"]; /* live253-ukrainian */
+var NOTE={en:"Translation did not arrive — original shown.",it:"Traduzione non arrivata — mostrato l'originale.",ru:"Перевод не пришёл — показан оригинал.",he:"התרגום לא הגיע — מוצג המקור.",de:"Übersetzung kam nicht an — Original wird gezeigt.",fr:"Traduction non reçue — original affiché.",uk:"Переклад не надійшов — показано оригінал."};
 function pickLang(){
   try{
     var q=new URLSearchParams(location.search).get("lang");
