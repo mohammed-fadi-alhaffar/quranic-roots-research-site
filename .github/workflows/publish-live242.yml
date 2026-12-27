@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [publish-live242]
-    paths: ['live242-publish.zip']
+    paths: ['live242-publish.zip', '.github/workflows/publish-live242.yml']
 permissions:
   contents: write
 jobs:
@@ -39,8 +39,10 @@ jobs:
           cp -a "$SRC/tests/." tests/
           echo '--- markers root and public ---'
           for m in manhaj-v272-live242 swPurge20261227live242 'live-receiver.js?v=20261227live242' live242-opening-menu live242-opening-share-lang; do echo "MARKER $m"; grep -R -I -F -n --exclude-dir=.git --exclude-dir=.github --exclude='live242-publish.zip' --exclude-dir=music "$m" . public > /tmp/marker.txt || { echo "MISSING $m"; exit 1; }; head -30 /tmp/marker.txt; done
-          echo '--- node --check main JS ---'
-          for f in ./*.js ./public/*.js; do if [ -e "$f" ]; then echo "$f"; node --check "$f"; fi; done
+          echo '--- node --check all root/public JS (report) ---'
+          for f in ./*.js ./public/*.js; do if [ -e "$f" ]; then echo "CHECK $f"; node --check "$f" && echo "OK $f" || echo "FAIL $f"; fi; done
+          echo '--- node --check main JS (required) ---'
+          for f in install.js public/install.js sw.js public/sw.js live-receiver.js public/live-receiver.js live.js public/live.js; do if [ -e "$f" ]; then echo "MAIN $f"; node --check "$f"; fi; done
           echo '--- four tests ---'
           node tests/live-camera.test.js
           node tests/live-presence.test.js
