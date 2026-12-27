@@ -334,8 +334,8 @@
       var lastDraw170=0;var draw=function(ts170){if(canvas161!==canvas)return;if(R<0.6&&ts170&&ts170-lastDraw170<100){raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live171-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
         if(sw&&sh){var cw,ch,src171=vid,sw171=sw,sh171=sh; /* live175-upright-no-rotate: لا دوران أبداً، محتوى المصدر قائم كما هو ولو أبعاده أفقية */
           /* live176-zoom-out live175-smooth-fill live171-tall-single: إبعاد الزوم شوي — الإطار كاملاً أصغر فيظهر الجسم أكثر كالفيديوهات الطبيعية، بلا قصّ وجه ولا مدّ ولا خطوط ولا وجه مكرر؛ ما حوله غسل لوني ناعم مموّه بقوة */
-          var zoom176=(isExperimental179()?0.94:(R<0.6?0.88:0.94)), /* live194-two-half-screen: الزوم 0.94 كما هو */fit176=Math.min(W/sw171,H/sh171)*zoom176,dw176=sw171*fit176,dh176=sh171*fit176,dx176=(W-dw176)/2,dy176=(H-dh176)*0.32,blur176=Math.max(24,Math.round(W/6));
-          if(isExperimental179()){var barH189=Math.min(Math.round(H*0.22),Math.max(Math.round(dy176),72)); /* live195-main-shape-everywhere */ /* live194-two-half-screen */dy176=barH189+Math.max(0,(H-2*barH189-dh176)/2);} /* live190-picture-centered: محمد 19:52 — توسيط الصورة بين الشريطين بنفس مقاسها وزومها، فالخط الأسود فوقها قد اللي تحتها تماماً (حل وسط) */
+          var zoom176=(isExperimental179()?0.94:(R<0.6?0.88:0.94)), /* live194-two-half-screen: الزوم 0.94 كما هو */fit176=(parseInt(shape123(),10)>=20&&role==='host')?Math.max(W/sw171,H/sh171):Math.min(W/sw171,H/sh171)*zoom176 /* live233-true-fullscreen: صورة المضيف تملأ الشاشة كلها فعلاً بلا فراغ */,dw176=sw171*fit176,dh176=sh171*fit176,dx176=(W-dw176)/2,dy176=(parseInt(shape123(),10)>=20&&role==='host')?(H-dh176)/2:(H-dh176)*0.32,blur176=Math.max(24,Math.round(W/6));
+          if(isExperimental179()&&parseInt(shape123(),10)<20){var barH189= /* live233-true-fullscreen */Math.min(Math.round(H*0.22),Math.max(Math.round(dy176),72)); /* live195-main-shape-everywhere */ /* live194-two-half-screen */dy176=barH189+Math.max(0,(H-2*barH189-dh176)/2);} /* live190-picture-centered: محمد 19:52 — توسيط الصورة بين الشريطين بنفس مقاسها وزومها، فالخط الأسود فوقها قد اللي تحتها تماماً (حل وسط) */
           /* live177-no-blur-fill: المقعد الطويل بلا تشفير/غسل فوق الصورة وتحتها — خلفية خضراء داكنة صلبة بنفس حجم الصورة وموضعها وزومها، بلا قصّ ولا مدّ ولا وجه مكرر؛ المربعات كما هي */
           if(R<0.6||isExperimental179()){ctx.fillStyle='#04150d'; /* live179-tv-experimental: بلا تشفير */ctx.fillRect(0,0,W,H);}else{ /* live178-tv-single: بلا تشفير */
           var bg176=Math.max(W/sw171,H/sh171)*1.18,bw176=sw171*bg176,bh176=sh171*bg176;
@@ -343,7 +343,7 @@
           ctx.drawImage(src171,0,0,sw171,sh171,(W-bw176)/2,(H-bh176)/2,bw176,bh176);
           ctx.restore();ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(0,0,W,H);}
           ctx.drawImage(src171,0,0,sw171,sh171,dx176,dy176,dw176,dh176);
-          var bars181=isExperimental179()?drawBars181(ctx,W,H,dy176,dh176,flagForSeat181(ownSeatIndex181())):null; /* live181-channel-flag-bars */
+          var bars181=(isExperimental179()&&parseInt(shape123(),10)<20)?drawBars181(ctx,W,H,dy176,dh176,flagForSeat181(ownSeatIndex181())):null; /* live181-channel-flag-bars live233-true-fullscreen: لا شريط قناة ولا أخضر بوضع ملء الشاشة، عند المضيف والضيف */
             window.__live162Source={bars181:bars181,w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(isExperimental179()?'tv179':(shape123()==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||isExperimental179()),tv178:shape123()==='11',tv179:isExperimental179(),experimental179:isExperimental179(),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/W).toFixed(3)};
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
