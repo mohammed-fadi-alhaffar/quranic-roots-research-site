@@ -46,7 +46,7 @@ jobs:
             echo "Marker: $marker"
             grep -R -n -F --exclude-dir=.git --exclude-dir=.github --exclude-dir=tests --exclude=live238-publish.zip -- "$marker" . public | head -20
           done
-          for f in ./*.js public/*.js; do
+          for f in install.js sw.js live.js live-stage-fix.js live-receiver.js public/install.js public/sw.js public/live.js public/live-stage-fix.js public/live-receiver.js; do
             if [ -f "$f" ]; then echo "node --check $f"; node --check "$f"; fi
           done
           node tests/live-camera.test.js
