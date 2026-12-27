@@ -136,6 +136,8 @@ function drawCard(photoSrc,title,author,lang,cb){
 /* o: {photo,title,author,url,btn} — يرجع true إن تولّى المشاركة */
 function share234(o){
  var lang=pickLang();
+ /* live235-share-lang-topic: رابط المقال يحمل لغة القارئ والموضوع نفسه */
+ try{var u235=new URL(o.url,location.href);u235.searchParams.set("lang",lang);o=Object.assign({},o,{url:u235.toString()});}catch(e){}
  var known=NAMES[String(o.author||"").trim()];
  var authorP=(known&&known[lang])?Promise.resolve(known[lang])
                                    :translate(o.author,lang);
