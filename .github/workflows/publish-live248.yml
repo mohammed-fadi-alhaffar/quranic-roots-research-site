@@ -37,13 +37,14 @@ jobs:
           cp -a /tmp/live248/tests/. tests/
           echo '--- markers in root and public ---'
           for m in manhaj-v278-live248 swPurge20261227live248 'live-receiver.js?v=20261227live248' live248-icons-one-level; do echo "MARKER $m"; grep -R -F -n --exclude-dir=.git --exclude='live248-publish.zip' "$m" public ./*.js ./*.html 2>/dev/null | head -30; grep -R -F -q --exclude-dir=.git --exclude='live248-publish.zip' "$m" public ./*.js ./*.html; done
-          echo '--- node check main JS ---'
-          for f in ./*.js public/*.js; do if [ -f "$f" ]; then echo "check $f"; node --check "$f"; fi; done
+          echo '--- node check main JS from package ---'
+          for src in /tmp/live248/publish/root/*.js; do f=$(basename "$src"); echo "check $f"; node --check "$f"; done
+          for src in /tmp/live248/publish/public/*.js; do f=public/$(basename "$src"); echo "check $f"; node --check "$f"; done
           echo '--- four tests Node 22 ---'
-          node tests/live-camera.test.mjs
-          node tests/live-presence.test.mjs
-          node tests/live-stage.test.mjs
-          node tests/share-posts.test.mjs
+          node tests/live-camera.test.js
+          node tests/live-presence.test.js
+          node tests/live-stage.test.js
+          node tests/share-posts.test.js
           ls -l music/danube.mp3
           test -f music/danube.mp3
           rm -f live248-publish.zip .github/workflows/publish-live248.yml
