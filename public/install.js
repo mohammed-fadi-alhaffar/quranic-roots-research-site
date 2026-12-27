@@ -1,13 +1,13 @@
-/* live234-share-card-lang live234-share-card-clean */ (function(){try{if(window.__shareCard234||document.querySelector('script[src*="share-card234.js"]'))return;var s=document.createElement('script');s.src='share-card234.js?v=20261227live243';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live229-article-translate live229-icon-above-label */ (function(){try{if(window.__translate229||document.querySelector('script[src*="translate229.js"]'))return;var s=document.createElement('script');s.src='translate229.js?v=20261227live243';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live228-music-player live228-lang-dropdown */ (function(){try{if(window.__music228||document.querySelector('script[src*="music228.js"]'))return;var s=document.createElement('script');s.src='music228.js?v=20261227live243';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live227-article-editor */ (function(){try{if(window.__editor227||document.querySelector('script[src*="editor227.js"]'))return;var s=document.createElement('script');s.src='editor227.js?v=20261227live243';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live226-page-i18n */ (function(){try{if(window.__pageI18n226||document.querySelector('script[src*="page-i18n226.js"]'))return;window.__pageI18n226=1;var s=document.createElement('script');s.src='page-i18n226.js?v=20261227live243';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live234-share-card-lang live234-share-card-clean */ (function(){try{if(window.__shareCard234||document.querySelector('script[src*="share-card234.js"]'))return;var s=document.createElement('script');s.src='share-card234.js?v=20261227live244';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live229-article-translate live229-icon-above-label */ (function(){try{if(window.__translate229||document.querySelector('script[src*="translate229.js"]'))return;var s=document.createElement('script');s.src='translate229.js?v=20261227live244';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live228-music-player live228-lang-dropdown */ (function(){try{if(window.__music228||document.querySelector('script[src*="music228.js"]'))return;var s=document.createElement('script');s.src='music228.js?v=20261227live244';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live227-article-editor */ (function(){try{if(window.__editor227||document.querySelector('script[src*="editor227.js"]'))return;var s=document.createElement('script');s.src='editor227.js?v=20261227live244';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live226-page-i18n */ (function(){try{if(window.__pageI18n226||document.querySelector('script[src*="page-i18n226.js"]'))return;window.__pageI18n226=1;var s=document.createElement('script');s.src='page-i18n226.js?v=20261227live244';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* live118: حمّل مستقبِل دعوة البث في كل صفحة تحمّل install.js */
-(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261227live243';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261227live244';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* تثبيت الموقع على شاشة الهاتف بكبسة واحدة */ try { var ql = new URLSearchParams(location.search).get("lang"); if (["ar", "en", "it", "ru", "he", "de", "fr"] /* live226-french */.indexOf(ql) >= 0) localStorage.setItem("lang", ql); } catch (e) {}
 (function () {
-  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261227live243")){localStorage.setItem("swPurge20261227live243","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261227live243 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261227live243";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
+  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261227live244")){localStorage.setItem("swPurge20261227live244","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261227live244 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261227live244";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();setInterval(function(){r.update();},3600000);document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update();});}).catch(function(){});var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!__hadController)return;if(document.getElementById("live-stage"))return;try{if(sessionStorage.getItem("swReloaded"))return;sessionStorage.setItem("swReloaded","1");}catch(e){}location.reload();});
     });
@@ -1093,4 +1093,35 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       [100, 600, 1500].forEach(function (ms) { setTimeout(fix242, ms); });
     }
   });
+})();
+
+/* live244-header-one-row: محمد 27 كانون الأول 09:57-09:58 CET —
+   الترويسة صارت اسمه والمنهج فوق والأيقونات تحتها بصفين،
+   بكل اللغات. ترجع كما كانت: الاسم والمنهج بسطر، وتحته صف
+   واحد فيه القائمة والأيقونات والتحديث والتبرع بمقاساتها
+   المعتمدة (72×34)، والتبرع والتحديث بمقاس واحد حرفياً،
+   بكل اللغات السبع والنهار والليل، بلا صف ثالث. */
+(function () {
+  function css244() {
+    if (document.getElementById("live244-css")) return;
+    var st = document.createElement("style"); st.id = "live244-css";
+    st.textContent =
+      "@media(max-width:600px){" +
+      "header{padding-inline:.35rem!important}" +
+      ".topbar{flex-wrap:wrap!important;row-gap:.45rem!important;column-gap:.2rem!important;max-width:100%!important}" +
+      ".topbar .brand,html[lang] .topbar .brand{flex:1 1 100%!important;width:100%!important;order:1!important}" +
+      ".topbar .menu-pill,.topbar .top-icons,.topbar .refresh-wrap,.topbar .top-donate{align-self:center!important}" +
+      ".topbar .menu-pill{order:2!important;width:4.5rem!important;flex:0 0 4.5rem!important;height:2.1rem!important;font-size:.85rem!important;padding:0!important}" +
+      ".topbar .top-icons{order:3!important;flex:0 1 auto!important;flex-wrap:nowrap!important;gap:.18rem!important;margin-inline:0!important;min-width:0!important}" +
+      ".topbar .top-icons .top-icon,.topbar .top-icons summary.top-icon,.topbar .top-icons .lang-menu-btn{width:1.95rem!important;height:1.95rem!important;flex:0 0 1.95rem!important;font-size:.95rem!important}" +
+      ".topbar .refresh-wrap{order:4!important;width:4.5rem!important;flex:0 0 4.5rem!important;max-width:4.5rem!important;margin-inline-start:0!important}" +
+      ".topbar .refresh-btn{width:100%!important;height:2.1rem!important;min-height:2.1rem!important;max-height:2.1rem!important}" +
+      ".topbar .refresh-label{display:none!important}" +
+      ".topbar .top-donate{order:5!important;position:static!important;width:4.5rem!important;flex:0 0 4.5rem!important;max-width:4.5rem!important;height:2.1rem!important;min-height:2.1rem!important;max-height:2.1rem!important}" +
+      "}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", css244);
+  else css244();
+  [300, 900, 1800].forEach(function (ms) { setTimeout(css244, ms); });
 })();
