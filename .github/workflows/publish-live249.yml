@@ -1,0 +1,61 @@
+name: Publish live249 temporary
+on:
+  push:
+    branches: [publish-live249]
+    paths: ['.github/workflows/publish-live249.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live249
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unzip copy verify test and commit
+        run: |
+          set -euxo pipefail
+          node --version
+          test -f live249-publish.zip
+          ls -l live249-publish.zip
+          rm -rf /tmp/live249
+          mkdir -p /tmp/live249
+          unzip -q live249-publish.zip -d /tmp/live249
+          echo "files in zip:"
+          find /tmp/live249 -type f | wc -l
+          find /tmp/live249 -type f | sort
+          SRC=/tmp/live249
+          if [ ! -d "$SRC/publish" ]; then FOUND=$(find "$SRC" -maxdepth 3 -type d -name publish | head -n 1); test -n "$FOUND"; SRC=$(dirname "$FOUND"); fi
+          echo "SRC=$SRC"
+          test -d "$SRC/publish/public"
+          test -d "$SRC/publish/root"
+          test -d "$SRC/tests"
+          mkdir -p public tests
+          cp -a "$SRC/publish/public/." public/
+          cp -a "$SRC/publish/root/." ./
+          cp -a "$SRC/tests/." tests/
+          test -f music/danube.mp3
+          test -f opening.html
+          test -f opening-ru.html
+          test -f public/opening.html
+          test -f public/opening-ru.html
+          for m in manhaj-v279-live249 swPurge20261227live249 'live-receiver.js?v=20261227live249' live249-guest-seat-fullscreen; do echo "MARKER $m ROOT"; find . -maxdepth 1 -type f -exec grep -F -l "$m" {} +; find . -maxdepth 1 -type f -exec grep -F -q "$m" {} +; echo "MARKER $m PUBLIC"; grep -R -F -l "$m" public; grep -R -F -q "$m" public; done
+          ls -l *.js public/*.js || true
+          for f in sw.js install.js live-receiver.js i18n.js app.js main.js script.js live.js public/sw.js public/install.js public/live-receiver.js public/i18n.js public/app.js public/main.js public/script.js public/live.js; do if [ -f "$f" ]; then echo "node --check $f"; node --check "$f"; fi; done
+          node tests/live-camera.test.mjs
+          node tests/live-presence.test.mjs
+          node tests/live-stage.test.mjs
+          node tests/share-posts.test.mjs
+          rm -f live249-publish.zip .github/workflows/publish-live249.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --name-status
+          for d in $(git diff --cached --name-only --diff-filter=D); do case "$d" in live249-publish.zip|.github/workflows/publish-live249.yml) echo "allowed deletion $d";; *) echo "UNEXPECTED DELETION $d"; exit 1;; esac; done
+          git commit -m "Publish live249"
+          git push origin publish-live249
