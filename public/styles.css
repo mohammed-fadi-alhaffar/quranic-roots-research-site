@@ -735,3 +735,6 @@ h2[data-i18n="ask_title"]{text-align:center;white-space:normal;overflow-wrap:bre
 #members-box-top,#members-online-box>span:first-child,#members-online-box>span:first-of-type{font-size:1.7rem!important;animation:none!important;transform:none!important}
 #members-box-rotator{opacity:1!important;transition:none!important}
 .arena-cta{animation:none!important}
+
+/* live224-unified-colors: نهاري كريمي افتراضياً، ليلي أخضر داكن بزر الموقع فقط، لا بني أبداً */
+:root{color-scheme:light only;forced-color-adjust:none}html,body,.profile-head,.profile-card{forced-color-adjust:none}html.dark body{background:#04241c!important;color:#f7f1da!important}html.dark .profile-head,html.dark .profile-card{background:#123c2c!important;color:#f7f1da!important}html.dark .profile-name,html.dark .profile-card h1{color:#a8d8b9!important}
