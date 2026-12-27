@@ -45,6 +45,16 @@
     '16': [[0, 0, 33.333, 50], [33.333, 0, 33.333, 50], [66.667, 0, 33.333, 50], [0, 50, 33.333, 50], [33.333, 50, 33.333, 50], [66.667, 50, 33.333, 50]], /* live179-tv-experimental: تجربة 6 */
     '17': [[0, 16.667, 50, 66.667], [50, 0, 25, 33.333], [75, 0, 25, 33.333], [50, 33.333, 25, 33.333], [75, 33.333, 25, 33.333], [50, 66.667, 25, 33.333], [75, 66.667, 25, 33.333]] /* live209-six-guests-half: محمد 26 كانون الأول 05:56-05:57 صورتي نصف الشاشة والنصف الثاني مربعين مربعين مربعين بالطول، وكل مقعد 4/5 كالشكل الرئيسي فالصورة طبيعية بلا قص ولا مد، والأسود فوق صورة المضيف قد اللي تحتها */, /* live179-tv-experimental: تجربة 7 */
     '18': [[0, 0, 25, 50], [25, 0, 25, 50], [50, 0, 25, 50], [75, 0, 25, 50], [0, 50, 25, 50], [25, 50, 25, 50], [50, 50, 25, 50], [75, 50, 25, 50]], /* live179-tv-experimental: تجربة 8 حد أقصى */
+    '20': [[0, 0, 100, 100]], /* live232-fullscreen-host: وضع ملء الشاشة، المضيف قد الشاشة وعمود الضيوف راكب فوق صورته */
+    '21': [[0, 0, 100, 100], [75.5, 3.5, 23, 13.26]], /* live232-fullscreen-host: وضع ملء الشاشة، المضيف قد الشاشة وعمود الضيوف راكب فوق صورته */
+    '22': [[0, 0, 100, 100], [75.5, 3.5, 23, 13.26], [75.5, 17.5, 23, 13.26]], /* live232-fullscreen-host: وضع ملء الشاشة، المضيف قد الشاشة وعمود الضيوف راكب فوق صورته */
+    '23': [[0, 0, 100, 100], [75.5, 3.5, 23, 13.26], [75.5, 17.5, 23, 13.26], [75.5, 31.5, 23, 13.26]], /* live232-fullscreen-host: وضع ملء الشاشة، المضيف قد الشاشة وعمود الضيوف راكب فوق صورته */
+    '24': [[0, 0, 100, 100], [75.5, 3.5, 23, 13.26], [75.5, 17.5, 23, 13.26], [75.5, 31.5, 23, 13.26], [75.5, 45.5, 23, 13.26]], /* live232-fullscreen-host: وضع ملء الشاشة، المضيف قد الشاشة وعمود الضيوف راكب فوق صورته */
+    '25': [[0, 0, 100, 100], [75.5, 3.5, 23, 13.26], [75.5, 17.5, 23, 13.26], [75.5, 31.5, 23, 13.26], [75.5, 45.5, 23, 13.26], [75.5, 59.5, 23, 13.26]], /* live232-fullscreen-host: وضع ملء الشاشة، المضيف قد الشاشة وعمود الضيوف راكب فوق صورته */
+    '26': [[0, 0, 100, 100], [75.5, 3.5, 23, 13.26], [75.5, 17.5, 23, 13.26], [75.5, 31.5, 23, 13.26], [75.5, 45.5, 23, 13.26], [75.5, 59.5, 23, 13.26], [75.5, 73.5, 23, 13.26]], /* live232-fullscreen-host: وضع ملء الشاشة، المضيف قد الشاشة وعمود الضيوف راكب فوق صورته */
+    '27': [[0, 0, 100, 100], [78.7, 3.0, 19.77, 11.4], [78.7, 15.2, 19.77, 11.4], [78.7, 27.4, 19.77, 11.4], [78.7, 39.6, 19.77, 11.4], [78.7, 51.8, 19.77, 11.4], [78.7, 64.0, 19.77, 11.4], [78.7, 76.2, 19.77, 11.4]], /* live232-fullscreen-host: وضع ملء الشاشة، المضيف قد الشاشة وعمود الضيوف راكب فوق صورته */
+    '28': [[0, 0, 100, 100], [80.8, 2.8, 17.69, 10.2], [80.8, 13.8, 17.69, 10.2], [80.8, 24.8, 17.69, 10.2], [80.8, 35.8, 17.69, 10.2], [80.8, 46.8, 17.69, 10.2], [80.8, 57.8, 17.69, 10.2], [80.8, 68.8, 17.69, 10.2], [80.8, 79.8, 17.69, 10.2]], /* live232-fullscreen-host: وضع ملء الشاشة، المضيف قد الشاشة وعمود الضيوف راكب فوق صورته */
+    '29': [[0, 0, 100, 100], [82.55, 2.5, 15.95, 9.2], [82.55, 12.5, 15.95, 9.2], [82.55, 22.5, 15.95, 9.2], [82.55, 32.5, 15.95, 9.2], [82.55, 42.5, 15.95, 9.2], [82.55, 52.5, 15.95, 9.2], [82.55, 62.5, 15.95, 9.2], [82.55, 72.5, 15.95, 9.2], [82.55, 82.5, 15.95, 9.2]], /* live232-fullscreen-host: وضع ملء الشاشة، المضيف قد الشاشة وعمود الضيوف راكب فوق صورته */
     '2': [[0, 0, 50, 100], [50, 0, 50, 100]],
     '3': [[0, 0, 50, 100], [50, 0, 50, 50], [50, 50, 50, 50]],
     '4': [[0, 0, 50, 50], [50, 0, 50, 50], [0, 50, 50, 50], [50, 50, 50, 50]],
@@ -55,11 +65,11 @@
            [0, 75, 25, 25], [25, 75, 25, 25], [50, 75, 25, 25], [75, 75, 25, 25]]
   };
   var VISUAL_SHAPES123 = ['12', '13', '14', '15', '16', '17']; /* live184-guest-count: مكان اختر الشكل عدد المستضافين ضيف واحد حتى ستة، والتقسيم بطريقتنا كل مقعد 4/5 */
-  var GUEST_LABELS184 = {'12':'ضيف واحد','13':'ضيفان','14':'ثلاثة ضيوف','15':'أربعة ضيوف','16':'خمسة ضيوف','17':'ستة ضيوف'}; /* live184-guest-count */
+  var GUEST_LABELS184 = {'12':'ضيف واحد','13':'ضيفان','14':'ثلاثة ضيوف','15':'أربعة ضيوف','16':'خمسة ضيوف','17':'ستة ضيوف','20':'⛶ وضع ملء الشاشة'}; /* live232-fullscreen-host: مكان ستة ضيوف بنفس الموضع، حتى تسعة بعمود المربعات */ /* live184-guest-count */
   var AUDIO_SHAPES121 = ['solo', '2', '4', 'duo', '9', '16']; /* منتقي الصوتي كما كان في live121 تماماً */
   var MAX_HOSTING123 = 10; /* عشرة أشخاص مع المضيف هو الحد الأقصى للاستضافة المرئية */
-  function isExperimental179(s){return ['11','12','13','14','15','16','17','18'].indexOf(String(s||shape()))>-1;} /* live179-tv-experimental */
-  function experimentalAspect179(s){var sp184=LAYOUTS123[String(s||shape())]?spotLayout184(LAYOUTS123[String(s||shape())].length):null;if(sp184)return String(sp184.aspect);return ({'11':'4/5','12':'8/5','13':'6/5','14':'4/5','15':'8/5','16':'6/5','17':'16/15' /* live209-six-guests-half */,'18':'8/5'})[String(s||shape())]||'1/1';} /* live184-spotlight-half */ /* live179-tv-experimental: كل مقعد 4/5 */
+  function isExperimental179(s){return ['11','12','13','14','15','16','17','18','20','21','22','23','24','25','26','27','28','29'].indexOf(String(s||shape()))>-1;} /* live232-fullscreen-host */ /* live179-tv-experimental */
+  function experimentalAspect179(s){var sp184=LAYOUTS123[String(s||shape())]?spotLayout184(LAYOUTS123[String(s||shape())].length):null;if(sp184)return String(sp184.aspect);return ({'11':'4/5','12':'8/5','13':'6/5','14':'4/5','15':'8/5','16':'6/5','17':'16/15' /* live209-six-guests-half */,'18':'8/5','20':'215/466','21':'215/466','22':'215/466','23':'215/466','24':'215/466','25':'215/466','26':'215/466','27':'215/466','28':'215/466','29':'215/466'}) /* live232-fullscreen-host */[String(s||shape())]||'1/1';} /* live184-spotlight-half */ /* live179-tv-experimental: كل مقعد 4/5 */
   window.__sahatiLive179=true;window.__sahatiLive180=true;window.__sahatiLive181=true; /* live180-guest-sees-both */
   window.__sahatiMaxHosting = MAX_HOSTING123;
   var DIMS = { '1': [1, 1], '11': [1, 1], '2': [2, 1], '3': [2, 2], '4': [2, 2], '10': [4, 3] };
@@ -275,7 +285,7 @@
     document.body.dataset.liveShape = s;
     return s;
   }
-  function spotLayout184(total){var spot=window.__live184Spot;if(spot==null||spot<0||spot>=total||total<4)return null;var rem=total-1,rows=Math.ceil(rem/2),aspect=rows<=2?1.6:16/15,spotH=rows<=2?100:200/3,remH=100/rows,seats=[],others=[],i;for(i=0;i<total;i++)if(i!==spot)others.push(i);seats[spot]=[0,(100-spotH)/2,50,spotH];others.forEach(function(seatIdx,idx){var row=Math.floor(idx/2),col=idx%2,x=50+col*25;if(rem%2===1&&idx===rem-1)x=62.5;seats[seatIdx]=[x,row*remH,25,remH];});return{aspect:aspect,seats:seats};} /* live184-spotlight-half: المكبّر نصف الشاشة والباقون بالنصف الثاني، وكل مقعد 4/5 فلا تتغير مقاييس الصورة */
+  function spotLayout184(total){if(parseInt(shape(),10)>=20)return null; /* live232-fullscreen-host */ var spot=window.__live184Spot;if(spot==null||spot<0||spot>=total||total<4)return null;var rem=total-1,rows=Math.ceil(rem/2),aspect=rows<=2?1.6:16/15,spotH=rows<=2?100:200/3,remH=100/rows,seats=[],others=[],i;for(i=0;i<total;i++)if(i!==spot)others.push(i);seats[spot]=[0,(100-spotH)/2,50,spotH];others.forEach(function(seatIdx,idx){var row=Math.floor(idx/2),col=idx%2,x=50+col*25;if(rem%2===1&&idx===rem-1)x=62.5;seats[seatIdx]=[x,row*remH,25,remH];});return{aspect:aspect,seats:seats};} /* live184-spotlight-half: المكبّر نصف الشاشة والباقون بالنصف الثاني، وكل مقعد 4/5 فلا تتغير مقاييس الصورة */
   window.__live184SpotLayout=spotLayout184;
   function seats123(s) {
     if (String(s)==='12') { var W195=(window.__live195Stage&&window.__live195Stage.width)||Math.min(window.innerWidth*0.98,560),H195=(window.__live195Stage&&window.__live195Stage.height)||Math.max(1,window.innerHeight/2-54),h195=Math.min(100,(W195/2/0.8)/H195*100),t195=(100-h195)/2; return [[0,t195,50,h195],[50,t195,50,h195]]; } /* live195-main-shape-everywhere: محمد 23:24-23:25 الشاشة الرئيسية نفس المقاسات تنحط قدامها تانية وتالتة ورابعة، شكل ما يتغير من قرنة لقرنة */
@@ -285,13 +295,13 @@
     return out; /* شبكة الصوتي المخفية خلف الدوائر كما كانت */
   }
   function occupiedNow123() {
-    var guests = (window.__sahatiStageGuests || '').split(',').filter(Boolean).length;
+    var guests = Math.max((window.__sahatiStageGuests || '').split(',').filter(Boolean).length,(window.__remote164Listing || []).length); /* live232-fullscreen-host: الجالسون فعلاً */
     var isGuest = false;
     try { isGuest = sessionStorage.getItem('liveGuestStarted') === '1'; } catch (e) {}
     return guests + 1 + (isGuest && !guests ? 1 : 0);
   }
   function hostingFull123() {
-    return occupiedNow123() >= (isExperimental179()?7:MAX_HOSTING123); /* live184-guest-count: ماكسيموم ستة مستضافين مع المضيف */
+    return occupiedNow123() >= (parseInt(shape(),10)>=20?10:(isExperimental179()?7:MAX_HOSTING123)); /* live232-fullscreen-host: عشرة كلياتن بملء الشاشة فقط */ /* live184-guest-count: ماكسيموم ستة مستضافين مع المضيف */
   }
   function myId() { try { return localStorage.getItem('sahatiMemberId') || ''; } catch (e) { return ''; } }
   function myName() { try { return localStorage.getItem('sahatiName') || localStorage.getItem('arenaName') || ''; } catch (e) { return ''; } }
@@ -342,7 +352,7 @@
     if (b) {
       var s = b.getAttribute('data-shape');
       if (LAYOUTS123[s] || AUDIO_DIMS[s]) {
-        if (VISUAL_SHAPES123.indexOf(s) > -1) window.__live188GuestChosen = true; /* live188-solo-default: اختيار ضيف صريح في هذه الدخلة فقط */
+        if (VISUAL_SHAPES123.indexOf(s) > -1 || s === '20') window.__live188GuestChosen = true; /* live232-fullscreen-host */ /* live188-solo-default: اختيار ضيف صريح في هذه الدخلة فقط */
         document.body.dataset.liveShape = s;
         try { localStorage.setItem('liveChosenShape', s); } catch (err) {}
         setTimeout(ensure, 60);
@@ -362,7 +372,7 @@
     return '';
   }
   function plusTap126() {
-    if (hostingFull123()) { toast(isExperimental179()?'اكتمل عدد المستضافين: ستة ضيوف هو الحد الأقصى، فلا دعوة جديدة':'اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى، فلا دعوة جديدة', false); return; }
+    if (hostingFull123()) { toast(parseInt(shape(),10)>=20?'اكتمل عدد المستضافين: تسعة ضيوف هو الحد الأقصى بوضع ملء الشاشة، فلا دعوة جديدة':(isExperimental179()?'اكتمل عدد المستضافين: ستة ضيوف هو الحد الأقصى، فلا دعوة جديدة':'اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى، فلا دعوة جديدة'), false) /* live232-fullscreen-host */; return; }
     var role = liveRole126();
     if (role === 'host' || !role) {
       if (window.liveInvite && window.liveInvite.openPanel) { window.liveInvite.openPanel(); return; }
@@ -581,7 +591,7 @@
           /* صاحب الشاشة في مقعده بالهندسة الدقيقة: المضيف أولاً،
              والضيف الأول ثانياً، من إطار دفعه مباشرة ظاهراً تماماً. */
           var seat = seats[isGuest && seats.length > 1 ? 1 : 0];
-          setCss(f,'position:absolute;left:' + seat[0] + '%;top:' + seat[1] + '%;width:' + seat[2] + '%;height:' + seat[3] + '%;border:0;z-index:9;background:#000;opacity:1;pointer-events:auto;');
+          setCss(f,'position:absolute;left:' + seat[0] + '%;top:' + seat[1] + '%;width:' + seat[2] + '%;height:' + seat[3] + '%;border:0;z-index:' + (parseInt(s,10)>=20?(isGuest?7:3):9) + ';background:#000;opacity:1;pointer-events:auto;'); /* live232-fullscreen-host */
         } else {
           setCss(f,'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:0;background:transparent;opacity:0.01;pointer-events:none;');
           f.style.setProperty('opacity', '0.01', 'important'); /* طبقة sahati تفرض opacity:1!important على إطارات المسرح فكان إطار الدفع الأسود يغطي الدوائر */
@@ -692,7 +702,10 @@
   window.__live181Demonym=demonym181;
   var FLAG_CODES181='DZ BH KM DJ EG IQ JO KW LB LY MR MA OM PS QA SA SO SD SY TN AE YE IL KURD US CA AD AL AT BY BE BA BG HR CY CZ DK EE FI FR DE GR HU IS IE IT XK LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH UA GB VA EU AX FO GI GG IM JE SJ'.split(' '); /* live187-flags-wanted-only: محمد 18:47-18:48 الأعلام التي يريدها فقط: الوطن العربي كله وإسرائيل والعلم الكردي وأميركا وكندا وكل أوروبا والاتحاد الأوروبي ومنها أوكرانيا وروسيا، والباقي شيلوها، وإذا احتجنا علماً بالمستقبل نضيفه */
   var flagSeat181=0;
-  function growExperimental181(){ /* live185-two-guests-stay-three: محمد اختار ضيفين فطلع الثلاثي بمقاييسه، وكبسة الزائد كانت تكبّره رباعياً ولو المقعدان فارغين؛ الزائد يدعو إلى المقعد الفارغ ولا يكبّر الشكل إلا إن امتلأت المقاعد كلها */
+  function growExperimental181(){ /* live232-fullscreen-host: الدعوة من داخل ملء الشاشة تكبّر عمود الضيوف مقعداً حتى تسعة، والمضيف ما بيصغر */
+    var s232=parseInt(shape(),10);
+    if(s232>=20&&s232<29&&occupiedNow123()>=seats123(shape()).length&&window.__live181ApplyShape){window.__live181ApplyShape(String(s232+1));return;}
+    /* live185-two-guests-stay-three: محمد اختار ضيفين فطلع الثلاثي بمقاييسه، وكبسة الزائد كانت تكبّره رباعياً ولو المقعدان فارغين؛ الزائد يدعو إلى المقعد الفارغ ولا يكبّر الشكل إلا إن امتلأت المقاعد كلها */
     var s=shape();if(!isExperimental179(s))return;
     var seats=typeof s==='number'?s:seats123(s).length;
     if(occupiedNow123()<seats)return; /* live185-two-guests-stay-three: مقعد فارغ موجود، فلا نموّ */
@@ -880,7 +893,7 @@
     if (!el || el.id === 'live-invite-panel') return;
     if (hostingFull123()) {
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-      toast(isExperimental179()?'اكتمل عدد المستضافين: ستة ضيوف هو الحد الأقصى، فلا دعوة جديدة':'اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى، فلا دعوة جديدة', false);
+      toast(parseInt(shape(),10)>=20?'اكتمل عدد المستضافين: تسعة ضيوف هو الحد الأقصى بوضع ملء الشاشة، فلا دعوة جديدة':(isExperimental179()?'اكتمل عدد المستضافين: ستة ضيوف هو الحد الأقصى، فلا دعوة جديدة':'اكتملت الاستضافة: عشرة أشخاص مع المضيف هو الحد الأقصى، فلا دعوة جديدة'), false) /* live232-fullscreen-host */;
       return;
     }
     var to = el.getAttribute('data-for-id') || '';
@@ -891,6 +904,7 @@
     }
     if (!to) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); /* live163: إرسال واحد، لا زر اللوحة ثانية */
+    growExperimental181(); /* live232-fullscreen-host */
     var fromId = myId() || 'mohammed-fadi-alhaffar';
     var mode = (audioMode() ? 'audio' : 'visual') + shape();
     /* live143: الدعوة عبر مسار messages لا presence/<المضيف-المدعو>؛
@@ -1001,7 +1015,7 @@
     if (audio124 && pv124) { pv124.classList.remove('open'); pv124.style.display = 'none'; }
     var ph = picker.querySelector('h2');
     if (ph) { ph.style.display = audio124 ? 'none' : ''; if (!audio124 && ph.textContent !== 'عدد المستضافين') ph.textContent = 'عدد المستضافين'; /* live184: بلا كتابة متكررة تشعل MutationObserver */ } /* live184-guest-count */
-    var want = audioMode() ? AUDIO_SHAPES121 : VISUAL_SHAPES123;
+    var want = audioMode() ? AUDIO_SHAPES121 : ['12','13','14','15','16','20']; /* live232-fullscreen-host: وضع ملء الشاشة مكان ستة ضيوف بنفس الموضع والترتيب والأيقونات ما تتغير */
     var have = Array.prototype.map.call(picker.querySelectorAll('button[data-shape]'),
       function (b) { return b.dataset.shape; });
     if (have.join(',') !== want.join(',')) {
@@ -1054,7 +1068,7 @@
           if(!window.__live188GuestChosen){
             if(cur184!=='11'){document.body.dataset.liveShape='11';try{localStorage.setItem('liveChosenShape','11');}catch(e){}}
             picker.querySelectorAll('button[data-shape]').forEach(function(x){x.setAttribute('aria-pressed','false');});
-          }else if(VISUAL_SHAPES123.indexOf(cur184)<0){
+          }else if(VISUAL_SHAPES123.indexOf(cur184)<0&&cur184!=='20'){ /* live232-fullscreen-host */
             document.body.dataset.liveShape='11';try{localStorage.setItem('liveChosenShape','11');}catch(e){}
             picker.querySelectorAll('button[data-shape]').forEach(function(x){x.setAttribute('aria-pressed','false');});
           }
@@ -2223,18 +2237,21 @@ var st=document.createElement('style');st.id='live186-picker-inside-gold';st.tex
 (function(){'use strict';if(window.__sahatiLive190)return;window.__sahatiLive190=true;})();
 
 
-/* live194-fullscreen-solo-only: محمد 25 كانون الأول 22:21 — ملء الشاشة
-   فقط على البث الفردي عند الجميع، والأيقونة لا توجد إلا على الوضع
-   الفردي وتختفي على بقية الأوضاع، لأنها مع اثنين وثلاثة تشوّه الصورة.
-   زر «ملء الشاشة» يساراً والتكبير يميناً (20:33)، طبقة ثابتة تملأ
-   نافذة الهاتف بلا requestFullscreen، والشات فوقها من تحت، والمسرح
-   والشات فوق الغرفة السوداء فلا سواد (21:36). الصورة كما هي بلا
-   قصّ ولا مدّ ولا لعب بالزوم. */
-(function(){'use strict';if(window.__sahatiLive194)return;window.__sahatiLive194=true;window.__sahatiLive195=true;window.__sahatiLive196=true;window.__sahatiLive197=true;window.__sahatiLive198=true;window.__sahatiLive201=true;window.__sahatiLive203=true;window.__sahatiLive204=true;window.__sahatiLive216=true;/* live198-member-photo */ /* live197-member-circle */ /* live196-member-page */ /* live195-main-shape-everywhere */
+/* live194-fullscreen-solo-only + live232-fullscreen-host: محمد 27 كانون
+   الأول 04:02-04:04 CET — وضع ملء الشاشة خيار من الأساس جنب عدد
+   الضيوف: المضيف منفرد قد الشاشة كاملة، ويستضيف من داخله واحداً
+   حتى ستة ومربعاتهم عمود على الطرف راكبة فوق صورته، بلا ما يرجع
+   من ملء الشاشة وبلا ما تصغر صورته. المشاهد والضيف يريان التركيب
+   نفسه ملء الشاشة. خروج المضيف يرجّع الشكل المعتمد بعدد الجالسين،
+   وخروج الضيف/المشاهد تصغير محلي فقط. طبقة ثابتة بلا
+   requestFullscreen كما كان، والشات فوقها من تحت. */
+(function(){'use strict';if(window.__sahatiLive194)return;window.__sahatiLive194=true;window.__sahatiLive195=true;window.__sahatiLive196=true;window.__sahatiLive197=true;window.__sahatiLive198=true;window.__sahatiLive201=true;window.__sahatiLive203=true;window.__sahatiLive204=true;window.__sahatiLive216=true;window.__sahatiLive232=true;/* live232-fullscreen-host */ /* live198-member-photo */ /* live197-member-circle */ /* live196-member-page */ /* live195-main-shape-everywhere */
 var css=document.createElement('style');css.id='live194-style';
 css.textContent=
 '#live-own-tap{left:auto!important;right:8px!important}'+
 '#live-fullscreen194{display:block;position:absolute;top:8px;left:8px;z-index:13;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:.3rem .7rem;cursor:pointer;font:inherit;font-size:.78rem;font-weight:800;-webkit-tap-highlight-color:transparent}'+
+'#live-invite232{display:block;position:absolute;top:48px;left:8px;z-index:13;background:rgba(20,83,45,.88);color:#ffe9a8;border:2px solid #c9a227;border-radius:999px;padding:.35rem .8rem;cursor:pointer;font:inherit;font-size:.85rem;font-weight:900;-webkit-tap-highlight-color:transparent}'+ /* live232-fullscreen-host: استضافة من داخل ملء الشاشة */
+'body[data-live-shape="20"] #live-own-tap,body[data-live-shape="21"] #live-own-tap,body[data-live-shape="22"] #live-own-tap,body[data-live-shape="23"] #live-own-tap,body[data-live-shape="24"] #live-own-tap,body[data-live-shape="25"] #live-own-tap,body[data-live-shape="26"] #live-own-tap{display:none!important}'+ /* live232-fullscreen-host */
 /* live195-main-shape-everywhere: لا contain للثنائي، مربعه الرئيسي كالفرادي */
 'body.live191-full{overflow:hidden!important}'+
 'body.live191-full #live-room{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;z-index:9999!important;background:#000!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;margin:0!important;box-sizing:border-box!important}'+
@@ -2243,7 +2260,11 @@ css.textContent=
 'body.live191-full #live-under124{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:10001!important;width:100%!important;max-width:560px!important;margin:0 auto!important;padding:0 6px 6px!important;box-sizing:border-box!important;background:transparent!important}'+
 'body.live191-full #live-chat-log{max-height:26dvh!important;background:rgba(0,0,0,.35)!important}';
 (document.head||document.documentElement).appendChild(css);
-function solo194(){return document.body.dataset.liveShape==='11';}
+function shape232(){return document.body.dataset.liveShape||'';}
+function solo194(){return shape232()==='11';}
+function fullShape232(){var n=parseInt(shape232(),10);return n>=20&&n<=29;}
+function role232(){if(window.__live126Role)return window.__live126Role;try{if(sessionStorage.getItem('liveGuestStarted')==='1')return 'guest';}catch(e){}return '';}
+var dismissed232=false;
 function setFull194(stage,on){
   document.body.classList.toggle('live191-full',on);
   if(on){
@@ -2255,26 +2276,50 @@ function setFull194(stage,on){
     if(stage.__fit194){clearInterval(stage.__fit194);stage.__fit194=null;}
     if(stage.__ph194&&stage.__ph194.parentNode){stage.__ph194.parentNode.insertBefore(stage,stage.__ph194);stage.__ph194.remove();stage.__ph194=null;
       if(stage.__u194&&stage.__u194.__ph194&&stage.__u194.__ph194.parentNode){stage.__u194.__ph194.parentNode.insertBefore(stage.__u194,stage.__u194.__ph194);stage.__u194.__ph194.remove();stage.__u194.__ph194=null;stage.__u194=null;}}
-    stage.style.removeProperty('height');stage.style.setProperty('position','relative','important');stage.style.removeProperty('inset');stage.style.setProperty('margin','0 auto','important');stage.style.setProperty('width','min(98vw,560px)','important');stage.style.setProperty('aspect-ratio','4/5','important');
+    stage.style.removeProperty('height');stage.style.setProperty('position','relative','important');stage.style.removeProperty('inset');stage.style.setProperty('margin','0 auto','important');stage.style.setProperty('width','min(98vw,560px)','important');stage.style.setProperty('aspect-ratio',fullShape232()?'215/466':'4/5','important'); /* live232-fullscreen-host */
   }
   var b=document.getElementById('live-fullscreen194');
   if(b){b.textContent=on?'⛶ تصغير':'⛶ ملء الشاشة';b.setAttribute('aria-pressed',on?'true':'false');}
 }
+function exit232(stage){
+  if(fullShape232()&&role232()==='host'){
+    var guests=Math.max(String(window.__sahatiStageGuests||'').split(',').filter(Boolean).length,(window.__remote164Listing||[]).length);
+    var back=guests?String(Math.min(17,11+guests)):'11'; /* live232-fullscreen-host: الخروج يرجّع الشكل المعتمد سليماً */
+    if(window.__live181ApplyShape)window.__live181ApplyShape(back);
+    else{document.body.dataset.liveShape=back;try{localStorage.setItem('liveChosenShape',back);}catch(e){}}
+  }else if(fullShape232()){dismissed232=true;}
+  setFull194(stage,false);
+}
 function ensure194(){
   var stage=document.getElementById('live-stage');
   var old=document.getElementById('live-fullscreen194');
-  if(!stage||!solo194()){
+  var inv=document.getElementById('live-invite232');
+  if(!fullShape232())dismissed232=false;
+  if(!stage||(!solo194()&&!fullShape232())){
     if(document.body.classList.contains('live191-full')&&stage)setFull194(stage,false);
     else document.body.classList.remove('live191-full');
     if(old)old.remove(); /* live194-fullscreen-solo-only: الأيقونة تختفي ببقية الأوضاع */
+    if(inv)inv.remove();
     return;
   }
-  if(old&&old.parentNode===stage)return;
-  if(old)old.remove();
-  var b=document.createElement('button');b.type='button';b.id='live-fullscreen194';
-  b.textContent='⛶ ملء الشاشة';b.setAttribute('aria-label','ملء الشاشة');b.setAttribute('aria-pressed','false');
-  b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();if(!solo194())return;setFull194(stage,!document.body.classList.contains('live191-full'));};
-  stage.appendChild(b);
+  if(fullShape232()&&!dismissed232&&!document.body.classList.contains('live191-full'))setFull194(stage,true); /* live232-fullscreen-host: يدخل ملء الشاشة وحده عند المضيف والضيف والمشاهد */
+  if(!old||old.parentNode!==stage){
+    if(old)old.remove();
+    var b=document.createElement('button');b.type='button';b.id='live-fullscreen194';
+    b.textContent=document.body.classList.contains('live191-full')?'⛶ تصغير':'⛶ ملء الشاشة';b.setAttribute('aria-label','ملء الشاشة');b.setAttribute('aria-pressed',document.body.classList.contains('live191-full')?'true':'false');
+    b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+      if(document.body.classList.contains('live191-full'))exit232(stage);
+      else{dismissed232=false;setFull194(stage,true);}};
+    stage.appendChild(b);
+  }
+  var wantInv=fullShape232()&&role232()==='host'&&document.body.classList.contains('live191-full');
+  if(wantInv&&(!inv||inv.parentNode!==stage)){
+    if(inv)inv.remove();
+    var ib=document.createElement('button');ib.type='button';ib.id='live-invite232';
+    ib.textContent='＋ استضافة';ib.setAttribute('aria-label','استضافة عضو من داخل ملء الشاشة');
+    ib.onclick=function(ev){ev.preventDefault();ev.stopPropagation();if(window.__live126PlusTap)window.__live126PlusTap();};
+    stage.appendChild(ib);
+  }else if(!wantInv&&inv)inv.remove();
 }
 new MutationObserver(ensure194).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-live-shape']});
 setInterval(ensure194,500);
