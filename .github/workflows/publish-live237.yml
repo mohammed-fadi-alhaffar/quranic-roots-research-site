@@ -1,0 +1,60 @@
+name: publish-live237-temp
+on:
+  push:
+    branches: [publish-live237]
+    paths: ['.github/workflows/publish-live237.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live237
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unzip, copy, verify, commit
+        run: |
+          set -euo pipefail
+          node --version
+          ls -l live237-publish.zip
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -q live237-publish.zip -d /tmp/pkg
+          echo '--- package files ---'
+          find /tmp/pkg -type f | sort
+          echo "package file count: $(find /tmp/pkg -type f | wc -l)"
+          test -d /tmp/pkg/publish/public
+          test -d /tmp/pkg/publish/root
+          test -d /tmp/pkg/tests
+          mkdir -p public tests
+          cp -a /tmp/pkg/publish/public/. public/
+          cp -a /tmp/pkg/publish/root/. ./
+          cp -a /tmp/pkg/tests/. tests/
+          echo '--- markers in root and public ---'
+          for m in manhaj-v267-live237 swPurge20261227live237 'live-receiver.js?v=20261227live237' live237-listen-hide live237-menu-share-once live237-brand-donate-fit live237-new-tracks live237-red-heart live237-no-rectangle; do
+            echo "== $m"
+            grep -R -F -l --exclude-dir=.git --exclude-dir=tests --exclude-dir=.github --exclude='*.zip' -- "$m" . | head -20
+          done
+          echo '--- node --check main JS ---'
+          for f in sw.js install.js live-receiver.js app.js public/sw.js public/install.js public/live-receiver.js public/app.js; do
+            if [ -f "$f" ]; then echo "check $f"; node --check "$f"; fi
+          done
+          echo '--- tests ---'
+          ls -l tests
+          for t in tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js; do
+            echo "run $t"
+            node "$t"
+          done
+          echo '--- music present ---'
+          ls -l music/bach-air.mp3 music/pachelbel.mp3 music/danube.mp3 public/music/bach-air.mp3 public/music/pachelbel.mp3 public/music/danube.mp3 || ls -l music public/music || true
+          rm -f live237-publish.zip .github/workflows/publish-live237.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Publish live237'
+          git push origin HEAD:publish-live237
