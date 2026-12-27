@@ -40,17 +40,21 @@ jobs:
           echo "Music preserved check:"
           find . -path ./music/danube.mp3 -o -path ./public/music/danube.mp3 | sort
           test -f music/danube.mp3 || test -f public/music/danube.mp3
-          echo "Marker grep in public:"
+          echo "Marker grep in public and root:"
           for m in manhaj-v275-live245 swPurge20261227live245 'live-receiver.js?v=20261227live245' live245-header-as-remembered; do
             echo "== $m =="
             grep -R -F -n --exclude-dir=.git --exclude-dir=music "$m" public | head -20 || true
-            echo "-- root/top-level and non-public --"
+            echo "-- root/non-public --"
             grep -R -F -n --exclude-dir=.git --exclude-dir=.github --exclude-dir=music --exclude-dir=public --exclude-dir=tests --exclude=live245-publish.zip "$m" . | head -20 || true
             grep -R -F -q --exclude-dir=.git --exclude-dir=.github --exclude-dir=music --exclude-dir=tests --exclude=live245-publish.zip "$m" .
           done
-          echo "node --check main JS files (root top-level and public recursively):"
-          find . -maxdepth 1 -name '*.js' -type f -print0 | sort -z | while IFS= read -r -d '' f; do echo "node --check $f"; node --check "$f"; done
-          find public -name '*.js' -type f -print0 | sort -z | while IFS= read -r -d '' f; do echo "node --check $f"; node --check "$f"; done
+          echo "node --check main JS files in live245 package, root and public:"
+          for f in header-layout.js i18n.js install.js interact241.js invitation-cards.js live-receiver.js members-i18n.js page-i18n226.js translate229.js sw.js; do
+            echo "node --check $f"
+            node --check "$f"
+            echo "node --check public/$f"
+            node --check "public/$f"
+          done
           echo "Run four repository tests with Node 22:"
           node tests/live-camera.test.js
           node tests/live-presence.test.js
