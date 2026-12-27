@@ -1,0 +1,42 @@
+name: Publish live226 unpack
+on:
+  push:
+    branches: [publish-live226]
+    paths: ['.github/workflows/publish-live226.yml']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live226
+      - name: Unpack bundle
+        run: |
+          set -eux
+          unzip -l live226-publish.zip | head -n 300
+          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
+          unzip -q live226-publish.zip -d /tmp/bundle
+          find /tmp/bundle -maxdepth 4 | sort | head -n 300
+          echo '===== README-live226.md ====='
+          find /tmp/bundle -name 'README-live226.md' -exec cat {} \;
+          echo '===== END README ====='
+          BASE=$(dirname "$(find /tmp/bundle -type d -path '*/publish/public' | head -n1)")
+          BASE=$(dirname "$BASE")
+          echo "BASE=$BASE"
+          mkdir -p public tests
+          cp -a "$BASE/publish/public/." public/
+          cp -a "$BASE/publish/root/." ./
+          if [ -d "$BASE/tests" ]; then cp -a "$BASE/tests/." tests/; fi
+          README=$(find /tmp/bundle -name 'README-live226.md' | head -n1)
+          if [ -n "$README" ]; then cp "$README" ./README-live226.md; fi
+          ls -la tests || true
+          ls -la public/fr.html || true
+          git status --short | head -n 200
+      - name: Commit unpacked files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then echo 'no changes'; else git commit -m 'Unpack live226 bundle'; git push origin HEAD:publish-live226; fi
