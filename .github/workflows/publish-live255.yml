@@ -2,7 +2,7 @@ name: publish-live255-temp
 on:
   push:
     branches: [publish-live255]
-    paths: ['live255-publish.zip']
+    paths: ['live255-publish.zip', '.github/workflows/publish-live255.yml']
 permissions:
   contents: write
 jobs:
