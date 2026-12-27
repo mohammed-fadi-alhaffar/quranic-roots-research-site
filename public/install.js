@@ -1,13 +1,13 @@
-/* live234-share-card-lang live234-share-card-clean */ (function(){try{if(window.__shareCard234||document.querySelector('script[src*="share-card234.js"]'))return;var s=document.createElement('script');s.src='share-card234.js?v=20261227live247';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live229-article-translate live229-icon-above-label */ (function(){try{if(window.__translate229||document.querySelector('script[src*="translate229.js"]'))return;var s=document.createElement('script');s.src='translate229.js?v=20261227live247';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live228-music-player live228-lang-dropdown */ (function(){try{if(window.__music228||document.querySelector('script[src*="music228.js"]'))return;var s=document.createElement('script');s.src='music228.js?v=20261227live247';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live227-article-editor */ (function(){try{if(window.__editor227||document.querySelector('script[src*="editor227.js"]'))return;var s=document.createElement('script');s.src='editor227.js?v=20261227live247';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live226-page-i18n */ (function(){try{if(window.__pageI18n226||document.querySelector('script[src*="page-i18n226.js"]'))return;window.__pageI18n226=1;var s=document.createElement('script');s.src='page-i18n226.js?v=20261227live247';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live234-share-card-lang live234-share-card-clean */ (function(){try{if(window.__shareCard234||document.querySelector('script[src*="share-card234.js"]'))return;var s=document.createElement('script');s.src='share-card234.js?v=20261227live248';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live229-article-translate live229-icon-above-label */ (function(){try{if(window.__translate229||document.querySelector('script[src*="translate229.js"]'))return;var s=document.createElement('script');s.src='translate229.js?v=20261227live248';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live228-music-player live228-lang-dropdown */ (function(){try{if(window.__music228||document.querySelector('script[src*="music228.js"]'))return;var s=document.createElement('script');s.src='music228.js?v=20261227live248';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live227-article-editor */ (function(){try{if(window.__editor227||document.querySelector('script[src*="editor227.js"]'))return;var s=document.createElement('script');s.src='editor227.js?v=20261227live248';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live226-page-i18n */ (function(){try{if(window.__pageI18n226||document.querySelector('script[src*="page-i18n226.js"]'))return;window.__pageI18n226=1;var s=document.createElement('script');s.src='page-i18n226.js?v=20261227live248';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* live118: حمّل مستقبِل دعوة البث في كل صفحة تحمّل install.js */
-(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261227live247';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261227live248';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* تثبيت الموقع على شاشة الهاتف بكبسة واحدة */ try { var ql = new URLSearchParams(location.search).get("lang"); if (["ar", "en", "it", "ru", "he", "de", "fr"] /* live226-french */.indexOf(ql) >= 0) localStorage.setItem("lang", ql); } catch (e) {}
 (function () {
-  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261227live247")){localStorage.setItem("swPurge20261227live247","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261227live247 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261227live247";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
+  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261227live248")){localStorage.setItem("swPurge20261227live248","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261227live248 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261227live248";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();setInterval(function(){r.update();},3600000);document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update();});}).catch(function(){});var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!__hadController)return;if(document.getElementById("live-stage"))return;try{if(sessionStorage.getItem("swReloaded"))return;sessionStorage.setItem("swReloaded","1");}catch(e){}location.reload();});
     });
@@ -1165,4 +1165,40 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   else css246();
   [300, 900, 1800, 3500].forEach(function (ms) { setTimeout(css246, ms); });
   window.addEventListener("resize", css246);
+})();
+
+/* live248-icons-one-level: محمد 27 كانون الأول 11:13 CET —
+   الأيقونات المدورة مو متساوية المستوى طالعة ونازلة، وفيه
+   مسافة صغيرة بين القائمة والتحديث نكبّر الأيقونات شوي
+   مستفيدين منها، وعلامة الموسيقى داخل أيقونتها صغيرة كتير
+   نكبّرها ونعرّضها أوضح. الأيقونات الخمس بمستوى واحد تماماً
+   (صف مرن محاذاة وسط، بلا هوامش ولا خط أساس) وأكبر شوي
+   (31 إلى 36px)، وعلامة ♪ أكبر وأعرض وأثقل. بلا تغيير شكل
+   الترويسة المعتمد، بكل اللغات السبع والنهار والليل. */
+(function () {
+  function css248() {
+    if (!document.getElementById("live248-css")) {
+      var st = document.createElement("style"); st.id = "live248-css";
+      st.textContent =
+        "@media(max-width:900px){" +
+        ".topbar .top-icons{display:flex!important;align-items:center!important;justify-content:center!important;flex-wrap:nowrap!important;gap:5px!important;line-height:1!important}" +
+        ".topbar .top-icons>*{margin:0!important;padding:0!important;vertical-align:middle!important;align-self:center!important}" +
+        ".topbar .top-icons .lang-menu{display:flex!important;align-items:center!important;height:36px!important}" +
+        ".topbar .top-icons .top-icon,.topbar .top-icons summary.top-icon,.topbar .top-icons .lang-menu-btn{box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex:0 0 36px!important;font-size:17px!important;line-height:1!important;margin:0!important;padding:0!important}" +
+        ".topbar .top-icons .music229-circle{font-size:25px!important;font-weight:700!important}" +
+        ".topbar .top-icons .music229-circle .note248{display:inline-block!important;transform:scale(1.35,1.15)!important;line-height:1!important}" +
+        "}" +
+        "@media(max-width:380px){.topbar .top-icons{gap:4px!important}.topbar .top-icons .lang-menu{height:32px!important}.topbar .top-icons .top-icon,.topbar .top-icons summary.top-icon,.topbar .top-icons .lang-menu-btn{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;flex:0 0 32px!important;font-size:15px!important}.topbar .top-icons .music229-circle{font-size:22px!important}}" +
+        "@media(max-width:340px){.topbar .top-icons{gap:3px!important}.topbar .top-icons .lang-menu{height:28px!important}.topbar .top-icons .top-icon,.topbar .top-icons summary.top-icon,.topbar .top-icons .lang-menu-btn{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;flex:0 0 28px!important;font-size:13px!important}.topbar .top-icons .music229-circle{font-size:20px!important}}";
+      (document.head || document.documentElement).appendChild(st);
+    }
+    var note = document.querySelector(".topbar .music229-circle");
+    if (note && !note.querySelector(".note248")) {
+      note.innerHTML = '<span class="note248" aria-hidden="true">♪</span>';
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", css248);
+  else css248();
+  [300, 900, 1800, 3500].forEach(function (ms) { setTimeout(css248, ms); });
+  window.addEventListener("resize", css248);
 })();
