@@ -2335,6 +2335,7 @@ function fixPush234(){ /* live234-fullscreen-clean-invite + live235-no-dark-rect
   if(sh235>=11){
     var seats235=window.__live235Seats?window.__live235Seats(shape232()):null;
     var seat235=seats235?seats235[role232()==='guest'?Math.min(1,seats235.length-1):0]:null;
+    if(role232()==='guest'&&sh235>=20&&seats235&&seats235.length<2)seat235=[75.5,3.5,23,13.26]; /* live249-guest-seat-fullscreen: صورة الضيف بعموده لا تغطي المضيف ولو الشكل لسا 20 */
     if(seat235){
       setProp235(pf,'left',seat235[0]+'%');setProp235(pf,'top',seat235[1]+'%');
       setProp235(pf,'width',seat235[2]+'%');setProp235(pf,'height',seat235[3]+'%');
