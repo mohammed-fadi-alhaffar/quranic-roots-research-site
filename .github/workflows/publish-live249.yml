@@ -38,6 +38,7 @@ jobs:
           cp -a "$SRC/publish/public/." public/
           cp -a "$SRC/publish/root/." ./
           cp -a "$SRC/tests/." tests/
+          ls -l tests/
           test -f music/danube.mp3
           test -f opening.html
           test -f opening-ru.html
@@ -46,10 +47,10 @@ jobs:
           for m in manhaj-v279-live249 swPurge20261227live249 'live-receiver.js?v=20261227live249' live249-guest-seat-fullscreen; do echo "MARKER $m ROOT"; find . -maxdepth 1 -type f -exec grep -F -l "$m" {} +; find . -maxdepth 1 -type f -exec grep -F -q "$m" {} +; echo "MARKER $m PUBLIC"; grep -R -F -l "$m" public; grep -R -F -q "$m" public; done
           ls -l *.js public/*.js || true
           for f in sw.js install.js live-receiver.js i18n.js app.js main.js script.js live.js public/sw.js public/install.js public/live-receiver.js public/i18n.js public/app.js public/main.js public/script.js public/live.js; do if [ -f "$f" ]; then echo "node --check $f"; node --check "$f"; fi; done
-          node tests/live-camera.test.mjs
-          node tests/live-presence.test.mjs
-          node tests/live-stage.test.mjs
-          node tests/share-posts.test.mjs
+          node tests/live-camera.test.js
+          node tests/live-presence.test.js
+          node tests/live-stage.test.js
+          node tests/share-posts.test.js
           rm -f live249-publish.zip .github/workflows/publish-live249.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
