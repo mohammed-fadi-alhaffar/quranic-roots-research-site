@@ -208,7 +208,7 @@
   function ensureVisible() {
     removeOldCards();
     var slot144 = document.getElementById('mail144-cards-slot');
-    if (slot144) { if (section.parentNode !== slot144) slot144.appendChild(section); section.classList.add('open'); section.style.setProperty('display', document.body.getAttribute('data-sahati-view') === 'mail' ? 'block' : 'none', 'important'); return; }
+    if (slot144) { if (section.parentNode !== slot144) slot144.appendChild(section); if(!section.classList.contains('open'))section.classList.add('open'); var disp243=document.body.getAttribute('data-sahati-view') === 'mail' ? 'block' : 'none'; if(section.style.getPropertyValue('display')!==disp243)section.style.setProperty('display', disp243, 'important'); /* live243-no-shake */ return; }
     var h = host();
     if (!h) return;
     if (section.parentNode !== h) {

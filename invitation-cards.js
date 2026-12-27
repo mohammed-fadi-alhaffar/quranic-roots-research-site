@@ -65,8 +65,26 @@
   function inviteLink() {
     return siteFile('invite.html') + '?invite=' + encodeURIComponent(code) + '&code=' + encodeURIComponent(code) + '&from=' + encodeURIComponent(person) + '&inviter=' + encodeURIComponent(name);
   }
+  /* live235-invite-our-site: محمد 27 كانون الأول 06:25 CET نص الدعوة
+     الخاصة «دعوة خاصة للانضمام إلى موقعنا» بكل اللغات. */
+  var INVITE235 = {
+    ar: ['رسالة خاصة لك فقط، لا تنشرها علنًا: دعوة خاصة للانضمام إلى موقعنا', 'دعوة خاصة للانضمام إلى موقعنا'],
+    en: ['A private message for you only, do not publish it: a special invitation to join our site', 'A special invitation to join our site'],
+    it: ['Un messaggio privato solo per te, non pubblicarlo: un invito speciale a unirti al nostro sito', 'Un invito speciale a unirti al nostro sito'],
+    ru: ['Личное сообщение только для вас, не публикуйте его: особое приглашение присоединиться к нашему сайту', 'Особое приглашение присоединиться к нашему сайту'],
+    he: ['הודעה פרטית רק בשבילך, אל תפרסם אותה: הזמנה מיוחדת להצטרף לאתר שלנו', 'הזמנה מיוחדת להצטרף לאתר שלנו'],
+    de: ['Eine private Nachricht nur für dich, veröffentliche sie nicht: eine besondere Einladung, unserer Website beizutreten', 'Eine besondere Einladung, unserer Website beizutreten'],
+    fr: ['Un message privé pour vous seul, ne le publiez pas : une invitation spéciale à rejoindre notre site', 'Une invitation spéciale à rejoindre notre site']
+  };
+  function inviteLang235() {
+    var l = '';
+    try { l = new URLSearchParams(location.search).get('lang') || ls('lang') || document.documentElement.lang || 'ar'; } catch (e) {}
+    l = String(l).slice(0, 2);
+    return INVITE235[l] ? l : 'ar';
+  }
+  function inviteTitle235() { return INVITE235[inviteLang235()][1]; }
   function inviteText() {
-    return 'رسالة خاصة لك فقط، لا تنشرها علنًا: دعوة خاصة إلى صفحات الأعضاء\n' + inviteLink();
+    return INVITE235[inviteLang235()][0] + '\n' + inviteLink();
   }
   var section = document.createElement('section');
   section.id = 'invitation-cards';
@@ -76,7 +94,7 @@
     '<h2>🎟️ دعواتي للإرسال — بطاقات الدعوة</h2>' +
     '<figure style="margin:10px auto;text-align:center">' +
     '<img class="invite-cards-envelope" src="invitation-envelope.png" ' +
-    'alt="ظرف دعوة خاصة إلى صفحات الأعضاء" width="1080" height="1350" loading="lazy" ' +
+    'alt="ظرف دعوة خاصة للانضمام إلى موقعنا" width="1080" height="1350" loading="lazy" ' +
     'style="display:block;margin:auto;width:100%;max-width:320px;height:auto;border-radius:16px">' +
     '<figcaption>ظرف بطاقة الدعوة، ويظهر أيضاً في معاينة الرابط عند إرسالها كرسالة خاصة.</figcaption></figure>' +
     '<p class="invite-cards-count"></p>' +
@@ -142,7 +160,7 @@
   shareBtn.addEventListener('click', function () {
     if (!consume()) return;
     render();
-    var data = { title: 'دعوة خاصة | صفحات الأعضاء', text: inviteText() };
+    var data = { title: inviteTitle235(), text: inviteText() };
     function sharePlain() {
       if (window.open) {
         window.open('https://wa.me/?text=' + encodeURIComponent(data.text), '_blank'); sentStatus('فُتحت رسالة خاصة لإرسال');
@@ -168,7 +186,7 @@
     render();
     var to = (emailEl.value || '').trim();
     location.href = 'mailto:' + encodeURIComponent(to) +
-      '?subject=' + encodeURIComponent('دعوة خاصة إلى صفحات الأعضاء') +
+      '?subject=' + encodeURIComponent(inviteTitle235()) +
       '&body=' + encodeURIComponent(inviteText());
     sentStatus('فُتح بريدك لإرسال');
   });
@@ -190,7 +208,7 @@
   function ensureVisible() {
     removeOldCards();
     var slot144 = document.getElementById('mail144-cards-slot');
-    if (slot144) { if (section.parentNode !== slot144) slot144.appendChild(section); section.classList.add('open'); section.style.setProperty('display', document.body.getAttribute('data-sahati-view') === 'mail' ? 'block' : 'none', 'important'); return; }
+    if (slot144) { if (section.parentNode !== slot144) slot144.appendChild(section); if(!section.classList.contains('open'))section.classList.add('open'); var disp243=document.body.getAttribute('data-sahati-view') === 'mail' ? 'block' : 'none'; if(section.style.getPropertyValue('display')!==disp243)section.style.setProperty('display', disp243, 'important'); /* live243-no-shake */ return; }
     var h = host();
     if (!h) return;
     if (section.parentNode !== h) {
