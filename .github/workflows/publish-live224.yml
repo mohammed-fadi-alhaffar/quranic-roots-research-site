@@ -1,0 +1,40 @@
+name: publish-live224-temp
+on:
+  push:
+    branches: [publish-live224]
+    paths: ['.github/workflows/publish-live224.yml']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live224
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unpack bundle
+        run: |
+          set -eux
+          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
+          unzip -o live224-publish.zip -d /tmp/bundle
+          find /tmp/bundle -type f | sort
+          echo '---README---'
+          cat "$(find /tmp/bundle -name 'README-live224.md' | head -n1)"
+          echo '---END README---'
+          mkdir -p public tests
+          cp -a /tmp/bundle/publish/public/. public/
+          cp -a /tmp/bundle/publish/root/. ./
+          if [ -d /tmp/bundle/tests ]; then cp -a /tmp/bundle/tests/. tests/; fi
+          cp "$(find /tmp/bundle -name 'README-live224.md' | head -n1)" ./README-live224.md
+          ls -la tests || true
+          git status --short
+      - name: Commit unpacked
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -m "Unpack live224 bundle" || echo nothing
+          git push origin HEAD:publish-live224
