@@ -1,5 +1,8 @@
 name: publish-live225-temp
-on: workflow_dispatch
+on:
+  push:
+    branches: [publish-live225]
+    paths: ['.github/workflows/publish-live225-temp.yml']
 permissions:
   contents: write
 jobs:
