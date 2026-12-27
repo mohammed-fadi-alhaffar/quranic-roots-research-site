@@ -182,8 +182,12 @@ function mount241(host,target){
   host.appendChild(wrap);
   var likeBtn=wrap.querySelector('.lc241-like'),tog=wrap.querySelector('.lc241-toggle'),
       panel=wrap.querySelector('.lc241-panel'),list=wrap.querySelector('.lc241-list');
+  var sig243='';
   function render(){
     var L2=L241[lang241()],me2=own241(),v=visible241(target);
+    /* live243-no-shake: لا إعادة بناء قائمة التعليقات إن لم يتغيّر شيء */
+    var sigNow243=lang241()+'|'+me2.slug+'|'+v.likes.join(',')+'|'+v.comments.map(function(c){return c.cid+c.ts;}).join(',');
+    if(sigNow243===sig243)return;sig243=sigNow243;
     var liked=me2.member&&v.likes.indexOf(me2.slug)>-1;
     likeBtn.textContent=(liked?'❤️':'🤍')+' '+L2.like+(v.likes.length?' ('+v.likes.length+')':'');
     likeBtn.setAttribute('aria-pressed',liked?'true':'false');

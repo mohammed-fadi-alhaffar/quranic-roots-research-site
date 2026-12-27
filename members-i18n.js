@@ -25,7 +25,7 @@
       readPost: "Lire le post →", watch: "Regarder la vidéo ▶", video: "Vidéo",
       thumb: "Miniature vidéo du post", prev: "Post précédent", next: "Post suivant",
       pause: "Mettre le mouvement automatique en pause", resume: "Reprendre le mouvement automatique", post: "Post",
-      spaceOf: "Espace de", photoOf: "Photo de", approved: "Membre approuvé",
+      spaceOf: "Espace de", photoOf: "Photo de", approved: "Membre distingué ⭐⭐⭐⭐⭐",
       presenceOn: "🟢 En ligne maintenant", presenceOff: "⚪ Hors ligne",
       closed: "une communauté de lecture fermée", readAllShort: "lecture pour tous sans adhésion",
       months: ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]
@@ -43,7 +43,7 @@
       readPost: "Read the post →", watch: "Watch the video ▶", video: "Video",
       thumb: "Post video thumbnail", prev: "Previous post", next: "Next post",
       pause: "Pause auto motion", resume: "Resume auto motion", post: "Post",
-      spaceOf: "Space of", photoOf: "Photo of", approved: "Approved member",
+      spaceOf: "Space of", photoOf: "Photo of", approved: "Distinguished member ⭐⭐⭐⭐⭐",
       presenceOn: "🟢 Online now", presenceOff: "⚪ Offline",
       closed: "a closed reading community", readAllShort: "reading for everyone without membership",
       months: ["January","February","March","April","May","June","July","August","September","October","November","December"]
@@ -63,7 +63,7 @@
       thumb: "Миниатюра видео публикации", prev: "Предыдущая публикация", next: "Следующая публикация",
       pause: "Остановить автоматическое движение", resume: "Включить автоматическое движение",
       post: "Публикация", spaceOf: "Пространство:", photoOf: "Фото:",
-      approved: "Подтверждённый участник",
+      approved: "Выдающийся участник ⭐⭐⭐⭐⭐",
       presenceOn: "🟢 Сейчас в сети", presenceOff: "⚪ Не в сети",
       closed: "закрытое читательское сообщество", readAllShort: "чтение для всех без членства",
       months: ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"]
@@ -82,7 +82,7 @@
       readPost: "Leggi il post →", watch: "Guarda il video ▶", video: "Video",
       thumb: "Miniatura del video del post", prev: "Post precedente", next: "Post successivo",
       pause: "Metti in pausa il movimento automatico", resume: "Riprendi il movimento automatico",
-      post: "Post", spaceOf: "Spazio di", photoOf: "Foto di", approved: "Membro approvato",
+      post: "Post", spaceOf: "Spazio di", photoOf: "Foto di", approved: "Membro distinto ⭐⭐⭐⭐⭐",
       presenceOn: "🟢 Online ora", presenceOff: "⚪ Offline",
       closed: "una comunità di lettura chiusa", readAllShort: "lettura per tutti senza iscrizione",
       months: ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"]
@@ -100,7 +100,7 @@
       readPost: "קראו את הפוסט ←", watch: "צפייה בסרטון ▶", video: "וידאו",
       thumb: "תמונה ממוזערת של סרטון הפוסט", prev: "הפוסט הקודם", next: "הפוסט הבא",
       pause: "עצירת התנועה האוטומטית", resume: "הפעלת התנועה האוטומטית", post: "פוסט",
-      spaceOf: "המרחב של", photoOf: "תמונה של", approved: "חבר מאושר",
+      spaceOf: "המרחב של", photoOf: "תמונה של", approved: "חבר מצטיין ⭐⭐⭐⭐⭐",
       presenceOn: "🟢 מחובר כעת", presenceOff: "⚪ לא מחובר",
       closed: "קהילת קריאה סגורה", readAllShort: "קריאה לכולם ללא חברות",
       months: ["בינואר","בפברואר","במרץ","באפריל","במאי","ביוני","ביולי","באוגוסט","בספטמבר","באוקטובר","בנובמבר","בדצמבר"]
@@ -119,7 +119,7 @@
       readPost: "Beitrag lesen →", watch: "Video ansehen ▶", video: "Video",
       thumb: "Vorschaubild des Beitragsvideos", prev: "Vorheriger Beitrag", next: "Nächster Beitrag",
       pause: "Automatische Bewegung pausieren", resume: "Automatische Bewegung fortsetzen",
-      post: "Beitrag", spaceOf: "Bereich von", photoOf: "Foto von", approved: "Genehmigtes Mitglied",
+      post: "Beitrag", spaceOf: "Bereich von", photoOf: "Foto von", approved: "Ausgezeichnetes Mitglied ⭐⭐⭐⭐⭐",
       presenceOn: "🟢 Jetzt online", presenceOff: "⚪ Offline",
       closed: "eine geschlossene Lesegemeinschaft", readAllShort: "Lesen für alle ohne Mitgliedschaft",
       months: ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"]
@@ -152,7 +152,8 @@
     ["المنشور التالي", "next"],
     ["إيقاف الحركة التلقائية", "pause"],
     ["تشغيل الحركة التلقائية", "resume"],
-    ["عضو معتمد", "approved"],
+    ["عضو مميز ⭐⭐⭐⭐⭐", "approved"],
+    ["عضو مميز", "approved"],
     ["🟢 متصل الآن", "presenceOn"],
     ["⚪ غير متصل الآن", "presenceOff"],
     ["⚪ غير متصل", "presenceOff"]
@@ -204,7 +205,7 @@
       ["members-online-box", "members-public-feed"].forEach(function (id) {
         var root = document.getElementById(id);
         if (!root) return;
-        if (id === "members-online-box") root.setAttribute("aria-label", t.aria);
+        if (id === "members-online-box" && root.getAttribute("aria-label") !== t.aria) root.setAttribute("aria-label", t.aria); /* live243-no-shake */
         var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
         while ((n = w.nextNode())) {
           var v = tr(n.nodeValue);
@@ -224,8 +225,7 @@
   }
 
   function start() {
-    apply();
-    setInterval(apply, 400);
+    apply(); /* live243-no-shake: المراقب يكفي، لا دورة كل 400ms */
     if (window.MutationObserver) {
       new MutationObserver(apply).observe(document.documentElement, {
         childList: true, subtree: true, characterData: true

@@ -205,7 +205,7 @@
       ["members-online-box", "members-public-feed"].forEach(function (id) {
         var root = document.getElementById(id);
         if (!root) return;
-        if (id === "members-online-box") root.setAttribute("aria-label", t.aria);
+        if (id === "members-online-box" && root.getAttribute("aria-label") !== t.aria) root.setAttribute("aria-label", t.aria); /* live243-no-shake */
         var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
         while ((n = w.nextNode())) {
           var v = tr(n.nodeValue);
@@ -225,8 +225,7 @@
   }
 
   function start() {
-    apply();
-    setInterval(apply, 400);
+    apply(); /* live243-no-shake: المراقب يكفي، لا دورة كل 400ms */
     if (window.MutationObserver) {
       new MutationObserver(apply).observe(document.documentElement, {
         childList: true, subtree: true, characterData: true

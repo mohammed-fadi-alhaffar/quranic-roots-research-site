@@ -1547,31 +1547,34 @@
 
   function applyLang(lang, saveChoice) {
     if (lang !== "en" && lang !== "it" && lang !== "ru" && lang !== "he" && lang !== "fr" && lang !== "de") lang = "ar"; /* live226-french */
-    document.documentElement.lang = lang;
-    document.documentElement.dir = (lang === "ar" || lang === "he") ? "rtl" : "ltr";
+    /* live243-no-shake: لا إعادة كتابة بنفس القيمة فتهتز الصفحة */
+    if (document.documentElement.lang !== lang) document.documentElement.lang = lang;
+    var dir243 = (lang === "ar" || lang === "he") ? "rtl" : "ltr";
+    if (document.documentElement.dir !== dir243) document.documentElement.dir = dir243;
     document.querySelectorAll("[data-i18n], [data-i18n-html]").forEach(function (el) {
       if (!originals.has(el)) originals.set(el, el.innerHTML);
-      if (lang === "ar") { el.innerHTML = originals.get(el); return; }
+      if (lang === "ar") { if (el.innerHTML !== originals.get(el)) el.innerHTML = originals.get(el); return; }
       var key = el.getAttribute("data-i18n") || el.getAttribute("data-i18n-html");
       var val = I18N[lang] ? I18N[lang][key] : null;
-      if (val != null) el.innerHTML = val;
+      if (val != null && el.innerHTML !== val) el.innerHTML = val;
     });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
       if (!placeholderOriginals.has(el)) placeholderOriginals.set(el, el.getAttribute("placeholder") || "");
-      if (lang === "ar") { el.setAttribute("placeholder", placeholderOriginals.get(el)); return; }
+      if (lang === "ar") { if (el.getAttribute("placeholder") !== placeholderOriginals.get(el)) el.setAttribute("placeholder", placeholderOriginals.get(el)); return; }
       var pval = I18N[lang] ? I18N[lang][el.getAttribute("data-i18n-placeholder")] : null;
-      if (pval != null) el.setAttribute("placeholder", pval);
+      if (pval != null && el.getAttribute("placeholder") !== pval) el.setAttribute("placeholder", pval);
     });
     // عنوان الصفحة: كل صفحة تستطيع تسمية مفتاح عنوانها بـ data-i18n-title
     // على وسم html (مثل صفحة القصائد)، وإلا يُستعمل مفتاح title العام.
     var titleKey = document.documentElement.getAttribute("data-i18n-title") || "title";
-    document.title = (lang === "ar" || !I18N[lang]) ? originalTitle : (I18N[lang][titleKey] || I18N[lang].title || originalTitle);
+    var title243 = (lang === "ar" || !I18N[lang]) ? originalTitle : (I18N[lang][titleKey] || I18N[lang].title || originalTitle);
+    if (document.title !== title243) document.title = title243;
     document.querySelectorAll(".lang-btn").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-lang") === lang);
     });
     var langNames = { ar: "العربية", en: "English", it: "Italiano", ru: "Русский", he: "עברית", de: "Deutsch", fr: "Français" }; /* live226-french */
     document.querySelectorAll(".lang-current").forEach(function (el) {
-      el.textContent = langNames[lang];
+      if (el.textContent !== langNames[lang]) el.textContent = langNames[lang];
     });
     // لا يُحفظ إلا اختيار الزائر الصريح؛ الكشف التلقائي يبقى حراً
     // حتى يختار بنفسه، فاختياره المحفوظ يغلب بعدها دائماً.

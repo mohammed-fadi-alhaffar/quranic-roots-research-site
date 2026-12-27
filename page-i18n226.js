@@ -108,9 +108,12 @@ function machineNames240(lang){
 }
 
 var originals=new WeakMap(), attrOriginals=new WeakMap(), cur="ar";
-function skipNode(n){
+function skipNode(n){ /* live243-no-shake: نص المقال والنبذة والتعليق
+   يترجمها translate229؛ إعادة كتابتها هنا بالعربي بعد ترجمتها
+   كانت تقلب الصفحة إنجليزي/عربي وتهزّها كل دورة */
   var el=n.parentElement; if(!el)return true;
-  if(el.closest("script,style,textarea,[data-quran],.verse,.ayah,.quran-text,.post-text,[data-tr229]"))return true;
+  if(el.closest("script,style,textarea,[data-quran],.verse,.ayah,.quran-text,.post-text,.profile-bio,.lc241-text,[data-tr229]"))return true;
+   if(el.closest(".article200")&&/^(H2|P)$/.test(el.tagName))return true;
   return false;
 }
 /* live227-bio-tolerant: نبذة محمد على هاتفه بصيغة تختلف عن المعروفة
@@ -147,8 +150,9 @@ function translateText(v,lang){
 }
 function apply(lang){
   cur=lang;
-  document.documentElement.lang=lang;
-  document.documentElement.dir=(lang==="ar"||lang==="he")?"rtl":"ltr";
+  if(document.documentElement.lang!==lang)document.documentElement.lang=lang; /* live243-no-shake */
+  var dir243=(lang==="ar"||lang==="he")?"rtl":"ltr";
+  if(document.documentElement.dir!==dir243)document.documentElement.dir=dir243;
   if(!document.body)return;
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
   while(n=w.nextNode()){
@@ -171,7 +175,7 @@ function apply(lang){
   });
   if(lang!=="ar"&&DICT[lang]){
     var tt=document.title.trim();
-    if(DICT[lang][tt])document.title=names240(DICT[lang][tt],lang);
+    if(DICT[lang][tt]&&document.title!==names240(DICT[lang][tt],lang))document.title=names240(DICT[lang][tt],lang);
     else if(/[\u0621-\u064A]/.test(tt))document.title=names240(tt,lang);
   }
   machineNames240(lang); /* live240-names-no-shake */

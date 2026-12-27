@@ -1,0 +1,74 @@
+// Header layout: menu pill + centered circles.
+// The hamburger circle becomes a pill button (القائمة / Menu / Меню /
+// תפריט / Menü) on the Quran-icon side, same size/style as the
+// donate/refresh pills. The search/globe/sun (and music) circles sit
+// centered between the menu pill and the refresh pill. The Quran
+// icon itself is untouched. Logical properties mirror the layout
+// automatically between RTL (ar/he) and LTR (en/ru/it/de).
+(function () {
+  "use strict"; if (window.__headerLayoutDone) return; window.__headerLayoutDone = true;
+  var L = "ar";
+  try {
+    L = new URLSearchParams(location.search).get("lang") ||
+        localStorage.getItem("lang") || document.documentElement.lang || "ar";
+  } catch (e) {}
+  L = String(L).slice(0, 2).toLowerCase();
+  var LABELS = { ar: "القائمة", en: "Menu", ru: "Меню", it: "Menu", he: "תפריט", de: "Menü" };
+  var label = LABELS[L] || LABELS.ar;
+
+  var css =
+    ".topbar .menu-pill{order:2;flex:0 0 auto;display:inline-flex;align-items:center;" +
+    "justify-content:center;width:7rem;height:2.35rem;border-radius:999px;" +
+    "border:2px solid var(--gold,#c9a227);background:var(--card,#fff);" +
+    "color:var(--green-dark,#14532d);font-weight:800;font-size:.95rem;cursor:pointer;" +
+    "text-decoration:none;line-height:1}" +
+    ".topbar .top-icons{order:3;flex:1 1 auto;justify-content:center;margin-inline:0}" +
+    ".topbar .refresh-wrap{order:4;flex:0 0 auto;margin-inline-start:0}" +
+    ".topbar .top-donate{order:5}" +
+    "@media (max-width:900px){.topbar .menu-pill{width:6.2rem;height:2.15rem;flex:0 1 6.2rem;min-width:0}" +     ".topbar .top-icons{flex:1 1 0;min-width:0}" +     ".topbar .refresh-wrap{flex:0 1 6.2rem;min-width:0}" +     ".topbar .refresh-btn{width:100%;min-width:0}}" +     "@media (max-width:420px){.topbar .menu-pill{flex-basis:5.4rem;font-size:.9rem}" +     ".topbar .refresh-wrap{flex-basis:5.4rem}" +     ".topbar .top-icons{gap:.2rem}.topbar .top-icon{width:2rem;height:2rem;flex:0 0 auto}}"+"@media (max-width:900px){.topbar{column-gap:.4rem}.topbar .menu-pill{width:5.6rem;height:2.1rem;flex:0 1 5.6rem;font-size:.9rem}.topbar .top-icons{flex:0 1 auto;margin-inline:auto;gap:.25rem}.topbar .top-icon{width:2.05rem;height:2.05rem}.topbar .refresh-wrap{flex:0 1 5.6rem}.topbar .refresh-btn{height:2.1rem}.topbar .top-donate{width:5.6rem;height:2.1rem}}@media (max-width:480px){.topbar{column-gap:.3rem}.topbar .menu-pill{flex-basis:4.7rem;width:4.7rem;font-size:.85rem}.topbar .refresh-wrap{flex-basis:4.7rem}.topbar .top-donate{width:4.7rem}.topbar .top-icons{gap:.2rem}.topbar .top-icon{width:1.8rem;height:1.8rem;font-size:.95rem}}@media (max-width:360px){.topbar .menu-pill{flex-basis:4.3rem;width:4.3rem}.topbar .refresh-wrap{flex-basis:4.3rem}.topbar .top-donate{width:4.3rem}.topbar .top-icons{gap:.15rem}.topbar .top-icon{width:1.65rem;height:1.65rem}}"+".topbar .top-icons .top-icon,.topbar .top-icons summary.top-icon{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;flex:0 0 auto}@media (max-width:900px){.topbar{column-gap:.35rem}.topbar .menu-pill{width:5.4rem;flex-basis:5.4rem}.topbar .refresh-wrap{flex-basis:5.4rem}.topbar .top-donate{width:5.4rem}.topbar .top-icons{gap:.3rem}.topbar .top-icons .top-icon{width:2.3rem;height:2.3rem;font-size:1.1rem}}@media (max-width:480px){.topbar{column-gap:.3rem}.topbar .menu-pill{width:4.5rem;flex-basis:4.5rem}.topbar .refresh-wrap{flex-basis:4.5rem}.topbar .top-donate{width:4.5rem}.topbar .top-icons{gap:.25rem}.topbar .top-icons .top-icon{width:2rem;height:2rem;font-size:1rem}}@media (max-width:360px){.topbar .menu-pill{width:4.1rem;flex-basis:4.1rem}.topbar .refresh-wrap{flex-basis:4.1rem}.topbar .top-donate{width:4.1rem}.topbar .top-icons{gap:.2rem}.topbar .top-icons .top-icon{width:1.85rem;height:1.85rem}}"+"#members-online-box{background:var(--green-dark,#14532d)!important;color:#eef6ec!important;border:1px solid var(--green-mid,#2e7d5b)!important}#members-online-box>span,#members-online-box>div:not(#members-public-feed){color:#eef6ec!important}#members-rotator{text-shadow:0 0 8px rgba(255,255,255,.45)}#members-online-box button{background:var(--green,#1e6b4a)!important;color:#fff!important;border:1px solid #7fc8a4!important}";
+
+  function findMenu(icons) {
+    var el = icons.querySelector('label[for="nav-menu-toggle"], .menu-btn, [data-menu]');
+    if (el) return el;
+    var candidates = icons.querySelectorAll("button, a, label");
+    for (var i = 0; i < candidates.length; i++) {
+      var text = (candidates[i].textContent || "").trim();
+      var aria = candidates[i].getAttribute("aria-label") || "";
+      if (text.indexOf("☰") >= 0 ||
+          /القائمة|menu|меню|תפריט|menü/i.test(aria)) return candidates[i];
+    }
+    return null;
+  }
+
+  function apply() {
+    var topbar = document.querySelector(".topbar");
+    var icons = document.querySelector(".topbar .top-icons");
+    if (!topbar || !icons) return;
+    if (!document.getElementById("header-layout-style")) {
+      var style = document.createElement("style");
+      style.id = "header-layout-style";
+      style.textContent = css;
+      document.head.appendChild(style);
+    }
+    var menu = findMenu(icons) || topbar.querySelector(".menu-pill");
+    if (menu) {
+      menu.classList.add("menu-pill");
+      menu.classList.remove("top-icon");
+      menu.textContent = label;
+      menu.setAttribute("aria-label", label);
+      menu.setAttribute("title", label);
+      if (menu.parentNode !== topbar) topbar.insertBefore(menu, icons);
+    }
+    var refresh = icons.querySelector(".refresh-wrap");
+    if (refresh) topbar.appendChild(refresh);
+    var donate = icons.querySelector(".top-donate");
+    if (donate) topbar.appendChild(donate); var box = document.getElementById("members-online-box"); function paintBox() { setTimeout(function(){try{var b=document.getElementById("members-online-box");if(!b)return;var n=b.nextElementSibling;for(var i=0;i<4&&n;i++){var cs=getComputedStyle(n);if(cs.backgroundColor&&cs.backgroundColor!=="rgba(0, 0, 0, 0)"&&cs.backgroundColor!=="transparent"){b.style.setProperty("background-color",cs.backgroundColor,"important");b.style.setProperty("background-image",cs.backgroundImage,"important");break;}n=n.nextElementSibling;}}catch(e){}},0); box = document.getElementById("members-online-box"); if (!box) return; /* live243-no-shake */
+ if(box.style.getPropertyValue("background")!=="rgb(20, 83, 45)")box.style.setProperty("background", "#14532d", "important");
+ if(box.style.getPropertyValue("color")!=="rgb(238, 246, 236)")box.style.setProperty("color", "#eef6ec", "important");
+ if(box.style.getPropertyValue("border-color")!=="rgb(46, 125, 91)")box.style.setProperty("border-color", "#2e7d5b", "important"); } paintBox(); setInterval(paintBox, 800);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", apply);
+  } else { apply(); }
+})();
