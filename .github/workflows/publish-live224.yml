@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 jobs:
-  unpack:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,26 +15,62 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Unpack bundle
+      - name: Verify markers root and public
+        run: |
+          set -eu
+          check() { grep -Fq "$2" "$1" && grep -Fq "$2" "public/$1" && echo "OK $1 :: $2"; }
+          check sw.js 'manhaj-v254-live224'
+          check sw.js '20261227live224'
+          check install.js 'swPurge20261227live224'
+          check install.js 'live-receiver.js?v=20261227live224'
+          check install.js '20261227live224'
+          check member.html 'انشر فيديو'
+          check member.html 'pencil'
+          check member.html 'pencilIcon'
+          check member.html 'live224-pencil-brown'
+          check member.html 'live224-brown-buttons'
+          check member.html 'live224-share-video'
+          check sahati.html 'انشر فيديو'
+          check sahati.html 'pencil'
+          check sahati.html 'pencilIcon'
+          check sahati.html 'live224-pencil-brown'
+          check sahati.html 'live224-brown-buttons'
+          check sahati.html 'live224-share-video'
+          check sahati.html 'زر القلم البني'
+          check live-receiver.js 'live224VideoShare'
+          check live-receiver.js 'shareNativeVideo'
+          check live-receiver.js 'canShare'
+          check live-receiver.js '20261227live224'
+          check live-stage.js 'live224StageShareVideo'
+          check live-stage.js '20261227live224'
+          check share.js 'live224ShareVideo'
+          check share.js '20261227live224'
+          check live-share.js 'live224ShareVideo'
+          check live-share.js '20261227live224'
+          check notifications.js 'live224NotifShare'
+          check notifications.js '20261227live224'
+          echo ALL_MARKERS_OK
+      - name: Node check main JS
         run: |
           set -eux
-          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
-          unzip -o live224-publish.zip -d /tmp/bundle
-          find /tmp/bundle -type f | sort
-          echo '---README---'
-          cat "$(find /tmp/bundle -name 'README-live224.md' | head -n1)"
-          echo '---END README---'
-          mkdir -p public tests
-          cp -a /tmp/bundle/publish/public/. public/
-          cp -a /tmp/bundle/publish/root/. ./
-          if [ -d /tmp/bundle/tests ]; then cp -a /tmp/bundle/tests/. tests/; fi
-          cp "$(find /tmp/bundle -name 'README-live224.md' | head -n1)" ./README-live224.md
-          ls -la tests || true
-          git status --short
-      - name: Commit unpacked
+          node --version
+          for f in install.js live-receiver.js live-stage.js live-share.js notifications.js share.js sw.js public/install.js public/live-receiver.js public/live-stage.js public/live-share.js public/notifications.js public/share.js public/sw.js; do node --check "$f"; done
+          echo NODE_CHECK_OK
+      - name: Run four tests
         run: |
+          set -eux
+          node tests/live-camera.test.mjs
+          node tests/live-presence.test.mjs
+          node tests/live-stage.test.mjs
+          node tests/share-posts.test.mjs
+          echo TESTS_OK
+      - name: Cleanup and commit
+        run: |
+          set -eux
+          rm -f live224-publish.zip .github/workflows/publish-live224.yml README-live224.md
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add -A
-          git commit -m "Unpack live224 bundle" || echo nothing
+          git status --short
+          git commit -m "Verify live224 and remove temp publish files"
           git push origin HEAD:publish-live224
