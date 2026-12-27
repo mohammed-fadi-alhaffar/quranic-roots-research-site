@@ -38,13 +38,14 @@ jobs:
               print(f'zip entries={len(names)} files={len(files)}')
               for n in files:
                   print(n)
+              assert len(names) == 78, f'expected 78 entries, got {len(names)}'
               assert len(files) == 74, f'expected 74 files, got {len(files)}'
               for n in names:
                   parts = pathlib.PurePosixPath(n).parts
                   assert not n.startswith('/'), n
                   assert '..' not in parts, n
                   assert 'music' not in parts, f'music path in zip: {n}'
-                  ok = n.startswith('publish/public/') or n.startswith('publish/root/') or n.startswith('tests/') or n in ('README-live253.md', 'publish/README-live253.md')
+                  ok = n.endswith('/') or n.startswith('publish/public/') or n.startswith('publish/root/') or n.startswith('tests/') or n in ('README-live253.md', 'publish/README-live253.md')
                   assert ok, f'unexpected zip path: {n}'
               z.extractall('/tmp/live253-unzip')
           PY
