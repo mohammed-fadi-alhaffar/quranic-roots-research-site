@@ -15,35 +15,42 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Unpack and commit
+      - name: Verify all README markers syntax tests then cleanup
         shell: bash
         run: |
           set -euo pipefail
           node --version
-          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
-          unzip -o live225-publish.zip -d /tmp/bundle
-          echo '=== bundle tree ==='
-          find /tmp/bundle -type f | sort
-          mkdir -p public tests
-          cp -a /tmp/bundle/publish/public/. public/
-          cp -a /tmp/bundle/publish/root/. .
-          cp -a /tmp/bundle/tests/. tests/
-          find /tmp/bundle -maxdepth 2 -name 'README-live225.md' -exec cp {} ./README-live225.md \;
+          check() { echo "grep $1 in $2"; grep -q -F "$1" "$2"; }
+          for d in public .; do
+            check 'manhaj-v255-live225' "$d/sw.js"
+            check 'swPurge20261227live225' "$d/install.js"
+            check 'live-receiver.js?v=20261227live225' "$d/install.js"
+            check 'live225-invite-identity' "$d/invitation-cards.js"
+            check 'اندماج' "$d/invitation-cards.js"
+            check 'live225-members-order' "$d/live-invite.js"
+            check '__live225MembersOrder' "$d/live-invite.js"
+            check 'live225-members-order' "$d/live-stage-fix.js"
+            check '__mail144HasCards225' "$d/live-stage-fix.js"
+            check 'live225-members-order' "$d/sahati.html"
+            check 'live225-members-order' "$d/member.html"
+            python3 - "$d/members-feed.json" <<'PY'
+          import sys
+          t=open(sys.argv[1],encoding='utf-8').read()
+          order=['mohammed-fadi-alhaffar','majd-amin','yazid-sakher','fusion-ai']
+          pos=[t.find(x) for x in order]
+          print(sys.argv[1], list(zip(order,pos)))
+          assert all(p>=0 for p in pos) and pos==sorted(pos), 'members-feed order mismatch'
+          PY
+          done
+          echo '=== node check main JS root and public ==='
+          for d in public .; do for f in install.js sw.js live-receiver.js invitation-cards.js live-invite.js live-stage-fix.js; do echo "$d/$f"; node --check "$d/$f"; done; done
+          echo '=== four tests Node 22 ==='
+          for t in tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js; do echo "-- $t"; node "$t"; done
+          echo '=== cleanup ==='
+          rm -f live225-publish.zip README-live225.md .github/workflows/publish-live225-temp.yml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
           git status --short
-          git commit -m 'Unpack live225 publish bundle' || echo 'nothing to commit'
+          git commit -m 'Clean up live225 publish bundle'
           git push origin publish-live225
-      - name: Verify markers syntax tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo '=== markers in public and root ==='
-          for m in manhaj-v255-live225 swPurge20261227live225 'live-receiver.js?v=20261227live225' live225-invite-identity live225-members-order; do echo "-- $m"; grep -R -l -F "$m" public . --exclude=live225-publish.zip --exclude=README-live225.md --exclude=publish-live225-temp.yml --exclude-dir=.git --exclude-dir=public | sort -u; grep -R -l -F "$m" public | sort -u; done
-          echo '=== node check main JS ==='
-          for f in public/live-stage-fix.js public/install.js public/sw.js public/invitation-cards.js public/live-invite.js live-stage-fix.js install.js sw.js invitation-cards.js live-invite.js; do if [ -f "$f" ]; then echo "$f"; node --check "$f"; fi; done
-          echo '=== sahati-members check (report only) ==='
-          node --check public/sahati-members.js && echo 'sahati-members public OK' || echo 'sahati-members public SYNTAX ERROR'
-          echo '=== tests ==='
-          for t in tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js; do echo "-- $t"; node "$t"; done
