@@ -775,7 +775,7 @@ document.addEventListener('click',function(e){
     if(!photo220){var pp220=document.querySelector('.profile-card .profile-photo');if(pp220)photo220=pp220.getAttribute('src')||'';}
     if(!photo220&&me205.slug===slug){try{photo220=localStorage.getItem('sahatiPhoto')||'';}catch(x){}}
     if(!photo220&&slug==='mohammed-fadi-alhaffar')photo220='mohammed-fadi-alhaffar.jpg';
-    shareCardFile220(photo220,art,title,author,text206,fallback206);
+    if(window.__shareCard234){window.__shareCard234({photo:photo220,title:title,author:author,url:url,btn:shareBtn});}else{shareCardFile220(photo220,art,title,author,text206,fallback206);} /* live234-share-card-lang: بطاقة نظيفة بلغة القارئ */
     return;
   }
   var delBtn=e.target.closest&&e.target.closest('[data-del202]');

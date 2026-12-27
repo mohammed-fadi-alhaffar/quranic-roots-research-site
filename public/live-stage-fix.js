@@ -2267,7 +2267,9 @@ css.textContent=
 'body.live233-true-full #live-stage{background:#000!important;border:0!important;border-radius:0!important;box-shadow:none!important}'+
 'body.live233-true-full #live-grid{border:0!important;background:transparent!important}'+
 'body.live233-true-full #live-fullscreen194{top:10px;left:10px;background:rgba(0,0,0,.45);font-size:.85rem;padding:.4rem .85rem}'+
-'body.live233-true-full #live-invite232{top:56px;left:10px;background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.55);color:#fff}';
+'body.live233-true-full #live-invite232{top:56px;left:10px;background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.55);color:#fff}'+ /* live234-fullscreen-clean-invite */
+'body.live233-true-full #live-grid{display:none!important}'+ /* live234-fullscreen-clean-invite: لا مستطيل غامق فوق الصورة */
+'body.live233-true-full #live-fullscreen194,body.live233-true-full #live-invite232{z-index:10002!important;pointer-events:auto!important;touch-action:manipulation!important}';
 (document.head||document.documentElement).appendChild(css);
 function shape232(){return document.body.dataset.liveShape||'';}
 function solo194(){return shape232()==='11';}
@@ -2300,7 +2302,17 @@ function exit232(stage){
   }else if(fullShape232()){dismissed232=true;}
   setFull194(stage,false);
 }
+function fixPush234(){ /* live234-fullscreen-clean-invite: إطار الكاميرا بهندسة مقعده الأصلية بكل الأشكال، فلا مستطيل غامق ولا علم كبير قديم وراء العلم الصغير */
+  var pf=document.getElementById('live-push-frame');
+  if(!pf||!pf.style.left||!pf.style.width)return;
+  pf.style.setProperty('left',pf.style.left,'important');
+  pf.style.setProperty('top',pf.style.top,'important');
+  pf.style.setProperty('width',pf.style.width,'important');
+  pf.style.setProperty('height',pf.style.height,'important');
+  pf.style.setProperty('pointer-events','none','important');
+}
 function ensure194(){
+  fixPush234();
   var stage=document.getElementById('live-stage');
   var old=document.getElementById('live-fullscreen194');
   var inv=document.getElementById('live-invite232');
@@ -2328,7 +2340,8 @@ function ensure194(){
     if(inv)inv.remove();
     var ib=document.createElement('button');ib.type='button';ib.id='live-invite232';
     ib.textContent='＋ استضافة';ib.setAttribute('aria-label','استضافة عضو من داخل ملء الشاشة');
-    ib.onclick=function(ev){ev.preventDefault();ev.stopPropagation();if(window.__live126PlusTap)window.__live126PlusTap();};
+    var openInv234=function(ev){ev.preventDefault();ev.stopPropagation();if(window.__live126PlusTap)window.__live126PlusTap();}; /* live234-fullscreen-clean-invite: كبسة الاستضافة تفتح لوحة الدعوة فعلاً */
+    ib.addEventListener('pointerdown',openInv234);ib.onclick=openInv234;
     stage.appendChild(ib);
   }else if(!wantInv&&inv)inv.remove();
 }
