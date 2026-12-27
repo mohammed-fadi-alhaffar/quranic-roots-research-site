@@ -116,7 +116,8 @@ function targets(){
     "#profile-head .small-note",
     ".profile-bio",
     "article.post .body h2",
-    "article.post .body p"
+    "article.post .body p",
+    ".lc241-text" /* live241-like-comment */
   ].join(",");
   var els=Array.prototype.slice.call(document.querySelectorAll(sel));
   /* live235-article-link-lang: محمد 06:35 CET رابط واتساب نقله لصفحة

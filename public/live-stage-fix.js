@@ -834,7 +834,7 @@
         /* live202-photo-chunks-unthrottled: مقاطع الصورة/المقالات/الحذف
            تمرّ كما هي، لا خنق 900ms ولا ذيل ~183، وإلا ابتُلعت المقاطع
            بردّ نجاح وهمي وما وصلت الصورة أبداً */
-        if (body && /^((photo200|art200|del200|id200)\.|[padi]\.[a-z]{2}\.|c\.[a-z0-9]+\.\d+\.\d+\.)/ /* live235-chat-everyone: مقاطع المداخلات تمرّ كما هي */ /* live212-identity-exempt: مقاطع الهوية تمرّ بلا ذيل وإلا تجاوزت 120 ورُفضت */.test(body.id || '')) return origFetch(u, o); /* live211: مقاطع مدمجة تمرّ بلا ذيل ولا خنق */
+        if (body && /^((photo200|art200|del200|id200)\.|[padi]\.[a-z]{2}\.|c\.[a-z0-9]+\.\d+\.\d+\.|x\.[a-z]{2}\.)/ /* live241-like-comment live235-chat-everyone: مقاطع المداخلات تمرّ كما هي */ /* live212-identity-exempt: مقاطع الهوية تمرّ بلا ذيل وإلا تجاوزت 120 ورُفضت */.test(body.id || '')) return origFetch(u, o); /* live211: مقاطع مدمجة تمرّ بلا ذيل ولا خنق */
         if (body && /^invite/.test(body.id || '')) {
           activeInvite = body; activeUntil = (body.ts || Date.now()) + 300000;
         } /* live163: الدعوة في presence/<المضيف> نفسها (المسار المثبت)،
