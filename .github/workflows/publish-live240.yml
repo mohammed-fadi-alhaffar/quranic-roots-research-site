@@ -62,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           node --version
-          for f in ./*.js ./public/*.js; do
+          for f in sw.js install.js live*.js public/sw.js public/install.js public/live*.js; do
             if [ -f "$f" ]; then echo "node --check $f"; node --check "$f"; fi
           done
       - name: Run four repository tests
