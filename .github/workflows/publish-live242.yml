@@ -1,0 +1,59 @@
+name: publish-live242-temp
+on:
+  workflow_dispatch:
+  push:
+    branches: [publish-live242]
+    paths: ['live242-publish.zip']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live242
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unpack verify test and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          test -f live242-publish.zip
+          size=$(stat -c%s live242-publish.zip); echo "zip size $size"; test "$size" = "10455567"
+          count=$(unzip -Z1 live242-publish.zip | grep -vc '/$' || true); echo "zip files $count"; unzip -Z1 live242-publish.zip
+          test "$count" = "65"
+          if unzip -Z1 live242-publish.zip | grep -qi 'music/'; then echo music in zip; exit 1; fi
+          rm -rf /tmp/live242 && mkdir -p /tmp/live242
+          unzip -q -o live242-publish.zip -d /tmp/live242
+          SRC=/tmp/live242
+          if [ ! -d "$SRC/publish" ]; then SRC=$(find /tmp/live242 -maxdepth 2 -type d -name publish | head -1 | xargs -r dirname); fi
+          echo "SRC=$SRC"; find "$SRC" -maxdepth 3 -type d | sort
+          test -d "$SRC/publish/public"; test -d "$SRC/publish/root"; test -d "$SRC/tests"
+          mkdir -p public tests
+          cp -a "$SRC/publish/public/." public/
+          cp -a "$SRC/publish/root/." ./
+          cp -a "$SRC/tests/." tests/
+          echo '--- markers root and public ---'
+          for m in manhaj-v272-live242 swPurge20261227live242 'live-receiver.js?v=20261227live242' live242-opening-menu live242-opening-share-lang; do echo "MARKER $m"; grep -R -I -F -n --exclude-dir=.git --exclude-dir=.github --exclude='live242-publish.zip' --exclude-dir=music "$m" . public > /tmp/marker.txt || { echo "MISSING $m"; exit 1; }; head -30 /tmp/marker.txt; done
+          echo '--- node --check main JS ---'
+          for f in ./*.js ./public/*.js; do if [ -e "$f" ]; then echo "$f"; node --check "$f"; fi; done
+          echo '--- four tests ---'
+          node tests/live-camera.test.js
+          node tests/live-presence.test.js
+          node tests/live-stage.test.js
+          node tests/share-posts.test.js
+          test -f music/danube.mp3
+          rm -f live242-publish.zip .github/workflows/publish-live242.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          echo '--- deletions only zip and temp workflow ---'
+          git diff --cached --name-status --diff-filter=D
+          git diff --cached --stat
+          git commit -m 'Publish live242'
+          git push origin HEAD:publish-live242
