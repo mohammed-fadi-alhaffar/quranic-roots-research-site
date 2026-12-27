@@ -1,0 +1,23 @@
+name: publish-live230-temp
+on:
+  push:
+    branches: [publish-live230]
+    paths: ['.github/workflows/publish-live230-temp.yml']
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live230
+      - name: Inspect bundle
+        run: |
+          set -euxo pipefail
+          unzip -l live230-publish.zip
+          mkdir -p /tmp/bundle
+          unzip -o live230-publish.zip -d /tmp/bundle
+          find /tmp/bundle -type f | sort
+          echo '---README---'
+          find /tmp/bundle -name 'README-live230.md' -exec cat {} \;
