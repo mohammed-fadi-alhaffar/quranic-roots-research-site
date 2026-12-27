@@ -54,6 +54,9 @@
   }
   ready(function () {
     if (document.querySelector(".share-menu-item")) return;
+    /* live237-menu-share-once: بند مشاركة الموقع موجود أصلاً بالقائمة،
+       فلا نضيف ثانياً (لقطة محمد 07:45 CET: مرتين) */
+    if (document.querySelector(".nav-links [data-share-site222]")) return;
     var about = document.querySelector('.nav-links a[data-i18n="nav_about"]');
     if (!about || !about.parentNode) return;
     var item = document.createElement("a");
