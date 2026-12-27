@@ -1,0 +1,77 @@
+name: Publish live247 temporary
+on:
+  push:
+    branches: [publish-live247]
+    paths: ['.github/workflows/publish-live247.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live247
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unzip and copy only
+        run: |
+          set -euo pipefail
+          ls -l live247-publish.zip
+          test "$(stat -c%s live247-publish.zip)" = "10709245"
+          rm -rf /tmp/live247
+          mkdir -p /tmp/live247
+          unzip -q live247-publish.zip -d /tmp/live247
+          echo "Extracted files:"
+          find /tmp/live247 -type f | sort
+          echo -n "Extracted file count: "
+          find /tmp/live247 -type f | wc -l
+          test -d /tmp/live247/publish/public
+          test -d /tmp/live247/publish/root
+          test -d /tmp/live247/tests
+          mkdir -p public tests
+          cp -a /tmp/live247/publish/public/. public/
+          cp -a /tmp/live247/publish/root/. ./
+          cp -a /tmp/live247/tests/. tests/
+      - name: Verify markers, syntax and tests
+        run: |
+          set -euo pipefail
+          node --version
+          for m in manhaj-v277-live247 swPurge20261227live247 'live-receiver.js?v=20261227live247' live247-no-shake-comments; do
+            echo "=== MARKER $m : root ==="
+            grep -R -I -n -F "$m" --exclude-dir=.git --exclude-dir=music --exclude-dir=public --exclude=live247-publish.zip . | head -n 80 || true
+            echo "=== MARKER $m : public ==="
+            grep -R -I -n -F "$m" public | head -n 80 || true
+            grep -R -I -q -F "$m" --exclude-dir=.git --exclude-dir=music --exclude=live247-publish.zip . || { echo "MISSING MARKER $m"; exit 1; }
+          done
+          echo "=== node --check main JS ==="
+          for f in $(find . -maxdepth 1 -name '*.js' | sort) $(find public -name '*.js' | sort); do echo "node --check $f"; node --check "$f"; done
+          echo "=== repository tests ==="
+          ls -1 tests/*.mjs
+          count=$(ls tests/*.mjs | wc -l)
+          echo "Test file count: $count"
+          test "$count" = "4"
+          for t in tests/*.mjs; do echo "RUN $t"; node "$t"; done
+          test -f music/danube.mp3
+          ls -l music/danube.mp3
+      - name: Remove temporary files and commit
+        run: |
+          set -euo pipefail
+          rm -f live247-publish.zip .github/workflows/publish-live247.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          echo "Deletions:"
+          git diff --cached --name-only --diff-filter=D
+          for d in $(git diff --cached --name-only --diff-filter=D); do
+            case "$d" in
+              live247-publish.zip|.github/workflows/publish-live247.yml) ;;
+              *) echo "UNEXPECTED DELETION $d"; exit 1;;
+            esac
+          done
+          git commit -m "Publish live247"
+          git push origin HEAD:publish-live247
