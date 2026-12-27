@@ -38,10 +38,12 @@ jobs:
           cp -a "$PUB/public/." public/
           cp -a "$PUB/root/." ./
           cp -a "$BASE/tests/." tests/
+          echo '--- tests dir ---'
+          ls -la tests
           echo '--- markers in root and public ---'
           for m in 'manhaj-v264-live234' 'swPurge20261227live234' 'live-receiver.js?v=20261227live234' 'share-card234.js?v=20261227live234' 'live234-share-card-lang' 'live234-share-card-clean' 'live234-fullscreen-clean-invite'; do
             echo "MARKER: $m"
-            grep -R -F -n --exclude-dir=.git --exclude-dir=node_modules --exclude='live234-publish.zip' --exclude='publish-live234.yml' "$m" . | head -n 20
+            grep -R -I -F -l --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=music --exclude-dir=maqalat --exclude-dir=qasaid --exclude='live234-publish.zip' --exclude='publish-live234.yml' "$m" .
           done
           echo '--- node --check main JS ---'
           checked=0
@@ -51,8 +53,9 @@ jobs:
           test "$checked" -gt 0
           echo "checked=$checked"
           echo '--- music preserved ---'
-          find . -path ./.git -prune -o -type f -name 'danube.mp3' -print
-          find . -path ./.git -prune -o -type f -name 'danube.mp3' -print | grep -q .
+          find . -path ./.git -prune -o -type f -name 'danube.mp3' -print > /tmp/danube.txt
+          cat /tmp/danube.txt
+          test -s /tmp/danube.txt
           echo '--- four repository tests (Node 22) ---'
           node --test tests/invitation-safety.test.mjs tests/large-assets.test.mjs tests/live-publish.test.mjs tests/site-safety.test.mjs
           rm -f live234-publish.zip .github/workflows/publish-live234.yml
