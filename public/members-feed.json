@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "updatedAt": "2026-12-27T08:33:00+01:00",
+  "updatedAt": "2026-12-27T16:10:00+01:00",
   "selectionNote": "الصفحة الرئيسية تعرض عشر بطاقات لمحمد فادي الحفار، كلها مقالات وقصائد بصور حقيقية جميلة، ويجوز أن تكون بطاقة فيديو عضو مميز إذا حمل المنشور حقل video وصورة مصغرة videoPoster أو image، بلا بطاقات فيديو يوتيوب وبلا صور رمادية. الحركة دائرية سلسة: بعد العاشرة تكمل الأولى بنفس الاتجاه.",
   "members": [
     {
@@ -100,6 +100,17 @@
       "bio": "",
       "page": "member.html?member=aziz-labrahmi",
       "inviteCards": 0
+    },
+    {
+      "slug": "rabia",
+      "name": "Rabia",
+      "initials": "R",
+      "photo": "",
+      "photoStatus": "awaiting-approved-photo",
+      "role": "عضو مميز",
+      "page": "member.html?member=rabia",
+      "inviteCards": 0,
+      "bio": ""
     }
   ],
   "photoModeration": {
