@@ -34,7 +34,7 @@ jobs:
           PY
           rm -rf /tmp/pkg && mkdir -p /tmp/pkg
           unzip -q -o live257-publish.zip -d /tmp/pkg
-          find /tmp/pkg -type f | sort
+          find /tmp/pkg -type f | sort > /tmp/files.txt; cat /tmp/files.txt
           test -d /tmp/pkg/publish/public
           test -d /tmp/pkg/publish/root
           mkdir -p public tests
@@ -42,18 +42,19 @@ jobs:
           cp -a /tmp/pkg/publish/root/. ./
           if [ -d /tmp/pkg/tests ]; then cp -a /tmp/pkg/tests/. tests/; fi
           echo "== markers =="
-          for m in 'manhaj-v287-live257' 'swPurge20261227live257' 'live-receiver.js?v=20261227live257' 'live257-mail-clean'; do echo "-- $m"; grep -R -F -n --exclude-dir=.git --exclude='live257-publish.zip' -- "$m" . | head -n 20; done
+          for m in 'manhaj-v287-live257' 'swPurge20261227live257' 'live-receiver.js?v=20261227live257' 'live257-mail-clean'; do echo "-- $m"; grep -R -F -n --exclude-dir=.git --exclude='live257-publish.zip' -- "$m" . > /tmp/m.txt; head -n 20 /tmp/m.txt; echo "count $(wc -l < /tmp/m.txt)"; done
           echo "== node check =="
           node --version
           fail=0
           for f in *.js public/*.js; do case "$f" in *sahati-members.js|*sahati-menu.js) echo "skip known $f";; *) echo "check $f"; node --check "$f" || fail=1;; esac; done
-          while IFS= read -r f; do case "$f" in *sahati-members.js|*sahati-menu.js) echo "skip known $f";; *) echo "check pkg $f"; node --check "$f" || fail=1;; esac; done < <(find /tmp/pkg -name '*.js' -type f | sort)
+          find /tmp/pkg -name '*.js' -type f | sort > /tmp/js.txt
+          while IFS= read -r f; do case "$f" in *sahati-members.js|*sahati-menu.js) echo "skip known $f";; *) echo "check pkg $f"; node --check "$f" || fail=1;; esac; done < /tmp/js.txt
           test "$fail" = "0"
           echo "== tests =="
           node --test tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js
           echo "== music untouched =="
           test -z "$(git status --porcelain -- music)"
-          ls music | head
+          ls music > /tmp/music.txt; head /tmp/music.txt
           rm -f live257-publish.zip
           rm -f .github/workflows/publish-live257.yml
           git config user.name 'github-actions[bot]'
