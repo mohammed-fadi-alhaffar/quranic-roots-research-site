@@ -81,6 +81,12 @@
     { id: "peace", video: "e4-g3Er7q_g", icon: "🕊️",
       scene: "linear-gradient(180deg,#0a2e4a 0%,#14532d 50%,#d4af37 130%)",
       t: { ar: "أغنية السلام — تالا", en: "Song of Peace — Tala", it: "Canzone della pace — Tala", ru: "Песня мира — Тала", he: "שיר השלום — טאלה", de: "Friedenslied — Tala", fr: "Chanson de la paix — Tala" } },
+    { id: "bach-air", file: "music/bach-air.mp3", icon: "🎻", /* live237-new-tracks: باخ آريا على وتر صول، Air Force Strings، ملك عام */
+      scene: "linear-gradient(180deg,#1a2e4a 0%,#2e5a7d 45%,#d4af37 110%)",
+      t: { ar: "آريا على وتر صول — باخ", en: "Air on the G String — Bach", it: "Aria sulla quarta corda — Bach", ru: "Ария на струне соль — Бах", he: "אריה על מיתר סול — באך", de: "Air auf der G-Saite — Bach", fr: "Air sur la corde de sol — Bach" } },
+    { id: "pachelbel", file: "music/pachelbel.mp3", icon: "🕊️", /* live237-new-tracks: كانون باخلبيل، Strolling Strings، ملك عام */
+      scene: "linear-gradient(180deg,#0a2e2a 0%,#14665a 45%,#7dc2a8 80%,#06201c 100%)",
+      t: { ar: "كانون — باخلبيل", en: "Canon — Pachelbel", it: "Canone — Pachelbel", ru: "Канон — Пахельбель", he: "קנון — פכלבל", de: "Kanon — Pachelbel", fr: "Canon — Pachelbel" } },
     { id: "danube", file: "music/danube.mp3", icon: "🌊",
       scene: "linear-gradient(180deg,#0b3d66 0%,#14608f 45%,#2e8fb8 70%,#0a2e4a 100%)",
       t: { ar: "الدانوب الأزرق — شتراوس", en: "The Blue Danube — Strauss", it: "Il bel Danubio blu — Strauss", ru: "Голубой Дунай — Штраус", he: "הדנובה הכחולה — שטראוס", de: "An der schönen blauen Donau — Strauss", fr: "Le Beau Danube bleu — Strauss" } },
@@ -129,6 +135,8 @@
       "#music228 .list228,#music228 .choice230{position:absolute;inset:0;z-index:5;background:rgba(6,24,15,.96);display:none;flex-direction:column;" +
       "justify-content:center;gap:.35rem;padding:.5rem}" +
       "#music228 .list228.open,#music228 .choice230.open{display:flex}" +
+      "#music228 .list228{overflow-y:auto;justify-content:flex-start;padding-top:.45rem}" + /* live237-new-tracks: سبع مقطوعات */
+      "#music228 .list228 button{font-size:.78rem!important;padding:.3rem .5rem!important;flex:none}" +
       "#music228 .list228 button,#music228 .choice230 button{border:1px solid #d4af37;border-radius:999px;background:rgba(20,83,45,.92);color:#fff;" +
       "font:inherit;font-size:.85rem;font-weight:700;padding:.42rem .6rem;cursor:pointer;text-align:center}" +
       "#music228 .choice230 button{font-size:.95rem;padding:.7rem .6rem}" +
@@ -196,6 +204,7 @@
     if (!mode) mode = "listen";
     choiceEl.classList.remove("open"); listEl.classList.remove("open");
     setTrack(TRACKS[(i + 1) % TRACKS.length], true);
+    if (mode === "listen") hideBox237(); /* live237-listen-hide */
   }
   function isPlaying() { return videoOn || !audio.paused; }
   function syncPlay() {
@@ -213,6 +222,9 @@
       if (current && current.id === t.id) b.className = "cur";
       b.addEventListener("click", function (e) {
         e.stopPropagation(); setTrack(t, true); listEl.classList.remove("open");
+        /* live237-listen-hide: بوضع «اسمع موسيقى فقط» المربع يختفي فوراً
+           ليتصفح محمد الموقع وهو يسمع (07:36 CET)؛ المشاهدة تبقى كما هي */
+        if (mode === "listen") hideBox237();
       });
       listEl.appendChild(b);
     });
@@ -306,6 +318,10 @@
     choiceEl.classList.add("open"); /* ♪ always opens the two choices first */
     if (topBtn) topBtn.setAttribute("aria-pressed", "true");
   }
+  function hideBox237() { /* live237-listen-hide: إخفاء المربع فقط، الصوت يكمل */
+    if (box) box.classList.remove("open229");
+    if (topBtn) topBtn.setAttribute("aria-pressed", "true");
+  }
   function hidePlayer() {
     if (box) box.classList.remove("open229");
     stopAll();
@@ -322,7 +338,10 @@
     topBtn.setAttribute("title", ui.music);
     topBtn.textContent = "♪";
     topBtn.addEventListener("click", function () {
-      if (box && box.classList.contains("open229")) hidePlayer(); else showPlayer();
+      /* live237-listen-hide: كبسة الأيقونة فوق تطفئها كلها، حتى والمربع
+         مخفي والموسيقى شغالة بوضع «اسمع فقط» (07:36 CET) */
+      if ((box && box.classList.contains("open229")) || isPlaying()) hidePlayer();
+      else showPlayer();
     });
     var icons = document.querySelector(".topbar .top-icons");
     if (icons) icons.appendChild(topBtn); else document.body.appendChild(topBtn);

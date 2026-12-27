@@ -1628,7 +1628,13 @@ window.__sahatiLive141=true;
     var old = document.getElementById('live142-bright-layer');
     if (!stage) { if (old) old.remove(); return; }
     var shape = document.body.dataset.liveShape || '4';
-    var seats = LAYOUTS142[shape] || LAYOUTS142['4'];
+    /* live237-no-rectangle: محمد 07:53 CET المستطيل الشفاف الغامق أعلى
+       اليسار بملء الشاشة — طبقة السطوع لا تعرف أشكال 20-29 فكانت ترجع
+       لتقسيم الأرباع ['4'] وترسم تعتيم السطوع على الربع الأعلى الأيسر
+       وحده. بملء الشاشة سطوع المضيف على الشاشة كلها بلا حافة مستطيل،
+       ولا طبقة على مربعات الضيوف. */
+    var full237 = parseInt(shape, 10) >= 20 && parseInt(shape, 10) <= 29;
+    var seats = full237 ? [[0,0,100,100]] : (LAYOUTS142[shape] || LAYOUTS142['4']);
     if(shape==='12'){var W195=(window.__live195Stage&&window.__live195Stage.width)||Math.min(window.innerWidth*0.98,560),H195=(window.__live195Stage&&window.__live195Stage.height)||Math.max(1,window.innerHeight/2-54),h195=Math.min(100,(W195/2/0.8)/H195*100),t195=(100-h195)/2;seats=[[0,t195,50,h195],[50,t195,50,h195]];} /* live195-main-shape-everywhere */
     var layer = old || document.createElement('div');
     layer.id = 'live142-bright-layer';
@@ -2354,6 +2360,9 @@ function ensure194(){
   }
   if(fullShape232()&&!dismissed232&&!document.body.classList.contains('live191-full'))setFull194(stage,true); /* live232-fullscreen-host: يدخل ملء الشاشة وحده عند المضيف والضيف والمشاهد */
   var wantTrue236b=!!(fullShape232()&&document.body.classList.contains('live191-full')); if(document.body.classList.contains('live233-true-full')!==wantTrue236b)document.body.classList.toggle('live233-true-full',wantTrue236b); /* live236-no-fullscreen-lock live233-true-fullscreen: الشاشة كلها صورة المضيف والمربعات فوقها، عند المضيف والضيف والمشاهد */
+  var grid237=document.getElementById('live-grid'); /* live237-no-rectangle: شبكة المقاعد مخفية فعلاً بملء الشاشة الصافي */
+  if(grid237){if(document.body.classList.contains('live233-true-full'))setProp235(grid237,'display','none');
+    else if(grid237.style.getPropertyValue('display')==='none')grid237.style.removeProperty('display');}
   if(!old||old.parentNode!==stage){
     if(old)old.remove();
     var b=document.createElement('button');b.type='button';b.id='live-fullscreen194';
@@ -2493,13 +2502,14 @@ css.textContent=
 '#live235-icons svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'+
 '#live235-icons .live235-lab{font-size:.62rem;font-weight:800;color:#fff;line-height:1;text-shadow:0 1px 2px #000}'+
 '#live235-icons .live235-count{font-size:.7rem;font-weight:900;color:#ffe9a8;line-height:1;text-shadow:0 1px 2px #000}'+
-'.live235-heart{position:fixed;left:26px;bottom:250px;z-index:10005;font-size:30px;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none;animation:live235rise 2.4s ease-out forwards}'+
+'.live235-heart{position:fixed;left:26px;bottom:250px;z-index:10005;font-size:30px;color:#e02424;text-shadow:0 1px 4px #000;pointer-events:none;animation:live235rise 2.4s ease-out forwards}'+ /* live237-red-heart: محمد 07:50 CET القلب أحمر، اللايك أصفر كما هو */
+'#live235-heart svg{fill:#e02424;stroke:#e02424}'+
 '@keyframes live235rise{0%{transform:translateY(0) scale(.7);opacity:0}15%{opacity:1}100%{transform:translateY(-260px) translateX(18px) scale(1.25);opacity:0}}';
 (document.head||document.documentElement).appendChild(css);
 window.__live235Float=function(type){
   if(!document.body.classList.contains('live233-true-full'))return;
   var h=document.createElement('span');h.className='live235-heart';
-  h.textContent=type==='liveheart'?'🤍':'👍';
+  h.textContent=type==='liveheart'?'❤️':'👍'; /* live237-red-heart */
   document.body.appendChild(h);setTimeout(function(){h.remove();},2500);
 };
 function svg235(paths){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+paths+'</svg>';}
