@@ -1,0 +1,56 @@
+name: publish-live254-temp
+on:
+  push:
+    branches: [publish-live254]
+    paths: ['.github/workflows/publish-live254.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: publish-live254, fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Unzip verify and commit live254
+        run: |
+          set -euo pipefail
+          node --version
+          test "$(stat -c%s live254-publish.zip)" = "10459059"
+          rm -rf /tmp/live254 && mkdir -p /tmp/live254
+          unzip -q -o live254-publish.zip -d /tmp/live254
+          echo "ZIP FILES:"
+          find /tmp/live254 -type f | sort
+          echo "ZIP FILE COUNT: $(find /tmp/live254 -type f | wc -l)"
+          BASE=/tmp/live254
+          if [ ! -d "$BASE/publish" ]; then BASE=$(dirname "$(find /tmp/live254 -type d -name publish | head -n 1)"); fi
+          echo "BASE=$BASE"
+          test -d "$BASE/publish/public"
+          test -d "$BASE/publish/root"
+          mkdir -p public tests
+          cp -a "$BASE/publish/public/." public/
+          cp -a "$BASE/publish/root/." ./
+          if [ -d "$BASE/tests" ]; then cp -a "$BASE/tests/." tests/; elif [ -d /tmp/live254/tests ]; then cp -a /tmp/live254/tests/. tests/; elif [ -d "$BASE/publish/tests" ]; then cp -a "$BASE/publish/tests/." tests/; else echo "tests dir not found in zip"; exit 1; fi
+          for m in manhaj-v284-live254 swPurge20261227live254 'live-receiver.js?v=20261227live254' live254-stop-war-first; do echo "== MARKER $m =="; grep -R -F -n --exclude-dir=.git --exclude-dir=music --exclude-dir=tests --exclude-dir=.github --exclude='live254-publish.zip' -- "$m" . | head -n 50; done
+          echo "== node --check main JS (excluding sahati-members.js sahati-menu.js) =="
+          for f in ./*.js ./public/*.js; do [ -e "$f" ] || continue; case "$f" in *sahati-members.js|*sahati-menu.js) echo "SKIP $f" ;; *) echo "CHECK $f"; node --check "$f" ;; esac; done
+          echo "== repository tests =="
+          ls -1 tests/*.test.js
+          test "$(ls tests/*.test.js | wc -l)" = "4"
+          for t in tests/*.test.js; do echo "RUN $t"; node "$t"; done
+          ls -l opening.html opening-uk.html opening-ru.html public/opening.html public/opening-uk.html public/opening-ru.html 2>/dev/null || true
+          test -f music/danube.mp3
+          git status --porcelain
+          if [ -n "$(git status --porcelain -- music)" ]; then echo "music changed unexpectedly"; exit 1; fi
+          rm -f live254-publish.zip .github/workflows/publish-live254.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          echo "STAGED:"
+          git status --porcelain
+          deleted=$(git diff --cached --name-only --diff-filter=D)
+          echo "DELETED: $deleted"
+          for d in $deleted; do case "$d" in live254-publish.zip|.github/workflows/publish-live254.yml) ;; *) echo "Unexpected deletion $d"; exit 1 ;; esac; done
+          git commit -m "Publish live254"
+          git push origin HEAD:publish-live254
