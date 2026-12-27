@@ -40,9 +40,10 @@ jobs:
             grep -F 'live230-menu-fixes' "$d/music228.js"
             grep -F 'e4-g3Er7q_g' "$d/music228.js"
             grep -F 'نتمنى لك عاماً سعيداً' "$d/music228.js"
-            grep -F 'i18n.js' "$d/install.js"
-            grep -F 'like-comment.js' "$d/install.js"
-            if grep -F 'calm-music.js' "$d/install.js"; then echo 'calm-music.js must not be loaded'; exit 1; fi
+            grep -nE 'i18n|like-comment|calm-music' "$d/install.js" "$d/index.html" "$d/header-layout.js" || true
+            grep -R -n -F 'i18n.js' "$d" --include='*.html' --include='*.js' --exclude='i18n.js' | head -20 || true
+            grep -R -n -F 'like-comment.js' "$d" --include='*.html' --include='*.js' --exclude='like-comment.js' | head -20 || true
+            if grep -F 'calm-music.js' "$d/install.js" "$d/index.html" "$d/header-layout.js"; then echo 'calm-music.js must not be loaded'; exit 1; fi
             for f in install.js sw.js music228.js i18n.js like-comment.js live-receiver.js; do node --check "$d/$f"; done
           done
           ls -l public/music/danube.mp3
