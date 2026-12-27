@@ -1,12 +1,12 @@
-/* live229-article-translate live229-icon-above-label */ (function(){try{if(window.__translate229||document.querySelector('script[src*="translate229.js"]'))return;var s=document.createElement('script');s.src='translate229.js?v=20261227live229';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live228-music-player live228-lang-dropdown */ (function(){try{if(window.__music228||document.querySelector('script[src*="music228.js"]'))return;var s=document.createElement('script');s.src='music228.js?v=20261227live229';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live227-article-editor */ (function(){try{if(window.__editor227||document.querySelector('script[src*="editor227.js"]'))return;var s=document.createElement('script');s.src='editor227.js?v=20261227live229';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live226-page-i18n */ (function(){try{if(window.__pageI18n226||document.querySelector('script[src*="page-i18n226.js"]'))return;window.__pageI18n226=1;var s=document.createElement('script');s.src='page-i18n226.js?v=20261227live229';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live229-article-translate live229-icon-above-label */ (function(){try{if(window.__translate229||document.querySelector('script[src*="translate229.js"]'))return;var s=document.createElement('script');s.src='translate229.js?v=20261227live230';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live228-music-player live228-lang-dropdown */ (function(){try{if(window.__music228||document.querySelector('script[src*="music228.js"]'))return;var s=document.createElement('script');s.src='music228.js?v=20261227live230';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live227-article-editor */ (function(){try{if(window.__editor227||document.querySelector('script[src*="editor227.js"]'))return;var s=document.createElement('script');s.src='editor227.js?v=20261227live230';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live226-page-i18n */ (function(){try{if(window.__pageI18n226||document.querySelector('script[src*="page-i18n226.js"]'))return;window.__pageI18n226=1;var s=document.createElement('script');s.src='page-i18n226.js?v=20261227live230';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* live118: حمّل مستقبِل دعوة البث في كل صفحة تحمّل install.js */
-(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261227live229';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261227live230';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* تثبيت الموقع على شاشة الهاتف بكبسة واحدة */ try { var ql = new URLSearchParams(location.search).get("lang"); if (["ar", "en", "it", "ru", "he", "de", "fr"] /* live226-french */.indexOf(ql) >= 0) localStorage.setItem("lang", ql); } catch (e) {}
 (function () {
-  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261227live229")){localStorage.setItem("swPurge20261227live229","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261227live229 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261227live229";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
+  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261227live230")){localStorage.setItem("swPurge20261227live230","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261227live230 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261227live230";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();setInterval(function(){r.update();},3600000);document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update();});}).catch(function(){});var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!__hadController)return;if(document.getElementById("live-stage"))return;try{if(sessionStorage.getItem("swReloaded"))return;sessionStorage.setItem("swReloaded","1");}catch(e){}location.reload();});
     });
@@ -770,4 +770,66 @@ function applyNav212(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyNav212);else applyNav212();
 [300,900,1800,3500].forEach(function(ms){setTimeout(applyNav212,ms);});
+})();
+
+/* live230-menu-fixes: لقطة هاتف محمد بالروسية 27 كانون الأول 03:31 CET:
+   مسلسل الأطفال مترجم بكل اللغات، «الأعضاء» مرة واحدة ثم مشاركة الموقع
+   ثم صفحتي للعضو، زر التبرع كامل الكلمة بكل اللغات، دائرة موسيقى واحدة. */
+(function () {
+  var SERIES = {
+    ar: "مسلسل الأطفال بدء التكوين",
+    en: "Children's series: The Beginning of Creation",
+    it: "Serie per bambini: L’inizio della creazione",
+    ru: "Детский сериал: Начало творения",
+    he: "סדרת ילדים: תחילת הבריאה",
+    de: "Kinderserie: Der Beginn der Schöpfung",
+    fr: "Série pour enfants : Le commencement de la création"
+  };
+  function lang() {
+    var L = "ar";
+    try { L = new URLSearchParams(location.search).get("lang") || localStorage.getItem("lang") || document.documentElement.lang || "ar"; } catch (e) {}
+    L = String(L).slice(0, 2).toLowerCase();
+    return SERIES[L] ? L : "ar";
+  }
+  function donateCss() {
+    if (document.getElementById("donate230-css")) return;
+    var st = document.createElement("style"); st.id = "donate230-css";
+    st.textContent =
+      ".top-donate{width:auto!important;min-width:7rem;max-width:none;padding-inline:.9rem;" +
+      "font-size:.85rem;white-space:nowrap;overflow:visible;text-overflow:clip}" +
+      "@media(max-width:560px){.top-donate{font-size:.78rem;padding-inline:.7rem;min-width:6.2rem}}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function fix() {
+    donateCss();
+    var L = lang();
+    document.querySelectorAll('a[href="bada-al-takwin.html"]').forEach(function (a) {
+      if (a.closest(".nav-links,nav") && a.textContent.trim() !== SERIES[L]) a.textContent = SERIES[L];
+    });
+    document.querySelectorAll(".nav-links").forEach(function (nav) {
+      var members = null;
+      nav.querySelectorAll('a[href="member.html"]').forEach(function (a) {
+        if (!members) members = a; else a.remove();
+      });
+      ["sahati.html"].forEach(function (h) {
+        var seen = false;
+        nav.querySelectorAll('a[href="' + h + '"]').forEach(function (a) {
+          if (!seen) seen = true; else a.remove();
+        });
+      });
+      var seenDonate = false;
+      nav.querySelectorAll('a[href*="paypal.com/ncp"]').forEach(function (a) {
+        if (!seenDonate) seenDonate = true; else a.remove();
+      });
+      if (!members) return;
+      var share = nav.querySelector("[data-share-site222]");
+      var mine = nav.querySelector('#my-page-link, a[href="sahati.html"]');
+      if (share && members.nextSibling !== share) members.parentNode.insertBefore(share, members.nextSibling);
+      if (mine && share && share.nextSibling !== mine) share.parentNode.insertBefore(mine, share.nextSibling);
+      else if (mine && !share && members.nextSibling !== mine) members.parentNode.insertBefore(mine, members.nextSibling);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fix);
+  else fix();
+  [300, 900, 1800, 3500, 6000].forEach(function (ms) { setTimeout(fix, ms); });
 })();

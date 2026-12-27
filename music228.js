@@ -1,21 +1,31 @@
-/* live229-music-hidden: المشغل مخفي تماماً عند فتح الموقع، لا يظهر إلا بكبس زر الموسيقى فوق (محمد 27 كانون الأول 03:19 CET)، وكبسة ثانية أو زر الإغلاق يخفيه ويوقف الصوت. live228-music-player + live228-lang-dropdown
-   Mohammed 27 Dec 2026 02:40 CET: the small floating video card becomes
-   the music player. Approved full orchestral works only, free recordings:
-   - Blue Danube (Strauss II): Musopen/European Archive via Wikimedia
-     Commons, CC0 1.0.
-   - Waltz of the Flowers (Tchaikovsky): United States Air Force Band,
-     Concert Band & Singing Sergeants, "Christmas on Stage and Screen"
-     (1996), U.S. federal recording, tagged Free.
-   - Radetzky March (Strauss I): United States Marine Band, "Sound Off!"
-     (1992), U.S. federal recording via Wikimedia Commons, public domain.
-   - We Wish You a Merry Christmas: USAF Band of Mid-America (Starlifter /
-     Roots in Blue), "Spirit of the Season" (2020), U.S. federal, Free.
-   No autoplay with sound. Tap opens track choices; small icons only:
-   play/pause, volume up, volume down, fullscreen. Nothing more.
+/* live230-music-choice live230-menu-fixes: زر الموسيقى ♪ يفتح خيارين (محمد 27 كانون الأول
+   03:21-03:27 CET): «شاهد الفيديوهات مع الموسيقى» وفي قائمتها أغنية
+   السلام التي وضعها محمد (فيديو تالا «كل عام وانت بخير حبيبي» من
+   calm-music.js، يوتيوب e4-g3Er7q_g)، أو «اسمع موسيقى فقط» بلا فتح
+   فيديو. لا يتعارضان ولا يشتغلان معاً: تشغيل أي واحد يوقف الآخر فوراً.
+   أغنية السلام مضافة إلى قائمة المقطوعات نفسها، زر إغلاق ✕ واضح
+   يغلقها كلها ويوقف الصوت، وعناوين المقطوعات بلغة الموقع كلها.
+   يبقى المشغل مخفياً عند فتح الموقع (live229-music-hidden)، الأيقونات
+   صغيرة: تعلاية/توطاية وملء الشاشة فقط.
+   live228-music-player + live228-lang-dropdown: approved full orchestral
+   works, free recordings: Blue Danube CC0 (Musopen/Wikimedia Commons);
+   Waltz of the Flowers and Merry Christmas: United States Air Force Band
+   federal recordings; Radetzky: United States Marine Band, public domain. No autoplay with sound.
    Language selector: vertical dropdown, every language with its flag. */
 (function () {
   "use strict";
   if (window.__music228) return; window.__music228 = true;
+
+  function siteLang() {
+    var L = "ar";
+    try {
+      L = new URLSearchParams(location.search).get("lang") ||
+        localStorage.getItem("lang") || document.documentElement.lang || "ar";
+    } catch (e) {}
+    L = String(L).slice(0, 2).toLowerCase();
+    return ["ar", "en", "it", "ru", "he", "de", "fr"].indexOf(L) >= 0 ? L : "ar";
+  }
+  var LANG = siteLang();
 
   /* ---------- language dropdown: vertical, flags, close on select/outside ---------- */
   var FLAGS = { ar: "🇸🇦", en: "🇬🇧", it: "🇮🇹", ru: "🇷🇺", he: "🇮🇱", de: "🇩🇪", fr: "🇫🇷" };
@@ -53,113 +63,209 @@
     });
   }, true);
 
-  /* ---------- music player ---------- */
+  /* ---------- music player: watch / listen choice (live230) ---------- */
+  var UI = {
+    ar: { watch: "🎬 شاهد الفيديوهات مع الموسيقى", listen: "🎵 اسمع موسيقى فقط", music: "الموسيقى", close: "إغلاق المشغل", play: "تشغيل / إيقاف", up: "تعلاية الصوت", down: "توطاية الصوت", full: "ملء الشاشة" },
+    en: { watch: "🎬 Watch the videos with music", listen: "🎵 Listen to music only", music: "Music", close: "Close player", play: "Play / pause", up: "Volume up", down: "Volume down", full: "Fullscreen" },
+    it: { watch: "🎬 Guarda i video con la musica", listen: "🎵 Ascolta solo la musica", music: "Musica", close: "Chiudi il lettore", play: "Riproduci / pausa", up: "Alza il volume", down: "Abbassa il volume", full: "Schermo intero" },
+    ru: { watch: "🎬 Смотреть видео с музыкой", listen: "🎵 Слушать только музыку", music: "Музыка", close: "Закрыть плеер", play: "Играть / пауза", up: "Громче", down: "Тише", full: "Во весь экран" },
+    he: { watch: "🎬 לצפות בסרטונים עם מוזיקה", listen: "🎵 להאזין למוזיקה בלבד", music: "מוזיקה", close: "סגירת הנגן", play: "נגן / השהה", up: "הגברת עוצמה", down: "הנמכת עוצמה", full: "מסך מלא" },
+    de: { watch: "🎬 Videos mit Musik ansehen", listen: "🎵 Nur Musik hören", music: "Musik", close: "Player schließen", play: "Abspielen / Pause", up: "Lauter", down: "Leiser", full: "Vollbild" },
+    fr: { watch: "🎬 Regarder les vidéos avec musique", listen: "🎵 Écouter la musique seulement", music: "Musique", close: "Fermer le lecteur", play: "Lecture / pause", up: "Monter le son", down: "Baisser le son", full: "Plein écran" }
+  };
+  var ui = UI[LANG] || UI.ar;
   var TRACKS = [
-    { id: "danube", file: "music/danube.mp3", ar: "الدانوب الأزرق — شتراوس", en: "The Blue Danube — Strauss",
-      scene: "linear-gradient(180deg,#0b3d66 0%,#14608f 45%,#2e8fb8 70%,#0a2e4a 100%)", icon: "🌊" },
-    { id: "flowers", file: "music/flowers.mp3", ar: "فالس الزهور — تشايكوفسكي", en: "Waltz of the Flowers — Tchaikovsky",
-      scene: "linear-gradient(180deg,#3d1452 0%,#7a2a6e 45%,#c25e8a 75%,#2a0e3a 100%)", icon: "🌸" },
-    { id: "radetzky", file: "music/radetzky.mp3", ar: "مسيرة راديتسكي — شتراوس", en: "Radetzky March — Strauss",
-      scene: "linear-gradient(180deg,#5a3a08 0%,#a06a14 45%,#d4af37 75%,#3d2705 100%)", icon: "🎺" },
-    { id: "merry", file: "music/merry.mp3", ar: "We Wish You a Merry Christmas", en: "We Wish You a Merry Christmas",
-      scene: "linear-gradient(180deg,#0a2e1a 0%,#14532d 45%,#1e7d46 75%,#06200f 100%)", icon: "🎄" }
+    { id: "peace", video: "e4-g3Er7q_g", icon: "🕊️",
+      scene: "linear-gradient(180deg,#0a2e4a 0%,#14532d 50%,#d4af37 130%)",
+      t: { ar: "أغنية السلام — تالا", en: "Song of Peace — Tala", it: "Canzone della pace — Tala", ru: "Песня мира — Тала", he: "שיר השלום — טאלה", de: "Friedenslied — Tala", fr: "Chanson de la paix — Tala" } },
+    { id: "danube", file: "music/danube.mp3", icon: "🌊",
+      scene: "linear-gradient(180deg,#0b3d66 0%,#14608f 45%,#2e8fb8 70%,#0a2e4a 100%)",
+      t: { ar: "الدانوب الأزرق — شتراوس", en: "The Blue Danube — Strauss", it: "Il bel Danubio blu — Strauss", ru: "Голубой Дунай — Штраус", he: "הדנובה הכחולה — שטראוס", de: "An der schönen blauen Donau — Strauss", fr: "Le Beau Danube bleu — Strauss" } },
+    { id: "flowers", file: "music/flowers.mp3", icon: "🌸",
+      scene: "linear-gradient(180deg,#3d1452 0%,#7a2a6e 45%,#c25e8a 75%,#2a0e3a 100%)",
+      t: { ar: "فالس الزهور — تشايكوفسكي", en: "Waltz of the Flowers — Tchaikovsky", it: "Valzer dei fiori — Čajkovskij", ru: "Вальс цветов — Чайковский", he: "ואלס הפרחים — צ'ייקובסקי", de: "Blumenwalzer — Tschaikowski", fr: "Valse des fleurs — Tchaïkovski" } },
+    { id: "radetzky", file: "music/radetzky.mp3", icon: "🎺",
+      scene: "linear-gradient(180deg,#5a3a08 0%,#a06a14 45%,#d4af37 75%,#3d2705 100%)",
+      t: { ar: "مسيرة راديتسكي — شتراوس", en: "Radetzky March — Strauss", it: "Marcia di Radetzky — Strauss", ru: "Марш Радецкого — Штраус", he: "מארש רדצקי — שטראוס", de: "Radetzky-Marsch — Strauss", fr: "Marche de Radetzky — Strauss" } },
+    { id: "merry", file: "music/merry.mp3", icon: "🎄",
+      scene: "linear-gradient(180deg,#0a2e1a 0%,#14532d 45%,#1e7d46 75%,#06200f 100%)",
+      t: { ar: "نتمنى لك عاماً سعيداً", en: "We Wish You a Merry Christmas", it: "Ti auguriamo un buon Natale", ru: "Желаем вам счастливого Рождества", he: "אנו מאחלים לך חג מולד שמח", de: "Wir wünschen frohe Weihnachten", fr: "Nous vous souhaitons un joyeux Noël" } }
   ];
+  function title(t) { return t.t[LANG] || t.t.ar; }
+
   var audio = new Audio(); audio.preload = "none"; audio.volume = 0.7; audio.loop = true;
-  var current = null, box = null, sceneEl = null, titleEl = null, playBtn = null, listEl = null;
+  var current = null, mode = null, box = null, sceneEl = null, titleEl = null,
+      playBtn = null, listEl = null, choiceEl = null, frame = null, videoOn = false;
 
   function css() {
     if (document.getElementById("music228-css")) return;
     var st = document.createElement("style"); st.id = "music228-css";
     st.textContent =
-      "#music228{display:none}#music228.open229{display:block}"+
-      "#music228 .close229{position:absolute;top:6px;inset-inline-end:6px;z-index:3;width:28px;height:28px;border-radius:50%;border:1px solid #d4af37;background:rgba(6,24,15,.85);color:#fff;font-size:.9rem;cursor:pointer;padding:0;line-height:1}"+
-      ".music229-circle{color:#ffd700;text-shadow:0 0 7px rgba(255,215,0,.95),0 1px 2px rgba(0,0,0,.55);opacity:1;font-size:1.5rem;font-weight:900;line-height:1;padding:0}"+
-      ".music229-circle[aria-pressed='true']{background:#f6e3b4;color:#7a5200}"+
+      "#music228{display:none}#music228.open229{display:block}" +
+      "#music228 .close229{position:absolute;top:6px;inset-inline-end:6px;z-index:6;width:34px;height:34px;border-radius:50%;border:2px solid #d4af37;background:rgba(6,24,15,.92);color:#fff;font-size:1.05rem;font-weight:900;cursor:pointer;padding:0;line-height:1}" +
+      ".music229-circle{color:#ffd700;text-shadow:0 0 7px rgba(255,215,0,.95),0 1px 2px rgba(0,0,0,.55);opacity:1;font-size:1.5rem;font-weight:900;line-height:1;padding:0}" +
+      ".music229-circle[aria-pressed='true']{background:#f6e3b4;color:#7a5200}" +
       "#music228{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9999;width:208px;height:173px;" +
       "border:2px solid #0b6b3a;outline:2px solid #d4af37;border-radius:12px;overflow:hidden;box-sizing:border-box;" +
       "box-shadow:0 8px 28px rgba(0,0,0,.4);background:#0a2015;color:#fff;font-family:inherit}" +
       "#music228 .scene228{position:absolute;inset:0;background-size:200% 200%;animation:scene228 14s ease-in-out infinite alternate}" +
       "@keyframes scene228{from{background-position:0% 0%}to{background-position:100% 100%}}" +
+      "#music228 iframe.vid230{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}" +
+      "#music228.watch230 iframe.vid230{display:block}" +
       "#music228 .icon228{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.4rem;" +
       "text-shadow:0 4px 18px rgba(0,0,0,.55);pointer-events:none}" +
+      "#music228.watch230 .icon228{display:none}" +
       "#music228.playing .icon228{animation:pulse228 2.6s ease-in-out infinite}" +
       "@keyframes pulse228{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}" +
-      "#music228 .title228{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-size:.82rem;font-weight:700;" +
+      "#music228 .title228{position:absolute;left:0;right:0;bottom:34px;z-index:4;text-align:center;font-size:.82rem;font-weight:700;" +
       "padding:0 .4rem;text-shadow:0 2px 8px rgba(0,0,0,.8);pointer-events:none}" +
-      "#music228 .bar228{position:absolute;left:0;right:0;bottom:0;height:32px;display:flex;align-items:center;" +
+      "#music228 .bar228{position:absolute;left:0;right:0;bottom:0;height:32px;z-index:5;display:flex;align-items:center;" +
       "justify-content:center;gap:.35rem;background:rgba(6,24,15,.82)}" +
       "#music228 .bar228 button{width:30px;height:26px;border-radius:999px;border:1px solid #d4af37;background:rgba(20,83,45,.9);" +
       "color:#fff;font-size:.85rem;cursor:pointer;padding:0;line-height:1}" +
-      "#music228 .list228{position:absolute;inset:0;background:rgba(6,24,15,.96);display:none;flex-direction:column;" +
+      "#music228 .list228,#music228 .choice230{position:absolute;inset:0;z-index:5;background:rgba(6,24,15,.96);display:none;flex-direction:column;" +
       "justify-content:center;gap:.35rem;padding:.5rem}" +
-      "#music228 .list228.open{display:flex}" +
-      "#music228 .list228 button{border:1px solid #d4af37;border-radius:999px;background:rgba(20,83,45,.92);color:#fff;" +
+      "#music228 .list228.open,#music228 .choice230.open{display:flex}" +
+      "#music228 .list228 button,#music228 .choice230 button{border:1px solid #d4af37;border-radius:999px;background:rgba(20,83,45,.92);color:#fff;" +
       "font:inherit;font-size:.85rem;font-weight:700;padding:.42rem .6rem;cursor:pointer;text-align:center}" +
+      "#music228 .choice230 button{font-size:.95rem;padding:.7rem .6rem}" +
       "#music228 .list228 button.cur{background:#d4af37;color:#17301f}" +
       "#music228:fullscreen{width:100%;height:100%;border:0;outline:0;border-radius:0;left:0;transform:none}" +
       "#music228:fullscreen .icon228{font-size:9rem}" +
       "#music228:fullscreen .title228{font-size:1.5rem;bottom:64px}" +
-      "#music228:fullscreen .bar228{height:52px}#music228:fullscreen .bar228 button{width:48px;height:40px;font-size:1.2rem}";
+      "#music228:fullscreen .bar228{height:52px}#music228:fullscreen .bar228 button{width:48px;height:40px;font-size:1.2rem}" +
+      "#music228:fullscreen .list228 button,#music228:fullscreen .choice230 button{font-size:1.2rem;padding:.8rem 1rem}";
     (document.head || document.documentElement).appendChild(st);
   }
 
+  function ytCommand(func, args) {
+    if (!frame || !frame.contentWindow) return;
+    frame.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*");
+  }
+  function stopVideo() {
+    if (!videoOn && !frame) return;
+    ytCommand("pauseVideo"); videoOn = false;
+    if (frame) { frame.remove(); frame = null; }
+    box.classList.remove("watch230");
+  }
+  function startVideo(t) {
+    audio.pause(); /* never both at once */
+    stopVideo();
+    frame = document.createElement("iframe");
+    frame.className = "vid230";
+    frame.title = title(t);
+    frame.allow = "autoplay; encrypted-media; picture-in-picture";
+    frame.setAttribute("allowfullscreen", "");
+    frame.src = "https://www.youtube.com/embed/" + t.video +
+      "?autoplay=1&start=10&loop=1&playlist=" + t.video +
+      "&controls=0&disablekb=1&modestbranding=1&iv_load_policy=3&fs=0&rel=0&playsinline=1&enablejsapi=1";
+    frame.addEventListener("load", function () {
+      [400, 1200, 2500].forEach(function (d) {
+        setTimeout(function () {
+          if (videoOn) { ytCommand("setVolume", [Math.round(audio.volume * 100)]); ytCommand("playVideo"); }
+        }, d);
+      });
+    });
+    box.insertBefore(frame, sceneEl.nextSibling);
+    videoOn = true;
+    if (mode === "watch") box.classList.add("watch230");
+    syncPlay();
+  }
   function setTrack(t, play) {
     current = t;
     sceneEl.style.background = t.scene;
-    titleEl.textContent = t.icon + " " + t.ar;
+    titleEl.textContent = t.icon + " " + title(t);
     box.querySelector(".icon228").textContent = t.icon;
     listEl.querySelectorAll("button").forEach(function (b) {
       b.classList.toggle("cur", b.getAttribute("data-track") === t.id);
     });
+    if (!play) { syncPlay(); return; }
+    if (t.video) { startVideo(t); return; }
+    stopVideo(); /* never both at once */
     if (audio.getAttribute("data-track") !== t.id) {
       audio.src = t.file; audio.setAttribute("data-track", t.id);
     }
-    if (play) audio.play().catch(function () {});
+    audio.play().catch(function () {});
+    syncPlay();
   }
+  function isPlaying() { return videoOn || !audio.paused; }
   function syncPlay() {
-    var on = !audio.paused;
-    playBtn.textContent = on ? "⏸" : "▶";
-    box.classList.toggle("playing", on);
+    if (!playBtn) return;
+    playBtn.textContent = isPlaying() ? "⏸" : "▶";
+    box.classList.toggle("playing", isPlaying());
+  }
+  function stopAll() { audio.pause(); stopVideo(); syncPlay(); }
+
+  function buildList() {
+    listEl.innerHTML = "";
+    TRACKS.forEach(function (t) {
+      var b = document.createElement("button"); b.type = "button";
+      b.setAttribute("data-track", t.id); b.textContent = t.icon + " " + title(t);
+      if (current && current.id === t.id) b.className = "cur";
+      b.addEventListener("click", function (e) {
+        e.stopPropagation(); setTrack(t, true); listEl.classList.remove("open");
+      });
+      listEl.appendChild(b);
+    });
+  }
+  function choose(m) {
+    mode = m;
+    choiceEl.classList.remove("open");
+    if (m === "watch") box.classList.toggle("watch230", videoOn);
+    else box.classList.remove("watch230");
+    buildList();
+    listEl.classList.add("open");
   }
 
   function build() {
     if (box || !document.body) return;
     css();
     box = document.createElement("div"); box.id = "music228";
-    box.setAttribute("role", "region"); box.setAttribute("aria-label", "مشغل الموسيقى");
+    box.setAttribute("role", "region"); box.setAttribute("aria-label", ui.music);
     box.innerHTML =
-      '<button type="button" class="close229" data-act="close" aria-label="إغلاق المشغل">✕</button><div class="scene228"></div><div class="icon228">🎵</div>' +
+      '<button type="button" class="close229" data-act="close" aria-label="' + ui.close + '" title="' + ui.close + '">✕</button>' +
+      '<div class="scene228"></div><div class="icon228">🎵</div>' +
       '<div class="title228"></div>' +
+      '<div class="choice230">' +
+      '<button type="button" data-choice="watch">' + ui.watch + "</button>" +
+      '<button type="button" data-choice="listen">' + ui.listen + "</button>" +
+      "</div>" +
       '<div class="list228"></div>' +
       '<div class="bar228">' +
-      '<button type="button" data-act="vol-down" aria-label="توطاية الصوت">🔉</button>' +
-      '<button type="button" data-act="play" aria-label="تشغيل / إيقاف">▶</button>' +
-      '<button type="button" data-act="vol-up" aria-label="تعلاية الصوت">🔊</button>' +
-      '<button type="button" data-act="full" aria-label="ملء الشاشة">⛶</button>' +
+      '<button type="button" data-act="vol-down" aria-label="' + ui.down + '">🔉</button>' +
+      '<button type="button" data-act="play" aria-label="' + ui.play + '">▶</button>' +
+      '<button type="button" data-act="vol-up" aria-label="' + ui.up + '">🔊</button>' +
+      '<button type="button" data-act="full" aria-label="' + ui.full + '">⛶</button>' +
       "</div>";
     document.body.appendChild(box);
     sceneEl = box.querySelector(".scene228");
     titleEl = box.querySelector(".title228");
     playBtn = box.querySelector('[data-act="play"]');
     listEl = box.querySelector(".list228");
-    TRACKS.forEach(function (t) {
-      var b = document.createElement("button"); b.type = "button";
-      b.setAttribute("data-track", t.id); b.textContent = t.icon + " " + t.ar;
-      b.addEventListener("click", function (e) {
-        e.stopPropagation(); setTrack(t, true); listEl.classList.remove("open");
-      });
-      listEl.appendChild(b);
+    choiceEl = box.querySelector(".choice230");
+    buildList();
+    choiceEl.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-choice]"); if (!b) return;
+      e.stopPropagation(); choose(b.getAttribute("data-choice"));
     });
     box.addEventListener("click", function (e) {
-      if (e.target.closest(".bar228") || e.target.closest(".list228")) return;
-      listEl.classList.toggle("open");
+      if (e.target.closest(".bar228") || e.target.closest(".list228") ||
+          e.target.closest(".choice230") || e.target.closest(".close229")) return;
+      if (!mode) { choiceEl.classList.add("open"); return; }
+      buildList(); listEl.classList.toggle("open");
     });
     box.querySelector(".bar228").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       var act = b.getAttribute("data-act");
-      if (act === "play") { if (audio.paused) audio.play().catch(function () {}); else audio.pause(); }
-      if (act === "vol-up") audio.volume = Math.min(1, Math.round((audio.volume + 0.1) * 10) / 10);
-      if (act === "vol-down") audio.volume = Math.max(0, Math.round((audio.volume - 0.1) * 10) / 10);
+      if (act === "play") {
+        if (isPlaying()) stopAll();
+        else if (current) setTrack(current, true);
+      }
+      if (act === "vol-up" || act === "vol-down") {
+        audio.volume = Math.max(0, Math.min(1,
+          Math.round((audio.volume + (act === "vol-up" ? 0.1 : -0.1)) * 10) / 10));
+        ytCommand("setVolume", [Math.round(audio.volume * 100)]);
+      }
       if (act === "full") {
         if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
         else if (box.requestFullscreen) box.requestFullscreen().catch(function () {});
@@ -167,8 +273,15 @@
     });
     audio.addEventListener("play", syncPlay);
     audio.addEventListener("pause", syncPlay);
-    setTrack(TRACKS[0], false); syncPlay();
+    setTrack(TRACKS[1], false); syncPlay();
     window.__music228Audio = audio;
+    window.__music230 = {
+      get mode() { return mode; },
+      get current() { return current && current.id; },
+      get videoOn() { return videoOn; },
+      get audioPaused() { return audio.paused; },
+      get playing() { return isPlaying(); }
+    };
     box.querySelector('[data-act="close"]').addEventListener("click", function (e) {
       e.stopPropagation(); hidePlayer();
     });
@@ -178,11 +291,13 @@
   function showPlayer() {
     if (!box) build();
     box.classList.add("open229");
+    listEl.classList.remove("open");
+    choiceEl.classList.add("open"); /* ♪ always opens the two choices first */
     if (topBtn) topBtn.setAttribute("aria-pressed", "true");
   }
   function hidePlayer() {
     if (box) box.classList.remove("open229");
-    audio.pause(); syncPlay();
+    stopAll();
     if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
     if (topBtn) topBtn.setAttribute("aria-pressed", "false");
   }
@@ -192,8 +307,8 @@
     topBtn.id = "music229-toggle"; topBtn.type = "button";
     topBtn.className = "top-icon music229-circle";
     topBtn.setAttribute("aria-pressed", "false");
-    topBtn.setAttribute("aria-label", "الموسيقى");
-    topBtn.setAttribute("title", "الموسيقى");
+    topBtn.setAttribute("aria-label", ui.music);
+    topBtn.setAttribute("title", ui.music);
     topBtn.textContent = "♪";
     topBtn.addEventListener("click", function () {
       if (box && box.classList.contains("open229")) hidePlayer(); else showPlayer();
@@ -202,11 +317,14 @@
     if (icons) icons.appendChild(topBtn); else document.body.appendChild(topBtn);
   }
 
+  function killCalm() {
+    document.querySelectorAll("#calm-music-toggle,#calm-music-player").forEach(function (e) { e.remove(); });
+  }
   function init() {
-    fixLang();
+    fixLang(); killCalm();
     if (/(^|\/)(index\.html|root\.html)?$/.test(location.pathname)) build();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
-  new MutationObserver(function () { fixLang(); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(function () { fixLang(); killCalm(); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
