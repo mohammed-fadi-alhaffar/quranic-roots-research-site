@@ -38,7 +38,7 @@ jobs:
           data=json.load(open(sys.argv[1],encoding='utf-8'))
           slugs=[m.get('slug','') for m in data['members']]
           print(sys.argv[1], slugs)
-          assert slugs[0]=='mohammed-fadi-alhaffar' and 'fusion-ai' in slugs, slugs
+          assert slugs[0]=='mohammed-fadi-alhaffar' and 'fusion' in slugs, slugs
           PY
           done
           echo '=== node check main JS root and public ==='
