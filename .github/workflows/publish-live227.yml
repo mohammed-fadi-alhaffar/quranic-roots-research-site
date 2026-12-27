@@ -1,0 +1,77 @@
+name: Publish live227 bundle
+on:
+  push:
+    branches: [publish-live227]
+    paths: ['.github/workflows/publish-live227.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live227
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unzip and place live227 files
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          rm -rf /tmp/live227-bundle
+          mkdir -p /tmp/live227-bundle
+          unzip -q live227-publish.zip -d /tmp/live227-bundle
+          echo '--- bundle files ---'
+          find /tmp/live227-bundle -type f | sort
+          SRC=$(dirname "$(find /tmp/live227-bundle -maxdepth 3 -type d -name publish | head -n 1)")
+          echo "SRC=$SRC"
+          test -d "$SRC/publish/public"
+          test -d "$SRC/publish/root"
+          test -d "$SRC/tests"
+          echo '--- README-live227.md ---'
+          cat "$SRC/README-live227.md"
+          mkdir -p public tests
+          cp -a "$SRC/publish/public/." public/
+          cp -a "$SRC/publish/root/." ./
+          cp -a "$SRC/tests/." tests/
+      - name: Grep markers in root and public
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -n -F 'manhaj-v257-live227' public/sw.js
+          grep -n -F 'swPurge20261227live227' public/install.js
+          grep -n -F 'live-receiver.js?v=20261227live227' public/install.js
+          grep -n -F 'editor227.js?v=20261227live227' public/install.js
+          grep -n -F 'live227-article-editor' public/editor227.js
+          echo '--- markers anywhere in root/public ---'
+          grep -R -n -E 'live227|20261227live227|manhaj-v257' . --exclude-dir=.git --exclude='live227-publish.zip' | head -n 200
+      - name: Node syntax checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check public/app.js
+          node --check public/install.js
+          node --check public/sw.js
+          node --check public/editor227.js
+      - name: Repository tests (Node 22)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tests/live-camera.test.mjs
+          node tests/live-presence.test.mjs
+          node tests/live-stage.test.mjs
+          node tests/share-posts.test.mjs
+      - name: Remove zip and temporary workflow, commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f live227-publish.zip .github/workflows/publish-live227.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Publish live227 files'
+          git push origin HEAD:publish-live227
