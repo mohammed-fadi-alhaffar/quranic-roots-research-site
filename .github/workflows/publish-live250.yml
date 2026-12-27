@@ -25,7 +25,6 @@ jobs:
           ls -l live250-publish.zip
           rm -rf /tmp/live250 && mkdir -p /tmp/live250
           unzip -q live250-publish.zip -d /tmp/live250
-          find /tmp/live250 -type f | sort
           echo "file count: $(find /tmp/live250 -type f | wc -l)"
           test -d /tmp/live250/publish/public
           test -d /tmp/live250/publish/root
@@ -37,6 +36,13 @@ jobs:
           rm -f live250-publish.zip
           test -f music/danube.mp3
           git status --short
+      - name: Debug sahati-members context
+        run: |
+          echo '--- wc ---'; wc -l sahati-members.js public/sahati-members.js
+          echo '--- diff root vs public ---'; diff sahati-members.js public/sahati-members.js || true
+          echo '--- lines 230-400 root ---'; sed -n '230,400p' sahati-members.js | cat -n
+          echo '--- tail root ---'; tail -n 80 sahati-members.js
+          exit 1
       - name: Verify markers in root and public
         run: |
           set -eu
