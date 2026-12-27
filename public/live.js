@@ -701,7 +701,7 @@
     if (fbEs124) { try { fbEs124.close(); } catch (e) {} fbEs124 = null; }
   }
   function applyShapeLive124(sh) {
-    document.body.dataset.liveShape = sh;
+    if (document.body.dataset.liveShape !== sh) document.body.dataset.liveShape = sh; /* live236-no-fullscreen-lock: لا كتابة بنفس القيمة توقظ المراقبين */
     try { localStorage.setItem('liveChosenShape', sh); } catch (e) {}
     appliedShape124 = sh;
     if (role === 'host') {
@@ -1114,7 +1114,7 @@
        عشرة أعضاء بما فيهم صاحب البث في دوائر متساوية، ولا معاينة له.
        الشكل الصوتي ثابت '10' دائماً بلا اختيار. */
     if (liveMode === 'audio') {
-      try { document.body.dataset.liveShape = '10'; } catch (e) {}
+      try { if (document.body.dataset.liveShape !== '10') document.body.dataset.liveShape = '10'; } catch (e) {} /* live236-no-fullscreen-lock */
     }
     window.liveMode = liveMode;
   window.openLivePreview124 = openPreview124;
