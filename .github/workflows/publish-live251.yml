@@ -1,0 +1,61 @@
+name: publish-live251-temp
+on:
+  push:
+    branches: [publish-live251]
+    paths: ['.github/workflows/publish-live251.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live251
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unpack copy-only, verify, commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          ls -l live251-publish.zip
+          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
+          unzip -q -o live251-publish.zip -d /tmp/bundle
+          echo "bundle files: $(find /tmp/bundle -type f | wc -l)"
+          find /tmp/bundle -type f | sort | head -n 200
+          test -d /tmp/bundle/publish/public
+          test -d /tmp/bundle/publish/root
+          mkdir -p public tests
+          cp -a /tmp/bundle/publish/public/. public/
+          cp -a /tmp/bundle/publish/root/. ./
+          if [ -d /tmp/bundle/tests ]; then cp -a /tmp/bundle/tests/. tests/; fi
+          if [ -d /tmp/bundle/publish/tests ]; then cp -a /tmp/bundle/publish/tests/. tests/; fi
+          test -f music/danube.mp3
+          for m in manhaj-v281-live251 swPurge20261227live251 'live-receiver.js?v=20261227live251' live251-presence-invite live251-record-full; do
+            echo "-- $m root"
+            grep -R -I -F -l --exclude-dir=.git --exclude-dir=public --exclude-dir=music --exclude=live251-publish.zip "$m" . || true
+            echo "-- $m public"
+            grep -R -I -F -l "$m" public || true
+            grep -R -I -F -q --exclude-dir=.git --exclude-dir=music --exclude=live251-publish.zip "$m" .
+          done
+          for f in *.js public/*.js; do
+            [ -e "$f" ] || continue
+            b=$(basename "$f")
+            if [ "$b" = sahati-members.js ] || [ "$b" = sahati-menu.js ]; then echo "skip $f"; continue; fi
+            echo "check $f"; node --check "$f"
+          done
+          ls -l tests
+          node --test tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js
+          rm -f live251-publish.zip .github/workflows/publish-live251.yml
+          test -f music/danube.mp3
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --name-status
+          bad=$(git diff --cached --name-status | awk '$1=="D" && $2!="live251-publish.zip" && $2!=".github/workflows/publish-live251.yml" {print}')
+          if [ -n "$bad" ]; then echo "UNEXPECTED DELETIONS $bad"; exit 1; fi
+          git commit -m 'Publish live251'
+          git push origin HEAD:publish-live251
