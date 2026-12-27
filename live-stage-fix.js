@@ -1741,6 +1741,25 @@ window.__sahatiLive141=true;
     fr:{mail:'✉️ Courrier',clean:'🧹 Nettoyer tout le courrier',msgs:'💬 Mes messages',noMsgs:'Aucun message pour le moment.',sendTo:'Envoyer un message à un membre',writePh:'Écrivez votre message…',send:'Envoyer le message',privacy:'Les messages entre membres sont ici ; n’y envoyez pas de secrets.',invitesIn:'🔴 Invitations reçues',noInvites:'Aucune invitation reçue pour le moment.',invitesOut:'🎟️ Invitations à envoyer',cardsUnlimited:'Vos cartes d’invitation sont un privilège spécial : sans limite ∞.',cardsN:'Vos cartes d’invitation sont un privilège spécial : {n} cartes.',confirmClean:'Nettoyer tout le courrier de votre appareil ?',writeFirst:'Écrivez d’abord le message.',sentTo:'Votre message est arrivé à {name} ✓',sendFail:'Le message n’a pas pu être envoyé ; réessayez.',me:'Moi',toMe:'à moi',reply:'Répondre',del:'🗑️ Supprimer',liveFrom:'📺 Invitation au direct de {name}',accept:'Accepter l’invitation et entrer',expired:'Cette invitation a expiré.',host:'l’hôte'},
     uk:{mail:'✉️ Пошта',clean:'🧹 Очистити всю пошту',msgs:'💬 Мої повідомлення',noMsgs:'Повідомлень ще немає.',sendTo:'Надіслати повідомлення учаснику',writePh:'Напишіть ваше повідомлення…',send:'Надіслати повідомлення',privacy:'Повідомлення між учасниками тут; не надсилайте в них секрети.',invitesIn:'🔴 Отримані запрошення',noInvites:'Отриманих запрошень ще немає.',invitesOut:'🎟️ Запрошення для надсилання',cardsUnlimited:'Ваші запрошувальні картки — особливий привілей: без обмеження ∞.',cardsN:'Ваші запрошувальні картки — особливий привілей: {n} карток.',confirmClean:'Очистити всю пошту з вашого пристрою?',writeFirst:'Спочатку напишіть повідомлення.',sentTo:'Ваше повідомлення дійшло до {name} ✓',sendFail:'Не вдалося надіслати повідомлення; спробуйте ще раз.',me:'Я',toMe:'мені',reply:'Відповісти',del:'🗑️ Видалити',liveFrom:'📺 Запрошення на прямий ефір від {name}',accept:'Прийняти запрошення й увійти',expired:'Термін цього запрошення минув.',host:'ведучого'}
   };
+  /* live257-mail-clean: محمد ليل 27 كانون الأول 2026 بالصور على واتساب:
+     صفحة البريد يبقى فيها فقط البريد الوارد والبريد الصادر ودعواتي
+     للإرسال/بطاقات الدعوة، وصورته بلا قلم وتحت صورته واسمه
+     «بريدي ودعواتي». يُحذف من عرض البريد عنوان «دعواتي وبطاقات
+     الدعوة» وزر «ادع عضوا لجلسة» و«اختيار ملف» وقسم VIP
+     وكتابة/صوت/فيديو وزر «دعوة الأعضاء الموجودين» وشرح
+     «كيف تعمل الأزرار» — كلها كانت تسرّب من بطاقة العضو وصناديق
+     قديمة إلى عرض البريد، فلا يظهر فيه إلا لوحة البريد نفسها. */
+  var MAIL257 = {
+    ar:{myMail:'✉️ بريدي ودعواتي',inbox:'📥 البريد الوارد',outbox:'📤 البريد الصادر',noInbox:'لا بريد وارد بعد.',noOutbox:'لا بريد صادر بعد.'},
+    en:{myMail:'✉️ My mail and invitations',inbox:'📥 Inbox',outbox:'📤 Outbox',noInbox:'No incoming mail yet.',noOutbox:'No outgoing mail yet.'},
+    it:{myMail:'✉️ La mia posta e i miei inviti',inbox:'📥 Posta in arrivo',outbox:'📤 Posta in uscita',noInbox:'Nessuna posta in arrivo per ora.',noOutbox:'Nessuna posta in uscita per ora.'},
+    ru:{myMail:'✉️ Моя почта и приглашения',inbox:'📥 Входящая почта',outbox:'📤 Исходящая почта',noInbox:'Входящей почты пока нет.',noOutbox:'Исходящей почты пока нет.'},
+    he:{myMail:'✉️ הדואר וההזמנות שלי',inbox:'📥 דואר נכנס',outbox:'📤 דואר יוצא',noInbox:'אין עדיין דואר נכנס.',noOutbox:'אין עדיין דואר יוצא.'},
+    de:{myMail:'✉️ Meine Post und Einladungen',inbox:'📥 Posteingang',outbox:'📤 Postausgang',noInbox:'Noch keine eingehende Post.',noOutbox:'Noch keine ausgehende Post.'},
+    fr:{myMail:'✉️ Mon courrier et mes invitations',inbox:'📥 Courrier reçu',outbox:'📤 Courrier envoyé',noInbox:'Aucun courrier reçu pour le moment.',noOutbox:'Aucun courrier envoyé pour le moment.'},
+    uk:{myMail:'✉️ Моя пошта та запрошення',inbox:'📥 Вхідна пошта',outbox:'📤 Вихідна пошта',noInbox:'Вхідної пошти ще немає.',noOutbox:'Вихідної пошти ще немає.'}
+  };
+  function t257() { return MAIL257[lang256()] || MAIL257.ar; }
   var LABELS256 = {
     'mohammed-fadi-alhaffar':{en:'Mohammed Fadi Al-Haffar',it:'Mohammed Fadi Al-Haffar',ru:'Мохаммед Фади Аль-Хаффар',he:'מוחמד פאדי אל-חפאר',de:'Mohammed Fadi Al-Haffar',fr:'Mohammed Fadi Al-Haffar',uk:'Мохаммед Фаді Аль-Хаффар'},
     ehab:{en:'Ihab',it:'Ihab',ru:'Ихаб',he:'איהאב',de:'Ihab',fr:'Ihab',uk:'Іхаб'},
@@ -1847,6 +1866,12 @@ window.__sahatiLive141=true;
     st.textContent =
       '#mail144-panel{display:none;background:#fff8e6;color:#17351f;border:3px solid #d9b45b;border-radius:20px;padding:1rem;margin:1rem auto;max-width:640px;box-sizing:border-box;text-align:start}' +
       'body[data-sahati-view="mail"] #mail144-panel{display:block!important}' +
+      'body[data-sahati-view="mail"] .sahati>*:not(#mail144-panel){display:none!important}' + /* live257-mail-clean */
+      '.mail257-head{text-align:center;margin:.2rem 0 .6rem}' +
+      '.mail257-photo{width:132px;height:132px;border-radius:50%;object-fit:cover;border:4px solid #d9b45b;display:block;margin:0 auto}' +
+      '.mail257-ini{width:132px;height:132px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;background:#14532d;color:#f5d76e;border:4px solid #d9b45b;font-size:3rem;font-weight:900}' +
+      '.mail257-name{font-size:1.5rem;font-weight:900;color:#064e2a;margin-top:.5rem}' +
+      '#mail144-sec-outbox{background:#eef4fb;border:3px solid #2563eb}' +
       '#mail144-panel h2{margin:.2rem 0 .8rem;text-align:center;color:#064e2a}' +
       '.mail144-sec{border-radius:16px;padding:.8rem;margin:.8rem 0}' +
       '#mail144-sec-msgs{background:#eef7ee;border:3px solid #22c55e}' +
@@ -1861,21 +1886,30 @@ window.__sahatiLive141=true;
     document.head.appendChild(st);
     var panel = document.createElement('section');
     panel.id = 'mail144-panel';
-    panel.setAttribute('aria-label', t256().mail);
+    panel.setAttribute('aria-label', t257().myMail); /* live257-mail-clean */
     var opts = MEMBERS144.filter(function (m) { return m[0] !== me; })
       .map(function (m) { return '<option value="' + m[0] + '">' + esc144(label144(m[0])) + '</option>'; }).join(''); /* live256-mail-invite-lang */
     var t = t256(); /* live256-mail-invite-lang */
+    var photo257 = ls('sahatiPhoto'); /* live257-mail-clean: صورته بلا قلم */
+    if (!photo257 && me === 'mohammed-fadi-alhaffar') photo257 = 'mohammed-fadi-alhaffar.jpg';
+    var name257 = label144(me) || myName144();
     panel.innerHTML =
-      '<h2>' + t.mail + '</h2><p style="text-align:center"><button type="button" class="mail144-btn" id="mail174-clean" style="background:#c62828">' + t.clean + '</button></p>' +
-      '<div class="mail144-sec" id="mail144-sec-msgs"><h3>' + t.msgs + '</h3>' +
-      '<div id="mail144-list"><p>' + t.noMsgs + '</p></div>' +
+      '<div class="mail257-head">' +
+      (photo257 ? '<img class="mail257-photo" alt="" src="' + esc144(photo257) + '">'
+                : '<span class="mail257-ini" aria-hidden="true">' + esc144((name257 || '?').trim().charAt(0)) + '</span>') +
+      '<div class="mail257-name">' + esc144(name257) + '</div>' +
+      '<h2>' + t257().myMail + '</h2></div>' +
+      '<p style="text-align:center"><button type="button" class="mail144-btn" id="mail174-clean" style="background:#c62828">' + t.clean + '</button></p>' +
+      '<div class="mail144-sec" id="mail144-sec-msgs"><h3>' + t257().inbox + '</h3>' +
+      '<div id="mail144-list-in"><p>' + t257().noInbox + '</p></div>' +
+      '<div id="mail144-invites"><p>' + t.noInvites + '</p></div></div>' +
+      '<div class="mail144-sec" id="mail144-sec-outbox"><h3>' + t257().outbox + '</h3>' +
+      '<div id="mail144-list-out"><p>' + t257().noOutbox + '</p></div>' +
       '<label>' + t.sendTo + '<select id="mail144-to">' + opts + '</select></label>' +
       '<textarea id="mail144-text" rows="3" placeholder="' + t.writePh + '"></textarea>' +
       '<button type="button" class="mail144-btn" id="mail144-send">' + t.send + '</button>' +
       '<p id="mail144-status" role="status"></p>' +
       '<p><small>' + t.privacy + '</small></p></div>' +
-      '<div class="mail144-sec" id="mail144-sec-invites"><h3>' + t.invitesIn + '</h3>' +
-      '<div id="mail144-invites"><p>' + t.noInvites + '</p></div></div>' +
       (hasCards
         ? '<div class="mail144-sec" id="mail144-sec-cards"><h3>' + t.invitesOut + '</h3>' +
           '<p>' + (CARDS144[me] === '∞' ? t.cardsUnlimited : t.cardsN.replace('{n}', CARDS144[me])) + '</p>' +
@@ -1922,20 +1956,24 @@ window.__sahatiLive141=true;
   }
   function render144() {
     try { var saved174 = JSON.parse(localStorage.getItem('invites163') || '[]'); var del0 = deleted174(); saved174.forEach(function (v) { if (v && v.id && del0.indexOf(v.id) < 0 && !invites144.some(function (x) { return x.id === v.id; })) invites144.push(v); }); } catch (e) {}
-    var list = document.getElementById('mail144-list');
-    if (!list) return;
+    var listIn257 = document.getElementById('mail144-list-in'); /* live257-mail-clean */
+    var listOut257 = document.getElementById('mail144-list-out');
+    if (!listIn257 || !listOut257) return;
     var me = myId144();
-    if (!mail144.length) list.innerHTML = '<p>' + t256().noMsgs + '</p>';
-    else list.innerHTML = mail144.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); })
-      .map(function (m) {
+    var sorted257 = mail144.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    var item257 = function (m) {
         var mine = m.fromId === me;
         return '<div class="mail144-item" data-mail144-id="' + esc144(m.id) + '">' +
           '<b>' + (mine ? t256().me + ' ← ' + esc144(label144(m.toId) || name256(m.to)) : esc144(label144(m.fromId) || name256(m.from)) + ' ← ' + t256().toMe) + '</b> ' +
           '<small>' + when144(m.ts) + '</small><br>' + esc144(m.text) +
           (mine ? '' : '<br><button type="button" class="mail144-btn mail144-reply" data-reply-to="' + esc144(m.fromId) + '">' + t256().reply + '</button>') + ' <button type="button" class="mail144-btn mail174-del" data-del174="' + esc144(m.id) + '" style="background:#c62828">' + t256().del + '</button>' +
           '</div>';
-      }).join('');
-    list.querySelectorAll('.mail144-reply').forEach(function (b) {
+    };
+    var in257 = sorted257.filter(function (m) { return m.fromId !== me; });
+    var out257 = sorted257.filter(function (m) { return m.fromId === me; });
+    listIn257.innerHTML = in257.length ? in257.map(item257).join('') : '<p>' + t257().noInbox + '</p>';
+    listOut257.innerHTML = out257.length ? out257.map(item257).join('') : '<p>' + t257().noOutbox + '</p>';
+    listIn257.querySelectorAll('.mail144-reply').forEach(function (b) {
       b.addEventListener('click', function () {
         var sel = document.getElementById('mail144-to');
         if (sel) sel.value = b.getAttribute('data-reply-to');
@@ -1943,7 +1981,7 @@ window.__sahatiLive141=true;
         if (ta) ta.focus();
       });
     });
-    list.querySelectorAll('[data-del174]').forEach(function (b) { b.addEventListener('click', function () { hide174(b.getAttribute('data-del174')); }); });
+    [listIn257, listOut257].forEach(function (l257) { l257.querySelectorAll('[data-del174]').forEach(function (b) { b.addEventListener('click', function () { hide174(b.getAttribute('data-del174')); }); }); }); /* live257-mail-clean */
     var invBox = document.getElementById('mail144-invites');
     if (invBox) {
       var oldInv = document.getElementById('invitations');
