@@ -44,7 +44,7 @@ jobs:
             echo "== marker $m public =="
             grep -R -l -F "$m" public | head -n 20
             echo "== marker $m root files =="
-            grep -l -F "$m" ./* 2>/dev/null | head -n 20
+            find . -maxdepth 1 -type f -exec grep -l -F "$m" {} + | head -n 20
           done
           echo '== node --check changed JS =='
           git status --porcelain -- '*.js'
