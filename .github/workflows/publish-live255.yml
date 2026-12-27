@@ -40,15 +40,17 @@ jobs:
           cp -a /tmp/pkg/publish/root/. ./
           cp -a /tmp/pkg/tests/. tests/
           test -d music
-          ls music | head -20
+          ls music
       - name: Grep markers in root and public
         run: |
           set -euo pipefail
           for m in 'manhaj-v285-live255' 'swPurge20261227live255' 'live-receiver.js?v=20261227live255' 'live255-auto-record-all'; do
             echo "== marker $m in root (excluding public) =="
-            grep -R -F -n --exclude-dir=.git --exclude-dir=public --exclude='live255-publish.zip' --exclude='publish-live255.yml' "$m" . | head -20
+            grep -R -I -F -n --exclude-dir=.git --exclude-dir=public --exclude='live255-publish.zip' --exclude='publish-live255.yml' "$m" . > /tmp/grep-root.txt
+            head -20 /tmp/grep-root.txt
             echo "== marker $m in public =="
-            grep -R -F -n "$m" public | head -20
+            grep -R -I -F -n "$m" public > /tmp/grep-public.txt
+            head -20 /tmp/grep-public.txt
           done
       - name: Node check main JS
         run: |
