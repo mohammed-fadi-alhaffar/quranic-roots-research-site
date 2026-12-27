@@ -1,6 +1,8 @@
 name: Publish live259 temporary
 on:
-  workflow_dispatch:
+  push:
+    branches: [publish-live259]
+    paths: ['.github/workflows/publish-live259.yml']
 permissions:
   contents: write
 jobs:
