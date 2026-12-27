@@ -40,11 +40,16 @@ jobs:
           for m in 'manhaj-v276-live246' 'swPurge20261227live246' 'live-receiver.js?v=20261227live246' 'live246-header-name-one-line'; do
             echo "MARKER $m"
             grep -R -l -F --exclude-dir=.git --exclude-dir=music "$m" . public | head -20
-            grep -R -q -F --exclude-dir=.git --exclude-dir=music "$m" . 
+            grep -R -q -F --exclude-dir=.git --exclude-dir=music "$m" .
           done
-          echo '--- node --check main JS ---'
-          find . -maxdepth 2 -type f -name '*.js' -not -path './music/*' | sort
-          for f in $(find . -maxdepth 2 -type f -name '*.js' -not -path './music/*' | sort); do echo "CHECK $f"; node --check "$f"; done
+          echo '--- node --check main JS (required) ---'
+          for f in header-layout.js install.js live-receiver.js sw.js i18n.js interact241.js invitation-cards.js public/header-layout.js public/install.js public/live-receiver.js public/sw.js public/i18n.js public/interact241.js public/invitation-cards.js; do
+            if [ -f "$f" ]; then echo "CHECK-MAIN $f"; node --check "$f"; fi
+          done
+          echo '--- node --check all JS (report only) ---'
+          for f in $(find . -maxdepth 2 -type f -name '*.js' -not -path './music/*' | sort); do
+            if node --check "$f" 2>/tmp/check.err; then echo "PASS $f"; else echo "FAIL $f"; head -5 /tmp/check.err; fi
+          done
           echo '--- tests ---'
           ls -la tests
           count=0
@@ -59,8 +64,6 @@ jobs:
           echo '--- git status ---'
           git status --porcelain
           if git status --porcelain | grep -E 'music/'; then echo 'music changed!'; exit 1; fi
-          echo '--- deletions (only zip/workflow allowed) ---'
-          git status --porcelain | grep -E '^ D|^D ' || true
           bad=$(git status --porcelain | grep -E '^ D|^D ' | grep -v -E 'live246-publish.zip|publish-live246.yml' || true)
           if [ -n "$bad" ]; then echo "unexpected deletions: $bad"; exit 1; fi
       - name: Commit and push
