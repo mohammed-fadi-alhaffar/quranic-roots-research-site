@@ -1,0 +1,45 @@
+name: publish-live225-temp
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live225
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unpack verify test
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
+          unzip -o live225-publish.zip -d /tmp/bundle
+          echo '=== bundle tree ==='
+          find /tmp/bundle -type f | sort
+          echo '=== README-live225.md ==='
+          find /tmp/bundle -name 'README-live225.md' -exec cat {} \;
+          mkdir -p public tests
+          cp -a /tmp/bundle/publish/public/. public/
+          cp -a /tmp/bundle/publish/root/. .
+          cp -a /tmp/bundle/tests/. tests/
+          find /tmp/bundle -maxdepth 2 -name 'README-live225.md' -exec cp {} ./README-live225.md \;
+          echo '=== markers ==='
+          for m in manhaj-v255-live225 swPurge20261227live225 'live-receiver.js?v=20261227live225' live225-invite-identity live225-members-order; do echo "-- $m"; grep -R -n -F "$m" --exclude=live225-publish.zip --exclude=README-live225.md --exclude=publish-live225-temp.yml --exclude-dir=.git . | head -n 80; done
+          echo '=== node check ==='
+          for f in public/assets/js/*.js public/*.js *.js; do if [ -f "$f" ]; then echo "$f"; node --check "$f"; fi; done
+          echo '=== tests ==='
+          node --test tests/live-camera.test.mjs tests/live-presence.test.mjs tests/live-stage.test.mjs tests/share-posts.test.mjs
+          git status --short
+      - name: Commit unpacked files
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Unpack live225 publish bundle' || echo 'nothing to commit'
+          git push origin publish-live225
