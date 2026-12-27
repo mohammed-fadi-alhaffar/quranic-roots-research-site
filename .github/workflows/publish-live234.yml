@@ -1,0 +1,69 @@
+name: Publish live234 temporary
+on:
+  push:
+    branches: [publish-live234]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live234
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unpack bundle and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          test -f live234-publish.zip
+          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
+          unzip -o live234-publish.zip -d /tmp/bundle
+          echo '--- bundle files ---'
+          find /tmp/bundle -type f | sort
+          echo '--- README-live234.md ---'
+          find /tmp/bundle -name 'README-live234.md' -exec cat {} \;
+          PUB=$(find /tmp/bundle -type d -name publish | head -n 1)
+          test -n "$PUB"
+          BASE=$(dirname "$PUB")
+          echo "PUB=$PUB BASE=$BASE"
+          test -d "$PUB/public"
+          test -d "$PUB/root"
+          test -d "$BASE/tests"
+          mkdir -p public tests
+          cp -a "$PUB/public/." public/
+          cp -a "$PUB/root/." ./
+          cp -a "$BASE/tests/." tests/
+          echo '--- markers in root and public ---'
+          for m in 'manhaj-v264-live234' 'swPurge20261227live234' 'live-receiver.js?v=20261227live234' 'share-card234.js?v=20261227live234' 'live234-share-card-lang' 'live234-share-card-clean' 'live234-fullscreen-clean-invite'; do
+            echo "MARKER: $m"
+            grep -R -F -n --exclude-dir=.git --exclude-dir=node_modules --exclude='live234-publish.zip' --exclude='publish-live234.yml' "$m" . | head -n 20
+          done
+          echo '--- node --check main JS ---'
+          checked=0
+          for f in install.js sw.js share-card234.js live-receiver.js script.js main.js app.js public/install.js public/sw.js public/share-card234.js public/live-receiver.js public/script.js public/main.js public/app.js; do
+            if [ -f "$f" ]; then echo "CHECK $f"; node --check "$f"; checked=$((checked+1)); fi
+          done
+          test "$checked" -gt 0
+          echo "checked=$checked"
+          echo '--- music preserved ---'
+          find . -path ./.git -prune -o -type f -name 'danube.mp3' -print
+          find . -path ./.git -prune -o -type f -name 'danube.mp3' -print | grep -q .
+          echo '--- four repository tests (Node 22) ---'
+          node --test tests/invitation-safety.test.mjs tests/large-assets.test.mjs tests/live-publish.test.mjs tests/site-safety.test.mjs
+          rm -f live234-publish.zip .github/workflows/publish-live234.yml
+          git status --short
+      - name: Commit to temporary branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Publish live234'
+          git push origin HEAD:publish-live234
