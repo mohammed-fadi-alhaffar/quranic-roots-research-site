@@ -191,9 +191,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    تقلب الصفحة — فقط عند تغيّر اللغة فعلاً. */
 var scheduled=false;
 try{
-  new MutationObserver(function(){
+  new MutationObserver(function(){ /* live249-guest-seat-fullscreen: تجميع بمؤقّت لا microtask؛ microtask مع تغيّرات DOM المستمرة بصفحة البث كان يجوع المتصفح فلا يطلع مقعد الضيف */
     if(scheduled)return; scheduled=true;
-    queueMicrotask(function(){scheduled=false;apply(cur);});
+    setTimeout(function(){scheduled=false;apply(cur);},120);
   }).observe(document.documentElement,{childList:true,subtree:true});
 }catch(e){}
 setInterval(function(){var l=pickLang();if(l!==cur)apply(l);},1500);
