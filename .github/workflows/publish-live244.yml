@@ -28,6 +28,8 @@ jobs:
           unzip -o live244-publish.zip -d /tmp/live244
           find /tmp/live244 -type f | sort
           echo "file count: $(find /tmp/live244 -type f | wc -l)"
+          test "$(find /tmp/live244 -type f | wc -l)" -eq 85
+          if find /tmp/live244 -path '*music*' | grep .; then echo 'music in zip'; exit 1; fi
           test -d /tmp/live244/publish/public
           test -d /tmp/live244/publish/root
           mkdir -p public tests
@@ -36,6 +38,7 @@ jobs:
           if [ -d /tmp/live244/tests ]; then cp -a /tmp/live244/tests/. tests/; fi
           if [ -d /tmp/live244/publish/tests ]; then cp -a /tmp/live244/publish/tests/. tests/; fi
           test -f music/danube.mp3
+          test -z "$(git status --porcelain -- sahati-menu.js music)"
       - name: Verify markers in root and public
         shell: bash
         run: |
@@ -46,7 +49,9 @@ jobs:
         run: |
           set -euxo pipefail
           node --version
-          for f in $(find . -maxdepth 1 -name '*.js' -type f; find public -maxdepth 2 -name '*.js' -type f); do echo "node --check $f"; node --check "$f"; done
+          for f in header-layout.js i18n.js install.js interact241.js invitation-cards.js live-receiver.js members-i18n.js page-i18n226.js sw.js translate229.js public/install.js public/sw.js; do echo "node --check $f"; node --check "$f"; done
+          echo 'pre-existing sahati-menu.js is not in live244 zip and is unchanged:'
+          git status --porcelain -- sahati-menu.js
       - name: Run four tests
         shell: bash
         run: |
@@ -67,6 +72,6 @@ jobs:
           git add -A
           git status --short
           git diff --cached --stat
-          if git diff --cached --name-only | grep -E '^music/'; then echo 'music must not change'; exit 1; fi
+          if git diff --cached --name-only | grep -E '^(music/|sahati-menu.js$)'; then echo 'music/sahati must not change'; exit 1; fi
           git commit -m 'Publish live244'
           git push origin HEAD:publish-live244
