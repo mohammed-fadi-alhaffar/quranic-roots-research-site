@@ -308,7 +308,7 @@ function ownArticles200(me){
       var title=typeof post==='string'?post:(post.title||post.text||post.post||post.t||''); /* live211-member-video: منشور الفيديو مفاتيحه t/p/v/poster/at وكانت تُهمل فلا يبثّ */
       var vid211=typeof post==='string'?'':(post.v||post.video||'');
       if(!title&&!vid211)return;
-      arts.push({id:'legacy-'+hashOf200(title+vid211.slice(0,80)),title:title||'فيديو',body:typeof post==='string'?'':(post.body||post.excerpt||''),image:typeof post==='string'?'':(post.image||post.photo||post.p||''),video:vid211,poster:typeof post==='string'?'':(post.poster||''),ts:typeof post==='string'?0:(post.ts||(post.at?Date.parse(post.at)||0:0))});
+      arts.push({id:'legacy-'+hashOf200(title+vid211.slice(0,80)),title:title||'فيديو',body:typeof post==='string'?'':(post.body||post.excerpt||''),html:typeof post==='string'?'':(post.h||post.html||''), /* live227-article-editor */image:typeof post==='string'?'':(post.image||post.photo||post.p||''),video:vid211,poster:typeof post==='string'?'':(post.poster||''),ts:typeof post==='string'?0:(post.ts||(post.at?Date.parse(post.at)||0:0))});
     });
   }catch(e){}
   var delIds=deleted202().map(function(d){return d.id;});
@@ -376,7 +376,7 @@ function prepare200(){
   arts.forEach(function(a){
     if(!a||!a.id||!a.title)return;
     var build211=function(img211,vid211,poster211,final217){ /* live217-member-video */
-      var mk217=function(im217,po217){return b64utf200(JSON.stringify({id:a.id,title:String(a.title).slice(0,300),body:String(a.body||'').slice(0,4000),image:/^data:image\//.test(im217||'')?im217:'',video:(/^data:video\//.test(vid211||'')||/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+$/.test(vid211||''))?vid211:'' /* live218-long-video-vip */,poster:/^data:image\//.test(po217||'')?po217:'',ts:(a.ts||0)+(vid211?1:0)}));};
+      var mk217=function(im217,po217){return b64utf200(JSON.stringify({id:a.id,title:String(a.title).slice(0,300),body:String(a.body||'').slice(0,4000),html:String(a.html||'').slice(0,12000), /* live227-article-editor: التنسيق ينتشر مع المقال */image:/^data:image\//.test(im217||'')?im217:'',video:(/^data:video\//.test(vid211||'')||/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+$/.test(vid211||''))?vid211:'' /* live218-long-video-vip */,poster:/^data:image\//.test(po217||'')?po217:'',ts:(a.ts||0)+(vid211?1:0)}));};
       var payload=mk217(img211,poster211);
       if(payload.length>980000)payload=mk217('',poster211);
       if(payload.length>980000)payload=mk217('','');
@@ -521,7 +521,7 @@ function renderArticles200(){
     arts.sort(function(a,b){return (b.ts||0)-(a.ts||0);});
   }
   if(!arts.length)return;
-  var sig=arts.map(function(a){return a.id+(a.ts||0)+((a.video||'').length);}).join(',') /* live217-member-video: وصول الفيديو يعيد الرسم */+'|'+(me.slug===slug?'own':(me.slug==='mohammed-fadi-alhaffar'?'owner214':''));
+  var sig=arts.map(function(a){return a.id+(a.ts||0)+((a.video||'').length)+((a.html||'').length);}).join(',') /* live227-article-editor */ /* live217-member-video: وصول الفيديو يعيد الرسم */+'|'+(me.slug===slug?'own':(me.slug==='mohammed-fadi-alhaffar'?'owner214':''));
   var grid=document.querySelector('.grid');
   if(!grid){
     grid=document.createElement('div');grid.className='grid';
@@ -535,7 +535,7 @@ function renderArticles200(){
     return '<article class="post article200" id="article-'+esc200(a.id)+'" data-aid="'+esc200(a.id)+'" style="margin:0">'+
       (/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+$/.test(a.video||'')?'<span class="img"><iframe src="'+a.video+'" title="فيديو يوتيوب" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;display:block;border:0;background:#000"></iframe></span> /* live218-long-video-vip: الفيديو الطويل كيوتيوب يظهر عند الكل */':(/^data:video\//.test(a.video||'')?'<span class="img"><video controls playsinline preload="metadata" style="width:100%;display:block" src="'+a.video+'"'+(/^data:image\//.test(a.poster||'')?' poster="'+a.poster+'"':'')+'></video></span>':(/^data:image\//.test(a.image||'')?'<span class="img"><img src="'+a.image+'" alt=""></span>':'')))+
       '<div class="body"><h2>'+esc200(a.title)+'</h2>'+
-      (a.body?'<p>'+esc200(a.body)+'</p>':'')+
+      (a.body?'<p class="post-text" style="white-space:pre-wrap">'+((a.html&&window.__editor227)?window.__editor227.sanitize(a.html):esc200(a.body))+'</p>':'')+ /* live227-article-editor */
       ((own202||siteOwner214)?'<div style="display:flex;gap:.6rem;margin-top:.8rem">'+(own202?'<button type="button" data-edit202="'+esc200(a.id)+'" style="flex:1;border-radius:999px;padding:.7rem;font:inherit;font-weight:900;cursor:pointer;background:#fff;border:2px solid #d9b45b;color:#17301f">عدّل المقال ✏️</button>':'')+'<button type="button" data-del202="'+esc200(a.id)+'" style="flex:1;border-radius:999px;padding:.7rem;font:inherit;font-weight:900;cursor:pointer;background:#fff;border:2px solid #d9a0a0;color:#8a1f1f">احذف المقال 🗑️</button></div>':'')+
       '<button type="button" data-share205="'+esc200(a.id)+'" style="display:block;width:100%;margin-top:.6rem;border:0;border-radius:999px;padding:.8rem;font:inherit;font-weight:900;cursor:pointer;background:#0b6b3a;color:#fff">شارك المقال 🔗</button>'+
       '</div></article><div class="article-poster-sep205" aria-hidden="true" style="height:38px;background:#030b06;margin:-18px 0"></div>';
@@ -798,7 +798,7 @@ document.addEventListener('click',function(e){
     if(!art)return;
     var box=document.getElementById('article-composer200');
     var t=document.getElementById('article-title200'),b=document.getElementById('article-body200');
-    if(box&&t&&b){box.classList.add('open');t.value=art.title||'';b.value=art.body||'';window.__edit202=eid;
+    if(box&&t&&b){box.classList.add('open');t.value=art.title||'';b.value=art.body||'';if(window.__editor227)window.__editor227.setHtml(b,art.html||'',art.body||'');window.__edit202=eid; /* live227-article-editor */
       var pub=document.getElementById('article-publish200');if(pub)pub.textContent='احفظ التعديل';
       box.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}
   }
