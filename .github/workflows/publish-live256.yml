@@ -1,0 +1,52 @@
+name: publish-live256-temp
+on:
+  push:
+    branches: [publish-live256]
+    paths: ['.github/workflows/publish-live256.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live256
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unzip, copy, verify and commit
+        shell: bash
+        run: |
+          set -euxo pipefail
+          node --version
+          test "$(stat -c%s live256-publish.zip)" = "10660069"
+          unzip -l live256-publish.zip
+          rm -rf /tmp/live256
+          mkdir -p /tmp/live256
+          unzip -q live256-publish.zip -d /tmp/live256
+          find /tmp/live256 -maxdepth 4 -print | sort
+          test -d /tmp/live256/publish/public
+          test -d /tmp/live256/publish/root
+          test -d /tmp/live256/tests
+          mkdir -p public tests
+          cp -a /tmp/live256/publish/public/. public/
+          cp -a /tmp/live256/publish/root/. ./
+          cp -a /tmp/live256/tests/. tests/
+          for m in 'manhaj-v286-live256' 'swPurge20261227live256' 'live-receiver.js?v=20261227live256' 'live256-mail-invite-lang'; do echo "MARKER $m"; grep -R -F -n --exclude-dir=.git --exclude='live256-publish.zip' --exclude='publish-live256.yml' "$m" . ; done
+          shopt -s nullglob
+          for f in *.js public/*.js; do case "$(basename "$f")" in sahati-members.js|sahati-menu.js) echo "SKIP known pre-existing $f";; *) echo "CHECK $f"; node --check "$f";; esac; done
+          ls -l tests/*.test.js
+          node --test tests/*.test.js
+          test -f music/danube.mp3
+          git status --short
+          rm -f live256-publish.zip .github/workflows/publish-live256.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git commit -m 'Publish live256'
+          git push origin HEAD:publish-live256
