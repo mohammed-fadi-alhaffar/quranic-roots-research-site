@@ -1729,6 +1729,46 @@ window.__sahatiLive141=true;
   var CARDS144 = { 'mohammed-fadi-alhaffar': '∞', fusion: 10, ehab: 10,
     'abu-mohannad': 10, deniz: 10, lain: 10, nouf: 10 };
   function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+
+  /* live256-mail-invite-lang: البريد كله بلغة القارئ باللغات الثماني */
+  var MAIL256 = {
+    ar:{mail:'✉️ البريد',clean:'🧹 تنظيف البريد كله',msgs:'💬 رسائلي',noMsgs:'لا رسائل بعد.',sendTo:'إرسال رسالة إلى عضو',writePh:'اكتب رسالتك…',send:'إرسال الرسالة',privacy:'الرسائل بين الأعضاء هنا، فلا ترسل فيها أسراراً.',invitesIn:'🔴 دعوات وصلتني',noInvites:'لا دعوات واصلة بعد.',invitesOut:'🎟️ دعواتي للإرسال',cardsUnlimited:'بطاقات دعوتك حالة مميزة: بلا حد ∞.',cardsN:'بطاقات دعوتك حالة مميزة: {n} بطاقات.',confirmClean:'تنظيف البريد كله من جهازك؟',writeFirst:'اكتب الرسالة أولاً.',sentTo:'وصلت رسالتك إلى {name} ✓',sendFail:'تعذّر إرسال الرسالة، حاول مرة أخرى.',me:'أنا',toMe:'لي',reply:'رد',del:'🗑️ حذف',liveFrom:'📺 دعوة بث مباشر من {name}',accept:'قبول الدعوة والدخول',expired:'انتهى وقت هذه الدعوة.',host:'المضيف'},
+    en:{mail:'✉️ Mail',clean:'🧹 Clean all mail',msgs:'💬 My messages',noMsgs:'No messages yet.',sendTo:'Send a message to a member',writePh:'Write your message…',send:'Send the message',privacy:'Messages between members are here; do not send secrets in them.',invitesIn:'🔴 Invitations I received',noInvites:'No invitations received yet.',invitesOut:'🎟️ Invitations to send',cardsUnlimited:'Your invitation cards are a special privilege: unlimited ∞.',cardsN:'Your invitation cards are a special privilege: {n} cards.',confirmClean:'Clean all mail from your device?',writeFirst:'Write the message first.',sentTo:'Your message reached {name} ✓',sendFail:'The message could not be sent; try again.',me:'Me',toMe:'to me',reply:'Reply',del:'🗑️ Delete',liveFrom:'📺 Live broadcast invitation from {name}',accept:'Accept the invitation and enter',expired:'This invitation has expired.',host:'the host'},
+    it:{mail:'✉️ Posta',clean:'🧹 Pulisci tutta la posta',msgs:'💬 I miei messaggi',noMsgs:'Ancora nessun messaggio.',sendTo:'Invia un messaggio a un membro',writePh:'Scrivi il tuo messaggio…',send:'Invia il messaggio',privacy:'I messaggi tra i membri sono qui; non inviare segreti.',invitesIn:'🔴 Inviti ricevuti',noInvites:'Ancora nessun invito ricevuto.',invitesOut:'🎟️ Inviti da inviare',cardsUnlimited:'Le tue carte di invito sono un privilegio speciale: illimitate ∞.',cardsN:'Le tue carte di invito sono un privilegio speciale: {n} carte.',confirmClean:'Pulire tutta la posta dal tuo dispositivo?',writeFirst:'Scrivi prima il messaggio.',sentTo:'Il tuo messaggio è arrivato a {name} ✓',sendFail:'Impossibile inviare il messaggio; riprova.',me:'Io',toMe:'a me',reply:'Rispondi',del:'🗑️ Elimina',liveFrom:'📺 Invito alla diretta da {name}',accept:'Accetta l’invito ed entra',expired:'Questo invito è scaduto.',host:'l’ospite che trasmette'},
+    ru:{mail:'✉️ Почта',clean:'🧹 Очистить всю почту',msgs:'💬 Мои сообщения',noMsgs:'Сообщений пока нет.',sendTo:'Отправить сообщение участнику',writePh:'Напишите ваше сообщение…',send:'Отправить сообщение',privacy:'Сообщения между участниками здесь; не отправляйте в них секреты.',invitesIn:'🔴 Полученные приглашения',noInvites:'Полученных приглашений пока нет.',invitesOut:'🎟️ Приглашения для отправки',cardsUnlimited:'Ваши пригласительные карточки — особая привилегия: без предела ∞.',cardsN:'Ваши пригласительные карточки — особая привилегия: {n} карточек.',confirmClean:'Очистить всю почту с вашего устройства?',writeFirst:'Сначала напишите сообщение.',sentTo:'Ваше сообщение дошло до {name} ✓',sendFail:'Не удалось отправить сообщение; попробуйте ещё раз.',me:'Я',toMe:'мне',reply:'Ответить',del:'🗑️ Удалить',liveFrom:'📺 Приглашение на прямой эфир от {name}',accept:'Принять приглашение и войти',expired:'Срок этого приглашения истёк.',host:'ведущего'},
+    he:{mail:'✉️ דואר',clean:'🧹 נקה את כל הדואר',msgs:'💬 ההודעות שלי',noMsgs:'אין הודעות עדיין.',sendTo:'שלח הודעה לחבר',writePh:'כתוב את ההודעה שלך…',send:'שלח את ההודעה',privacy:'ההודעות בין החברים כאן; אל תשלח בהן סודות.',invitesIn:'🔴 הזמנות שקיבלתי',noInvites:'אין הזמנות שהתקבלו עדיין.',invitesOut:'🎟️ הזמנות לשליחה',cardsUnlimited:'כרטיסי ההזמנה שלך הם זכות מיוחדת: בלי הגבלה ∞.',cardsN:'כרטיסי ההזמנה שלך הם זכות מיוחדת: {n} כרטיסים.',confirmClean:'לנקות את כל הדואר מהמכשיר שלך?',writeFirst:'כתוב את ההודעה קודם.',sentTo:'ההודעה שלך הגיעה אל {name} ✓',sendFail:'לא ניתן לשלוח את ההודעה; נסה שוב.',me:'אני',toMe:'אליי',reply:'השב',del:'🗑️ מחק',liveFrom:'📺 הזמנה לשידור חי מ{name}',accept:'קבל את ההזמנה והיכנס',expired:'הזמנה זו פגה.',host:'המארח'},
+    de:{mail:'✉️ Post',clean:'🧹 Gesamte Post löschen',msgs:'💬 Meine Nachrichten',noMsgs:'Noch keine Nachrichten.',sendTo:'Nachricht an ein Mitglied senden',writePh:'Schreibe deine Nachricht…',send:'Nachricht senden',privacy:'Nachrichten zwischen Mitgliedern sind hier; sende darin keine Geheimnisse.',invitesIn:'🔴 Erhaltene Einladungen',noInvites:'Noch keine Einladungen erhalten.',invitesOut:'🎟️ Einladungen zum Senden',cardsUnlimited:'Deine Einladungskarten sind ein besonderes Privileg: ohne Limit ∞.',cardsN:'Deine Einladungskarten sind ein besonderes Privileg: {n} Karten.',confirmClean:'Gesamte Post von deinem Gerät löschen?',writeFirst:'Schreibe zuerst die Nachricht.',sentTo:'Deine Nachricht hat {name} erreicht ✓',sendFail:'Die Nachricht konnte nicht gesendet werden; versuche es erneut.',me:'Ich',toMe:'an mich',reply:'Antworten',del:'🗑️ Löschen',liveFrom:'📺 Einladung zur Live-Übertragung von {name}',accept:'Einladung annehmen und eintreten',expired:'Diese Einladung ist abgelaufen.',host:'dem Gastgeber'},
+    fr:{mail:'✉️ Courrier',clean:'🧹 Nettoyer tout le courrier',msgs:'💬 Mes messages',noMsgs:'Aucun message pour le moment.',sendTo:'Envoyer un message à un membre',writePh:'Écrivez votre message…',send:'Envoyer le message',privacy:'Les messages entre membres sont ici ; n’y envoyez pas de secrets.',invitesIn:'🔴 Invitations reçues',noInvites:'Aucune invitation reçue pour le moment.',invitesOut:'🎟️ Invitations à envoyer',cardsUnlimited:'Vos cartes d’invitation sont un privilège spécial : sans limite ∞.',cardsN:'Vos cartes d’invitation sont un privilège spécial : {n} cartes.',confirmClean:'Nettoyer tout le courrier de votre appareil ?',writeFirst:'Écrivez d’abord le message.',sentTo:'Votre message est arrivé à {name} ✓',sendFail:'Le message n’a pas pu être envoyé ; réessayez.',me:'Moi',toMe:'à moi',reply:'Répondre',del:'🗑️ Supprimer',liveFrom:'📺 Invitation au direct de {name}',accept:'Accepter l’invitation et entrer',expired:'Cette invitation a expiré.',host:'l’hôte'},
+    uk:{mail:'✉️ Пошта',clean:'🧹 Очистити всю пошту',msgs:'💬 Мої повідомлення',noMsgs:'Повідомлень ще немає.',sendTo:'Надіслати повідомлення учаснику',writePh:'Напишіть ваше повідомлення…',send:'Надіслати повідомлення',privacy:'Повідомлення між учасниками тут; не надсилайте в них секрети.',invitesIn:'🔴 Отримані запрошення',noInvites:'Отриманих запрошень ще немає.',invitesOut:'🎟️ Запрошення для надсилання',cardsUnlimited:'Ваші запрошувальні картки — особливий привілей: без обмеження ∞.',cardsN:'Ваші запрошувальні картки — особливий привілей: {n} карток.',confirmClean:'Очистити всю пошту з вашого пристрою?',writeFirst:'Спочатку напишіть повідомлення.',sentTo:'Ваше повідомлення дійшло до {name} ✓',sendFail:'Не вдалося надіслати повідомлення; спробуйте ще раз.',me:'Я',toMe:'мені',reply:'Відповісти',del:'🗑️ Видалити',liveFrom:'📺 Запрошення на прямий ефір від {name}',accept:'Прийняти запрошення й увійти',expired:'Термін цього запрошення минув.',host:'ведучого'}
+  };
+  var LABELS256 = {
+    'mohammed-fadi-alhaffar':{en:'Mohammed Fadi Al-Haffar',it:'Mohammed Fadi Al-Haffar',ru:'Мохаммед Фади Аль-Хаффар',he:'מוחמד פאדי אל-חפאר',de:'Mohammed Fadi Al-Haffar',fr:'Mohammed Fadi Al-Haffar',uk:'Мохаммед Фаді Аль-Хаффар'},
+    ehab:{en:'Ihab',it:'Ihab',ru:'Ихаб',he:'איהאב',de:'Ihab',fr:'Ihab',uk:'Іхаб'},
+    fusion:{en:'Yazid (Fusion)',it:'Yazid (Fusion)',ru:'Язид (Фьюжн)',he:'יזיד (פיוז׳ן)',de:'Yazid (Fusion)',fr:'Yazid (Fusion)',uk:'Язід (Фьюжн)'},
+    'abu-mohannad':{en:'Abu Muhannad',it:'Abu Muhannad',ru:'Абу Муханнад',he:'אבו מוהנד',de:'Abu Muhannad',fr:'Abu Muhannad',uk:'Абу Муханнад'},
+    lain:{en:'Leen',it:'Leen',ru:'Лин',he:'לין',de:'Leen',fr:'Leen',uk:'Лін'},
+    fawzan:{en:'Fawzan',it:'Fawzan',ru:'Фавзан',he:'פאוזאן',de:'Fawzan',fr:'Fawzan',uk:'Фавзан'},
+    deniz:{en:'Deniz',it:'Deniz',ru:'Дениз',he:'דניז',de:'Deniz',fr:'Deniz',uk:'Деніз'},
+    nouf:{en:'Nouf',it:'Nouf',ru:'Нуф',he:'נוף',de:'Nouf',fr:'Nouf',uk:'Нуф'}
+  };
+  var KNOWN256 = {'محمد فادي الحفار':'mohammed-fadi-alhaffar','إيهاب':'ehab','ايهاب':'ehab','يزيد':'fusion','اندماج':'fusion','أبو مهند':'abu-mohannad','لين':'lain','فوزان':'fawzan','نوف':'nouf','المضيف':''};
+  function lang256() {
+    var l = '';
+    try { l = new URLSearchParams(location.search).get('lang') || ls('lang') || document.documentElement.lang || 'ar'; } catch (e) {}
+    l = String(l).slice(0, 2);
+    return MAIL256[l] ? l : 'ar';
+  }
+  function t256() { return MAIL256[lang256()]; }
+  function name256(idOrName) {
+    var id = LABELS256[idOrName] ? idOrName : KNOWN256[idOrName];
+    if (id === '') return t256().host;
+    if (id) {
+      var l = lang256();
+      if (l !== 'ar' && LABELS256[id][l]) return LABELS256[id][l];
+      for (var i = 0; i < MEMBERS144.length; i++) if (MEMBERS144[i][0] === id) return MEMBERS144[i][1];
+    }
+    return idOrName || '';
+  }
   function norm144(s) {
     return String(s || '').trim().replace(/\s+/g, ' ')
       .replace(/[\u064b-\u065f\u0670\u0640]/g, '')
@@ -1754,10 +1794,7 @@ window.__sahatiLive141=true;
     return stored || '';
   }
   function myName144() { return ls('sahatiName') || ls('arenaName') || label144(myId144()); }
-  function label144(id) {
-    for (var i = 0; i < MEMBERS144.length; i++) if (MEMBERS144[i][0] === id) return MEMBERS144[i][1];
-    return id || '';
-  }
+  function label144(id) { return name256(id) || id || ''; } /* live256-mail-invite-lang */
   function esc144(s) {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1777,7 +1814,7 @@ window.__sahatiLive141=true;
   function badge144() {
     var btns = document.querySelectorAll('#sahati-inline-menu button');
     for (var i = 0; i < btns.length; i++) {
-      if (btns[i].textContent.indexOf('البريد') < 0) continue;
+      if (btns[i].textContent.indexOf('✉') < 0) continue; /* live256-mail-invite-lang */
       var b = btns[i].querySelector('.mail144-badge');
       if (!b) {
         b = document.createElement('span'); b.className = 'mail144-badge';
@@ -1794,7 +1831,7 @@ window.__sahatiLive141=true;
        فيظهر قسم دعواتي للإرسال، ولا يبقى مخفياً حتى تحديث الصفحة */
     if (built144 && document.getElementById('mail144-panel')) {
       var nowCards225 = Object.prototype.hasOwnProperty.call(CARDS144, myId144());
-      if (nowCards225 === window.__mail144HasCards225) return;
+      if (nowCards225 === window.__mail144HasCards225 && lang256() === window.__mail144Lang256) return; /* live256-mail-invite-lang */
       var oldPanel225 = document.getElementById('mail144-panel');
       if (oldPanel225) oldPanel225.remove();
       built144 = false;
@@ -1805,6 +1842,7 @@ window.__sahatiLive141=true;
     var me = myId144();
     var hasCards = Object.prototype.hasOwnProperty.call(CARDS144, me);
     window.__mail144HasCards225 = hasCards;
+    window.__mail144Lang256 = lang256();
     var st = document.createElement('style');
     st.textContent =
       '#mail144-panel{display:none;background:#fff8e6;color:#17351f;border:3px solid #d9b45b;border-radius:20px;padding:1rem;margin:1rem auto;max-width:640px;box-sizing:border-box;text-align:start}' +
@@ -1823,23 +1861,24 @@ window.__sahatiLive141=true;
     document.head.appendChild(st);
     var panel = document.createElement('section');
     panel.id = 'mail144-panel';
-    panel.setAttribute('aria-label', 'البريد');
+    panel.setAttribute('aria-label', t256().mail);
     var opts = MEMBERS144.filter(function (m) { return m[0] !== me; })
-      .map(function (m) { return '<option value="' + m[0] + '">' + esc144(m[1]) + '</option>'; }).join('');
+      .map(function (m) { return '<option value="' + m[0] + '">' + esc144(label144(m[0])) + '</option>'; }).join(''); /* live256-mail-invite-lang */
+    var t = t256(); /* live256-mail-invite-lang */
     panel.innerHTML =
-      '<h2>✉️ البريد</h2><p style="text-align:center"><button type="button" class="mail144-btn" id="mail174-clean" style="background:#c62828">🧹 تنظيف البريد كله</button></p>' +
-      '<div class="mail144-sec" id="mail144-sec-msgs"><h3>💬 رسائلي</h3>' +
-      '<div id="mail144-list"><p>لا رسائل بعد.</p></div>' +
-      '<label>إرسال رسالة إلى عضو<select id="mail144-to">' + opts + '</select></label>' +
-      '<textarea id="mail144-text" rows="3" placeholder="اكتب رسالتك…"></textarea>' +
-      '<button type="button" class="mail144-btn" id="mail144-send">إرسال الرسالة</button>' +
+      '<h2>' + t.mail + '</h2><p style="text-align:center"><button type="button" class="mail144-btn" id="mail174-clean" style="background:#c62828">' + t.clean + '</button></p>' +
+      '<div class="mail144-sec" id="mail144-sec-msgs"><h3>' + t.msgs + '</h3>' +
+      '<div id="mail144-list"><p>' + t.noMsgs + '</p></div>' +
+      '<label>' + t.sendTo + '<select id="mail144-to">' + opts + '</select></label>' +
+      '<textarea id="mail144-text" rows="3" placeholder="' + t.writePh + '"></textarea>' +
+      '<button type="button" class="mail144-btn" id="mail144-send">' + t.send + '</button>' +
       '<p id="mail144-status" role="status"></p>' +
-      '<p><small>الرسائل بين الأعضاء هنا، فلا ترسل فيها أسراراً.</small></p></div>' +
-      '<div class="mail144-sec" id="mail144-sec-invites"><h3>🔴 دعوات وصلتني</h3>' +
-      '<div id="mail144-invites"><p>لا دعوات واصلة بعد.</p></div></div>' +
+      '<p><small>' + t.privacy + '</small></p></div>' +
+      '<div class="mail144-sec" id="mail144-sec-invites"><h3>' + t.invitesIn + '</h3>' +
+      '<div id="mail144-invites"><p>' + t.noInvites + '</p></div></div>' +
       (hasCards
-        ? '<div class="mail144-sec" id="mail144-sec-cards"><h3>🎟️ دعواتي للإرسال</h3>' +
-          '<p>بطاقات دعوتك حالة مميزة: ' + (CARDS144[me] === '∞' ? 'بلا حد ∞' : CARDS144[me] + ' بطاقات') + '.</p>' +
+        ? '<div class="mail144-sec" id="mail144-sec-cards"><h3>' + t.invitesOut + '</h3>' +
+          '<p>' + (CARDS144[me] === '∞' ? t.cardsUnlimited : t.cardsN.replace('{n}', CARDS144[me])) + '</p>' +
           '<div id="mail144-cards-slot"></div></div>'
         : '');
     host.appendChild(panel);
@@ -1857,14 +1896,14 @@ window.__sahatiLive141=true;
     var bell = document.querySelector('button[aria-label="دعواتي"]');
     if (bell && bell.parentElement) bell.parentElement.style.display = 'none';
     document.getElementById('mail144-send').addEventListener('click', send144);
-    var cl174 = document.getElementById('mail174-clean'); if (cl174) cl174.addEventListener('click', function () { if (confirm('تنظيف البريد كله من جهازك؟')) clean174(); });
+    var cl174 = document.getElementById('mail174-clean'); if (cl174) cl174.addEventListener('click', function () { if (confirm(t256().confirmClean)) clean174(); });
     render144();
   }
   function send144() {
     var to = document.getElementById('mail144-to').value;
     var text = (document.getElementById('mail144-text').value || '').trim();
     var status = document.getElementById('mail144-status');
-    if (!text) { status.textContent = 'اكتب الرسالة أولاً.'; return; }
+    if (!text) { status.textContent = t256().writeFirst; return; }
     var me = myId144();
     var m = { t: 'mail144', id: 'mail144-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
       from: myName144(), fromId: me, to: label144(to), toId: to, text: text, ts: Date.now() };
@@ -1873,12 +1912,12 @@ window.__sahatiLive141=true;
       .then(function (r) {
         if (!r.ok) throw new Error('http' + r.status);
         document.getElementById('mail144-text').value = '';
-        status.textContent = 'وصلت رسالتك إلى ' + label144(to) + ' ✓';
+        status.textContent = t256().sentTo.replace('{name}', label144(to));
         poll144();
-      }).catch(function () { status.textContent = 'تعذّر إرسال الرسالة، حاول مرة أخرى.'; });
+      }).catch(function () { status.textContent = t256().sendFail; });
   }
   function when144(ts) {
-    try { return new Date(ts).toLocaleString('ar', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+    try { return new Date(ts).toLocaleString(lang256(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); }
     catch (e) { return ''; }
   }
   function render144() {
@@ -1886,14 +1925,14 @@ window.__sahatiLive141=true;
     var list = document.getElementById('mail144-list');
     if (!list) return;
     var me = myId144();
-    if (!mail144.length) list.innerHTML = '<p>لا رسائل بعد.</p>';
+    if (!mail144.length) list.innerHTML = '<p>' + t256().noMsgs + '</p>';
     else list.innerHTML = mail144.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); })
       .map(function (m) {
         var mine = m.fromId === me;
         return '<div class="mail144-item" data-mail144-id="' + esc144(m.id) + '">' +
-          '<b>' + (mine ? 'أنا ← ' + esc144(m.to || label144(m.toId)) : esc144(m.from || label144(m.fromId)) + ' ← لي') + '</b> ' +
+          '<b>' + (mine ? t256().me + ' ← ' + esc144(label144(m.toId) || name256(m.to)) : esc144(label144(m.fromId) || name256(m.from)) + ' ← ' + t256().toMe) + '</b> ' +
           '<small>' + when144(m.ts) + '</small><br>' + esc144(m.text) +
-          (mine ? '' : '<br><button type="button" class="mail144-btn mail144-reply" data-reply-to="' + esc144(m.fromId) + '">رد</button>') + ' <button type="button" class="mail144-btn mail174-del" data-del174="' + esc144(m.id) + '" style="background:#c62828">🗑️ حذف</button>' +
+          (mine ? '' : '<br><button type="button" class="mail144-btn mail144-reply" data-reply-to="' + esc144(m.fromId) + '">' + t256().reply + '</button>') + ' <button type="button" class="mail144-btn mail174-del" data-del174="' + esc144(m.id) + '" style="background:#c62828">' + t256().del + '</button>' +
           '</div>';
       }).join('');
     list.querySelectorAll('.mail144-reply').forEach(function (b) {
@@ -1912,12 +1951,12 @@ window.__sahatiLive141=true;
         .map(function (v) {
           var fresh = Date.now() - (v.ts || 0) < 30 * 60000;
           return '<div class="mail144-item" data-invite144-id="' + esc144(v.id) + '">' +
-            '<b>📺 دعوة بث مباشر من ' + esc144(v.from || 'المضيف') + '</b> <small>' + when144(v.ts) + '</small><br>' +
+            '<b>' + t256().liveFrom.replace('{name}', esc144(name256(v.fromId || v.from || 'المضيف'))) + '</b> <small>' + when144(v.ts) + '</small><br>' +
             (fresh
-              ? '<button type="button" class="mail144-accept" data-accept144="' + esc144(v.id) + '">قبول الدعوة والدخول</button>'
-              : '<small>انتهى وقت هذه الدعوة.</small>') + ' <button type="button" class="mail144-btn mail174-del" data-del174="' + esc144(v.id) + '" style="background:#c62828">🗑️ حذف</button></div>';
+              ? '<button type="button" class="mail144-accept" data-accept144="' + esc144(v.id) + '">' + t256().accept + '</button>'
+              : '<small>' + t256().expired + '</small>') + ' <button type="button" class="mail144-btn mail174-del" data-del174="' + esc144(v.id) + '" style="background:#c62828">' + t256().del + '</button></div>';
         }).join('');
-      invBox.innerHTML = (html || '<p>لا دعوات واصلة بعد.</p>');
+      invBox.innerHTML = (html || '<p>' + t256().noInvites + '</p>');
       if (oldInv) invBox.appendChild(oldInv);
       invBox.querySelectorAll('[data-del174]').forEach(function (b) { b.addEventListener('click', function () { hide174(b.getAttribute('data-del174')); }); });
       invBox.querySelectorAll('[data-accept144]').forEach(function (b) {
