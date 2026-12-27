@@ -34,7 +34,8 @@
     it: { share: "Condividi", shareSite: "Condividi il sito" },
     ru: { share: "Поделиться", shareSite: "Поделиться сайтом" },
     he: { share: "שיתוף", shareSite: "שתף את האתר" },
-    de: { share: "Teilen", shareSite: "Website teilen" }
+    de: { share: "Teilen", shareSite: "Website teilen" },
+    fr: { share: "Partager", shareSite: "Partager le site", author: "Mohammed Fadi Al-Haffar — Méthodologie coranique de la Formation (Kun)" } /* live226-french */
   };
   window.shareLabels = function () { return LABELS[lang()] || LABELS.ar; };
 })();

@@ -55,3 +55,28 @@ console.log('share-posts.test.js PASS');
     if(!inst223.includes('mine223')) throw new Error('live223: share injection before my page missing');
   }
 }
+
+// live226-french + live226-page-i18n: الفرنسية كاملة وترجمة صفحتي عدا القرآن
+{
+  const fs226=require('fs'), path226=require('path');
+  const pub226=path226.join(__dirname,'..','public');
+  const read226=f=>fs226.existsSync(path226.join(pub226,f))?fs226.readFileSync(path226.join(pub226,f),'utf8'):'';
+  const i18n226=read226('i18n.js');
+  if(!i18n226.includes('live226-french')) throw new Error('live226 marker missing in i18n.js');
+  if(!/fr: \{/.test(i18n226)||!i18n226.includes('Français')) throw new Error('live226: fr dict/name missing');
+  const idx226=read226('index.html');
+  if(!idx226.includes('data-lang="fr"')) throw new Error('live226: fr selector button missing on index');
+  const mod226=read226('page-i18n226.js');
+  if(!mod226.includes('live226-page-i18n')) throw new Error('live226 page i18n module missing');
+  if(!mod226.includes('Мохаммед Фади Аль-Хаффар')||!mod226.includes('Publier une vidéo')) throw new Error('live226: fixed name/video translations missing');
+  if(!mod226.includes('[data-quran]')) throw new Error('live226: Quran exclusion missing');
+  const inst226=read226('install.js');
+  if(!inst226.includes('page-i18n226.js?v=20261227live226')) throw new Error('live226: module injection missing');
+  if(!inst226.includes('swPurge20261227live226')) throw new Error('live226 purge marker missing');
+  if(!read226('sw.js').includes('manhaj-v256-live226')) throw new Error('live226 cache version missing');
+  if(!read226('fr.html').includes('lang=fr')) throw new Error('live226 fr.html landing missing');
+  for(const f226 of ['sahati.html','member.html','arena.html']){
+    const s226=read226(f226);
+    if(f226!=='sahati.html'&&!s226.includes('page-i18n226.js')) throw new Error('live226 module not loaded in '+f226);
+  }
+}
