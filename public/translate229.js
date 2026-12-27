@@ -235,9 +235,10 @@ function boot(){scan();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 var scheduled=false;
 try{
+  /* live240-names-no-shake: مسح فوري لا بعد 400ms فلا وميض عربي */
   new MutationObserver(function(){
     if(scheduled)return;scheduled=true;
-    setTimeout(function(){scheduled=false;scan();},400);
+    queueMicrotask(function(){scheduled=false;scan();});
   }).observe(document.documentElement,{childList:true,subtree:true});
 }catch(e){}
 setInterval(scan,1500);
