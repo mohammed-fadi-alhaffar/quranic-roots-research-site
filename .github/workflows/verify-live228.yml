@@ -1,0 +1,48 @@
+name: verify-live228-temp
+on:
+  push:
+    branches: [publish-live228]
+    paths: ['.github/workflows/verify-live228.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live228
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Markers node-check tests
+        run: |
+          set +e
+          {
+          echo '=== MARKERS root+public ==='
+          grep -n 'manhaj-v258-live228' sw.js public/sw.js
+          grep -n 'swPurge20261227live228' install.js public/install.js
+          grep -n 'live-receiver.js?v=20261227live228' install.js public/install.js
+          grep -n 'music228.js?v=20261227live228' install.js public/install.js
+          grep -n 'live228-music-player' music228.js public/music228.js
+          grep -n 'live228-lang-dropdown' music228.js public/music228.js
+          grep -n 'calm-music.js' install.js public/install.js; echo "calm-music grep exit $? (1 expected)"
+          ls -lh music/*.mp3 public/music/*.mp3
+          ls live228-publish.zip; echo "zip ls exit $? (nonzero expected)"
+          ls .github/workflows/
+          echo '=== NODE CHECK ==='; node --version
+          node --check music228.js && node --check sw.js && node --check install.js && node --check live-receiver.js && echo 'NODE_CHECK_OK'
+          echo '=== TESTS ==='
+          for t in tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js; do echo "--- $t"; node "$t"; echo "EXIT $t $?"; done
+          } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: Remove verify workflow
+        if: always()
+        run: |
+          set -eux
+          rm -f .github/workflows/verify-live228.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Remove temp verify workflow live228' || echo 'nothing to commit'
+          git push origin HEAD:publish-live228
