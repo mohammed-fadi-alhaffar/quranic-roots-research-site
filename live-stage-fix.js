@@ -2820,3 +2820,113 @@ new MutationObserver(function(){if(pend238)return;pend238=true;setTimeout(functi
 setInterval(ensure238,700);
 ensure238();
 })();
+
+/* live259-guest-self-fullscreen: محمد بصور هاتفين 27 كانون الأول
+   23:47 CET — هو مضيف بملء الشاشة شايف حاله وشايف إيهاب بمربع
+   فوق والتسجيل شغال، وإيهاب ضيف شايف محمد ملء الشاشة بس ما شايف
+   حاله، عنده بس نقطة خضرا فوق. السبب: فيديو المضيف الكامل عند
+   الضيف طبقة z-index 10 (live249) ومربع الضيف نفسه z-index 9،
+   فصورة المضيف غطّت مربع الضيف كله وبقيت النقطة. الآن مربع الضيف
+   نفسه فوق صورة المضيف بإطار أبيض متل مقعده عند المضيف، بلا كسر
+   شكل ملء الشاشة المعتمد ولا التسجيل عند المضيف وحده ولا عكس
+   الكاميرا ولا القلب والمشاركة والإعجاب والمداخلات. */
+(function(){'use strict';if(window.__live259GuestSelf)return;window.__live259GuestSelf=true;
+function role259(){if(window.__live126Role)return window.__live126Role;try{if(sessionStorage.getItem('liveGuestStarted')==='1')return 'guest';}catch(e){}return '';}
+function set259(el,k,v){if(el.style.getPropertyValue(k)!==v||el.style.getPropertyPriority(k)!=='important')el.style.setProperty(k,v,'important');}
+function fix259(){
+  var pf=document.getElementById('live-push-frame');
+  if(!pf)return;
+  var sh=parseInt(document.body.dataset.liveShape||'',10);
+  var guestFull=role259()==='guest'&&sh>=20&&sh<=29&&document.body.classList.contains('live233-true-full');
+  if(guestFull){
+    /* فوق فيديو المضيف الكامل (10) وتحت الأيقونات واللوحات */
+    set259(pf,'z-index','11');
+    set259(pf,'opacity','1');
+    set259(pf,'outline','3px solid rgba(255,255,255,.85)');
+    set259(pf,'outline-offset','-3px');
+    set259(pf,'border-radius','10px');
+    set259(pf,'box-sizing','border-box');
+    /* هندسة عمود الضيوف نفسها متل عند المضيف إن لم تُضبط بعد */
+    var st=document.getElementById('live-stage');
+    if(st){var r=pf.getBoundingClientRect(),sr=st.getBoundingClientRect();
+      if(sr.width>0&&(r.width>sr.width*0.4||r.height>sr.height*0.4)){
+        set259(pf,'left','75.5%');set259(pf,'top','3.5%');
+        set259(pf,'width','23%');set259(pf,'height','13.26%');
+      }}
+  }else if(pf.style.getPropertyValue('z-index')==='11'){
+    pf.style.removeProperty('z-index');pf.style.removeProperty('outline');
+    pf.style.removeProperty('outline-offset');pf.style.removeProperty('border-radius');
+  }
+}
+setInterval(fix259,300);
+fix259();
+})();
+
+/* live259-end-leave-send: محمد 27 كانون الأول 23:48 CET — التسجيل
+   كان شغال بس ما انحفظ لأنه ما في زر إنهاء البث بملء الشاشة،
+   واضطر يصغر ويطلع من الموقع كله؛ زر الإنهاء كان بالمعاينة وحدها
+   ومخفياً بملء الشاشة. الآن زر واضح للمضيف «إنهاء البث» بملء
+   الشاشة وكل الأشكال، كبسه ينهي البث ويحفظ التسجيل كاملاً وينزله
+   عند المضيف وحده، وللضيف «مغادرة البث». والسهم الأخضر المنحني
+   بأسفل الشاشة هو إرسال المداخلة، كان بلا كلمة ويسكت إن الحقل
+   فاضي فسأل محمد شو هو؛ صار «إرسال» مبيناً، وكبسه والحقل فاضي
+   يفتح الحقل وينبه، لا سهم بلا عمل. */
+(function(){'use strict';if(window.__live259EndLeave)return;window.__live259EndLeave=true;
+var L259={ar:['إنهاء البث','مغادرة البث','إرسال'],en:['End live','Leave live','Send'],
+it:['Termina diretta','Lascia diretta','Invia'],ru:['Завершить эфир','Покинуть эфир','Отправить'],
+he:['סיים שידור','עזוב שידור','שלח'],de:['Live beenden','Live verlassen','Senden'],
+fr:['Terminer le direct','Quitter le direct','Envoyer'],uk:['Завершити ефір','Покинути ефір','Надіслати']};
+function lang259(){var L='ar';try{L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||document.documentElement.lang||'ar';}catch(e){}L=String(L).slice(0,2).toLowerCase();return L259[L]?L:'ar';}
+function role259b(){if(window.__live126Role)return window.__live126Role;try{if(sessionStorage.getItem('liveGuestStarted')==='1')return 'guest';}catch(e){}return '';}
+var css259=document.createElement('style');css259.id='live259-style';
+css259.textContent=
+'#live259-end{border:2px solid #fff!important;background:#b00020!important;color:#fff!important;border-radius:999px;padding:.5rem 1rem;font:inherit;font-size:.95rem;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;text-shadow:0 1px 2px #000;box-shadow:0 2px 10px rgba(0,0,0,.45)}'+
+'#live-chat-send{background:#16a34a!important;color:#fff!important;border:2px solid #fff!important;border-radius:999px!important;padding:.45rem .9rem!important;font-size:1rem!important;font-weight:900!important;min-height:44px!important;box-shadow:0 2px 8px rgba(0,0,0,.4)!important;pointer-events:auto!important;touch-action:manipulation}';
+(document.head||document.documentElement).appendChild(css259);
+function ensure259(){
+  var tools=document.getElementById('live238-tools');
+  var role=role259b();
+  var on=!!document.getElementById('live-stage')&&(role==='host'||role==='guest');
+  var btn=document.getElementById('live259-end');
+  if(on&&tools){
+    var t=L259[lang259()];
+    var label='⏹ '+(role==='host'?t[0]:t[1]);
+    if(!btn){
+      btn=document.createElement('button');btn.type='button';btn.id='live259-end';
+      btn.addEventListener('click',function(ev){
+        ev.preventDefault();ev.stopPropagation();
+        if(window.endLive)window.endLive(); /* ينهي ويحفظ التسجيل كاملاً عند المضيف */
+      });
+      tools.appendChild(btn);
+    }
+    if(btn.textContent!==label)btn.textContent=label;
+    btn.setAttribute('aria-label',role==='host'?t[0]:t[1]);
+    btn.title=role==='host'?t[0]:t[1];
+  }else if(btn){btn.remove();}
+  var send=document.getElementById('live-chat-send');
+  if(send){
+    var st=L259[lang259()][2];
+    var want='↩ '+st;
+    if(send.textContent!==want)send.textContent=want;
+    /* ستايل الزر الأصلي inline بـ!important فيُكتب فوقه بنفس القوة */
+    [['background','#16a34a'],['color','#fff'],['border','2px solid #fff'],
+     ['border-radius','999px'],['padding','.45rem .9rem'],['font-size','1rem'],
+     ['font-weight','900'],['min-height','44px'],['pointer-events','auto']].forEach(function(kv){
+      if(send.style.getPropertyValue(kv[0])!==kv[1])send.style.setProperty(kv[0],kv[1],'important');});
+    send.setAttribute('aria-label',st);send.title=st;
+    if(!send.dataset.live259){
+      send.dataset.live259='1';
+      send.addEventListener('click',function(){
+        var inp=document.getElementById('live-chat-input');
+        if(inp&&!inp.value.trim()){
+          inp.focus();
+          inp.style.setProperty('outline','3px solid #22c55e','important');
+          setTimeout(function(){inp.style.removeProperty('outline');},1600);
+        }
+      });
+    }
+  }
+}
+setInterval(ensure259,400);
+ensure259();
+})();

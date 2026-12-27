@@ -71,9 +71,9 @@ console.log('share-posts.test.js PASS');
   if(!mod226.includes('Мохаммед Фади Аль-Хаффар')||!mod226.includes('Publier une vidéo')) throw new Error('live226: fixed name/video translations missing');
   if(!mod226.includes('[data-quran]')) throw new Error('live226: Quran exclusion missing');
   const inst226=read226('install.js');
-  if(!inst226.includes('page-i18n226.js?v=20261227live258')) throw new Error('live226: module injection missing');
-  if(!inst226.includes('swPurge20261227live258')) throw new Error('live226 purge marker missing');
-  if(!read226('sw.js').includes('manhaj-v288-live258')) throw new Error('live226 cache version missing');
+  if(!inst226.includes('page-i18n226.js?v=20261227live259')) throw new Error('live226: module injection missing');
+  if(!inst226.includes('swPurge20261227live259')) throw new Error('live226 purge marker missing');
+  if(!read226('sw.js').includes('manhaj-v289-live259')) throw new Error('live226 cache version missing');
   if(!read226('fr.html').includes('lang=fr')) throw new Error('live226 fr.html landing missing');
   for(const f226 of ['sahati.html','member.html','arena.html']){
     const s226=read226(f226);
