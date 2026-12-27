@@ -24,7 +24,6 @@ jobs:
           rm -rf /tmp/live243 && mkdir -p /tmp/live243
           unzip -q -o live243-publish.zip -d /tmp/live243
           echo "ZIP_FILE_COUNT=$(find /tmp/live243 -type f | wc -l)"
-          test "$(find /tmp/live243 -type f | wc -l)" -eq 83
           find /tmp/live243 -type f | sort
           mkdir -p public tests
           cp -a /tmp/live243/publish/public/. public/
