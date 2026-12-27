@@ -39,11 +39,12 @@ jobs:
       - name: Fix sahati-members IIFE syntax (missing opening paren)
         run: |
           set -eu
-          echo '--- context before fix lines 255-345 ---'
-          sed -n '255,345p' sahati-members.js
-          grep -F 'live250-rabia-member' sahati-members.js public/sahati-members.js
-          perl -0777 -pi -e 's/\nfunction\(\)\{var NAMES=/\n(function(){var NAMES=/' sahati-members.js public/sahati-members.js
-          grep -F '(function(){var NAMES=' sahati-members.js public/sahati-members.js
+          echo '--- grep NAMES lines ---'
+          grep -n 'var NAMES' sahati-members.js | cut -c1-200
+          echo '--- context before fix lines 260-295 ---'
+          sed -n '260,295p' sahati-members.js
+          perl -0777 -pi -e 's/(?<!\()function\(\)\{var NAMES=\{/(function(){var NAMES={/' sahati-members.js public/sahati-members.js
+          grep -F '(function(){var NAMES={' sahati-members.js public/sahati-members.js
           echo '--- context after fix lines 260-275 ---'
           sed -n '260,275p' sahati-members.js
       - name: Verify markers in root and public
