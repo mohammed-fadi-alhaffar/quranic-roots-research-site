@@ -1,0 +1,62 @@
+name: Publish live235 bundle
+on:
+  push:
+    branches: [publish-live235]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live235
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unzip, verify and commit live235
+        run: |
+          set -euo pipefail
+          if [ ! -f live235-publish.zip ]; then echo 'No bundle zip; nothing to do'; exit 0; fi
+          rm -rf /tmp/live235 && mkdir -p /tmp/live235
+          unzip -q live235-publish.zip -d /tmp/live235
+          find /tmp/live235 -maxdepth 3 -type d | sort
+          SRC=/tmp/live235
+          if [ ! -d "$SRC/publish" ]; then
+            found=$(find /tmp/live235 -maxdepth 4 -type d -name publish | head -n 1)
+            test -n "$found"
+            SRC=$(dirname "$found")
+          fi
+          echo "SRC=$SRC"
+          ls -la "$SRC"
+          test -d "$SRC/publish/public"
+          test -d "$SRC/publish/root"
+          test -d "$SRC/tests"
+          mkdir -p public tests
+          cp -a "$SRC/publish/public/." public/
+          cp -a "$SRC/publish/root/." ./
+          cp -a "$SRC/tests/." tests/
+          for m in manhaj-v265-live235 swPurge20261227live235 'live-receiver.js?v=20261227live235' live235-chat-everyone live235-fullscreen-chat-icons live235-no-dark-rectangle live235-no-mirrored-bars live235-ru-fit live235-no-translate-shake live235-invite-our-site live235-share-lang-topic live235-article-link-lang live235-actions-fit live235-brand-raise; do
+            echo "== marker $m"
+            grep -R -I -F -l --exclude-dir=.git --exclude-dir=music --exclude-dir=tests --exclude='live235-publish.zip' --exclude='publish-live235.yml' -- "$m" . | head -n 20
+            grep -R -I -F -q --exclude-dir=.git --exclude-dir=music --exclude-dir=tests --exclude='live235-publish.zip' --exclude='publish-live235.yml' -- "$m" .
+          done
+          node --version
+          for f in ./*.js public/*.js; do
+            [ -e "$f" ] || continue
+            echo "node --check $f"
+            node --check "$f"
+          done
+          for t in tests/live-camera.test.js tests/live-presence.test.js tests/live-stage.test.js tests/share-posts.test.js; do
+            echo "== test $t"
+            node "$t"
+          done
+          rm -f live235-publish.zip .github/workflows/publish-live235.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          if git diff --cached --name-only | grep -q '^music/'; then echo 'music/ must not change'; exit 1; fi
+          git commit -m 'Publish live235'
+          git push origin HEAD:publish-live235
