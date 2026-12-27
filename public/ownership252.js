@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 if(window.__ownership252)return;window.__ownership252=true;
-var LANGS=['ar','en','it','ru','he','de','fr'];
+var LANGS=['ar','en','it','ru','he','de','fr','uk']; /* live253-ukrainian */
 function lang(){
   try{
     var q=new URLSearchParams(location.search).get('lang');
@@ -43,16 +43,20 @@ de:{unnamed:'Diese Seite und ihre Beiträge gehören ihrem Inhaber, die Rechte a
 fr:{unnamed:"Cette page et ses publications appartiennent à son propriétaire, les droits sur ses idées lui sont réservés, et la responsabilité de ce qu'il publie lui incombe à lui seul. Le site La Méthodologie coranique de la Formation (Kun) lui garantit sa propriété chaque fois qu'il est établi que la publication est la sienne.",
  named:"Cette page et ses publications appartiennent à {name}, les droits sur ses idées lui sont réservés, et la responsabilité de ce qu'il publie lui incombe à lui seul. Le site La Méthodologie coranique de la Formation (Kun) lui garantit sa propriété chaque fois qu'il est établi que la publication est la sienne.",
  small:'Celui qui écrit sous son vrai nom, comme dans ses documents officiels, nous inscrivons son nom ici et nous lui garantissons la propriété de ses idées à son nom.',
- owner:'Ceci est la page de Mohammed Fadi Al-Haffar, propriétaire du site La Méthodologie coranique de la Formation (Kun). Ses idées et ses publications ici relèvent de sa responsabilité et de celle de tout le site, et les droits de propriété lui sont réservés ainsi qu’au site.'}
+ owner:'Ceci est la page de Mohammed Fadi Al-Haffar, propriétaire du site La Méthodologie coranique de la Formation (Kun). Ses idées et ses publications ici relèvent de sa responsabilité et de celle de tout le site, et les droits de propriété lui sont réservés ainsi qu’au site.'},
+uk:{unnamed:'Ця сторінка та її публікації належать її власникові, права на його ідеї збережено за ним, а відповідальність за те, що він публікує, лежить лише на ньому. Сайт «Коранична методологія Становлення (Кун)» гарантує йому його право власності щоразу, коли встановлено, що публікація його.',
+ named:'Власник цієї сторінки та її публікацій — {name}, права на його ідеї збережено за ним, а відповідальність за те, що він публікує, лежить лише на ньому. Сайт «Коранична методологія Становлення (Кун)» гарантує йому його право власності щоразу, коли встановлено, що публікація його.',
+ small:'Того, хто пише під своїм справжнім ім’ям, як в офіційних документах, ми записуємо тут на його ім’я і гарантуємо право власності на його ідеї на його ім’я.',
+ owner:'Це сторінка Мохаммеда Фаді Аль-Хаффара, власника сайту «Коранична методологія Становлення (Кун)». Його ідеї та публікації тут — його відповідальність і відповідальність усього сайту, а права власності збережено за ним і за сайтом.'}
 };
 /* أسماء معروفة ثابتة بلغة القارئ، متل أسماء الأعضاء بالموقع */
-var NM={'محمد فادي الحفار':{en:'Mohammed Fadi Al-Haffar',it:'Mohammed Fadi Al-Haffar',ru:'Мохаммед Фади Аль-Хаффар',he:'מוחמד פאדי אל-חפאר',de:'Mohammed Fadi Al-Haffar',fr:'Mohammed Fadi Al-Haffar'},
-'إيهاب عمر':{en:'Ihab Omar',it:'Ihab Omar',ru:'Ихаб Омар',he:'איהאב עומר',de:'Ihab Omar',fr:'Ihab Omar'},
-'ايهاب عمر':{en:'Ihab Omar',it:'Ihab Omar',ru:'Ихаб Омар',he:'איהאב עומר',de:'Ihab Omar',fr:'Ihab Omar'},
-'بسام مصطفى':{en:'Bassam Mustafa',it:'Bassam Mustafa',ru:'Бассам Мустафа',he:'בסאם מוסטפא',de:'Bassam Mustafa',fr:'Bassam Mustafa'},
-'عزيز لبراهمي':{en:'Aziz Labrahmi',it:'Aziz Labrahmi',ru:'Азиз Лабрахми',he:'עזיז לבראהמי',de:'Aziz Labrahmi',fr:'Aziz Labrahmi'},
-'فوزان ملاس':{en:'Fawzan Malas',it:'Fawzan Malas',ru:'Фавзан Малас',he:'פאוזאן מלאס',de:'Fawzan Malas',fr:'Fawzan Malas'},
-'Deniz issa':{en:'Deniz Issa',it:'Deniz Issa',ru:'Дениз Исса',he:'דניז עיסא',de:'Deniz Issa',fr:'Deniz Issa'}};
+var NM={'محمد فادي الحفار':{en:'Mohammed Fadi Al-Haffar',it:'Mohammed Fadi Al-Haffar',ru:'Мохаммед Фади Аль-Хаффар',he:'מוחמד פאדי אל-חפאר',de:'Mohammed Fadi Al-Haffar',fr:'Mohammed Fadi Al-Haffar',uk:'Мохаммед Фаді Аль-Хаффар'},
+'إيهاب عمر':{en:'Ihab Omar',it:'Ihab Omar',ru:'Ихаб Омар',he:'איהאב עומר',de:'Ihab Omar',fr:'Ihab Omar',uk:'Іхаб Омар'},
+'ايهاب عمر':{en:'Ihab Omar',it:'Ihab Omar',ru:'Ихаб Омар',he:'איהאב עומר',de:'Ihab Omar',fr:'Ihab Omar',uk:'Іхаб Омар'},
+'بسام مصطفى':{en:'Bassam Mustafa',it:'Bassam Mustafa',ru:'Бассам Мустафа',he:'בסאם מוסטפא',de:'Bassam Mustafa',fr:'Bassam Mustafa',uk:'Бассам Мустафа'},
+'عزيز لبراهمي':{en:'Aziz Labrahmi',it:'Aziz Labrahmi',ru:'Азиз Лабрахми',he:'עזיז לבראהמי',de:'Aziz Labrahmi',fr:'Aziz Labrahmi',uk:'Азіз Лабрахмі'},
+'فوزان ملاس':{en:'Fawzan Malas',it:'Fawzan Malas',ru:'Фавзан Малас',he:'פאוזאן מלאס',de:'Fawzan Malas',fr:'Fawzan Malas',uk:'Фавзан Малас'},
+'Deniz issa':{en:'Deniz Issa',it:'Deniz Issa',ru:'Дениз Исса',he:'דניז עיסא',de:'Deniz Issa',fr:'Deniz Issa',uk:'Деніз Ісса'}};
 /* اسم حقيقي معروف لمعرّف العضو ولو الخلاصة كاتبة الاسم الأول بس */
 var KNOWN_REAL={'ehab':'إيهاب عمر','deniz':'Deniz issa','bassam-mustafa':'بسام مصطفى','aziz-labrahmi':'عزيز لبراهمي'};
 /* مستعار أو كنية: يضل «ملك لصاحبها» ولو صار كلمتين */
@@ -110,7 +114,7 @@ if(/member\.html$/.test(path)){
     foot.classList.add('own252');foot.setAttribute('data-ownership252','1');
     if(!slug){
       /* قائمة الأعضاء: سطر المنهج بلغة القارئ */
-      var METH={ar:'المنهج الكوني القرآني — الباحث محمد فادي الحفار',en:'The Quranic Formation Methodology (Kun) — Mohammed Fadi Al-Haffar',it:'La Metodologia coranica della Formazione (Kun) — Mohammed Fadi Al-Haffar',ru:'Кораническая методология Формирования (Кун) — Мохаммед Фади Аль-Хаффар',he:'מתודולוגיית ההתהוות הקוראנית (Kun) — מוחמד פאדי אל-חפאר',de:'Die koranische Bildungsmethodik (Kun) — Mohammed Fadi Al-Haffar',fr:'La Méthodologie coranique de la Formation (Kun) — Mohammed Fadi Al-Haffar'};
+      var METH={ar:'المنهج الكوني القرآني — الباحث محمد فادي الحفار',en:'The Quranic Formation Methodology (Kun) — Mohammed Fadi Al-Haffar',it:'La Metodologia coranica della Formazione (Kun) — Mohammed Fadi Al-Haffar',ru:'Кораническая методология Формирования (Кун) — Мохаммед Фади Аль-Хаффар',he:'מתודולוגיית ההתהוות הקוראנית (Kun) — מוחמד פאדי אל-חפאר',de:'Die koranische Bildungsmethodik (Kun) — Mohammed Fadi Al-Haffar',fr:'La Méthodologie coranique de la Formation (Kun) — Mohammed Fadi Al-Haffar',uk:'Коранична методологія Становлення (Кун) — Мохаммед Фаді Аль-Хаффар'};
       foot.innerHTML='<p class="own252-main">'+esc(METH[lang()]||METH.ar)+'</p>';
     }else{
       foot.innerHTML=html(phrase(slug,'',lang()));

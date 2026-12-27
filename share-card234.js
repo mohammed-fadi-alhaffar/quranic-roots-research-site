@@ -12,7 +12,7 @@
 (function(){
 "use strict";
 if(window.__shareCard234)return;
-var LANGS=["ar","en","it","ru","he","de","fr"];
+var LANGS=["ar","en","it","ru","he","de","fr","uk"]; /* live253-ukrainian */
 var STR={
  ar:{brand:"🌿 المنهج الكوني القرآني",from:"من صفحة العضو في موقع المنهج الكوني القرآني",article:"مقال",copied:"✓ نُسخ رابط المقال"},
  en:{brand:"🌿 The Quranic Formation Methodology (Kun)",from:"From the member's page on the Quranic Formation Methodology (Kun) site",article:"Article",copied:"✓ Article link copied"},
@@ -20,16 +20,17 @@ var STR={
  ru:{brand:"🌿 Кораническая методология Формирования (Кун)",from:"Со страницы участника на сайте коранической методологии Формирования (Кун)",article:"Статья",copied:"✓ Ссылка на статью скопирована"},
  he:{brand:"🌿 מתודולוגיית ההתהוות הקוראנית (Kun)",from:"מדף החבר באתר מתודולוגיית ההתהוות הקוראנית (Kun)",article:"מאמר",copied:"✓ קישור המאמר הועתק"},
  de:{brand:"🌿 Die koranische Bildungsmethodik (Kun)",from:"Von der Mitgliederseite auf der Website der koranischen Bildungsmethodik (Kun)",article:"Artikel",copied:"✓ Artikellink kopiert"},
- fr:{brand:"🌿 La Méthodologie coranique de la Formation (Kun)",from:"Depuis la page du membre sur le site de la Méthodologie coranique de la Formation (Kun)",article:"Article",copied:"✓ Lien de l'article copié"}
+ fr:{brand:"🌿 La Méthodologie coranique de la Formation (Kun)",from:"Depuis la page du membre sur le site de la Méthodologie coranique de la Formation (Kun)",article:"Article",copied:"✓ Lien de l'article copié"},
+ uk:{brand:"🌿 Коранична методологія Становлення (Кун)",from:"Зі сторінки учасника на сайті Кораничної методології Становлення (Кун)",article:"Стаття",copied:"✓ Посилання на статтю скопійовано"}
 };
 /* أسماء معروفة بكل لغة؛ غيرها يُترجم آلياً إن كان عربياً */
 var NAMES={
- "محمد فادي الحفار":{en:"Mohammed Fadi Al-Haffar",it:"Mohammed Fadi Al-Haffar",ru:"Мохаммед Фади Аль-Хаффар",he:"מוחמד פאדי אל-חפאר",de:"Mohammed Fadi Al-Haffar",fr:"Mohammed Fadi Al-Haffar"},
- "ايهاب عيسى":{en:"Ihab Issa",it:"Ihab Issa",ru:"Ихаб Исса",he:"איהאב עיסא",de:"Ihab Issa",fr:"Ihab Issa"},
- "إيهاب عمر":{en:"Ihab Omar",it:"Ihab Omar",ru:"Ихаб Омар",he:"איהאב עומר",de:"Ihab Omar",fr:"Ihab Omar"},
- "فيوجن":{en:"Fusion",it:"Fusion",ru:"Фьюжн",he:"פיוז'ן",de:"Fusion",fr:"Fusion"},
- "اندماج":{en:"Fusion",it:"Fusion",ru:"Фьюжн",he:"פיוז'ן",de:"Fusion",fr:"Fusion"},
- "أبو مهند":{en:"Abu Muhannad",it:"Abu Muhannad",ru:"Абу Муханнад",he:"אבו מוהנד",de:"Abu Muhannad",fr:"Abu Muhannad"}
+ "محمد فادي الحفار":{en:"Mohammed Fadi Al-Haffar",it:"Mohammed Fadi Al-Haffar",ru:"Мохаммед Фади Аль-Хаффар",he:"מוחמד פאדי אל-חפאר",de:"Mohammed Fadi Al-Haffar",fr:"Mohammed Fadi Al-Haffar",uk:"Мохаммед Фаді Аль-Хаффар"},
+ "ايهاب عيسى":{en:"Ihab Issa",it:"Ihab Issa",ru:"Ихаб Исса",he:"איהאב עיסא",de:"Ihab Issa",fr:"Ihab Issa",uk:"Іхаб Ісса"},
+ "إيهاب عمر":{en:"Ihab Omar",it:"Ihab Omar",ru:"Ихаб Омар",he:"איהאב עומר",de:"Ihab Omar",fr:"Ihab Omar",uk:"Іхаб Омар"},
+ "فيوجن":{en:"Fusion",it:"Fusion",ru:"Фьюжн",he:"פיוז'ן",de:"Fusion",fr:"Fusion",uk:"Фьюжн"},
+ "اندماج":{en:"Fusion",it:"Fusion",ru:"Фьюжн",he:"פיוז'ן",de:"Fusion",fr:"Fusion",uk:"Фьюжн"},
+ "أبو مهند":{en:"Abu Muhannad",it:"Abu Muhannad",ru:"Абу Муханнад",he:"אבו מוהנד",de:"Abu Muhannad",fr:"Abu Muhannad",uk:"Абу Муханнад"}
 };
 function pickLang(){
  try{
