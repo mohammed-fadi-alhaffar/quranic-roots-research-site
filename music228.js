@@ -1,4 +1,4 @@
-/* live228-music-player + live228-lang-dropdown
+/* live229-music-hidden: المشغل مخفي تماماً عند فتح الموقع، لا يظهر إلا بكبس زر الموسيقى فوق (محمد 27 كانون الأول 03:19 CET)، وكبسة ثانية أو زر الإغلاق يخفيه ويوقف الصوت. live228-music-player + live228-lang-dropdown
    Mohammed 27 Dec 2026 02:40 CET: the small floating video card becomes
    the music player. Approved full orchestral works only, free recordings:
    - Blue Danube (Strauss II): Musopen/European Archive via Wikimedia
@@ -71,6 +71,10 @@
     if (document.getElementById("music228-css")) return;
     var st = document.createElement("style"); st.id = "music228-css";
     st.textContent =
+      "#music228{display:none}#music228.open229{display:block}"+
+      "#music228 .close229{position:absolute;top:6px;inset-inline-end:6px;z-index:3;width:28px;height:28px;border-radius:50%;border:1px solid #d4af37;background:rgba(6,24,15,.85);color:#fff;font-size:.9rem;cursor:pointer;padding:0;line-height:1}"+
+      ".music229-circle{color:#ffd700;text-shadow:0 0 7px rgba(255,215,0,.95),0 1px 2px rgba(0,0,0,.55);opacity:1;font-size:1.5rem;font-weight:900;line-height:1;padding:0}"+
+      ".music229-circle[aria-pressed='true']{background:#f6e3b4;color:#7a5200}"+
       "#music228{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9999;width:208px;height:173px;" +
       "border:2px solid #0b6b3a;outline:2px solid #d4af37;border-radius:12px;overflow:hidden;box-sizing:border-box;" +
       "box-shadow:0 8px 28px rgba(0,0,0,.4);background:#0a2015;color:#fff;font-family:inherit}" +
@@ -124,7 +128,7 @@
     box = document.createElement("div"); box.id = "music228";
     box.setAttribute("role", "region"); box.setAttribute("aria-label", "مشغل الموسيقى");
     box.innerHTML =
-      '<div class="scene228"></div><div class="icon228">🎵</div>' +
+      '<button type="button" class="close229" data-act="close" aria-label="إغلاق المشغل">✕</button><div class="scene228"></div><div class="icon228">🎵</div>' +
       '<div class="title228"></div>' +
       '<div class="list228"></div>' +
       '<div class="bar228">' +
@@ -165,6 +169,37 @@
     audio.addEventListener("pause", syncPlay);
     setTrack(TRACKS[0], false); syncPlay();
     window.__music228Audio = audio;
+    box.querySelector('[data-act="close"]').addEventListener("click", function (e) {
+      e.stopPropagation(); hidePlayer();
+    });
+    addTopButton();
+  }
+  var topBtn = null;
+  function showPlayer() {
+    if (!box) build();
+    box.classList.add("open229");
+    if (topBtn) topBtn.setAttribute("aria-pressed", "true");
+  }
+  function hidePlayer() {
+    if (box) box.classList.remove("open229");
+    audio.pause(); syncPlay();
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    if (topBtn) topBtn.setAttribute("aria-pressed", "false");
+  }
+  function addTopButton() {
+    if (document.getElementById("music229-toggle")) { topBtn = document.getElementById("music229-toggle"); return; }
+    topBtn = document.createElement("button");
+    topBtn.id = "music229-toggle"; topBtn.type = "button";
+    topBtn.className = "top-icon music229-circle";
+    topBtn.setAttribute("aria-pressed", "false");
+    topBtn.setAttribute("aria-label", "الموسيقى");
+    topBtn.setAttribute("title", "الموسيقى");
+    topBtn.textContent = "♪";
+    topBtn.addEventListener("click", function () {
+      if (box && box.classList.contains("open229")) hidePlayer(); else showPlayer();
+    });
+    var icons = document.querySelector(".topbar .top-icons");
+    if (icons) icons.appendChild(topBtn); else document.body.appendChild(topBtn);
   }
 
   function init() {
