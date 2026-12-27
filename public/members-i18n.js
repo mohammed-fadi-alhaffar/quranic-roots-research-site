@@ -12,6 +12,24 @@
   L = String(L).slice(0, 2).toLowerCase();
 
   var T = {
+    fr: {
+      aria: "Membres actuellement en ligne — les posts des membres sont ouverts à tous, tandis que publier et rejoindre sont réservés aux membres approuvés",
+      online: "🟢 Membres actuellement en ligne", onlineNow: "🟢 Membres actuellement en ligne",
+      posts: "Posts des membres — tout le monde peut lire, publier est réservé aux membres approuvés",
+      live: "Diffusion en direct : rejoindre est réservé aux membres approuvés",
+      readNo: "Lire sans adhésion ni connexion",
+      readAll: "La lecture est pour tous, publier est réservé aux membres approuvés (VIP).",
+      show: "Lire les posts des membres maintenant →", hide: "Masquer les posts des membres ↑",
+      feed: "Posts publics des membres", carousel: "Carrousel des posts des membres",
+      viewer: "Visionneuse de post", card: "Carte du post", memberPost: "Post de membre", member: "Membre",
+      readPost: "Lire le post →", watch: "Regarder la vidéo ▶", video: "Vidéo",
+      thumb: "Miniature vidéo du post", prev: "Post précédent", next: "Post suivant",
+      pause: "Mettre le mouvement automatique en pause", resume: "Reprendre le mouvement automatique", post: "Post",
+      spaceOf: "Espace de", photoOf: "Photo de", approved: "Membre approuvé",
+      presenceOn: "🟢 En ligne maintenant", presenceOff: "⚪ Hors ligne",
+      closed: "une communauté de lecture fermée", readAllShort: "lecture pour tous sans adhésion",
+      months: ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]
+    },
     en: {
       aria: "Members currently online — members’ posts are open to everyone, while posting and joining are for approved members",
       online: "🟢 Members currently online", onlineNow: "🟢 Members currently online",
@@ -141,7 +159,7 @@
   ];
   var M = {};
   PAIRS.forEach(function (p) { M[p[0]] = t[p[1]]; });
-  M["المشاركة للأعضاء المعتمدين فقط"] = {     en: "Posting is for approved members only",     ru: "Участие — только для подтверждённых участников",     it: "La partecipazione è riservata ai membri approvati",     he: "ההשתתפות לחברים מאושרים בלבד",     de: "Teilnahme nur für genehmigte Mitglieder"   }[L];   if (L === "de") {
+  M["المشاركة للأعضاء المعتمدين فقط"] = {     en: "Posting is for approved members only",     ru: "Участие — только для подтверждённых участников",     it: "La partecipazione è riservata ai membri approvati",     he: "ההשתתפות לחברים מאושרים בלבד",     de: "Teilnahme nur für genehmigte Mitglieder", fr: "La participation est réservée aux membres approuvés" /* live226-french */   }[L];   if (L === "de") {
     // Variants left behind when de.js translates part of a string first.
     M["إخفاء Beiträge der Mitglieder ↑"] = t.hide;
     M["Lesen دون عضوية ولا تسجيل دخول"] = t.readNo;

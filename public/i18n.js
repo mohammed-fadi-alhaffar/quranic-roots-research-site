@@ -4,6 +4,300 @@
 // قرار محمد فادي الحفار 2026-12-12: نبدأ بالإنجليزي والإيطالي للواجهة والشرح.
 (function () {
   (function(){function lh(){try{if(/sahati\.html|admin\.html/.test(location.pathname))return true;if(!document.querySelector('.topbar .brand'))return false;[['header-layout.js?v=9','header-layout'],['calm-music.js?v=13','calm-music']].forEach(function(p){if(document.querySelector('script[src*="'+p[1]+'"]'))return;var s=document.createElement('script');s.src=p[0];(document.body||document.head).appendChild(s);});return true;}catch(e){return true;}}if(!lh()){var n=0,t=setInterval(function(){if(lh()||++n>20)clearInterval(t);},300);}})(); var I18N = {
+    fr: {
+      title: "La Méthodologie coranique de la Formation (Kun) — Statistiques coraniques et origines des mots à partir des racines de deux lettres | Chercheur Mohammed Fadi Al-Haffar",
+      brand_person: "Mohammed Fadi Al-Haffar",
+      brand_name: "La Méthodologie coranique de la Formation (Kun)",
+      brand_sub: "et origines des mots à partir des racines de deux lettres",
+      refresh_label: "Actualiser",
+      nav_menu: "☰ Menu",
+      nav_home: "Accueil",
+      nav_search: "Recherche",
+      nav_jadwal: "Tableau des commandements cosmiques (Kun)",
+      nav_videos: "Vidéos de Mohammed Fadi",
+      videos_title: "Vidéos de Mohammed Fadi — La Méthodologie coranique de la Formation (Kun)",
+      videos_heading: "Vidéos de Mohammed Fadi",
+      videos_intro: "Toutes les vidéos du chercheur Mohammed Fadi Al-Haffar sur sa chaîne YouTube, lues ici même sur le site. Touchez une vignette pour la lire. Les titres restent en arabe.",
+      videos_channel: "Mohammed Fadi Al-Haffar sur YouTube",
+      videos_search_label: "Rechercher dans les vidéos",
+      videos_none: "Aucun résultat correspondant.",
+      jadwal_title: "Tableau des commandements et des lettres lumineuses (prépositions cosmiques) — La Méthodologie coranique de la Formation (Kun)",
+      jadwal_heading: "Tableau des commandements et des lettres lumineuses (prépositions cosmiques)",
+      jadwal_intro: "Un tableau de référence dans La Méthodologie coranique de la Formation (Kun) : chaque mot remonte à un impératif cosmique de deux lettres sur le modèle de Kun, et sa mesure est de trois lettres avec les lettres de la mesure (alif, waw, ya). Les significations sont celles expliquées par le chercheur Mohammed Fadi Al-Haffar ; ce qui n'est pas encore expliqué est en cours de vérification. Le tableau lui-même reste en arabe, car la méthodologie, ce sont les lettres.",
+      jadwal_fam_title: "Les impératifs cosmiques et leurs significations",
+      jadwal_letters_title: "Les lettres lumineuses et leur fonction",
+      jadwal_th_cmd: "Impératif cosmique",
+      jadwal_th_meaning: "Signification",
+      jadwal_th_letter: "Lettre",
+      jadwal_th_work: "Sa fonction",
+      jadwal_note: "Ce tableau est une référence pour la recherche sur le site, complété chaque fois que le chercheur explique un nouvel impératif.",
+      nav_stats: "Statistiques",
+      nav_sahati: "Ma page",
+      nav_articles: "Articles de Mohammed Fadi Al-Haffar",
+      nav_poems: "Poèmes de Mohammed Fadi Al-Haffar",
+      nav_researcher: "À propos du chercheur",
+      nav_about: "À propos de nous",
+      nav_donate: "Faire un don",
+      theme_night: "Mode nuit",
+      theme_day: "Mode jour",
+      mushaf_caption: "Le Saint Coran",
+      hero_subtitle: "Statistiques coraniques et origines des mots à partir des racines de deux lettres",
+      badge: "Recherche scientifique spécialisée sous la supervision du <strong>chercheur Mohammed Fadi Al-Haffar</strong>",
+      hero_desc: "Analyse précise des mots coraniques et de leurs fréquences, avec une étude des racines de deux lettres et de leurs origines linguistiques.",
+      photo_caption: "Le chercheur Mohammed Fadi Al-Haffar",
+      what_title: "Qu'est-ce que La Méthodologie coranique de la Formation (Kun) ?",
+      what_text: "La bonne parole est comme le bon arbre : elle a une racine fixe qui ne change jamais, et chaque mot coranique remonte à un impératif cosmique agissant de deux lettres, sur le modèle de «Kun» (Sois). Lisez le premier article en entier.",
+      what_btn: "Lire à propos de La Méthodologie coranique de la Formation (Kun) →",
+      search_btn: "Rechercher n'importe quel mot dans le Saint Coran",
+      install_btn: "Installer le site sur votre téléphone",
+      install_menu: "📱 Ajouter le site à votre téléphone",
+      ask_title: "Demander à Mohammed Fadi Al-Haffar",
+      ask_text: "Un espace dédié aux questions sur La Méthodologie coranique de la Formation (Kun) : écrivez votre question, et le chercheur Mohammed Fadi Al-Haffar vous répondra.",
+      ask_btn: "Posez votre question →",
+      stats_page_title: "Statistiques — La Méthodologie coranique de la Formation (Kun) | Chercheur Mohammed Fadi Al-Haffar",
+      stats_heading: "Statistiques",
+      stats_intro: "Des chiffres vérifiés tirés du Saint Coran dans La Méthodologie coranique de la Formation (Kun), avec la source de chaque chiffre.",
+      stats_title: "Statistiques vérifiées",
+      stat1_label: "occurrences — la famille Rabb",
+      stat2_label: "versets — la famille Rabb, dans 94 sourates",
+      stat3_label: "occurrences — la famille Arabi",
+      stat4_label: "versets — la famille Arabi, dans 15 sourates",
+      stat_src: "Source : Quranic Arabic Corpus — db/seed.json",
+      stats_note: "Adud (عضد) : deux versets vérifiés, Al-Qasas 35 et Al-Kahf 51, et Maryam 82 est seulement un exemple de Didd (ضد) — le décompte complet d'Adud et de Didd est encore en cours de vérification. Aucune autre statistique non vérifiée n'apparaît ici sous forme de chiffre.",
+      sections_title: "Sections du site",
+      sec1_title: "Recherche avancée",
+      sec1_text: "Recherchez des mots et des racines avec des résultats précis et complets",
+      sec1_btn: "Commencer la recherche →",
+      sec2_title: "Statistiques détaillées",
+      sec2_text: "Découvrez des chiffres et des statistiques précis tirés du Saint Coran",
+      sec2_btn: "Voir les détails →",
+      sec3_title: "Versets liés",
+      sec3_text: "Consultez les versets contenant le mot ou la racine",
+      sec3_btn: "Voir les versets →",
+      sec4_title: "À propos du chercheur",
+      sec4_text: "Découvrez le chercheur Mohammed Fadi Al-Haffar",
+      sec4_btn: "En savoir plus sur le chercheur →",
+      sec4_btn2: "À propos de nous →",
+      kids_title: "Série pour enfants : Le commencement de la création",
+      kids_desc: "Un doux voyage cosmique pour les enfants dans les épisodes de «Le commencement de la création», dans un style simple et attachant qui rapproche les significations de la création des jeunes cœurs.",
+      kids_btn: "Regarder les épisodes →",
+      examples_title: "Exemples vérifiés",
+      ex1: "<strong>Arabi (عربي)</strong> — l'impératif <span class=\"cmd\">Rabbi (ربي)</span>, la mesure Rab, Rub, Rib (راب، روب، ريب). La famille Rabb : 980 occurrences dans 871 versets. La famille Arabi : 22 occurrences dans 22 versets. Source : Quranic Arabic Corpus.",
+      ex2: "<strong>Adud (عضد)</strong> — l'impératif <span class=\"cmd\">Didd (ضد)</span>, la mesure Dad, Dud, Did (ضاد، ضود، ضيد). Deux versets vérifiés : Al-Qasas 35, Al-Kahf 51. Le décompte complet est en cours de vérification.",
+      donate_title: "Soutenir La Méthodologie coranique de la Formation (Kun)",
+      donate_text: "Votre don soutient la recherche de Mohammed Fadi Al-Haffar ainsi que la publication et la continuité de ce site.",
+      donate_btn: "Faire un don maintenant →",
+      donate_note: "Les dons via PayPal sont désormais actifs.",
+      features_title: "Fonctionnalités du site",
+      feat1: "<strong>Grande rapidité</strong> et excellentes performances",
+      feat2: "<strong>Compatible avec</strong> tous les appareils",
+      feat3: "<strong>Précision scientifique</strong> et sources fiables",
+      feat4: "<strong>Construit sur</strong> GitHub et Cloudflare",
+      accuracy_note: "<strong>Règle de précision scientifique :</strong> aucune racine, analyse ou décompte n'est publié sans une source fiable nommée. Tout ce qui n'est pas vérifié reste «en cours de vérification» et n'apparaît pas aux visiteurs.",
+      footer: "Statistiques coraniques — une recherche scientifique pionnière au service du Saint Coran — Mohammed Fadi Al-Haffar — <a href=\"maqalat.html\">Articles de Mohammed Fadi Al-Haffar</a><br>© Tous droits réservés à Mohammed Fadi Al-Haffar 2026 — <a href=\"privacy.html\">Politique de confidentialité et de propriété intellectuelle</a> — <a href=\"https://www.facebook.com/mohammed.fadi.alhaffar3\">Suivre le chercheur sur Facebook</a>",
+      qasaid_title: "Poèmes de Mohammed Fadi Al-Haffar — La Méthodologie coranique de la Formation (Kun) | Chercheur Mohammed Fadi Al-Haffar",
+      qasaid_heading: "Poèmes de Mohammed Fadi Al-Haffar",
+      qasaid_intro: "Poèmes du chercheur Mohammed Fadi Al-Haffar, rassemblés depuis son blog «Nafahat min Abeer al-Hob» (Parfums du parfum de l'amour) afin d'être conservés tous en un seul endroit.",
+      qasaid_count: "21 poèmes — d'abord les poèmes d'amour, puis les poèmes de reproche",
+      qasaid_section_love: "Poèmes d'amour",
+      qasaid_section_rebuke: "Poèmes de reproche et de confrontation",
+      qasaid_published: "Publié sur le blog :",
+      qasaid_signed: "Date de signature :",
+      qasaid_original: "Publication originale ↗",
+      qasaid_listen: "Écouter avec la voix du poète",
+      qasaid_translation_note: "Les poèmes sont traduits pour le sens ; l'original arabe se trouve à un toucher sous chaque poème.",
+      qasaid_original_toggle: "Original arabe",
+      share_label: "Partager :",
+      share_facebook: "Facebook",
+      share_whatsapp: "WhatsApp",
+      share_telegram: "Telegram",
+      share_copy: "Copier le lien",
+      share_copied: "Copié ✓",
+      about_title: "À propos de nous — Statistiques coraniques et origines des mots à partir des racines de deux lettres",
+      about_brand_name: "Statistiques coraniques",
+      about_accuracy_note: "<strong>Règle de précision :</strong> les statistiques présentées sur ce site sont uniquement celles qui ont été vérifiées, et toute affirmation non vérifiée reste « en cours de vérification » et n'apparaît pas sous forme de nombre. Les idées méthodologiques présentées sur cette page le sont comme la méthodologie de recherche propre au chercheur Mohammed Fadi Al-Haffar.",
+      about_s1_title: "À propos du projet",
+      about_s1_p1: "Statistiques coraniques et origines des mots à partir des racines de deux lettres est un projet de connaissance et de recherche spécialisé dans l'étude des mots du Saint Coran, le comptage de leurs occurrences, la recherche de leurs origines et de leurs racines, et l'exploration des relations entre les termes coraniques à travers la méthodologie du chercheur Mohammed Fadi Al-Haffar.",
+      about_s1_p2: "Le projet vise à créer une plateforme numérique qui combine la recherche coranique et les statistiques linguistiques, permettant aux lecteurs intéressés et aux chercheurs d'accéder aux mots coraniques, de savoir où ils apparaissent, de compter leurs occurrences et de consulter les études liées à leurs origines et à leurs racines.",
+      about_s1_p3: "Cette plateforme est le prolongement des articles et des publications de recherche présentés par le chercheur Mohammed Fadi Al-Haffar sur son blog, avec un travail en cours pour transformer le contenu de la recherche en une base de données numérique organisée qui facilite la recherche et l'exploration.",
+      about_s2_title: "À propos du chercheur Mohammed Fadi Al-Haffar",
+      about_s2_p1: "Mohammed Fadi Al-Haffar est un chercheur qui s'intéresse à l'étude des termes coraniques et des origines des mots, et l'auteur d'un projet intellectuel et de recherche consacré à la compréhension du Saint Coran à travers ce qu'il appelle « la Méthodologie coranique de la Formation (Kun) ».",
+      about_s2_p2: "Ses recherches se concentrent sur l'étude du vocabulaire coranique, la recherche de ses racines et de ses origines, et l'analyse des significations des termes et de leurs relations les uns avec les autres.",
+      about_s2_p3: "Le chercheur a publié un ensemble d'articles et de publications traitant de divers sujets coraniques et linguistiques, à travers lesquels il présente sa propre méthodologie d'analyse des termes coraniques et d'explication des relations entre les mots et leurs origines.",
+      about_s2_p4: "Cette plateforme est un espace numérique destiné à organiser son travail de recherche et à mettre son contenu à la disposition des lecteurs, des chercheurs et des personnes intéressées par les études coraniques.",
+      about_s3_title: "La méthodologie de recherche du chercheur",
+      about_s3_p1: "Dans ses études, le chercheur Mohammed Fadi Al-Haffar s'appuie sur une méthodologie précise qu'il appelle « la Méthodologie coranique de la Formation (Kun) », à travers laquelle il présente une conception des origines des termes coraniques et de leurs relations avec les racines.",
+      about_s3_note: "<strong>Précision — selon les indications du chercheur :</strong> « la méthodologie de la racine de trois lettres » <strong>n'est pas une méthodologie distincte</strong>, mais plutôt la première étape de la méthodologie elle-même : nous ramenons d'abord le mot au verbe de trois lettres selon le modèle « fa'ala » (فعل), puis nous retirons sa première lettre en tant que lettre de mouvement, de sorte que l'impératif cosmique de deux lettres apparaît, puis la lettre de mouvement entre sur lui. Un exemple, tel que le chercheur l'a expliqué : le mot <strong>al-'aql (العقل, raison)</strong> — nous le ramenons à <strong>'aqala (عقل)</strong>, puis en retirant la lettre 'ayn (ع), l'impératif cosmique de deux lettres <span class=\"cmd\">qul (قل)</span> nous apparaît clairement, puis, avec l'entrée du 'ayn sur lui, il devient <strong>'aql (عقل)</strong>.",
+      about_s3_intro: "Parmi les thèmes les plus marquants abordés par cette méthodologie figurent :",
+      about_s3_li1: "<strong>Étudier les origines des mots</strong> — rechercher l'origine à laquelle, selon le chercheur, le terme coranique revient, et étudier la relation entre le mot et ses différentes activations.",
+      about_s3_li2: "<strong>Les racines de deux lettres</strong> — étudier les racines de deux lettres écrites avec deux lettres, dont le chercheur propose qu'elles peuvent avoir une structure phonétique géminée (doublée), et les relier à ce qu'il considère comme une origine sémantique du terme.",
+      about_s3_li3: "<strong>La méthodologie de la racine de trois lettres</strong> — la première étape de la méthodologie elle-même, et non une méthodologie distincte : revenir au verbe ouvert de trois lettres selon le modèle « fa'ala » (فعل), puis retirer sa première lettre en tant que lettre de mouvement, de sorte que l'impératif cosmique de deux lettres apparaît, puis la lettre de mouvement entre sur lui. Exemple : al-'aql (العقل) → qul (قل) (après le retrait du 'ayn ع) → 'aql (عقل) (après l'entrée du 'ayn ع).",
+      about_s3_li4: "<strong>Analyser les termes coraniques</strong> — suivre les mots coraniques là où ils apparaissent, et étudier leurs significations et leurs relations avec d'autres termes selon le cadre de recherche adopté par le chercheur.",
+      about_s3_li5: "<strong>Étudier les relations entre les mots</strong> — explorer les liens que le chercheur propose entre le vocabulaire coranique et ses origines, et les présenter de manière organisée qui facilite leur consultation et leur étude.",
+      about_s3_p2: "Le site présente ces idées comme une méthodologie de recherche propre au chercheur, tout en soulignant l'importance de se référer aux textes coraniques, aux sources linguistiques et aux références savantes lors de l'étude de tout terme.",
+      about_s4_title: "Objectifs du site",
+      about_s4_intro: "Le site Statistiques coraniques cherche à atteindre un ensemble d'objectifs de connaissance et de recherche :",
+      about_s4_li1: "Créer une base de données spécialisée des mots coraniques.",
+      about_s4_li2: "Compter les mots et les racines ainsi que leurs occurrences dans le Saint Coran.",
+      about_s4_li3: "Fournir un moteur de recherche avancé pour les mots et les racines coraniques.",
+      about_s4_li4: "Afficher les versets dans lesquels apparaissent les mots et les termes.",
+      about_s4_li5: "Organiser les études et les recherches liées aux origines des mots.",
+      about_s4_li6: "Faciliter l'accès aux publications de recherche du chercheur Mohammed Fadi Al-Haffar.",
+      about_s4_li7: "Fournir des outils numériques qui aident à la comparaison, à l'analyse et à l'exploration.",
+      about_s4_li8: "Soutenir les chercheurs et les personnes intéressées par les études coraniques et linguistiques.",
+      about_s4_li9: "Rendre l'information disponible de manière claire, organisée et ouverte à la vérification.",
+      about_s5_title: "Que propose le site ?",
+      about_s5_intro: "Le site propose un ensemble de services et de sections de recherche qui aident l'utilisateur à explorer le Saint Coran à travers les mots et les racines.",
+      about_s5_p1: "La possibilité de rechercher un mot ou une racine coranique et d'accéder aux informations qui s'y rapportent, y compris les endroits où il apparaît et les données statistiques qui lui sont associées.",
+      about_s5_h2: "Statistiques coraniques",
+      about_s5_p2: "Afficher des statistiques organisées sur les mots coraniques, leurs occurrences et le nombre d'endroits où ils apparaissent, avec la possibilité d'explorer les données en détail.",
+      about_s5_h3: "Origines des mots et racines de deux lettres",
+      about_s5_p3: "Une section spécialisée dans la présentation des racines couvertes par le projet et leur mise en relation avec les mots coraniques correspondants selon la base de données et la méthodologie de recherche adoptée.",
+      about_s5_p4: "Donner accès aux versets qui contiennent le mot ou le terme recherché, afin d'aider l'utilisateur à étudier le contexte dans lequel il apparaît.",
+      about_s5_h5: "Articles et recherches",
+      about_s5_p5: "Organiser les articles et les publications de recherche du chercheur Mohammed Fadi Al-Haffar et les mettre à disposition pour la lecture et la recherche.",
+      about_s5_p6: "Une page de présentation du chercheur et de son projet intellectuel, avec des liens vers son blog et ses publications originales.",
+      about_s6_title: "Notre vision",
+      about_s6_p1: "Être une plateforme numérique spécialisée dans les statistiques coraniques et l'étude des origines des mots, combinant la connaissance coranique avec les outils techniques modernes et offrant un environnement organisé pour la recherche et l'exploration.",
+      about_s7_title: "Notre mission",
+      about_s7_p1: "Présenter un contenu coranique et de recherche organisé, développer des outils numériques qui aident à étudier les mots et les racines coraniques, et faciliter l'accès aux informations et aux statistiques qui s'y rapportent.",
+      about_s8_title: "Nos valeurs",
+      about_s8_li1: "<strong>Précision :</strong> veiller à l'exactitude des données statistiques et à leur vérification.",
+      about_s8_li2: "<strong>Transparence :</strong> clarifier la méthodologie de recherche et les sources d'information.",
+      about_s8_li3: "<strong>Organisation :</strong> présenter l'information de manière claire et accessible.",
+      about_s8_li4: "<strong>Recherche et exploration :</strong> encourager l'étude des mots coraniques et de leurs relations.",
+      about_s8_li5: "<strong>Développement :</strong> travailler en continu à améliorer les outils de recherche et de statistiques.",
+      about_s9_title: "Sources de la recherche",
+      about_s9_p1: "Les personnes intéressées peuvent consulter les publications et les recherches originales du chercheur Mohammed Fadi Al-Haffar sur son blog :",
+      about_s9_p2: "Le blog est une source pour les articles et les publications dans lesquels le chercheur présente ses idées et sa méthodologie d'étude des termes coraniques.",
+      about_close_title: "Un mot pour conclure",
+      about_close_p1: "Le projet Statistiques coraniques et origines des mots à partir des racines de deux lettres est un espace de recherche qui vise à organiser la connaissance, à faciliter l'étude des mots du Saint Coran et à fournir des outils numériques qui aident à accéder aux statistiques et aux informations qui s'y rapportent.",
+      about_close_p2: "Nous cherchons à développer cette plateforme en continu afin qu'elle devienne une référence numérique organisée pour les chercheurs et les lecteurs intéressés, tout en rendant le contenu de la recherche disponible de manière claire et accessible.",
+      about_close_p3: "<strong>Statistiques coraniques — une recherche sur les mots, une exploration des origines et un voyage de connaissance dans le Noble Livre de Dieu.</strong>",
+      about_close_p4: "Sous la supervision du chercheur Mohammed Fadi Al-Haffar.",
+      about_footer: "Statistiques coraniques — une recherche scientifique pionnière au service du Saint Coran — Mohammed Fadi Al-Haffar<br>© Tous droits réservés à Mohammed Fadi Al-Haffar 2026 — <a href=\"privacy.html\">Politique de confidentialité et de propriété intellectuelle</a> — <a href=\"https://www.facebook.com/mohammed.fadi.alhaffar3\">Suivre le chercheur sur Facebook</a>",
+      admin_card_title: "Un panneau prévu — pas encore actif",
+      admin_heading: "Panneau d'administration",
+      admin_note: "Aucun compte d'administration n'est créé à cette étape.",
+      admin_text1: "Cette page n'est qu'un plan initial. La gestion des données, des statistiques et du contenu aura lieu dans les étapes suivantes, après l'approbation de Mohammed pour mettre en place l'accès.",
+      admin_text2: "Les règles contraignantes du panneau : ajout, modification et vérification uniquement, et l'état de chaque élément est soit <strong>vérifié</strong>, soit <strong>en attente</strong>. Aucune publication automatique, et rien qui soit « en cours de vérification » n'apparaît aux visiteurs. Les mots de passe ne sont conservés que chiffrés, et ne sont jamais écrits en texte clair.",
+      admin_title: "Panneau d'administration — Statistiques coraniques",
+      brand_stats: "Statistiques coraniques",
+      donate_heading: "Faire un don pour soutenir la Méthodologie coranique de la Formation (Kun)",
+      donate_how_active: "<strong>Le bouton de don PayPal est actif dès maintenant.</strong>",
+      donate_how_text: "Appuyez sur le bouton ci-dessous pour faire un don en toute sécurité via PayPal au chercheur Mohammed Fadi Al-Haffar. Vous serez dirigé vers la page sécurisée de PayPal pour terminer le don, et aucune coordonnée bancaire n'est demandée sur cette page.",
+      donate_how_title: "Comment faire un don ?",
+      donate_page_title: "Faire un don — Soutenir la Méthodologie coranique de la Formation (Kun) | Chercheur Mohammed Fadi Al-Haffar",
+      donate_paypal_btn: "Faire un don via PayPal →",
+      donate_quote: "Votre don est une lumière qui marche sur la terre.<br>Avec votre soutien, cette méthodologie continue, l'éveil se répand,<br>et le Coran, livre de paix, atteint chaque cœur en quête de vérité.",
+      donate_student_note: "Si vous êtes l'un des élèves de la méthodologie et souhaitez faire un don dès maintenant, contactez directement le chercheur et il vous indiquera le moyen sûr de le faire.",
+      donate_subtitle: "Soutenir la recherche, la publication et la continuité de ce site",
+      donate_thanks: "<strong>Merci du fond du cœur.</strong> Votre don est pour cette méthodologie, pour la soutenir et répandre l'éveil, et il restera une lumière qui marche parmi les gens.",
+      donate_warning: "<strong>Remarque :</strong> n'envoyez aucune coordonnée bancaire ni aucun mot de passe par cette page ou par les commentaires. Le seul moyen officiel de faire un don sera le lien sécurisé qui apparaîtra ici une fois activé.",
+      donate_why_text1: "Votre don soutient le chercheur Mohammed Fadi Al-Haffar dans la poursuite de ses recherches sur « La Méthodologie coranique de la Formation (Kun) », la publication des statistiques coraniques et des origines des mots à partir des racines de deux lettres, le développement de ce site et la couverture de ses frais, afin que ce travail parvienne à ses élèves et à tous ceux qui veulent lire le Coran comme un livre de paix.",
+      donate_why_text2: "Le site est gratuit pour tous, et faire un don est entièrement facultatif ; cela n'accorde aucun privilège particulier et n'affecte l'accès à aucun contenu.",
+      donate_why_title: "Pourquoi faire un don ?",
+      footer_simple: "Statistiques coraniques — une recherche scientifique pionnière au service du Saint Coran — Mohammed Fadi Al-Haffar<br>© Tous droits réservés à Mohammed Fadi Al-Haffar 2026 — <a href=\"privacy.html\">Politique de confidentialité et de propriété intellectuelle</a> — <a href=\"https://www.facebook.com/mohammed.fadi.alhaffar3\">Suivre le chercheur sur Facebook</a>",
+      privacy_back: "← Retour à l'accueil",
+      privacy_contact: "Pour demander l'autorisation d'utiliser tout contenu du site, ou pour nous contacter au sujet des droits de propriété intellectuelle : <a href=\"mailto:quran.roots@gmail.com\">quran.roots@gmail.com</a>.",
+      privacy_heading: "Politique de confidentialité et de propriété intellectuelle",
+      privacy_ip_1: "Il est strictement interdit de copier tout article, toute recherche ou tout contenu du site, ou de le republier en tout ou en partie, sans l'autorisation écrite préalable du titulaire des droits.",
+      privacy_ip_2: "Il est interdit de transférer les articles ou d'en citer des passages d'une manière qui laisse entendre que la personne qui les transfère en est l'auteur original, ou de les attribuer à toute personne autre que le chercheur Mohammed Fadi Al-Haffar.",
+      privacy_ip_3: "Il est interdit d'utiliser le contenu ou de le redistribuer à des fins commerciales sans obtenir l'approbation préalable du titulaire des droits.",
+      privacy_ip_4: "Lorsque la citation est autorisée, le nom de l'auteur (Mohammed Fadi Al-Haffar), la source originale et le lien vers l'article tel qu'il est publié sur ce site ou sur son blog doivent être mentionnés.",
+      privacy_ip_5: "Le propriétaire du site se réserve tous ses droits légaux de prendre les mesures nécessaires contre toute atteinte aux droits de propriété intellectuelle énoncés sur cette page.",
+      privacy_ip_intro: "Tous les articles, recherches et contenus publiés sur ce site sont la propriété intellectuelle du chercheur <strong>Mohammed Fadi Al-Haffar</strong>, sauf mention expresse contraire à l'endroit même de la publication.",
+      privacy_ip_title: "Droits de propriété intellectuelle",
+      privacy_policy_1: "Le site utilise un simple compteur de visiteurs (GoatCounter) qui ne compte que les visites ; il ne dépose pas de cookies, ne suit personne, ne collecte ni noms ni données personnelles, et il n'y a aucune publicité.",
+      privacy_policy_2: "La seule chose qu'un visiteur envoie volontairement est sa question depuis la page « <a href=\"ask.html\">Demander à Mohammed Fadi Al-Haffar</a> » ; elle parvient à l'adresse e-mail du propriétaire du site via le service FormSubmit, l'adresse e-mail de l'auteur de la question n'est jamais publiée, et les questions ne sont publiées qu'après avoir été examinées.",
+      privacy_policy_3: "Le choix du visiteur concernant le mode nuit ou l'affichage des versets sans signes diacritiques n'est enregistré que sur son propre appareil et n'est pas envoyé au site.",
+      privacy_policy_intro: "Ce site ne collecte aucune donnée personnelle sur ses visiteurs, ne demande pas d'inscription et ne crée pas de comptes.",
+      privacy_policy_title: "Politique de confidentialité",
+      privacy_subtitle: "Protéger le contenu de recherche de Mohammed Fadi Al-Haffar, et une déclaration honnête sur les données des visiteurs",
+      privacy_title: "Politique de confidentialité et de propriété intellectuelle | La Méthodologie coranique de la Formation (Kun)",
+      researcher_about_text: "Mohammed Fadi Al-Haffar est un chercheur en statistiques coraniques et en analyse des origines des mots coraniques ; il travaille à sa méthodologie, « La Méthodologie coranique de la Formation (Kun) », depuis plus de trente ans.",
+      researcher_about_title: "À propos du chercheur",
+      researcher_ex1: "<strong>Arabi (عربي)</strong> — l'impératif <span class=\"cmd\">Rabbi (ربي)</span> : la famille Rabb, 980 occurrences dans 871 versets, et la famille Arabi, 22 occurrences dans 22 versets.",
+      researcher_ex2: "<strong>Adud (عضد)</strong> — l'impératif <span class=\"cmd\">Didd (ضد)</span> : deux versets vérifiés, Al-Qasas 35 et Al-Kahf 51, et le décompte complet est en cours de vérification.",
+      researcher_examples_title: "Exemples vérifiés tirés de sa méthodologie",
+      researcher_heading: "Le chercheur Mohammed Fadi Al-Haffar",
+      researcher_method_note: "Cette méthodologie est la méthodologie de Mohammed Fadi Al-Haffar, et elle est présentée ici comme sa propre méthodologie, et non à partir des lexiques traditionnels.",
+      researcher_method_text1: "Chaque mot coranique revient à un impératif cosmique de deux lettres, sur le modèle de « Kun » (كنّ, Sois). Le terme est ramené à son verbe ouvert de trois lettres, sa première lettre est retirée en tant que lettre de mouvement, et ce qui reste est l'impératif doublé, qui possède une mesure de trois formes.",
+      researcher_method_text2: "D'après « Kun fayakun » (كن فيكون, Sois, et il est) : « Kun » (كن) compte deux lettres, et « fayakun » (فيكون) en compte cinq. De là vient le nom de la méthodologie, « Formation (Kun) », et de là toute la mesure.",
+      researcher_method_title: "Sa méthodologie",
+      researcher_title: "Le chercheur Mohammed Fadi Al-Haffar — Statistiques coraniques",
+      root_arabi_intro: "Tout ce qui est venu sur le mot Arabi (عربي) dans le Coran : Arabi (عربيّ), 11 versets, al-A'rab (الأعراب), 10 versets, et Uruban (عُرُباً), un verset.",
+      root_arabi_legend: "Coloration : <span class=\"imp-red\">le Ra, le Ba et les lettres de la mesure (Alif, Waw et Ya) en rouge</span> — les lettres de l'impératif cosmique Rabbi (ربي) et les lettres de sa mesure, et <span class=\"move-green\">le Ayn en vert</span> — une lettre de mouvement.",
+      root_arabi_title: "Versets de la famille Arabi — 22 versets",
+      root_didd_cmd: "L'impératif cosmique : <span class=\"cmd\">Didd (ضد)</span> — la mesure : Dad, Dud, Did (ضاد، ضود، ضيد).",
+      root_didd_text: "Deux versets vérifiés pour Adud (عضد) : Al-Qasas 35 et Al-Kahf 51. Et Maryam 82 est un exemple de Didd (ضد) seulement, et non d'Adud. Le décompte complet est en cours de vérification.",
+      root_didd_title: "La racine Didd (ضد)",
+      root_heading: "La page de la racine de deux lettres",
+      root_rabbi_cmd: "L'impératif cosmique : <span class=\"cmd\">Rabbi (ربي)</span> — le Ra et le Ba. La mesure : Rab, Rub, Rib (راب، روب، ريب).",
+      root_rabbi_title: "La racine Rabbi (ربي)",
+      root_source_note: "Source : Quranic Arabic Corpus — d'après la base de données db/seed.json. Cette page sera remplie en direct à partir de la base de données lors des étapes suivantes, uniquement à partir des lignes vérifiées. Le lien : root.html?root=ربي",
+      root_stat1_src: "dans 871 versets, dans 94 sourates",
+      root_stat2_src: "dans 22 versets, dans 15 sourates",
+      root_title: "Page de la racine — Statistiques coraniques",
+      root_verse_source: "Les textes des versets proviennent d'une source coranique vérifiée (api.alquran.cloud — le texte uthmanien).",
+      root_zan_cmd: "L'impératif cosmique : <span class=\"cmd\">Zan (زن)</span> — le Zay et le Nun. La mesure : Zan, Zun, Zin (زان، زون، زين).",
+      root_zan_legend: "Coloration : <span class=\"imp-red\">le Zay, le Nun et les lettres de la mesure (Alif, Waw et Ya) en rouge</span> — les lettres de l'impératif cosmique Zan (زن) et les lettres de sa mesure, et le reste des lettres en noir.",
+      root_zan_note: "20 versets vérifiés sur l'impératif Zan (زن) : al-Zani et al-Zaniya, 4 versets (An-Nur 2, An-Nur 3, Al-Isra 32, Al-Furqan 68), et les versets de la mesure et du poids, 16 versets (Al-An'am 152, Al-A'raf 8 et 85, Hud 84 et 85, Al-Hijr 19, Al-Isra 35, Al-Kahf 105, Ash-Shu'ara 182, Ash-Shura 17, Ar-Rahman 7, 8 et 9, Al-Hadid 25, Al-Mumtahana 12, Al-Mutaffifin 3). Le décompte complet est en cours de vérification. Les textes des versets proviennent d'une source coranique vérifiée (api.alquran.cloud — le texte uthmanien).",
+      root_zan_text1: "Al-Zani est celui qui pèse pour lui-même ce qu'il ne pèse pas pour les autres : il pèse pour lui-même avec une mesure, et pour les autres avec une autre mesure. Exemple : quelqu'un qui dit, j'ai le droit d'aller à l'école, et ma sœur n'a pas le droit d'aller à l'école — celui-là est un zani. Tout vient de la mesure (al-mizan), de l'impératif cosmique Zan (زن).",
+      root_zan_text2: "Et tous les mots du poids (al-wazn), de la mesure (al-mizan) et des mesures (al-mawazin) viennent de ce même impératif <span class=\"cmd\">Zan (زن)</span>, de sorte que quiconque recherche « al-Zani » ou « al-Mizan » verra tous les versets ensemble : les versets d'al-Zani et d'al-Zaniya, les versets d'al-Mizan, d'al-mawazin et d'al-wazn, et « pesez avec justice » (زنوا بالقسط), « établissez le poids avec justice » (أقيموا الوزن بالقسط), et « Il a fait descendre le Livre et la mesure » (أنزل الكتاب والميزان).",
+      root_zan_text3: "Règle générale : l'impératif cosmique compte deux lettres, et la mesure compte trois lettres — Zan, Zun, Zin (زان، زون، زين) — et les lettres de la mesure (Alif, Waw et Ya) sont coloriées en rouge avec les lettres de l'impératif, dans tous nos mots. Quant au Ya final dans « zani » (زاني), c'est une taf'ila (تفعيلة) et il reste noir. Et toute lettre avant le Zay reste noire aussi : le premier Ya dans « al-mizan » (الميزان) est noir, et le premier Waw dans « mawzun » (موزون) est noir, parce que la coloration ne concerne que Zan, Zun et Zin dans cet ordre.",
+      root_zan_title: "Al-Zani (الزاني), al-Zaniya (الزانية) et al-Mizan (الميزان) — l'impératif cosmique Zan (زن)",
+      ask_asked_by: "Posée par :",
+      ask_intro: "Ceci est un espace dédié aux questions sur la Méthodologie coranique de la Formation (Kun) : écrivez votre question ici, et le chercheur Mohammed Fadi Al-Haffar vous répondra.",
+      ask_label_email: "Votre adresse e-mail (facultatif, afin que nous puissions vous répondre)",
+      ask_label_name: "Votre nom (facultatif)",
+      ask_label_question: "Votre question",
+      ask_page_title: "Demander à Mohammed Fadi Al-Haffar — La Méthodologie coranique de la Formation (Kun)",
+      ask_pending: "En attente de la réponse du chercheur…",
+      ask_qa_heading: "Questions et réponses",
+      ask_qa_intro: "Ici apparaissent les questions des visiteurs et les réponses du chercheur Mohammed Fadi Al-Haffar.",
+      ask_question_label: "Question :",
+      ask_sending: "Envoi de votre question…",
+      ask_sent_again: "Envoyer une autre question →",
+      ask_sent_text: "Le chercheur Mohammed Fadi Al-Haffar vous répondra bientôt.",
+      ask_sent_title: "<strong>Votre message a été envoyé, merci.</strong>",
+      ask_submit: "Envoyer votre question",
+      back_home: "← Retour à l'accueil",
+      manhaj_arabic_note: "Le texte intégral de cet article est en arabe",
+      manhaj_back_btn: "Retour à l'accueil →",
+      manhaj_footer: "La Méthodologie coranique de la Formation (Kun) — une recherche scientifique pionnière au service du Saint Coran — Mohammed Fadi Al-Haffar<br>© Tous droits réservés à Mohammed Fadi Al-Haffar 2026 — <a href=\"privacy.html\">Politique de confidentialité et de propriété intellectuelle</a> — <a href=\"https://www.facebook.com/mohammed.fadi.alhaffar3\">Suivre le chercheur sur Facebook</a>",
+      manhaj_page_title: "La Méthodologie coranique de la Formation (Kun) — Le premier article | Le chercheur Mohammed Fadi Al-Haffar",
+      manhaj_search_btn: "Rechercher un mot coranique →",
+      manhaj_subtitle: "Le premier article — article « 2 » tiré du blog du chercheur Mohammed Fadi Al-Haffar",
+      maqalat_articles_word: "articles",
+      maqalat_count_hint: "touchez le titre de n'importe quel article pour le lire en entier",
+      maqalat_count_suffix: "articles — de",
+      maqalat_count_to: "à",
+      maqalat_footer: "Statistiques coraniques — une recherche scientifique pionnière au service du Saint Coran — Mohammed Fadi Al-Haffar — <a href=\"https://mohammedfadialhaffar.blogspot.com/\" target=\"_blank\" rel=\"noopener\">Le blog original</a><br>© Tous droits réservés à Mohammed Fadi Al-Haffar 2026 — <a href=\"privacy.html\">Politique de confidentialité et de propriété intellectuelle</a> — <a href=\"https://www.facebook.com/mohammed.fadi.alhaffar3\">Suivre le chercheur sur Facebook</a>",
+      maqalat_heading: "Articles de Mohammed Fadi Al-Haffar",
+      maqalat_of: "sur",
+      maqalat_page_title: "Articles de Mohammed Fadi Al-Haffar — La Méthodologie coranique de la Formation (Kun) | Le chercheur Mohammed Fadi Al-Haffar",
+      maqalat_search_label: "Rechercher les articles par titre, numéro ou un mot du texte :",
+      maqalat_search_placeholder: "Exemple : الإرهاب, ou 11, ou السلام…",
+      maqalat_showing: "Affichage de",
+      maqalat_subtitle: "Tous les articles du chercheur Mohammed Fadi Al-Haffar sur la Méthodologie coranique de la Formation (Kun), transférés en entier depuis son blog",
+      maqalat_toc_heading: "Index des articles",
+      search_button: "Rechercher",
+      search_closing_note: "La première option recherche le mot exactement tel qu'il est, seul. La deuxième option est la méthode Jazri : tout mot que vous saisissez affiche tous les dérivés de sa racine de trois lettres. Et la troisième option est par l'impératif de la Formation : saisir « عربي » affiche toute la famille Rabb, et non le mot عربي seul. L'analyse des mots par famille cosmique est ajoutée progressivement avec le chercheur.",
+      search_example_adud: "<strong>عضد</strong> — l'impératif <span class=\"cmd\">ضد</span> : deux versets vérifiés, Al-Qasas 35 et Al-Kahf 51, et le décompte complet est en cours de vérification.",
+      search_example_arabi: "<strong>عربي</strong> — l'impératif <span class=\"cmd\">ربي</span> : la famille Rabb, 980 occurrences dans 871 versets, et la famille Arabi, 22 occurrences dans 22 versets. Source : Quranic Arabic Corpus.",
+      search_examples_title: "Exemples vérifiés pour la recherche",
+      search_opt_exact: "Rechercher le mot exactement tel qu'il est dans le Coran, par ex. <span class=\"pattern-red\">محمد</span>",
+      search_opt_movement: "Rechercher le mot à partir de son impératif cosmique, sur le modèle <span class=\"pattern-red\">كن</span>",
+      search_opt_roots: "Rechercher le mot à partir de sa racine de trois lettres, sur le modèle <span class=\"pattern-red\">فَعَلَ</span>",
+      search_page_title: "Recherche — Statistiques coraniques",
+      search_placeholder: "Rechercher un mot coranique ou une racine de deux lettres …",
+      search_summary_exact: "<strong class=\"opt-blue\">Première&nbsp;option</strong> — rechercher le mot exactement tel qu'il est dans le Coran : saisissez n'importe quel mot et vous verrez où ce mot même apparaît et combien de fois, sans ses dérivés — par exemple, saisissez « <span class=\"pattern-red\">محمد</span> » et vous verrez où « <span class=\"pattern-red\">محمد</span> » lui-même apparaît dans le Coran et combien de fois — quatre fois — sans ses dérivés. L'orthographe de la hamza n'a pas d'importance : « ملائكة », « ملايكة » et « ملائكه » vous donnent tous le même résultat.",
+      search_summary_movement: "<strong class=\"opt-blue\">Troisième&nbsp;option</strong> — rechercher le mot à partir de son impératif cosmique, sur le modèle <span class=\"pattern-red\">كن</span> : saisissez « <span class=\"pattern-red\">رب</span> » et vous verrez ce qui est venu avec l'entrée des lettres de jarr sur lui, comme العرب avec l'entrée de عين, et الحرب avec l'entrée de حاء.",
+      search_summary_roots: "<strong class=\"opt-blue\">Deuxième&nbsp;option</strong> — rechercher le mot à partir de sa racine de trois lettres, sur le modèle <span class=\"pattern-red\">فَعَلَ</span> (la méthode Jazri) : saisissez un mot et tous les dérivés de sa racine de trois lettres apparaîtront ensemble au même endroit — par exemple, saisissez « <span class=\"pattern-red\">قتل</span> » et vous verrez قتل، ويقتل، ويقتلون، وقاتل، وقاتلوا، ومقتول، وقتيل، والقتلى, et tous. Tout autre mot du Coran affiche de même ses dérivés, et le mot entier est en rouge.",
+      search_tashkeel_off: "Afficher sans signes diacritiques",
+      search_tashkeel_on: "Afficher avec signes diacritiques"
+    },
     en: {
       title: "The Quranic Formation Methodology (Kun) — Quranic Statistics and Word Origins from Two-Letter Roots | Researcher Mohammed Fadi Al-Haffar",
       brand_person: "Mohammed Fadi Al-Haffar",
@@ -1178,15 +1472,15 @@
     for (var i = 0; i < langs.length; i++) {
       var code = String(langs[i] || "").toLowerCase().split("-")[0];
       if (code === "iw") code = "he";
-      if (code === "ar" || code === "en" || code === "it" || code === "ru" || code === "he") return code;
+      if (code === "ar" || code === "en" || code === "it" || code === "ru" || code === "he" || code === "fr" || code === "de") return code;
     }
     return "ar";
   }
 
   function currentLang() {
     try {
-      var q = new URLSearchParams(location.search).get("lang"); if (q === "ar" || q === "en" || q === "it" || q === "ru" || q === "he") { try { localStorage.setItem("lang", q); } catch (e) {} return q; } var saved = localStorage.getItem("lang");
-      if (saved === "ar" || saved === "en" || saved === "it" || saved === "ru" || saved === "he") return saved;
+      var q = new URLSearchParams(location.search).get("lang"); if (q === "ar" || q === "en" || q === "it" || q === "ru" || q === "he" || q === "fr" || q === "de") { try { localStorage.setItem("lang", q); } catch (e) {} return q; } var saved = localStorage.getItem("lang");
+      if (saved === "ar" || saved === "en" || saved === "it" || saved === "ru" || saved === "he" || saved === "fr" || saved === "de") return saved;
     } catch (e) {}
     return detectLang();
   }
@@ -1196,7 +1490,7 @@
     if (!btn) return;
     var isDay = document.documentElement.classList.contains("dark");
     btn.textContent = isDay ? "☀️" : "🌙";
-    var label = lang === "ar" ? (isDay ? "الوضع النهاري" : "الوضع الليلي") : I18N[lang][isDay ? "theme_day" : "theme_night"];
+    var label = (lang === "ar" || !I18N[lang]) ? (isDay ? "الوضع النهاري" : "الوضع الليلي") : I18N[lang][isDay ? "theme_day" : "theme_night"];
     btn.setAttribute("aria-label", label); btn.title = label;
   }
 
@@ -1252,30 +1546,30 @@
   var placeholderOriginals = new WeakMap();
 
   function applyLang(lang, saveChoice) {
-    if (lang !== "en" && lang !== "it" && lang !== "ru" && lang !== "he") lang = "ar";
+    if (lang !== "en" && lang !== "it" && lang !== "ru" && lang !== "he" && lang !== "fr" && lang !== "de") lang = "ar"; /* live226-french */
     document.documentElement.lang = lang;
     document.documentElement.dir = (lang === "ar" || lang === "he") ? "rtl" : "ltr";
     document.querySelectorAll("[data-i18n], [data-i18n-html]").forEach(function (el) {
       if (!originals.has(el)) originals.set(el, el.innerHTML);
       if (lang === "ar") { el.innerHTML = originals.get(el); return; }
       var key = el.getAttribute("data-i18n") || el.getAttribute("data-i18n-html");
-      var val = I18N[lang][key];
+      var val = I18N[lang] ? I18N[lang][key] : null;
       if (val != null) el.innerHTML = val;
     });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
       if (!placeholderOriginals.has(el)) placeholderOriginals.set(el, el.getAttribute("placeholder") || "");
       if (lang === "ar") { el.setAttribute("placeholder", placeholderOriginals.get(el)); return; }
-      var pval = I18N[lang][el.getAttribute("data-i18n-placeholder")];
+      var pval = I18N[lang] ? I18N[lang][el.getAttribute("data-i18n-placeholder")] : null;
       if (pval != null) el.setAttribute("placeholder", pval);
     });
     // عنوان الصفحة: كل صفحة تستطيع تسمية مفتاح عنوانها بـ data-i18n-title
     // على وسم html (مثل صفحة القصائد)، وإلا يُستعمل مفتاح title العام.
     var titleKey = document.documentElement.getAttribute("data-i18n-title") || "title";
-    document.title = lang === "ar" ? originalTitle : (I18N[lang][titleKey] || I18N[lang].title || originalTitle);
+    document.title = (lang === "ar" || !I18N[lang]) ? originalTitle : (I18N[lang][titleKey] || I18N[lang].title || originalTitle);
     document.querySelectorAll(".lang-btn").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-lang") === lang);
     });
-    var langNames = { ar: "العربية", en: "English", it: "Italiano", ru: "Русский", he: "עברית" };
+    var langNames = { ar: "العربية", en: "English", it: "Italiano", ru: "Русский", he: "עברית", de: "Deutsch", fr: "Français" }; /* live226-french */
     document.querySelectorAll(".lang-current").forEach(function (el) {
       el.textContent = langNames[lang];
     });
@@ -1291,7 +1585,7 @@
   // لاستعمال app.js لاحقاً في نصوص الواجهة المتولدة
   window.t = function (key) {
     var l = currentLang();
-    return (l !== "ar" && I18N[l][key]) || null;
+    return (l !== "ar" && I18N[l] && I18N[l][key]) || null;
   };
   window.applyLang = applyLang;
 
