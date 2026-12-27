@@ -79,12 +79,12 @@
   }; /* live253-ukrainian */
   var ui = UI[LANG] || UI.ar;
   var TRACKS = [
+    { id: "stop-war", video: "H7098tJ6pKM", start: 0, icon: "🇺🇦", /* live254-stop-war-first: الأغنية الأوكرانية افتراضية أولى بالمشغل (محمد 27 كانون الأول 22:00 CET)، أغنية السلام بعدها. live253-stop-war-song: «ЗУПИНІТЬ ВІЙНУ» Antigrav، تشغيل من يوتيوب الرسمي عند أصحابها، بلا نسخ على الموقع (محمد 27 كانون الأول 21:43 CET) */
+      scene: "linear-gradient(180deg,#1a4a8a 0%,#2e7dc2 45%,#f2c94c 90%,#8a6a14 100%)",
+      t: { ar: "أوقفوا الحرب — بالأوكرانية 🇺🇦", en: "Stop the War — in Ukrainian 🇺🇦", it: "Fermate la guerra — in ucraino 🇺🇦", ru: "Остановите войну — на украинском 🇺🇦", he: "עצרו את המלחמה — באוקראינית 🇺🇦", de: "Stoppt den Krieg — auf Ukrainisch 🇺🇦", fr: "Arrêtez la guerre — en ukrainien 🇺🇦", uk: "ЗУПИНІТЬ ВІЙНУ — Antigrav 🇺🇦" } },
     { id: "peace", video: "e4-g3Er7q_g", icon: "🕊️",
       scene: "linear-gradient(180deg,#0a2e4a 0%,#14532d 50%,#d4af37 130%)",
       t: { ar: "أغنية السلام — تالا", en: "Song of Peace — Tala", it: "Canzone della pace — Tala", ru: "Песня мира — Тала", he: "שיר השלום — טאלה", de: "Friedenslied — Tala", fr: "Chanson de la paix — Tala", uk: "Пісня миру — Тала" } },
-    { id: "stop-war", video: "H7098tJ6pKM", start: 0, icon: "🇺🇦", /* live253-stop-war-song: «ЗУПИНІТЬ ВІЙНУ» Antigrav، تشغيل من يوتيوب الرسمي عند أصحابها، بلا نسخ على الموقع (محمد 27 كانون الأول 21:43 CET) */
-      scene: "linear-gradient(180deg,#1a4a8a 0%,#2e7dc2 45%,#f2c94c 90%,#8a6a14 100%)",
-      t: { ar: "أوقفوا الحرب — بالأوكرانية 🇺🇦", en: "Stop the War — in Ukrainian 🇺🇦", it: "Fermate la guerra — in ucraino 🇺🇦", ru: "Остановите войну — на украинском 🇺🇦", he: "עצרו את המלחמה — באוקראינית 🇺🇦", de: "Stoppt den Krieg — auf Ukrainisch 🇺🇦", fr: "Arrêtez la guerre — en ukrainien 🇺🇦", uk: "ЗУПИНІТЬ ВІЙНУ — Antigrav 🇺🇦" } },
     { id: "bach-air", file: "music/bach-air.mp3", icon: "🎻", /* live237-new-tracks: باخ آريا على وتر صول، Air Force Strings، ملك عام */
       scene: "linear-gradient(180deg,#1a2e4a 0%,#2e5a7d 45%,#d4af37 110%)",
       t: { ar: "آريا على وتر صول — باخ", en: "Air on the G String — Bach", it: "Aria sulla quarta corda — Bach", ru: "Ария на струне соль — Бах", he: "אריה על מיתר סול — באך", de: "Air auf der G-Saite — Bach", fr: "Air sur la corde de sol — Bach", uk: "Арія на струні соль — Бах" } },
@@ -326,7 +326,7 @@
     });
     audio.addEventListener("play", syncPlay);
     audio.addEventListener("pause", syncPlay);
-    setTrack(TRACKS[1], false); syncPlay();
+    setTrack(TRACKS[0], false) /* live254-stop-war-first: الافتراضية عند فتح المشغل */; syncPlay();
     window.__music228Audio = audio;
     window.__music231 = window.__music230 = {
       get mode() { return mode; },
