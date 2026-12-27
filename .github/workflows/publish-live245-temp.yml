@@ -1,0 +1,72 @@
+name: Publish live245 temporary
+on:
+  push:
+    branches: [publish-live245]
+    paths: ['.github/workflows/publish-live245-temp.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live245
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unzip copy-only, verify, test, commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          ls -l live245-publish.zip
+          test "$(stat -c%s live245-publish.zip)" = "10706880"
+          rm -rf /tmp/live245-unzip
+          mkdir -p /tmp/live245-unzip
+          unzip -q live245-publish.zip -d /tmp/live245-unzip
+          echo "Zip file count:"
+          find /tmp/live245-unzip -type f | wc -l
+          find /tmp/live245-unzip -type f | sort
+          test -d /tmp/live245-unzip/publish/public
+          test -d /tmp/live245-unzip/publish/root
+          test -d /tmp/live245-unzip/tests
+          mkdir -p public tests
+          cp -a /tmp/live245-unzip/publish/public/. public/
+          cp -a /tmp/live245-unzip/publish/root/. ./
+          cp -a /tmp/live245-unzip/tests/. tests/
+          echo "Music preserved check:"
+          find . -path ./music/danube.mp3 -o -path ./public/music/danube.mp3 | sort
+          test -f music/danube.mp3 || test -f public/music/danube.mp3
+          echo "Marker grep in public:"
+          for m in manhaj-v275-live245 swPurge20261227live245 'live-receiver.js?v=20261227live245' live245-header-as-remembered; do
+            echo "== $m =="
+            grep -R -F -n --exclude-dir=.git --exclude-dir=music "$m" public | head -20 || true
+            echo "-- root/top-level and non-public --"
+            grep -R -F -n --exclude-dir=.git --exclude-dir=.github --exclude-dir=music --exclude-dir=public --exclude-dir=tests --exclude=live245-publish.zip "$m" . | head -20 || true
+            grep -R -F -q --exclude-dir=.git --exclude-dir=.github --exclude-dir=music --exclude-dir=tests --exclude=live245-publish.zip "$m" .
+          done
+          echo "node --check main JS files (root top-level and public recursively):"
+          find . -maxdepth 1 -name '*.js' -type f -print0 | sort -z | while IFS= read -r -d '' f; do echo "node --check $f"; node --check "$f"; done
+          find public -name '*.js' -type f -print0 | sort -z | while IFS= read -r -d '' f; do echo "node --check $f"; node --check "$f"; done
+          echo "Run four repository tests with Node 22:"
+          node tests/live-camera.test.js
+          node tests/live-presence.test.js
+          node tests/live-stage.test.js
+          node tests/share-posts.test.js
+          rm -f live245-publish.zip .github/workflows/publish-live245-temp.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          echo "Staged name-status:"
+          git diff --cached --name-status
+          echo "Staged stat:"
+          git diff --cached --stat
+          echo "Deletions (must be only zip and temporary workflow):"
+          git diff --cached --name-status | awk '$1=="D"{print $2}' | tee /tmp/deletions.txt
+          if grep -v -E '^(live245-publish.zip|.github/workflows/publish-live245-temp.yml)$' /tmp/deletions.txt | grep -q .; then echo "Unexpected deletions"; exit 1; fi
+          if git diff --cached --name-only | grep -q '^music/'; then echo "Music path changed unexpectedly"; exit 1; fi
+          git commit -m "Publish live245"
+          git push origin HEAD:publish-live245
