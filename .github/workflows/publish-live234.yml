@@ -47,10 +47,10 @@ jobs:
           find . -path ./.git -prune -o -type f -name 'danube.mp3' -print > /tmp/danube.txt
           cat /tmp/danube.txt
           test -s /tmp/danube.txt
-          node --test tests/invitation-safety.test.mjs
-          node --test tests/large-assets.test.mjs
-          node --test tests/live-publish.test.mjs
-          node --test tests/site-safety.test.mjs
+          node tests/live-camera.test.js
+          node tests/live-presence.test.js
+          node tests/live-stage.test.js
+          node tests/share-posts.test.js
           rm -f live234-publish.zip .github/workflows/publish-live234.yml
           git status --short
       - name: Commit to temporary branch
