@@ -1,4 +1,4 @@
-name: Publish live226 unpack
+name: Publish live226 verify
 on:
   push:
     branches: [publish-live226]
@@ -6,37 +6,52 @@ on:
 permissions:
   contents: write
 jobs:
-  unpack:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: publish-live226
-      - name: Unpack bundle
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify markers root and public
         run: |
           set -eux
-          unzip -l live226-publish.zip | head -n 300
-          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
-          unzip -q live226-publish.zip -d /tmp/bundle
-          find /tmp/bundle -maxdepth 4 | sort | head -n 300
-          echo '===== README-live226.md ====='
-          find /tmp/bundle -name 'README-live226.md' -exec cat {} \;
-          echo '===== END README ====='
-          BASE=$(dirname "$(find /tmp/bundle -type d -path '*/publish/public' | head -n1)")
-          BASE=$(dirname "$BASE")
-          echo "BASE=$BASE"
-          mkdir -p public tests
-          cp -a "$BASE/publish/public/." public/
-          cp -a "$BASE/publish/root/." ./
-          if [ -d "$BASE/tests" ]; then cp -a "$BASE/tests/." tests/; fi
-          README=$(find /tmp/bundle -name 'README-live226.md' | head -n1)
-          if [ -n "$README" ]; then cp "$README" ./README-live226.md; fi
-          ls -la tests || true
-          ls -la public/fr.html || true
-          git status --short | head -n 200
-      - name: Commit unpacked files
+          node --version
+          grep -F 'manhaj-v256-live226' sw.js public/sw.js
+          grep -F 'swPurge20261227live226' install.js public/install.js
+          grep -F 'live-receiver.js?v=20261227live226' install.js public/install.js
+          grep -F 'live226-french' fr.html public/fr.html index.html public/index.html main.html public/main.html
+          grep -F 'live226-page-i18n' page-i18n.js public/page-i18n.js fr.html public/fr.html
+          grep -E 'lang=.fr.' fr.html public/fr.html
+          grep -F 'site-i18n.js?v=20261227live226' index.html main.html install.js fr.html public/index.html public/main.html public/install.js public/fr.html || grep -R -F 'site-i18n.js?v=20261227live226' --include='*.html' --include='*.js' . --exclude-dir=.git | head -n 50
+          grep -F 'data-en' page-i18n.js public/page-i18n.js | head
+          grep -F 'data-fr' page-i18n.js public/page-i18n.js | head
+          grep -F '🇫🇷' index.html public/index.html main.html public/main.html | head
+          ! grep -F 'manhaj-v255' sw.js public/sw.js
+          ! grep -F 'swPurge20261226' install.js public/install.js
+          ! grep -F '20261226live225' install.js public/install.js fr.html public/fr.html index.html public/index.html main.html public/main.html
+          ls -la fr.html public/fr.html page-i18n.js public/page-i18n.js
+          git diff --stat origin/main...HEAD | tail -n 50
+      - name: Node check main JS
         run: |
+          set -eux
+          for f in page-i18n.js site-i18n.js install.js sw.js live-receiver.js public/page-i18n.js public/site-i18n.js public/install.js public/sw.js public/live-receiver.js; do if [ -f "$f" ]; then echo "check $f"; node --check "$f"; else echo "missing $f"; fi; done
+      - name: Run four repository tests
+        run: |
+          set -eux
+          node tests/live-camera.test.js
+          node tests/live-presence.test.js
+          node tests/live-stage.test.js
+          node tests/share-posts.test.js
+      - name: Cleanup and commit
+        run: |
+          set -eux
+          rm -f live226-publish.zip .github/workflows/publish-live226.yml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          if git diff --cached --quiet; then echo 'no changes'; else git commit -m 'Unpack live226 bundle'; git push origin HEAD:publish-live226; fi
+          git status --short
+          if git diff --cached --quiet; then echo 'no changes'; else git commit -m 'Verify live226 and remove publish bundle'; git push origin HEAD:publish-live226; fi
