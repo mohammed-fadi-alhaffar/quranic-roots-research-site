@@ -393,7 +393,7 @@ function prepare200(){
     var img211=/^data:image\//.test(a.image||'')?a.image:'';
     var poster211=/^data:image\//.test(a.poster||'')?a.poster:'';
     var vidRaw211=/^data:video\//.test(a.video||'')?a.video:(/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+$/.test(a.video||'')?a.video:''); /* live218-long-video-vip */
-    var vip218=['ehab','fusion','abu-mohannad','mohammed-fadi-alhaffar'].indexOf(me.slug)>-1;
+    var vip218=['ehab','fusion','abu-mohannad','deniz','mohammed-fadi-alhaffar'] /* live239-deniz-vip */.indexOf(me.slug)>-1;
     var steps211=[];
     if(img211.length>24000)steps211.push(function(next){shrinkTo211(img211,360,0.68,function(d){img211=d||'';next();});});
     if(poster211.length>16000)steps211.push(function(next){shrinkTo211(poster211,240,0.68,function(d){poster211=d||'';next();});});
@@ -573,7 +573,7 @@ function apply200(){
     var slugL212='';try{slugL212=new URL(link212.href).searchParams.get('member')||'';}catch(e){}
     if(!slugL212)return;
     var identL212=icL212[slugL212];
-    if(identL212&&identL212.name){var spans212=link212.querySelectorAll('span:not(.member-initial212)');var nameEl212=spans212[spans212.length-1];if(nameEl212)nameEl212.textContent=identL212.name+' — '+(['ehab','fusion','abu-mohannad','mohammed-fadi-alhaffar'].indexOf(slugL212)>-1?'VIP':'عضو مميز ⭐⭐⭐⭐⭐'); /* live212-vip-slugs */}
+    if(identL212&&identL212.name){var spans212=link212.querySelectorAll('span:not(.member-initial212)');var nameEl212=spans212[spans212.length-1];if(nameEl212)nameEl212.textContent=identL212.name+' — '+(['ehab','fusion','abu-mohannad','deniz','mohammed-fadi-alhaffar'] /* live239-deniz-vip */.indexOf(slugL212)>-1?'VIP':'عضو مميز ⭐⭐⭐⭐⭐'); /* live212-vip-slugs */}
     var phL212=cache[slugL212];if(!phL212)return;
     var imgL212=link212.querySelector('img');
     if(!imgL212){imgL212=document.createElement('img');imgL212.alt=(identL212&&identL212.name)||slugL212;var iniL212=link212.querySelector('.member-initial212');if(iniL212)iniL212.replaceWith(imgL212);else link212.insertBefore(imgL212,link212.firstChild);}
@@ -597,7 +597,7 @@ function apply200(){
     var meta224=head.querySelector('.profile-meta224');if(!meta224&&bioEl212){meta224=document.createElement('p');meta224.className='profile-meta224';meta224.style.cssText='margin:2px 0 0;color:inherit;opacity:.85;font-weight:700';bioEl212.parentNode.insertBefore(meta224,bioEl212.nextSibling);}if(meta224){var parts224=[];if(ident212&&ident212.city)parts224.push('📍 '+ident212.city);if(ident212&&ident212.birthday)parts224.push('🎂 '+ident212.birthday);meta224.textContent=parts224.join(' — ');meta224.hidden=!parts224.length;} /* live224-pencil-identity */
     var roleEl212=head.querySelector('.profile-role');
     if(!roleEl212&&bioEl212){roleEl212=document.createElement('p');roleEl212.className='profile-role';bioEl212.parentNode.insertBefore(roleEl212,bioEl212.nextSibling);}
-    var wantRole212=(['ehab','fusion','abu-mohannad','mohammed-fadi-alhaffar'].indexOf(slug2)>-1)?'VIP':'عضو مميز';
+    var wantRole212=(['ehab','fusion','abu-mohannad','deniz','mohammed-fadi-alhaffar'] /* live239-deniz-vip */.indexOf(slug2)>-1)?'VIP':'عضو مميز';
     if(roleEl212&&roleEl212.textContent.trim()!==wantRole212)roleEl212.textContent=wantRole212;
     if(roleEl212)roleEl212.classList.toggle('vip212',wantRole212==='VIP'); /* live212-vip-slugs: VIP ذهبية للأربعة فقط */
     }

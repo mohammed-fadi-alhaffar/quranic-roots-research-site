@@ -1,7 +1,7 @@
 {
   "version": 5,
-  "updatedAt": "2026-12-26T05:25:00+01:00",
-  "selectionNote": "الصفحة الرئيسية تعرض عشر بطاقات لمحمد فادي الحفار، كلها مقالات وقصائد بصور حقيقية جميلة، ويجوز أن تكون بطاقة فيديو عضو معتمد إذا حمل المنشور حقل video وصورة مصغرة videoPoster أو image، بلا بطاقات فيديو يوتيوب وبلا صور رمادية. الحركة دائرية سلسة: بعد العاشرة تكمل الأولى بنفس الاتجاه.",
+  "updatedAt": "2026-12-27T08:33:00+01:00",
+  "selectionNote": "الصفحة الرئيسية تعرض عشر بطاقات لمحمد فادي الحفار، كلها مقالات وقصائد بصور حقيقية جميلة، ويجوز أن تكون بطاقة فيديو عضو مميز إذا حمل المنشور حقل video وصورة مصغرة videoPoster أو image، بلا بطاقات فيديو يوتيوب وبلا صور رمادية. الحركة دائرية سلسة: بعد العاشرة تكمل الأولى بنفس الاتجاه.",
   "members": [
     {
       "slug": "mohammed-fadi-alhaffar",
@@ -41,12 +41,23 @@
       "bio": ""
     },
     {
+      "slug": "deniz",
+      "name": "Deniz",
+      "initials": "D",
+      "photo": "",
+      "photoStatus": "awaiting-approved-photo",
+      "role": "VIP",
+      "page": "member.html?member=deniz",
+      "inviteCards": 10,
+      "bio": ""
+    },
+    {
       "slug": "lain",
       "name": "لين",
       "initials": "ل",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "عضو معتمد",
+      "role": "عضو مميز",
       "bio": "",
       "inviteCards": 10
     },
@@ -56,7 +67,7 @@
       "initials": "ف",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "عضو معتمد",
+      "role": "عضو مميز",
       "bio": ""
     },
     {
@@ -64,7 +75,7 @@
       "name": "نوف",
       "initials": "ن",
       "photo": "",
-      "role": "عضو معتمد",
+      "role": "عضو مميز",
       "page": "member.html?member=nouf",
       "inviteCards": 10,
       "bio": ""
@@ -75,20 +86,9 @@
       "initials": "ب",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "عضو معتمد",
+      "role": "عضو مميز",
       "bio": "",
       "inviteCards": 0
-    },
-    {
-      "slug": "deniz",
-      "name": "Deniz",
-      "initials": "D",
-      "photo": "",
-      "photoStatus": "awaiting-approved-photo",
-      "role": "عضو معتمد",
-      "page": "member.html?member=deniz",
-      "inviteCards": 10,
-      "bio": ""
     },
     {
       "slug": "aziz-labrahmi",
@@ -96,7 +96,7 @@
       "initials": "ع",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "عضو معتمد",
+      "role": "عضو مميز",
       "bio": "",
       "page": "member.html?member=aziz-labrahmi",
       "inviteCards": 0
