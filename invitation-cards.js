@@ -20,17 +20,25 @@
     var oldLink = document.getElementById('invite-share-link');
     if (oldLink) oldLink.remove();
   }
-  var params = new URLSearchParams(location.search);
-  var rawName = ls('sahatiName') || ls('arenaName') || ls('ownName') || ls('sahatiMemberName') || ls('memberName') || ls('arenaMemberName') || ls('sahatiUserName') || ls('userName') || ls('displayName') || '';
+  /* live225-invite-identity: يزيد مسجّل «اندماج» (Fusion)؛ صندوق البريد يعرفه
+     باندماج وبطاقات الدعوة لم تكن تعرفه فبقي الصندوق فارغاً عنده. التعرف الآن
+     من هوية الجهاز وحدها: الاسم بكل صوره (اندماج/يزيد/Fusion) والمعرّف
+     المحفوظ (sahatiSlug212/sahatiMemberId)، ولا يمنح رابط صفحة عضو آخر بطاقاته. */
+  var rawName = [ls('sahatiName'), ls('arenaName'), ls('ownName'), ls('sahatiMemberName'),
+    ls('memberName'), ls('arenaMemberName'), ls('sahatiUserName'), ls('userName'),
+    ls('displayName')].join(' ');
   var who = norm(rawName);
-  var memberParam = norm(params.get('member') || '');
+  var slugId = norm(ls('sahatiSlug212') || ls('sahatiMemberId') || ls('memberId') || '');
   var person = '';
-  if ((/فوزان|fawzan/.test(who) && !/ايهاب|ihab|ehab/.test(who) && memberParam !== 'ehab' && memberParam !== 'ihab') || memberParam === 'fawzan') person = '';
-  else if (memberParam === 'mohammed' || (!memberParam && /محمد|الحفار|mohammed|mohammad/.test(who))) person = 'mohammed';
-  else if (memberParam === 'yazid' || memberParam === 'fusion' || (!memberParam && /يزيد|fusion|yazid|yazeed/.test(who))) person = 'yazid';
-  else if (memberParam.indexOf('ihab') === 0 || memberParam.indexOf('ehab') === 0 || /ايهاب|ihab|ehab|eihab/.test(who)) person = 'ihab';
-  else if (memberParam === 'abu-muhannad' || memberParam === 'abu-mohannad' || /ابو مهند|abu muhannad|abu mohannad|muhannad|mohannad/.test(who)) person = 'abu';
-  if (!person && (memberParam === 'leen' || memberParam === 'lain' || /لين|leen|lain/.test(who))) person = 'leen'; if (!person && (memberParam === 'deniz' || /deniz|دينيز/.test(who))) person = 'deniz'; if (!person && (memberParam === 'nouf' || /نوف|nouf|nof/.test(who))) person = 'nouf'; if (!person) {
+  if (/فوزان|fawzan/.test(who) || slugId === 'fawzan') person = '';
+  else if (slugId === 'mohammed-fadi-alhaffar' || slugId === 'mohammed' || /محمد فادي|الحفار|mohammed|mohammad/.test(who)) person = 'mohammed';
+  else if (slugId === 'fusion' || slugId === 'yazid' || slugId === 'yazeed' || /اندماج|يزيد|fusion|yazid|yazeed/.test(who)) person = 'yazid';
+  else if (slugId === 'ehab' || slugId === 'ihab' || /ايهاب|ihab|ehab|eihab/.test(who)) person = 'ihab';
+  else if (slugId === 'abu-mohannad' || slugId === 'abu-muhannad' || /ابو مهند|abu muhannad|abu mohannad|muhannad|mohannad/.test(who)) person = 'abu';
+  else if (slugId === 'lain' || slugId === 'leen' || /لين|leen|lain/.test(who)) person = 'leen';
+  else if (slugId === 'deniz' || /deniz|دينيز/.test(who)) person = 'deniz';
+  else if (slugId === 'nouf' || /نوف|nouf|nof/.test(who)) person = 'nouf';
+  if (!person) {
     removeOldCards();
     setInterval(removeOldCards, 900);
     return;

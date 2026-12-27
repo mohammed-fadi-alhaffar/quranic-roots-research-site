@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-26T05:25:00+01:00",
   "selectionNote": "الصفحة الرئيسية تعرض عشر بطاقات لمحمد فادي الحفار، كلها مقالات وقصائد بصور حقيقية جميلة، ويجوز أن تكون بطاقة فيديو عضو معتمد إذا حمل المنشور حقل video وصورة مصغرة videoPoster أو image، بلا بطاقات فيديو يوتيوب وبلا صور رمادية. الحركة دائرية سلسة: بعد العاشرة تكمل الأولى بنفس الاتجاه.",
   "members": [
@@ -14,19 +14,18 @@
       "bio": ""
     },
     {
-      "slug": "lain",
-      "name": "لين",
-      "initials": "ل",
-      "photo": "",
-      "photoStatus": "awaiting-approved-photo",
-      "role": "عضو معتمد",
-      "bio": "",
-      "inviteCards": 10
-    },
-    {
       "slug": "ehab",
       "name": "إيهاب",
       "initials": "إ",
+      "photo": "",
+      "photoStatus": "awaiting-approved-photo",
+      "role": "VIP",
+      "bio": ""
+    },
+    {
+      "slug": "fusion",
+      "name": "يزيد",
+      "initials": "ي",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
       "role": "VIP",
@@ -42,13 +41,14 @@
       "bio": ""
     },
     {
-      "slug": "fusion",
-      "name": "يزيد",
-      "initials": "ي",
+      "slug": "lain",
+      "name": "لين",
+      "initials": "ل",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "VIP",
-      "bio": ""
+      "role": "عضو معتمد",
+      "bio": "",
+      "inviteCards": 10
     },
     {
       "slug": "fawzan",
