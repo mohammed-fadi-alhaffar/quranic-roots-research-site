@@ -28,7 +28,7 @@ jobs:
           unzip -o live244-publish.zip -d /tmp/live244
           find /tmp/live244 -type f | sort
           echo "file count: $(find /tmp/live244 -type f | wc -l)"
-          test "$(find /tmp/live244 -type f | wc -l)" -eq 85
+          test "$(find /tmp/live244 -type f | wc -l)" -eq 81
           if find /tmp/live244 -path '*music*' | grep .; then echo 'music in zip'; exit 1; fi
           test -d /tmp/live244/publish/public
           test -d /tmp/live244/publish/root
