@@ -1,3 +1,4 @@
+/* live266-camera-portrait: تسجيل بمقاطع ثانية وحجم عشري يكبر */
 /* live134: بث مباشر مجدول __sahatiLive134 (يبقي live133: صف العودة يختفي في التكبير فقط) */
 /* live123: تقسيمات الشاشة المرئية الخمس وحدها بنسب رياضية صحيحة على
    الشاشة المربعة (1، 2، 3، 4، 10 — انظر LAYOUTS123)، والحد الأقصى
@@ -2679,8 +2680,10 @@ var userStopped238=false,session238=false,bytes238=0;
 function fmt238(ms){var s=Math.floor(ms/1000);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
   return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');}
 function mime238(){
-  var list=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4',
-    'video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  /* live266-camera-portrait: webm أولاً — mp4 كان يجمّد المقاطع
+     فيبقى الحجم صفراً؛ webm يتدفق كل ثانية على أندرويد */
+  var list=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm',
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4'];
   for(var i=0;i<list.length;i++){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(list[i]))return list[i];}catch(e){}}
   return '';
 }
@@ -2728,7 +2731,10 @@ function startRec238(keep251){
   /* لوحة تسجيل خاصة ترسم لوحة البث الحالية كل إطار، فتبديل لوحة
      البث عند إعادة البدء أو عكس الكاميرا لا يجمّد التسجيل ولا يقطعه */
   if(!recCanvas238){recCanvas238=document.createElement('canvas');
-    recCanvas238.width=srcCanvas251.width||720;recCanvas238.height=srcCanvas251.height||1280;}
+    /* live266-camera-portrait: لوحة تسجيل أصغر ثابتة 540 عرضاً،
+       رسمها وترميزها أسرع فلا تختنق المقاطع ويبقى الحجم صفراً */
+    var rw266=540;recCanvas238.width=rw266;
+    recCanvas238.height=Math.max(2,Math.round(rw266*(srcCanvas251.height||1280)/(srcCanvas251.width||720)));}
   /* live263-record-not-black: إيهاب سجّل وطلع الفيديو أسود.
      لوحة التسجيل ثابتة الأبعاد طوال التسجيل (تغيير أبعاد لوحة
      captureStream يقتل المسار فيطلع أسود)، وترسم كل إطار:
@@ -2739,7 +2745,7 @@ function startRec238(keep251){
     if(!c||!c.width||!c.height)return;
     var x=recCanvas238.getContext('2d'),W=recCanvas238.width,H=recCanvas238.height;
     var bg=Math.max(W/c.width,H/c.height)*1.15,bw=c.width*bg,bh=c.height*bg;
-    x.save();try{x.filter='blur('+Math.max(18,Math.round(W/8))+'px)';}catch(e263){}
+    x.save();try{x.filter='blur('+Math.max(10,Math.round(W/16))+'px)';}catch(e263){}
     x.drawImage(c,(W-bw)/2,(H-bh)/2,bw,bh);x.restore();
     var fg=Math.min(W/c.width,H/c.height),fw=c.width*fg,fh=c.height*fg;
     x.drawImage(c,(W-fw)/2,(H-fh)/2,fw,fh);
@@ -2770,7 +2776,7 @@ function startRec238(keep251){
   if(!keep251){chunks238=[];bytes238=0;started238=Date.now();} /* live251-record-full */
   mimeSaved238=mime||mimeSaved238;
   var myRec251=rec238;
-  rec238.ondataavailable=function(ev){if(ev.data&&ev.data.size){chunks238.push(ev.data);bytes238+=ev.data.size;}};
+  rec238.ondataavailable=function(ev){if(ev.data&&ev.data.size){chunks238.push(ev.data);bytes238+=ev.data.size;}window.__live266RecStats={bytes:bytes238,chunks:chunks238.length,mime:myRec251.mimeType||mimeSaved238,state:myRec251.state,bitrate:2500000};paint238();}; /* live266-camera-portrait: حجم التسجيل يكبر ويُرى */
   rec238.onstop=function(){
     if(rec238===myRec251)rec238=null;
     if(session238&&!userStopped238&&started238){ /* توقف وحده أثناء البث: أكمل بنفس المقاطع */
@@ -2779,7 +2785,7 @@ function startRec238(keep251){
     var blob=new Blob(chunks238,{type:myRec251.mimeType||mimeSaved238||'video/webm'});
     chunks238=[];save238(blob,blob.type||mimeSaved238);
   };
-  rec238.start(5000);
+  rec238.start(1000); /* live266-camera-portrait: مقاطع كل ثانية فلا يبقى MB صفراً */
   window.__live238Recording=true;
   timer238=setInterval(paint238,1000);
   paint238();
@@ -2792,7 +2798,7 @@ function paint238(){
   var b=document.getElementById('live238-rec');if(!b)return;
   var t=L238[lang238()];
   if(rec238){b.classList.add('recording238');
-    b.textContent='⏺ '+t[4]+' '+fmt238(Date.now()-started238)+' · '+(bytes238/1048576).toFixed(0)+' MB';}
+    b.textContent='⏺ '+t[4]+' '+fmt238(Date.now()-started238)+' · '+(bytes238<1048576?Math.round(bytes238/1024)+' KB':(bytes238/1048576).toFixed(1)+' MB'); /* live266-camera-portrait */}
   else{b.classList.remove('recording238');b.textContent='⏺ '+t[3];}
   window.__live238Recording=!!rec238;
 }
