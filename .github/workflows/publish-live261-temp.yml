@@ -1,0 +1,62 @@
+name: publish-live261-temp
+on:
+  push:
+    branches: [publish-live261]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unzip copy-only, verify, test, commit
+        run: |
+          set -euo pipefail
+          test -f live261-publish.zip
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -q live261-publish.zip -d /tmp/pkg
+          echo '--- package contents ---'
+          find /tmp/pkg -type f | sort
+          test -d /tmp/pkg/publish/public
+          test -d /tmp/pkg/publish/root
+          test -d /tmp/pkg/tests
+          if find /tmp/pkg -type d -name music | grep -q .; then echo 'music in package: reject'; exit 1; fi
+          mkdir -p public tests
+          cp -a /tmp/pkg/publish/public/. public/
+          cp -a /tmp/pkg/publish/root/. .
+          cp -a /tmp/pkg/tests/. tests/
+          echo '--- markers root and public ---'
+          for m in manhaj-v291-live261 swPurge20261228live261 'live-receiver.js?v=20261228live261' live261-two-pictures; do
+            echo "marker: $m"
+            grep -R -F -l --exclude-dir=.git --exclude='live261-publish.zip' "$m" . | sort || true
+            grep -R -F -q --exclude-dir=.git --exclude='live261-publish.zip' "$m" . || { echo "missing marker $m"; exit 1; }
+            grep -R -F -q "$m" public/ || { echo "missing marker in public $m"; exit 1; }
+          done
+          echo '--- node check root and public JS ---'
+          for f in *.js public/*.js; do
+            [ -e "$f" ] || continue
+            b=$(basename "$f")
+            if [ "$b" = 'sahati-members.js' ] || [ "$b" = 'sahati-menu.js' ]; then echo "skip known pre-existing: $f"; continue; fi
+            echo "check $f"
+            node --check "$f"
+          done
+          echo '--- tests ---'
+          ls -1 tests/*.test.js
+          echo "test count: $(ls tests/*.test.js | wc -l)"
+          node --test tests/*.test.js
+          rm -f live261-publish.zip .github/workflows/publish-live261-temp.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          echo '--- staged changes ---'
+          git diff --cached --name-status
+          if git diff --cached --name-only | grep -q '^music/'; then echo 'change under music: reject'; exit 1; fi
+          bad=$(git diff --cached --name-status | awk '$1 ~ /^D/ && $2 != "live261-publish.zip" && $2 != ".github/workflows/publish-live261-temp.yml" {print}')
+          if [ -n "$bad" ]; then echo "unexpected deletions: $bad"; exit 1; fi
+          git commit -m 'Publish live261 files'
+          git push origin HEAD:publish-live261
