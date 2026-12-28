@@ -1,0 +1,70 @@
+name: Publish live266 (temporary)
+
+on:
+  push:
+    branches: [publish-live266]
+    paths: ['.github/workflows/publish-live266.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live266
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unzip and copy live266 (copy-only, preserve music)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f live266-publish.zip
+          rm -rf /tmp/live266 /tmp/music-preserved /tmp/public-music-preserved
+          mkdir -p /tmp/live266
+          unzip -q live266-publish.zip -d /tmp/live266
+          echo '--- bundle top levels ---'
+          find /tmp/live266 -maxdepth 3 -print | sort | head -n 200
+          if [ -d /tmp/live266/publish/public ]; then
+            BASE=/tmp/live266
+          else
+            PUB=$(find /tmp/live266 -type d -path '*/publish/public' | head -n 1)
+            test -n "$PUB"
+            BASE=${PUB%/publish/public}
+          fi
+          echo "BASE=$BASE"
+          test -d "$BASE/publish/public"
+          test -d "$BASE/publish/root"
+          test -d "$BASE/tests"
+          if [ -d music ]; then cp -a music /tmp/music-preserved; fi
+          if [ -d public/music ]; then cp -a public/music /tmp/public-music-preserved; fi
+          mkdir -p public tests
+          cp -a "$BASE/publish/public/." public/
+          cp -a "$BASE/publish/root/." ./
+          cp -a "$BASE/tests/." tests/
+          if [ -d /tmp/music-preserved ]; then mkdir -p music; cp -a /tmp/music-preserved/. music/; fi
+          if [ -d /tmp/public-music-preserved ]; then mkdir -p public/music; cp -a /tmp/public-music-preserved/. public/music/; fi
+          grep -q 'live266-camera-portrait' public/live.js
+          echo 'marker live266-camera-portrait found in public/live.js'
+      - name: Test
+        env:
+          PUBLIC_SITE_URL: https://mohammed-fadi-alhaffar.com
+        run: npm test
+      - name: Remove bundle and workflow, commit and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q 'live266-camera-portrait' public/live.js
+          rm -f live266-publish.zip .github/workflows/publish-live266.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git commit -m 'Publish live266 camera portrait'
+          git push origin HEAD:publish-live266
