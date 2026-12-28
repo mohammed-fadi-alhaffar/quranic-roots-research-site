@@ -2,55 +2,49 @@ name: Publish live269
 on:
   push:
     branches: [publish-live269]
-    paths: ['.github/workflows/publish-live269.yml']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   publish:
-    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: publish-live269
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Unpack and publish
+          node-version: '22'
+      - name: Unpack live269 and publish
         shell: bash
         run: |
-          set -euxo pipefail
-          test -f live269-publish.zip
-          unzip -q live269-publish.zip -d /tmp/pkg
-          find /tmp/pkg -maxdepth 3 -type d | sort | head -100
-          PKG=/tmp/pkg
-          if [ ! -d "$PKG/publish" ]; then
-            FOUND=$(find /tmp/pkg -maxdepth 3 -type d -name publish | head -1)
-            test -n "$FOUND"
-            PKG=$(dirname "$FOUND")
-          fi
-          echo "PKG=$PKG"
-          test -d "$PKG/publish/public"
-          test -d "$PKG/publish/root"
-          if [ -d "$PKG/tests" ]; then TESTS="$PKG/tests"; elif [ -d "$PKG/publish/tests" ]; then TESTS="$PKG/publish/tests"; else echo 'tests dir not found'; find /tmp/pkg -maxdepth 4 -type d -name tests; exit 1; fi
-          mkdir -p /tmp/music public tests
-          if [ -d public/assets/music ]; then cp -a public/assets/music/. /tmp/music/; fi
-          cp -a "$PKG/publish/public/." public/
-          cp -a "$PKG/publish/root/." .
-          cp -a "$TESTS/." tests/
-          mkdir -p public/assets/music
-          if [ -n "$(find /tmp/music -type f -print -quit)" ]; then cp -a /tmp/music/. public/assets/music/; fi
-          ls public/assets/music | head
-          test -f public/CNAME
-          grep -qx 'quranic-origins.com' public/CNAME
-          grep -R -q 'live269-back-send' public tests
-          grep -R -q 'live269-recording-notice' public tests
+          set -euo pipefail
+          rm -rf /tmp/live269
+          mkdir -p /tmp/live269
+          unzip -q live269-publish.zip -d /tmp/live269
+          echo '=== zip contents (top levels) ==='
+          find /tmp/live269 -maxdepth 3 | sort | head -200
+          test -d /tmp/live269/publish/public
+          test -d /tmp/live269/publish/root
+          test -d /tmp/live269/tests
+          grep -R -q 'live269-back-send' /tmp/live269/publish/public
+          grep -R -q 'live269-recording-notice' /tmp/live269/publish/public
+          echo 'custom domain is set in GitHub Pages settings (mohammed-fadi-alhaffar.com); no CNAME file is committed'
+          mkdir -p public tests
+          cp -a /tmp/live269/publish/public/. public/
+          cp -a /tmp/live269/publish/root/. .
+          cp -a /tmp/live269/tests/. tests/
+          rm -f CNAME
+          grep -R -q 'live269-back-send' public
+          grep -R -q 'live269-recording-notice' public
+          if [ -d public/music ]; then echo 'music preserved: public/music'; elif [ -d music ]; then echo 'music preserved: music'; else echo 'WARNING: music folder not found'; fi
+          rm -f live269-publish.zip
+          rm -f .github/workflows/publish-live269.yml
           npm test
-          rm -f live269-publish.zip .github/workflows/publish-live269.yml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --stat
-          git commit -m 'Publish live269'
+          git status --short
+          if git diff --cached --quiet; then echo 'No changes to publish'; exit 1; fi
+          git commit -m 'Publish live269 back-send and recording notice'
           git push origin HEAD:publish-live269
