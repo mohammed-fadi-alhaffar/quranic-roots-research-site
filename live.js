@@ -224,7 +224,7 @@
   function seats184(){var base=SEATS123[shape123()];var sp=isExperimental179()?spotLayout184(base.length):null;if(sp)return sp.seats;if(shape123()==='12'){var W195=(window.__live195Stage&&window.__live195Stage.width)||Math.min(window.innerWidth*0.98,560),H195=(window.__live195Stage&&window.__live195Stage.height)||Math.max(1,window.innerHeight/2-54),h195=Math.min(100,(W195/2/0.8)/H195*100),t195=(100-h195)/2;return [[0,t195,50,h195],[50,t195,50,h195]];}return base;} /* live195-main-shape-everywhere: محمد 23:24-23:25 الشاشة الرئيسية نفسها تنجاب قدامها تانية وتالتة ورابعة بنفس المقاسات، شكل ما يتغير من قرنة لقرنة؛ مربعا الشخصين 4/5 كالفرادي متوسّطين بمساحة نص الشاشة فالخطوط السود صغيرة متل الفرادي */ /* live184-spotlight-half */
   function ownSeat164(){var seats=seats184();return seats[role==='host'?0:Math.min(1,seats.length-1)];} /* live164-seat-order: المضيف أولاً يساراً عند الجميع والضيف في المقعد التالي يميناً */
   function seatRatio161(){if(isExperimental179())return 0.8; /* live195-main-shape-everywhere: كل مربع بكل التقسيمات 4/5 كالشكل الفرادي الرئيسي */ /* live179-tv-experimental */ if(shape123()==='11')return 0.8; /* live178-tv-single: إطار 4/5 */ var seat=ownSeat164();return seat[2]/seat[3]; /* live161-square-stage */}
-  function ideal161(){var sh=shape123();if(sh==='2'||(sh==='3'&&role==='host'))return{width:1152,height:1440}; /* live170-tall-wide-source: مصدر واسع كالرباعية لا قصّ حساس ضيق */if(sh==='10')return role==='host'?{width:960,height:1440}:{width:1280,height:720};return{width:1152,height:1440};} /* live161-square-stage live168-frozen161: كاميرا المجمّدة حرفياً */
+  function ideal161(){var sh=shape123();if(sh==='2'||(sh==='3'&&role==='host'))return{width:1152,height:1440}; /* live170-tall-wide-source: مصدر واسع كالرباعية لا قصّ حساس ضيق */if(sh==='10')return role==='host'?{width:1080,height:1620}:{width:1600,height:900};return{width:1440,height:1800};} /* live260-clarity: محمد 28 كانون الأول 00:07 صورته بالواتساب واضحة وبالبث مغبشة، المشكلة من برمجيات البث لا إضاءته؛ طلب دقة كاميرا أعلى ما يتحمله الهاتف */ /* live161-square-stage live168-frozen161: كاميرا المجمّدة حرفياً */
   function stopCanvas161(){if(raf161)cancelAnimationFrame(raf161);raf161=0;if(sdk161){try{sdk161.stopPublishing&&sdk161.stopPublishing();}catch(e){}try{sdk161.disconnect&&sdk161.disconnect();}catch(e){}sdk161=null;}if(srcStream161){srcStream161.getTracks().forEach(function(t){t.stop();});srcStream161=null;}}
   function loadSdk161(){return new Promise(function(res,rej){if(window.VDONinjaSDK)return res();var sc=document.createElement('script');sc.src='https://sdk.vdo.ninja/vdoninja-sdk.min.js';sc.onload=function(){window.VDONinjaSDK?res():rej(new Error('sdk missing'));};sc.onerror=rej;document.head.appendChild(sc);});}
 
@@ -324,11 +324,11 @@
   window.__live181DrawBottomBar=drawBottomBar181;
   function startCanvas161(canvas,name,streamId){
     stopCanvas161();canvas161=canvas;canvasState161='starting';window.__live161Canvas=canvasState161;window.__live162Canvas=canvasState161;
-    var R=seatRatio161(),W=(isExperimental179()||R>=0.6)?960:360, /* live194-two-half-screen */H=Math.max(2,Math.round(W/R)); /* live171-tall-natural: Canvas طويل 360x720 حتى يصل إطاره للطرف الآخر */canvas.width=W;canvas.height=H; /* live168-frozen161 */
-    var ctx=canvas.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+    var R=seatRatio161(),W=(isExperimental179()||R>=0.6)?1080:360, /* live260-clarity: لوحة البث 1080 بدل 960 */ /* live194-two-half-screen */H=Math.max(2,Math.round(W/R)); /* live171-tall-natural: Canvas طويل 360x720 حتى يصل إطاره للطرف الآخر */canvas.width=W;canvas.height=H; /* live168-frozen161 */
+    var ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e260){} /* live260-clarity */ ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
     var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
     var ideal=ideal161();
-    navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},aspectRatio:{ideal:R<0.6?0.8:ideal.width/ideal.height}},audio:true}) /* live175-upright-no-rotate: نسبة عمودية للمقعد الطويل */.then(function(stream){
+    navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},aspectRatio:{ideal:R<0.6?0.8:ideal.width/ideal.height},frameRate:{ideal:30,max:30}},audio:true}) /* live260-clarity */ /* live175-upright-no-rotate: نسبة عمودية للمقعد الطويل */.then(function(stream){
       srcStream161=stream;try{if(window.__live238OnStream)window.__live238OnStream(stream);}catch(e238){} /* live238-record: تيار جديد عند عكس الكاميرا يصل التسجيل فلا ينقطع الصوت */try{var tr176=stream.getVideoTracks()[0],cap176=tr176.getCapabilities?tr176.getCapabilities():null;if(cap176&&cap176.zoom&&cap176.zoom.min<1)tr176.applyConstraints({advanced:[{zoom:cap176.zoom.min}]}).catch(function(){});}catch(e176){} /* live176-zoom-out: أبعد زوم تتيحه الكاميرا إن وجد */vid.srcObject=stream;return vid.play();
     }).then(function(){
       var lastDraw170=0;var draw=function(ts170){if(canvas161!==canvas)return;if(R<0.6&&ts170&&ts170-lastDraw170<100){raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live171-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
@@ -348,7 +348,7 @@
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();
-      var out=new MediaStream([canvas.captureStream(30).getVideoTracks()[0]]);
+      var capTr260=canvas.captureStream(30).getVideoTracks()[0];try{capTr260.contentHint='detail';}catch(e260){} /* live260-clarity: تفضيل الدقة على السلاسة */ var out=new MediaStream([capTr260]);
       srcStream161.getAudioTracks().forEach(function(t){t.enabled=micOn;out.addTrack(t);});
       window.__live161AudioTrack=srcStream161.getAudioTracks()[0]||null;
       return loadSdk161().then(function(){

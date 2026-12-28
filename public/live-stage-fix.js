@@ -2930,3 +2930,64 @@ function ensure259(){
 setInterval(ensure259,400);
 ensure259();
 })();
+
+/* live260-clarity + live260-tools-stack: محمد 28 كانون الأول
+   00:07 CET — أولاً بث ملء الشاشة: (1) وضوح الصورة، صورته
+   بالواتساب واضحة وبالبث مغبشة فالمشكلة من برمجيات البث لا
+   إضاءته؛ (2) زر إنهاء البث واضح يحفظ التسجيل وينزله عنده
+   وحده؛ (3) الأزرار فوق مبعثرة ومقاساتها مختلفة: تصغير
+   واستضافة وعكس الكاميرا وعداد التسجيل وإنهاء البث كلها صغيرة
+   تحت بعض وبنفس المقاس مرتبة. الوضوح: كاميرا بدقة أعلى ولوحة
+   1080 (live.js) وسقف بتات إرسال 2.5Mbps مع تفضيل الدقة هنا،
+   فالنشر كان بلا سقف مضبوط فيخنقه الافتراضي المنخفض. */
+(function(){'use strict';if(window.__live260)return;window.__live260=true;
+/* التقاط اتصالات WebRTC قبل بدء أي بث لضبط مرسلات الفيديو */
+var pcs260=[];
+try{
+  var OrigPC260=window.RTCPeerConnection;
+  if(OrigPC260&&!OrigPC260.__live260){
+    var Wrapped260=function(cfg,con){var pc=new OrigPC260(cfg,con);pcs260.push(pc);return pc;};
+    Wrapped260.prototype=OrigPC260.prototype;
+    try{Object.setPrototypeOf(Wrapped260,OrigPC260);}catch(e){}
+    Wrapped260.__live260=true;
+    window.RTCPeerConnection=Wrapped260;
+  }
+}catch(e){}
+window.__live260Quality={requested:{cameraIdeal:'1440x1800',canvas:'1080x1350',frameRate:30,maxBitrate:2500000,degradation:'maintain-resolution'},camera:null,canvas:null,senders:[]};
+function applyQuality260(){
+  var q=window.__live260Quality;
+  try{var ms=window.__live238MicStream&&window.__live238MicStream();
+    var vt=ms&&ms.getVideoTracks&&ms.getVideoTracks()[0];
+    if(vt&&vt.getSettings){var st=vt.getSettings();q.camera={width:st.width,height:st.height,frameRate:st.frameRate};}}catch(e){}
+  try{var cv=window.__live238Canvas&&window.__live238Canvas();
+    if(cv)q.canvas={width:cv.width,height:cv.height};}catch(e){}
+  var applied=[];
+  pcs260=pcs260.filter(function(pc){return pc&&pc.connectionState!=='closed'&&pc.signalingState!=='closed';});
+  pcs260.forEach(function(pc){
+    try{(pc.getSenders?pc.getSenders():[]).forEach(function(sn){
+      if(!sn.track||sn.track.kind!=='video'||!sn.getParameters||!sn.setParameters)return;
+      var p=sn.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];
+      var enc=p.encodings[0];
+      var need=enc.maxBitrate!==2500000||enc.scaleResolutionDownBy!==1||p.degradationPreference!=='maintain-resolution';
+      enc.maxBitrate=2500000;enc.maxFramerate=30;enc.scaleResolutionDownBy=1;
+      p.degradationPreference='maintain-resolution';
+      if(need)sn.setParameters(p).catch(function(){});
+      applied.push({maxBitrate:enc.maxBitrate,maxFramerate:enc.maxFramerate,scaleResolutionDownBy:enc.scaleResolutionDownBy,degradationPreference:p.degradationPreference});
+    });}catch(e){}
+  });
+  q.senders=applied;
+}
+setInterval(applyQuality260,1500);applyQuality260();
+/* الأزرار: كلها صغيرة تحت بعض وبنفس المقاس (132x34) مرتبة */
+var css260=document.createElement('style');css260.id='live260-style';
+css260.textContent=
+'#live238-tools{gap:6px!important;align-items:flex-start!important}'+
+'#live238-tools button,#live238-rec,#live259-end{width:132px!important;height:34px!important;min-height:34px!important;max-height:34px!important;box-sizing:border-box!important;padding:0 6px!important;font-size:.78rem!important;font-weight:900!important;line-height:32px!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;border-radius:999px!important;margin:0!important}'+
+'#live238-rec{font-size:.72rem!important;letter-spacing:0!important}'+
+'body.live233-true-full #live-fullscreen194,body.live233-true-full #live-invite232{width:132px!important;height:34px!important;box-sizing:border-box!important;padding:0 6px!important;font-size:.78rem!important;font-weight:900!important;line-height:32px!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;border-radius:999px!important;left:10px!important}'+
+'body.live233-true-full #live-fullscreen194{top:10px!important}'+
+'body.live233-true-full #live-invite232{top:50px!important}'+
+'body.live233-true-full #live238-tools{top:50px!important;left:10px!important}'+
+'body.live233-true-full:has(#live-invite232) #live238-tools{top:90px!important}';
+(document.head||document.documentElement).appendChild(css260);
+})();
