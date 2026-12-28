@@ -30,10 +30,11 @@ jobs:
           test -d /tmp/live265/publish/public
           test -d /tmp/live265/publish/root
           test -d /tmp/live265/tests
+          echo "ZIP public files:"
+          find /tmp/live265/publish/public -maxdepth 2 -type f | sort | head -100
           if [ -d public/music ]; then
             cp -a public/music /tmp/music-preserved
           fi
-          rm -rf public tests
           mkdir -p public tests
           cp -a /tmp/live265/publish/public/. public/
           cp -a /tmp/live265/publish/root/. .
@@ -42,6 +43,7 @@ jobs:
             rm -rf public/music
             cp -a /tmp/music-preserved public/music
           fi
+          test -f public/app.js
           grep -R "live265-readable-register" -n public tests package.json >/dev/null
       - name: Set up Node 22
         uses: actions/setup-node@v4
