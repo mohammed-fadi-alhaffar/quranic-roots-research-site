@@ -6,7 +6,7 @@
 (function () {
   'use strict';(function(){function paginate(){var groups=[];document.querySelectorAll('.member-chip,[data-sahati-member-name]').forEach(function(card){var p=card.parentElement;if(!p)return;var g=null;groups.forEach(function(x){if(x.parent===p)g=x;});if(!g){g={parent:p,cards:[]};groups.push(g);}g.cards.push(card);});groups.forEach(function(g){var parent=g.parent,cards=g.cards;
     /* live225-members-order: محمد أول صورة دائماً، بعده VIP (إيهاب، يزيد/اندماج، أبو مهند)، بعدهم المعتمدون بترتيبهم */
-    var R225={'mohammed-fadi-alhaffar':0,'ehab':1,'fusion':2,'abu-mohannad':3,'deniz':4}; /* live239-deniz-vip */
+    var R225={'mohammed-fadi-alhaffar':0,'ehab':1,'fusion':2,'abu-mohannad':3,'deniz':4,'lain':5} /* live270-leen-vip */; /* live239-deniz-vip */
     function rank225(card){var slug=card.getAttribute('data-member-slug')||card.getAttribute('data-member-id')||'';if(slug in R225)return R225[slug];
       var t=card.textContent||'';if(/محمد فادي/.test(t))return 0;if(/إيهاب|ايهاب/.test(t))return 1;
       if(/اندماج|يزيد|Fusion/i.test(t))return 2;if(/أبو مهند|ابو مهند/.test(t))return 3;return 10;}

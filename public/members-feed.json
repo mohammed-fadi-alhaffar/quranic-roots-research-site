@@ -57,7 +57,7 @@
       "initials": "ل",
       "photo": "",
       "photoStatus": "awaiting-approved-photo",
-      "role": "عضو مميز",
+      "role": "VIP",
       "bio": "",
       "inviteCards": 10
     },
@@ -109,6 +109,17 @@
       "photoStatus": "awaiting-approved-photo",
       "role": "عضو مميز",
       "page": "member.html?member=rabia",
+      "inviteCards": 0,
+      "bio": ""
+    },
+    {
+      "slug": "ilham",
+      "name": "Ilham",
+      "initials": "I",
+      "photo": "",
+      "photoStatus": "awaiting-approved-photo",
+      "role": "عضو مميز",
+      "page": "member.html?member=ilham",
       "inviteCards": 0,
       "bio": ""
     }
