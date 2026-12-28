@@ -3110,14 +3110,48 @@ css269.textContent=
 'body.live233-true-full #live-under124{width:100vw!important;max-width:100vw!important;left:0!important;right:0!important;box-sizing:border-box!important;padding:0 8px 10px!important}';
 (document.head||document.documentElement).appendChild(css269);
 var navigating269=false;
+/* live284-back-preview: محمد 28 كانون الأول 20:39 CET — كبس رجوع
+   تحت البث رجّعه لبداية الموقع لا لصفحة معاينة البث اللي كان فيها
+   (عدد المستضافين ودوائر مسجل/غير مسجل/غرفة صوتية). السبب: رجوع
+   كان history.back() والصفحة السابقة بتاريخ الهاتف هي الرئيسية،
+   لأن المعاينة والبث نفس الصفحة sahati.html#view-live. الآن وجهة
+   الرجوع محفوظة بالجلسة من لحظة فتح صفحة البث: معاينة البث نفسها
+   sahati.html#view-live بلغة القارئ، مع تذكّر المُحيل إن كان من
+   صفحته. لا history.back أبداً من البث، فلا بداية موقع. */
+function preview284(){
+  var lang='';try{lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||'';}catch(e){}
+  lang=String(lang).slice(0,2).toLowerCase();
+  return 'sahati.html'+(lang&&lang!=='ar'?'?lang='+lang:'')+'#view-live';
+}
+function remember284(){
+  try{
+    var ref=document.referrer||'';
+    var target=preview284();
+    if(ref&&ref.indexOf(location.origin)===0&&/sahati\.html/.test(ref)){
+      /* جاء من صفحته: ارجع لمعاينة البث فيها بنفس لغتها */
+      var u=new URL(ref);u.hash='view-live';
+      target=u.pathname.split('/').pop()+u.search+'#view-live';
+    }
+    sessionStorage.setItem('live284Return',target);
+    window.__live284Return=target;
+  }catch(e){window.__live284Return=preview284();}
+}
+remember284();
 function goBack269(){
   if(navigating269)return;navigating269=true;
   window.__live269Navigated=true;
-  /* صفحة سابقة حقيقية إن وجدت، وإلا صفحته sahati.html بلا hash البث */
-  if(window.history&&history.length>1){history.back();
-    /* إن لم تتحرك الصفحة (أول دخول) لا يبقى محبوساً */
-    setTimeout(function(){if(document.getElementById('live-stage')||/view-live/.test(location.hash))location.href='sahati.html';},900);
-  }else location.href='sahati.html';
+  var target='';
+  try{target=sessionStorage.getItem('live284Return')||'';}catch(e){}
+  if(!/^sahati\.html(\?[^#]*)?#view-live$/.test(target))target=preview284();
+  window.__live284WentTo=target;
+  /* بصمة وقت حتى تُعاد صفحة المعاينة طازجة (دوائر وأشكال) لا بقايا
+     شاشة «انتهى البث» على نفس الرابط */
+  try{var ch=JSON.parse(sessionStorage.getItem('live284Chain')||'[]');
+    while(ch.length&&ch[ch.length-1]!==target)ch.pop();
+    if(ch[ch.length-1]!==target)ch.push(target);
+    sessionStorage.setItem('live284Chain',JSON.stringify(ch.slice(-30)));}catch(e){}
+  var sep=target.indexOf('?')>-1?'&':'?';
+  location.href=target.replace('#view-live',sep+'back284='+Date.now()+'#view-live');
 }
 window.__live269GoBack=goBack269;
 function waitSaveThenBack269(wasHost269){
@@ -3216,7 +3250,24 @@ function ensure269(){
   if(btn.textContent!==label)btn.textContent=label;
   btn.setAttribute('aria-label',L269[lang269()]);btn.title=L269[lang269()];
 }
-setInterval(function(){ensure269();ensureRecInd269();},400);ensure269();ensureRecInd269();
+/* live284-back-preview: زر رجوع بصفحة معاينة البث نفسها يمشي
+   خطوة واحدة للصفحة اللي قبل المعاينة بالسلسلة، لا للرئيسية */
+function ensurePreviewBack284(){
+  var on=/view-live/.test(location.hash)&&document.getElementById('live-panel')&&!document.getElementById('live-stage');
+  var b=document.getElementById('live284-preview-back');
+  if(on){
+    if(!b){b=document.createElement('button');b.type='button';b.id='live284-preview-back';
+      b.style.cssText='position:fixed;top:86px;inset-inline-start:10px;z-index:99991;min-height:44px;padding:.45rem .9rem;border-radius:999px;border:2px solid #d4af37;background:#0b6b3a;color:#fff;font:inherit;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)';
+      b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();
+        if(window.__live284Back&&window.__live284Back())return;
+        location.href='sahati.html#view-profile';});
+      document.body.appendChild(b);}
+    var label='↪ '+L269[lang269()];
+    if(b.textContent!==label)b.textContent=label;
+    b.style.display='';
+  }else if(b)b.style.display='none';
+}
+setInterval(function(){ensure269();ensureRecInd269();ensurePreviewBack284();},400);ensure269();ensureRecInd269();ensurePreviewBack284();
 /* live279-record-toggle: الضيف/المشاهد يقرأ حالة تسجيل المضيف من
    ذيل حضوره r1/r0 كل ثانيتين فيتبعها مؤشره أخضر/أحمر */
 function pollHostRec279(){
