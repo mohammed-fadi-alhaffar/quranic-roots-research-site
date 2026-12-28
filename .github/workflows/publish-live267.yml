@@ -21,7 +21,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^^)" = "$(git rev-parse origin/main)"
+          git fetch origin main
+          test "$(git merge-base HEAD origin/main)" = "$(git rev-parse origin/main)"
           rm -rf /tmp/live267 && mkdir -p /tmp/live267
           unzip -q live267-publish.zip -d /tmp/live267
           test -d /tmp/live267/publish/public
