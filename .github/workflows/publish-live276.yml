@@ -1,0 +1,78 @@
+name: Publish live276
+on:
+  push:
+    branches: [publish-live276]
+    paths: ['.github/workflows/publish-live276.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live276
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unpack and copy live276
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "HEAD: $(git rev-parse HEAD)"
+          test -f live276-publish.zip
+          test -d music
+          echo "music files before: $(find music -type f | wc -l)"
+          rm -rf /tmp/live276
+          mkdir -p /tmp/live276
+          unzip -q live276-publish.zip -d /tmp/live276
+          echo '--- package tree (maxdepth 4) ---'
+          find /tmp/live276 -maxdepth 4 -print | sort | head -n 300
+          PUBDIR="$(find /tmp/live276 -type d -name public -path '*publish*' | head -n 1)"
+          test -n "$PUBDIR"
+          PUBLISH_DIR="$(dirname "$PUBDIR")"
+          ROOTDIR="$PUBLISH_DIR/root"
+          test -d "$ROOTDIR"
+          if [ -d "$(dirname "$PUBLISH_DIR")/tests" ]; then
+            TESTDIR="$(dirname "$PUBLISH_DIR")/tests"
+          elif [ -d "$PUBLISH_DIR/tests" ]; then
+            TESTDIR="$PUBLISH_DIR/tests"
+          else
+            echo 'tests directory not found in package' >&2
+            exit 1
+          fi
+          echo "PUBDIR=$PUBDIR"
+          echo "ROOTDIR=$ROOTDIR"
+          echo "TESTDIR=$TESTDIR"
+          mkdir -p public tests
+          cp -a "$PUBDIR/." public/
+          cp -a "$ROOTDIR/." ./
+          cp -a "$TESTDIR/." tests/
+          test -d music
+          echo "music files after: $(find music -type f | wc -l)"
+          grep -R -q 'live276-menu-i18n' public tests . --exclude-dir=.git --exclude='live276-publish.zip' || { echo 'marker live276-menu-i18n not found' >&2; exit 1; }
+          grep -R -q 'manhaj-v306-live276' public tests . --exclude-dir=.git --exclude='live276-publish.zip' || { echo 'marker manhaj-v306-live276 not found' >&2; exit 1; }
+          echo 'markers found:'
+          grep -R -l 'live276-menu-i18n' public | head -n 20 || true
+          grep -R -l 'manhaj-v306-live276' public | head -n 20 || true
+          rm -f live276-publish.zip
+      - name: Run tests (Node 22)
+        run: |
+          node --version
+          npm test
+      - name: Commit and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo 'No changes to commit'
+            exit 1
+          fi
+          git commit -m 'feat: publish live276 (menu i18n, manhaj v306)'
+          git push origin HEAD:publish-live276
