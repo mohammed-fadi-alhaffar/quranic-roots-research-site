@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Sitemap: https://mohammed-fadi-alhaffar.com/sitemap.xml

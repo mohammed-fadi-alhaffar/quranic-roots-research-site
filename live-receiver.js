@@ -780,7 +780,7 @@ document.addEventListener('click',function(e){
     var author=NAME200[slug]||((document.querySelector('.profile-card h1')||{}).textContent||'').trim()||slug;
     /* live206-article-share-image: صورة المقال واسمه معاً مثل العادة، والرابط يفتح المقال نفسه */
     if(!art.image){var imgEl205=shareBtn.closest('.article200').querySelector('img');if(imgEl205)art.image=imgEl205.getAttribute('src')||'';}
-    var url='https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/member.html?member='+encodeURIComponent(slug)+'#article-'+encodeURIComponent(art.id);
+    var url='https://mohammed-fadi-alhaffar.com/member.html?member='+encodeURIComponent(slug)+'#article-'+encodeURIComponent(art.id);
     var title=art.title||'مقال';var text206=title+' — '+author+'\n'+url;
     var fallback206=function(){
       if(navigator.share){navigator.share({title:title,text:text206,url:url}).catch(function(){});}

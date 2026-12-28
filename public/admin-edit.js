@@ -10,7 +10,7 @@
   var STORAGE_KEY = "adminKey";
   // ⚠️ بعد نشر الخادم: ضع هنا رابط workers.dev نفسه الموجود في overrides.js
   var WORKER_URL = "https://corrections.mohammed-fadi-alhaffar.workers.dev";
-  var SITE_BASE = "https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/";
+  var SITE_BASE = "https://mohammed-fadi-alhaffar.com/";
 
   var overlay = null;
   var dialogTitle = null;

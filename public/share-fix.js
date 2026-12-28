@@ -1,10 +1,11 @@
+/* live264-domain-share: روابط المشاركة على mohammed-fadi-alhaffar.com */
 // share125 (2026-12-24): رابط بطاقة المنشور مُصدَّر ?v=20261224 حتى يبني فيسبوك كائناً جديداً ببطاقة المنشور نفسه لا ببطاقة maqalat العامة.
 // share-fix.js — تعريف دوال المشاركة المفقودة التي يستدعيها install.js
 // (sharePageUrl / shareLabels / shareWhatsAppUrl لم تكن معرّفة في أي ملف،
 //  فكان زر مشاركة الموقع وأزرار مشاركة المنشورات/القصائد لا تُرسم أبداً).
 // يُحمَّل قبل install.js في index.html وmaqalat.html وqasaid.html. لا يلمس البث.
 (function () {
-  var BASE = "https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/";
+  var BASE = "https://mohammed-fadi-alhaffar.com/";
   var LANG_PAGES = { en: "en.html", it: "it.html", ru: "ru.html", he: "he.html", de: "de.html", fr: "fr.html" };
   function lang() {
     try {
