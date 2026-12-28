@@ -324,14 +324,14 @@
   window.__live181DrawBottomBar=drawBottomBar181;
   function startCanvas161(canvas,name,streamId){
     stopCanvas161();canvas161=canvas;canvasState161='starting';window.__live161Canvas=canvasState161;window.__live162Canvas=canvasState161;
-    var R=seatRatio161(),W=(isExperimental179()||R>=0.6)?1080:360, /* live260-clarity: لوحة البث 1080 بدل 960 */ /* live194-two-half-screen */H=Math.max(2,Math.round(W/R)); /* live171-tall-natural: Canvas طويل 360x720 حتى يصل إطاره للطرف الآخر */canvas.width=W;canvas.height=H; /* live168-frozen161 */
-    var ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e260){} /* live260-clarity */ ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+    var R=seatRatio161(),W=parseInt(shape123(),10)>=20?720:((isExperimental179()||R>=0.6)?1080:360), /* live269-back-send: لوحة ملء الشاشة 720 بدل 1080x2341 فلا تتجمد الصورة وتشتغل */ /* live260-clarity: لوحة البث 1080 بدل 960 */ /* live194-two-half-screen */H=Math.max(2,Math.round(W/R)); /* live171-tall-natural: Canvas طويل 360x720 حتى يصل إطاره للطرف الآخر */canvas.width=W;canvas.height=H; /* live168-frozen161 */
+    var ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='medium';}catch(e260){} /* live269-back-send: تنعيم أخف */ /* live260-clarity */ ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
     var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
     var ideal=ideal161();
     navigator.mediaDevices.getUserMedia({video:parseInt(shape123(),10)>=20?{facingMode:facingMode,width:{ideal:720},height:{ideal:1280},aspectRatio:{ideal:9/16},resizeMode:'none',frameRate:{ideal:30,max:30}}:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},aspectRatio:{ideal:R<0.6?0.8:ideal.width/ideal.height},frameRate:{ideal:30,max:30}},audio:true}) /* live266-camera-portrait: طلب عمودي صريح، لا أفقي يصير شريطاً */ /* live260-clarity */ /* live175-upright-no-rotate: نسبة عمودية للمقعد الطويل */.then(function(stream){
       srcStream161=stream;try{if(window.__live238OnStream)window.__live238OnStream(stream);}catch(e238){} /* live238-record: تيار جديد عند عكس الكاميرا يصل التسجيل فلا ينقطع الصوت */try{var tr176=stream.getVideoTracks()[0],cap176=tr176.getCapabilities?tr176.getCapabilities():null;if(cap176&&cap176.zoom&&isFinite(cap176.zoom.min))tr176.applyConstraints({advanced:[{zoom:cap176.zoom.min}]}).catch(function(){});}catch(e176){} /* live176-zoom-out: أبعد زوم تتيحه الكاميرا إن وجد */vid.srcObject=stream;vid.onloadedmetadata=function(){vid.play().catch(function(){});};return vid.play().catch(function(){return new Promise(function(r){setTimeout(r,300);});}); /* live263-record-not-black: تشغيل مصدر الكاميرا مضمون وإلا لوحة سوداء وتسجيل أسود */
     }).then(function(){
-      var lastDraw170=0;var draw=function(ts170){if(canvas161!==canvas)return;if(R<0.6&&parseInt(shape123(),10)<20&&ts170&&ts170-lastDraw170<100) /* live263-natural-camera: ملء الشاشة رسم كامل السرعة */{raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live171-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
+      var lastDraw170=0;var draw=function(ts170){if(canvas161!==canvas)return;if(parseInt(shape123(),10)>=20&&ts170&&ts170-lastDraw170<41){raf161=requestAnimationFrame(draw);return;} /* live269-back-send: رسم ملء الشاشة بسقف 24 إطاراً بالثانية */ if(R<0.6&&parseInt(shape123(),10)<20&&ts170&&ts170-lastDraw170<100) /* live263-natural-camera: ملء الشاشة رسم كامل السرعة */{raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live171-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
         if(sw&&sh){var cw,ch,src171=vid,sw171=sw,sh171=sh; /* live175-upright-no-rotate: لا دوران أبداً، محتوى المصدر قائم كما هو ولو أبعاده أفقية */
           /* live176-zoom-out live175-smooth-fill live171-tall-single: إبعاد الزوم شوي — الإطار كاملاً أصغر فيظهر الجسم أكثر كالفيديوهات الطبيعية، بلا قصّ وجه ولا مدّ ولا خطوط ولا وجه مكرر؛ ما حوله غسل لوني ناعم مموّه بقوة */
           var zoom176=(isExperimental179()?0.94:(R<0.6?0.88:0.94)),fit176=Math.min(W/sw171,H/sh171)*zoom176,dw176=sw171*fit176,dh176=sh171*fit176,dx176=(W-dw176)/2,dy176=(H-dh176)*0.32,blur176=Math.max(24,Math.round(W/6)),sx266=0,sy266=0,scw266=sw171,sch266=sh171;
@@ -372,7 +372,7 @@
           }
           if(isExperimental179()&&parseInt(shape123(),10)<20){var barH189= /* live233-true-fullscreen */Math.min(Math.round(H*0.22),Math.max(Math.round(dy176),72)); /* live195-main-shape-everywhere */ /* live194-two-half-screen */dy176=barH189+Math.max(0,(H-2*barH189-dh176)/2);} /* live190-picture-centered: محمد 19:52 — توسيط الصورة بين الشريطين بنفس مقاسها وزومها، فالخط الأسود فوقها قد اللي تحتها تماماً (حل وسط) */
           /* live177-no-blur-fill: المقعد الطويل بلا تشفير/غسل فوق الصورة وتحتها — خلفية خضراء داكنة صلبة بنفس حجم الصورة وموضعها وزومها، بلا قصّ ولا مدّ ولا وجه مكرر؛ المربعات كما هي */
-          if((R<0.6||isExperimental179())&&parseInt(shape123(),10)<20){ctx.fillStyle='#04150d'; /* live263-natural-camera: ملء الشاشة خلفيته ضبابية مموّهة من نفس الصورة */ /* live179-tv-experimental: بلا تشفير */ctx.fillRect(0,0,W,H);}else{ /* live178-tv-single: بلا تشفير */
+          if(parseInt(shape123(),10)>=20&&dw176>=W&&dh176>=H){/* live269-back-send: الصورة cover تملأ اللوحة كلها، الخلفية الضبابية تحتها غير مرئية فرسمها كل إطار هدر يجمّد الصورة */}else if((R<0.6||isExperimental179())&&parseInt(shape123(),10)<20){ctx.fillStyle='#04150d'; /* live263-natural-camera: ملء الشاشة خلفيته ضبابية مموّهة من نفس الصورة */ /* live179-tv-experimental: بلا تشفير */ctx.fillRect(0,0,W,H);}else{ /* live178-tv-single: بلا تشفير */
           var bg176=Math.max(W/sw171,H/sh171)*1.18,bw176=sw171*bg176,bh176=sh171*bg176;
           ctx.save();try{ctx.filter='blur('+blur176+'px)';}catch(e176){}
           ctx.drawImage(src171,0,0,sw171,sh171,(W-bw176)/2,(H-bh176)/2,bw176,bh176);
@@ -394,11 +394,11 @@
             ctx.beginPath();if(ctx.roundRect)ctx.roundRect(fx261,fy261,fw261,fh261,18);else ctx.rect(fx261,fy261,fw261,fh261);ctx.stroke();ctx.restore();
             window.__live261.rect={x:fx261,y:fy261,w:fw261,h:fh261,canvasW:W,canvasH:H};window.__live261.face='on';
           }}catch(e261){} /* live181-channel-flag-bars live233-true-fullscreen: لا شريط قناة ولا أخضر بوضع ملء الشاشة، عند المضيف والضيف */
-            window.__live162Source={bars181:bars181,w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(isExperimental179()?'tv179':(shape123()==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||isExperimental179()),tv178:shape123()==='11',tv179:isExperimental179(),experimental179:isExperimental179(),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/W).toFixed(3),contain263:parseInt(shape123(),10)>=20,fg263:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176)},blurBg263:parseInt(shape123(),10)>=20,fg266:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176),wRatio:+(dw176/W).toFixed(3)},src266:{x:sx266,y:sy266,w:scw266,h:sch266},landscape266:sw171>sh171,portrait266:true,rotated266:!!rot266,rotDeg266:Math.round(rot266*180/Math.PI),fill267:true,fullBleed268:true,fg268:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176),wRatio:+(dw176/W).toFixed(3),hRatio:+(dh176/H).toFixed(3),covers:dw176>=W&&dh176>=H,dx:Math.round(dx176),dy:Math.round(dy176)}}; /* live268-full-bleed */
+            window.__live162Source={bars181:bars181,w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(isExperimental179()?'tv179':(shape123()==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||isExperimental179()),tv178:shape123()==='11',tv179:isExperimental179(),experimental179:isExperimental179(),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/W).toFixed(3),contain263:parseInt(shape123(),10)>=20,fg263:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176)},blurBg263:parseInt(shape123(),10)>=20,fg266:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176),wRatio:+(dw176/W).toFixed(3)},src266:{x:sx266,y:sy266,w:scw266,h:sch266},landscape266:sw171>sh171,portrait266:true,rotated266:!!rot266,rotDeg266:Math.round(rot266*180/Math.PI),fill267:true,fullBleed268:true,smooth269:{canvasW:W,canvasH:H,fpsCap:24,blurSkippedWhenCover:parseInt(shape123(),10)>=20&&dw176>=W&&dh176>=H},fg268:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176),wRatio:+(dw176/W).toFixed(3),hRatio:+(dh176/H).toFixed(3),covers:dw176>=W&&dh176>=H,dx:Math.round(dx176),dy:Math.round(dy176)}}; /* live268-full-bleed */
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();
-      var capTr260=canvas.captureStream(30).getVideoTracks()[0];try{capTr260.contentHint='detail';}catch(e260){} /* live260-clarity: تفضيل الدقة على السلاسة */ var out=new MediaStream([capTr260]);
+      var capTr260=canvas.captureStream(24).getVideoTracks()[0];try{capTr260.contentHint='motion';} /* live269-back-send: 24 إطاراً وحركة قبل دقة زائدة تجمّد */catch(e260){} /* live260-clarity: تفضيل الدقة على السلاسة */ var out=new MediaStream([capTr260]);
       srcStream161.getAudioTracks().forEach(function(t){t.enabled=micOn;out.addTrack(t);});
       window.__live161AudioTrack=srcStream161.getAudioTracks()[0]||null;
       return loadSdk161().then(function(){
@@ -1138,6 +1138,14 @@
   });
 
   function startLive(nextRole, mode, admittedGuest) {
+    /* live269-recording-notice: اتفاق محمد وسلام — الضيف/المشاهد
+       يشوف قبل الدخول أن البث يُسجَّل ويُحفظ عند المضيف، ويقبل
+       أو يغادر؛ لا دخول قبل القبول. المضيف صاحب التسجيل بلا بوابة. */
+    if((nextRole==='guest'||nextRole==='viewer')&&!window.__live269RecAccepted){
+      if(window.__live269RecGate){window.__live269RecGate(function(){startLive(nextRole,mode,admittedGuest);});return;}
+      var tries269=window.__live269GateTries=(window.__live269GateTries||0)+1;
+      if(tries269<=10){setTimeout(function(){startLive(nextRole,mode,admittedGuest);},300);return;}
+    }
     if (mode) setLiveMode(mode);
     if (role === nextRole && sceneFrame && document.body.contains(sceneFrame)) { var openBox = document.getElementById('live-room'); if (openBox) { if (nextRole === 'guest' || nextRole === 'viewer') openBox.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#000;color:#fff;overflow-y:auto;padding:10px;box-sizing:border-box;margin:0'; openBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     endLive(true);
