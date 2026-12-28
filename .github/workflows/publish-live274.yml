@@ -45,7 +45,7 @@ jobs:
       - name: Tests Node 22
         run: |
           node --version
-          node --test tests/
+          node --test tests/*.test.js
       - name: Commit and push
         run: |
           set -euo pipefail
