@@ -1,0 +1,72 @@
+name: Publish live285
+
+on:
+  push:
+    branches:
+      - publish-live285
+    paths:
+      - ".github/workflows/publish-live285.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout publish branch
+        uses: actions/checkout@v4
+        with:
+          ref: publish-live285
+          fetch-depth: 0
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Unpack and apply live285
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f live285-publish.zip
+          rm -rf /tmp/live285-package
+          mkdir -p /tmp/live285-package
+          unzip -q live285-publish.zip -d /tmp/live285-package
+          echo "Package contents:"
+          find /tmp/live285-package -maxdepth 3 -type f | sort
+          test -d /tmp/live285-package/publish/public
+          test -d /tmp/live285-package/publish/root
+          test -d /tmp/live285-package/tests
+          mkdir -p public tests
+          cp -a /tmp/live285-package/publish/public/. public/
+          cp -a /tmp/live285-package/publish/root/. .
+          cp -a /tmp/live285-package/tests/. tests/
+          test -d music
+          grep -R -q "live285-back-place" public tests
+          grep -R -q "manhaj-v315-live285" public tests
+          rm -f live285-publish.zip
+          rm -f .github/workflows/publish-live285.yml
+
+      - name: Run tests with Node 22
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          node --test tests/*.test.mjs
+
+      - name: Commit applied live285
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 1
+          fi
+          git commit -m "Publish live285"
+          git push origin HEAD:publish-live285
