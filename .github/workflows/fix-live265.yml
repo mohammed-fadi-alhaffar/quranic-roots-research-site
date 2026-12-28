@@ -22,18 +22,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Rebuild and test
+      - name: Restore share pages and test
         run: |
-          npm run build
+          cp -a share/. public/share/
           git status --short
-          git diff --stat
           npm test
-      - name: Commit generated fixes
+      - name: Commit fixes
         run: |
           rm -f .github/workflows/fix-live265.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git status --short
-          git commit -m "Fix live265 generated SEO files"
+          git commit -m "Restore live265 share pages"
           git push origin HEAD:fix-live265-pages
