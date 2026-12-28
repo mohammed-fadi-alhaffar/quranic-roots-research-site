@@ -1,0 +1,47 @@
+name: Publish live269
+on:
+  push:
+    branches: [publish-live269]
+    paths: ['.github/workflows/publish-live269.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live269
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unpack and publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f live269-publish.zip
+          unzip -q live269-publish.zip -d /tmp/pkg
+          test -d /tmp/pkg/publish/public
+          test -d /tmp/pkg/publish/root
+          test -d /tmp/pkg/tests
+          mkdir -p /tmp/music public tests
+          if [ -d public/assets/music ]; then cp -a public/assets/music/. /tmp/music/; fi
+          cp -a /tmp/pkg/publish/public/. public/
+          cp -a /tmp/pkg/publish/root/. .
+          cp -a /tmp/pkg/tests/. tests/
+          mkdir -p public/assets/music
+          if [ -n "$(find /tmp/music -type f -print -quit)" ]; then cp -a /tmp/music/. public/assets/music/; fi
+          test -f public/CNAME
+          grep -qx 'quranic-origins.com' public/CNAME
+          grep -R -q 'live269-back-send' public tests
+          grep -R -q 'live269-recording-notice' public tests
+          npm test
+          rm -f live269-publish.zip .github/workflows/publish-live269.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --stat
+          git commit -m 'Publish live269'
+          git push origin HEAD:publish-live269
