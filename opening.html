@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- live238-opening live242-opening-share-lang: محمد 27 كانون الأول 08:02-08:05 CET — افتتاح الموقع
+<!-- live272-opening-music live238-opening live242-opening-share-lang: محمد 27 كانون الأول 08:02-08:05 CET — افتتاح الموقع
      منتصف ليل رأس السنة بتوقيت إيطاليا، دعاية قبل بيومين على فيسبوك:
      مؤقت ينقص، شجرة عيد ميلاد وألعاب نارية متحركة مرسومة بالموقع نفسه،
      بكل اللغات السبع، ورابط قابل للمشاركة يحمل لغته. -->
@@ -27,6 +27,8 @@ h1{color:#e8c766;font-size:2rem;margin:.3rem 0;line-height:1.5}
 #open238-count{font-size:2.7rem;font-weight:900;color:#fff;direction:ltr;unicode-bidi:isolate;margin:.7rem 0 .2rem;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(232,199,102,.8)}
 #open238-state{font-size:1.3rem;font-weight:900;color:#e8c766}
 #open238-enter{display:none;margin:1rem auto 0;padding:1rem 2rem;border:0;border-radius:999px;background:#c40000;color:#fff;font:inherit;font-size:1.4rem;font-weight:900;cursor:pointer;text-decoration:none}
+#open272-music{display:block;margin:1rem auto 0;padding:1rem 2rem;border:3px solid #c9a227;border-radius:999px;background:#14532d;color:#fff;font:inherit;font-size:1.35rem;font-weight:900;cursor:pointer}
+#open272-music.playing{background:#c40000}
 .share{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:1.1rem}
 .share a,.share button{flex:1 1 30%;padding:.7rem .3rem;border-radius:999px;border:0;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;color:#fff;background:#14532d}
 /* شجرة عيد الميلاد مرسومة بالموقع نفسه */
@@ -52,6 +54,8 @@ h1{color:#e8c766;font-size:2rem;margin:.3rem 0;line-height:1.5}
 <div id="open238-state"></div>
 <div id="open238-count" aria-live="off">--:--:--</div>
 <a id="open238-enter" href="sahati.html#view-live">🔴</a>
+<button type="button" id="open272-music">🎵</button>
+<audio id="open272-audio" src="music/merry.mp3" loop preload="metadata"></audio>
 <div class="share">
 <a id="open238-fb" target="_blank" rel="noopener" href="#">Facebook</a>
 <a id="open238-wa" target="_blank" rel="noopener" href="#">WhatsApp</a>
@@ -179,6 +183,15 @@ h1{color:#e8c766;font-size:2rem;margin:.3rem 0;line-height:1.5}
     stateEl.textContent = t.before + (days ? ' ' + days + ' ' + t.day : '');
     enter.style.display = 'none';
   }
+  /* live272 opening music: We Wish You a Merry Christmas (music/merry.mp3, site music list) */
+  var MUS272={ar:['🎵 شغّل موسيقى الميلاد','⏸️ أوقف الموسيقى'],en:['🎵 Play Christmas music','⏸️ Stop the music'],it:['🎵 Ascolta la musica di Natale','⏸️ Ferma la musica'],ru:['🎵 Включить рождественскую музыку','⏸️ Остановить музыку'],he:['🎵 נגנו מוזיקת חג מולד','⏸️ עצרו את המוזיקה'],de:['🎵 Weihnachtsmusik abspielen','⏸️ Musik stoppen'],fr:['🎵 Écouter la musique de Noël','⏸️ Arrêter la musique'],uk:['🎵 Увімкнути різдвяну музику','⏸️ Зупинити музику']};
+  var musBtn=document.getElementById('open272-music'),musAud=document.getElementById('open272-audio'),musOff=false;
+  function musLabel(){musBtn.textContent=MUS272[L][musAud.paused?0:1];musBtn.classList.toggle('playing',!musAud.paused);}
+  function musPlay(){var pr=musAud.play();if(pr&&pr.catch)pr.catch(function(){});musLabel();}
+  musBtn.addEventListener('click',function(e){e.stopPropagation();if(musAud.paused){musOff=false;musPlay();}else{musOff=true;musAud.pause();musLabel();}});
+  /* browser blocks autoplay sound: first tap anywhere starts the music */
+  document.addEventListener('pointerdown',function firstTap272(){document.removeEventListener('pointerdown',firstTap272);if(!musOff&&musAud.paused)musPlay();});
+  musAud.addEventListener('play',musLabel);musAud.addEventListener('pause',musLabel);musLabel();
   tick(); setInterval(tick, 250);
 })();
 </script></body></html>
