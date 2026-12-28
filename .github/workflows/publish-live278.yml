@@ -1,0 +1,68 @@
+name: Publish live278
+on:
+  push:
+    branches: [publish-live278]
+    paths: ['.github/workflows/publish-live278.yml']
+permissions:
+  contents: write
+concurrency: publish-live278
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live278
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unpack and copy live278
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f live278-publish.zip
+          test -d music
+          rm -rf /tmp/live278
+          mkdir -p /tmp/live278
+          unzip -q live278-publish.zip -d /tmp/live278
+          echo "Package directories:"
+          find /tmp/live278 -maxdepth 3 -type d | sort
+          SRC=/tmp/live278
+          if [ ! -d "$SRC/publish" ]; then
+            FOUND=$(find /tmp/live278 -maxdepth 2 -type d -name publish | head -n 1 || true)
+            if [ -n "$FOUND" ]; then SRC=$(dirname "$FOUND"); fi
+          fi
+          test -d "$SRC/publish/public"
+          test -d "$SRC/publish/root"
+          mkdir -p public tests
+          cp -a "$SRC/publish/public/." public/
+          cp -a "$SRC/publish/root/." ./
+          if [ -d "$SRC/tests" ]; then
+            cp -a "$SRC/tests/." tests/
+          elif [ -d "$SRC/publish/tests" ]; then
+            cp -a "$SRC/publish/tests/." tests/
+          else
+            echo "tests not found in package" >&2
+            exit 1
+          fi
+          test -d music
+          rm -f live278-publish.zip .github/workflows/publish-live278.yml
+          git add -A -- . ':(exclude)music'
+          if git diff --cached --name-status | grep -E '^D[[:space:]]+music/'; then
+            echo "music deletion blocked" >&2
+            exit 1
+          fi
+          git status --short
+      - name: Test with Node 22
+        shell: bash
+        run: |
+          node --version
+          node --test tests/
+      - name: Commit and push
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish live278"
+          git push origin HEAD:publish-live278
