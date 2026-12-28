@@ -29,7 +29,8 @@
   var backCamBtn = null;
   var facingMode = 'user';
   var pushName = '';
-  var canvas161=null,sdk161=null,srcStream161=null,raf161=0,canvasState161=''; /* live161-canvas-crop */
+  var canvas161=null,sdk161=null,srcStream161=null,srcVid161=null,raf161=0,canvasState161=''; /* live161-canvas-crop */
+  var twoGen280=0; /* live280-two-pictures */
   var pushStreamId = '';
   var pushQueued = false;  var hostingOpen = true;  var layoutBtn = null;  var gridEl = null;  var photoEl = null;  var layoutListening = false; var stageEl = null;
   /* live124: تحت البث نظيف — عودة للمعاينة + عدد + شات + إعجاب فقط.
@@ -225,7 +226,7 @@
   function ownSeat164(){var seats=seats184();return seats[role==='host'?0:Math.min(1,seats.length-1)];} /* live164-seat-order: المضيف أولاً يساراً عند الجميع والضيف في المقعد التالي يميناً */
   function seatRatio161(){if(parseInt(shape123(),10)>=20)return 215/466; /* live263-natural-camera: لوحة ملء الشاشة بنسبة الهاتف الطويلة فلا قصّ ثانٍ عند العرض */ if(isExperimental179())return 0.8; /* live195-main-shape-everywhere: كل مربع بكل التقسيمات 4/5 كالشكل الفرادي الرئيسي */ /* live179-tv-experimental */ if(shape123()==='11')return 0.8; /* live178-tv-single: إطار 4/5 */ var seat=ownSeat164();return seat[2]/seat[3]; /* live161-square-stage */}
   function ideal161(){var sh=shape123();if(parseInt(sh,10)>=20)return{width:720,height:1280}; /* live266-camera-portrait: عمودي 9/16 ككاميرا الهاتف، كتفان وصدر */if(sh==='2'||(sh==='3'&&role==='host'))return{width:1152,height:1440}; /* live170-tall-wide-source: مصدر واسع كالرباعية لا قصّ حساس ضيق */if(sh==='10')return role==='host'?{width:1080,height:1620}:{width:1600,height:900};return{width:1440,height:1800};} /* live260-clarity: محمد 28 كانون الأول 00:07 صورته بالواتساب واضحة وبالبث مغبشة، المشكلة من برمجيات البث لا إضاءته؛ طلب دقة كاميرا أعلى ما يتحمله الهاتف */ /* live161-square-stage live168-frozen161: كاميرا المجمّدة حرفياً */
-  function stopCanvas161(){if(raf161)cancelAnimationFrame(raf161);raf161=0;if(sdk161){try{sdk161.stopPublishing&&sdk161.stopPublishing();}catch(e){}try{sdk161.disconnect&&sdk161.disconnect();}catch(e){}sdk161=null;}if(srcStream161){srcStream161.getTracks().forEach(function(t){t.stop();});srcStream161=null;}}
+  function stopCanvas161(){if(raf161)cancelAnimationFrame(raf161);raf161=0;srcVid161=null;twoGen280++;try{if(window.__live280StreetStream)window.__live280StreetStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});}catch(e){}window.__live280StreetStream=null;window.__live280StreetVid=null;if(window.__live261){window.__live261.on=false;window.__live261.street='off';} /* live280-two-pictures */if(sdk161){try{sdk161.stopPublishing&&sdk161.stopPublishing();}catch(e){}try{sdk161.disconnect&&sdk161.disconnect();}catch(e){}sdk161=null;}if(srcStream161){srcStream161.getTracks().forEach(function(t){t.stop();});srcStream161=null;}}
   function loadSdk161(){return new Promise(function(res,rej){if(window.VDONinjaSDK)return res();var sc=document.createElement('script');sc.src='https://sdk.vdo.ninja/vdoninja-sdk.min.js';sc.onload=function(){window.VDONinjaSDK?res():rej(new Error('sdk missing'));};sc.onerror=rej;document.head.appendChild(sc);});}
 
   /* live181-channel-flag-bars: شريطا شاشة التجربة عند محمد 15:13-15:16 —
@@ -326,13 +327,13 @@
     stopCanvas161();canvas161=canvas;canvasState161='starting';window.__live161Canvas=canvasState161;window.__live162Canvas=canvasState161;
     var R=seatRatio161(),W=parseInt(shape123(),10)>=20?720:((isExperimental179()||R>=0.6)?1080:360), /* live269-back-send: لوحة ملء الشاشة 720 بدل 1080x2341 فلا تتجمد الصورة وتشتغل */ /* live260-clarity: لوحة البث 1080 بدل 960 */ /* live194-two-half-screen */H=Math.max(2,Math.round(W/R)); /* live171-tall-natural: Canvas طويل 360x720 حتى يصل إطاره للطرف الآخر */canvas.width=W;canvas.height=H; /* live168-frozen161 */
     var ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='medium';}catch(e260){} /* live269-back-send: تنعيم أخف */ /* live260-clarity */ ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-    var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
+    var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;srcVid161=vid; /* live280-guest-flip */
     var ideal=ideal161();
     navigator.mediaDevices.getUserMedia({video:parseInt(shape123(),10)>=20?{facingMode:facingMode,width:{ideal:720},height:{ideal:1280},aspectRatio:{ideal:9/16},resizeMode:'none',frameRate:{ideal:30,max:30}}:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},aspectRatio:{ideal:R<0.6?0.8:ideal.width/ideal.height},frameRate:{ideal:30,max:30}},audio:true}) /* live266-camera-portrait: طلب عمودي صريح، لا أفقي يصير شريطاً */ /* live260-clarity */ /* live175-upright-no-rotate: نسبة عمودية للمقعد الطويل */.then(function(stream){
-      srcStream161=stream;try{if(window.__live238OnStream)window.__live238OnStream(stream);}catch(e238){} /* live238-record: تيار جديد عند عكس الكاميرا يصل التسجيل فلا ينقطع الصوت */try{var tr176=stream.getVideoTracks()[0],cap176=tr176.getCapabilities?tr176.getCapabilities():null;if(cap176&&cap176.zoom&&isFinite(cap176.zoom.min))tr176.applyConstraints({advanced:[{zoom:cap176.zoom.min}]}).catch(function(){});}catch(e176){} /* live176-zoom-out: أبعد زوم تتيحه الكاميرا إن وجد */vid.srcObject=stream;vid.onloadedmetadata=function(){vid.play().catch(function(){});};return vid.play().catch(function(){return new Promise(function(r){setTimeout(r,300);});}); /* live263-record-not-black: تشغيل مصدر الكاميرا مضمون وإلا لوحة سوداء وتسجيل أسود */
+      srcStream161=stream;try{if(window.__live238OnStream)window.__live238OnStream(stream);}catch(e238){} /* live238-record: تيار جديد يصل التسجيل فلا ينقطع الصوت */try{var tr176=stream.getVideoTracks()[0],cap176=tr176.getCapabilities?tr176.getCapabilities():null;if(cap176&&cap176.zoom&&isFinite(cap176.zoom.min))tr176.applyConstraints({advanced:[{zoom:cap176.zoom.min}]}).catch(function(){});}catch(e176){} /* live176-zoom-out: أبعد زوم تتيحه الكاميرا إن وجد */vid.srcObject=stream;vid.onloadedmetadata=function(){vid.play().catch(function(){});};return vid.play().catch(function(){return new Promise(function(r){setTimeout(r,300);});}); /* live263-record-not-black: تشغيل مصدر الكاميرا مضمون وإلا لوحة سوداء وتسجيل أسود */
     }).then(function(){
-      var lastDraw170=0;var draw=function(ts170){if(canvas161!==canvas)return;if(parseInt(shape123(),10)>=20&&ts170&&ts170-lastDraw170<41){raf161=requestAnimationFrame(draw);return;} /* live269-back-send: رسم ملء الشاشة بسقف 24 إطاراً بالثانية */ if(R<0.6&&parseInt(shape123(),10)<20&&ts170&&ts170-lastDraw170<100) /* live263-natural-camera: ملء الشاشة رسم كامل السرعة */{raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live171-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
-        if(sw&&sh){var cw,ch,src171=vid,sw171=sw,sh171=sh; /* live175-upright-no-rotate: لا دوران أبداً، محتوى المصدر قائم كما هو ولو أبعاده أفقية */
+      var lastDraw170=0;var draw=function(ts170){if(canvas161!==canvas)return;if(parseInt(shape123(),10)>=20&&ts170&&ts170-lastDraw170<41){raf161=requestAnimationFrame(draw);return;} /* live269-back-send: رسم ملء الشاشة بسقف 24 إطاراً بالثانية */ if(R<0.6&&parseInt(shape123(),10)<20&&ts170&&ts170-lastDraw170<100) /* live263-natural-camera: ملء الشاشة رسم كامل السرعة */{raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live171-tall-natural: رسم أخف حتى يصل الإطار */var vid280=srcVid161||vid;var sw=vid280.videoWidth,sh=vid280.videoHeight; /* live280-guest-flip */
+        if(sw&&sh){var cw,ch,src171=vid280,sw171=sw,sh171=sh; /* live280-guest-flip */ /* live175-upright-no-rotate: لا دوران أبداً، محتوى المصدر قائم كما هو ولو أبعاده أفقية */
           /* live176-zoom-out live175-smooth-fill live171-tall-single: إبعاد الزوم شوي — الإطار كاملاً أصغر فيظهر الجسم أكثر كالفيديوهات الطبيعية، بلا قصّ وجه ولا مدّ ولا خطوط ولا وجه مكرر؛ ما حوله غسل لوني ناعم مموّه بقوة */
           var zoom176=(isExperimental179()?0.94:(R<0.6?0.88:0.94)),fit176=Math.min(W/sw171,H/sh171)*zoom176,dw176=sw171*fit176,dh176=sh171*fit176,dx176=(W-dw176)/2,dy176=(H-dh176)*0.32,blur176=Math.max(24,Math.round(W/6)),sx266=0,sy266=0,scw266=sw171,sch266=sh171;
           /* live266-camera-portrait: هاتف محمد 12:45 — التيار أفقي فصار
@@ -349,7 +350,7 @@
                الشاشة نرسمه مدوّراً 90 درجة فيظهر الإطار العمودي
                كاملاً بلا قصّ، بعرض 78% وأعلى الوسط. */
             var scrPortrait266=true;
-            try{scrPortrait266=window.innerHeight>=window.innerWidth;}catch(e266){}
+            try{scrPortrait266=(window.screen&&screen.height&&screen.width)?screen.height>=screen.width:window.innerHeight>=window.innerWidth;}catch(e266){} /* live280-guest-flip: لوحة المفاتيح تصغّر النافذة فلا تدير الصورة ولا تسوّدها */
             if((sw171>sh171&&scrPortrait266)||(sw171<sh171&&!scrPortrait266)){
               rot266=(sw171>sh171)?Math.PI/2:-Math.PI/2;
             }
@@ -382,17 +383,17 @@
           else ctx.drawImage(src171,sx266,sy266,scw266,sch266,dx176,dy176,dw176,dh176); /* live266-camera-portrait: تدوير الاتجاه */
           var bars181=(isExperimental179()&&parseInt(shape123(),10)<20)?drawBars181(ctx,W,H,dy176,dh176,flagForSeat181(ownSeatIndex181())):null;
           /* live261-two-pictures: محمد 28 كانون الأول 08:13 — الخلفية كبيرة (الاحتفالات أمامه ويشوف الشاشة طبيعي) ووشّه بمربع صغير 4/5 بمقاس صحيح متل ضيف، مرسوم على اللوحة نفسها فالضيوف والتسجيل المحفوظ يشوفوا الصورة المركبة */
-          try{var fv261=window.__live261FaceVid;if(window.__live261&&window.__live261.on&&fv261&&fv261.videoWidth>16&&fv261.readyState>=2){
-            var fw261=Math.round(W*0.26),fh261=Math.round(fw261*1.25),fx261=Math.round(W*0.50) /* ضمن الجزء الباين من اللوحة على شاشة الهاتف الطويلة فلا يُقص المربع */,fy261=H-fh261-Math.round(H*0.03);
+          try{var fv261=window.__live280StreetVid||window.__live261FaceVid;if(window.__live261&&window.__live261.on&&fv261&&fv261.videoWidth>16&&fv261.readyState>=2){ /* live280-two-pictures: وجهه الأمامي كبير والشارع الخلفي صغير */
+            var big280=!!window.__live261.enlarged;var fw261=Math.round(W*(big280?0.62:0.26)),fh261=Math.round(fw261*1.25),fx261=Math.round(W*(big280?0.30:0.50)) /* ضمن الجزء الباين من اللوحة على شاشة الهاتف الطويلة فلا يُقص المربع */,fy261=H-fh261-Math.round(H*0.03); /* live280-two-pictures: كبس الصغيرة يكبّرها طبقة فوق الوجه وكبسة ثانية تصغّرها */
             var fr261=0.8,vr261=fv261.videoWidth/fv261.videoHeight,cw261=fv261.videoWidth,ch261=fv261.videoHeight;
             if(vr261>fr261)cw261=Math.round(ch261*fr261);else ch261=Math.round(cw261/fr261);
             ctx.save();ctx.beginPath();
             if(ctx.roundRect)ctx.roundRect(fx261,fy261,fw261,fh261,18);else ctx.rect(fx261,fy261,fw261,fh261);
-            ctx.clip();ctx.translate(fx261+fw261,fy261);ctx.scale(-1,1); /* وشّه معكوس كما يشوف حاله */
-            ctx.drawImage(fv261,(fv261.videoWidth-cw261)/2,(fv261.videoHeight-ch261)/2,cw261,ch261,0,0,fw261,fh261);
+            ctx.clip(); /* live280-two-pictures: الشارع طبيعي بلا عكس للضيوف والتسجيل */
+            ctx.drawImage(fv261,(fv261.videoWidth-cw261)/2,(fv261.videoHeight-ch261)/2,cw261,ch261,fx261,fy261,fw261,fh261);
             ctx.restore();ctx.save();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=Math.max(3,Math.round(W*0.004));
             ctx.beginPath();if(ctx.roundRect)ctx.roundRect(fx261,fy261,fw261,fh261,18);else ctx.rect(fx261,fy261,fw261,fh261);ctx.stroke();ctx.restore();
-            window.__live261.rect={x:fx261,y:fy261,w:fw261,h:fh261,canvasW:W,canvasH:H};window.__live261.face='on';
+            window.__live261.rect={x:fx261,y:fy261,w:fw261,h:fh261,canvasW:W,canvasH:H};window.__live261.street='on';window.__live261.face='main';
           }}catch(e261){} /* live181-channel-flag-bars live233-true-fullscreen: لا شريط قناة ولا أخضر بوضع ملء الشاشة، عند المضيف والضيف */
             window.__live162Source={bars181:bars181,w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(isExperimental179()?'tv179':(shape123()==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||isExperimental179()),tv178:shape123()==='11',tv179:isExperimental179(),experimental179:isExperimental179(),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/W).toFixed(3),contain263:parseInt(shape123(),10)>=20,fg263:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176)},blurBg263:parseInt(shape123(),10)>=20,fg266:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176),wRatio:+(dw176/W).toFixed(3)},src266:{x:sx266,y:sy266,w:scw266,h:sch266},landscape266:sw171>sh171,portrait266:true,rotated266:!!rot266,rotDeg266:Math.round(rot266*180/Math.PI),fill267:true,fullBleed268:true,smooth269:{canvasW:W,canvasH:H,fpsCap:24,blurSkippedWhenCover:parseInt(shape123(),10)>=20&&dw176>=W&&dh176>=H},fg268:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176),wRatio:+(dw176/W).toFixed(3),hRatio:+(dh176/H).toFixed(3),covers:dw176>=W&&dh176>=H,dx:Math.round(dx176),dy:Math.round(dy176)}}; /* live268-full-bleed */
           window.__live161Source=window.__live162Source;}
@@ -437,8 +438,11 @@
        يسمعه ولا يشوف مقعده. لا قطع إلا لمسارات منتهية فعلاً وبعد مهلة. */
     var tracks249=v.srcObject?v.srcObject.getTracks():[];
     var live249=tracks249.some(function(t){return t.readyState==='live';});
-    if(v.dataset.viewing164&&live249&&now169-(+v.dataset.viewAt169||0)<20000)return;
-    if(v.dataset.viewing164&&now169-(+v.dataset.viewAt169||0)<8000)return;
+    /* live280-guest-flip: مسارات منتهية = اشتراك ميت؛ إعادة الاشتراك
+       فوراً لا بعد 8-20 ثانية شاشة سوداء بلا صوت */
+    if(v.dataset.viewing164&&tracks249.length&&!live249){delete v.dataset.viewing164;delete v.dataset.viewAt169;v.style.opacity='0';}
+    else if(v.dataset.viewing164&&live249&&now169-(+v.dataset.viewAt169||0)<20000)return;
+    else if(v.dataset.viewing164&&now169-(+v.dataset.viewAt169||0)<8000)return;
     if(v.dataset.viewing164&&sdk161.stopViewing){try{sdk161.stopViewing(streamId);}catch(e){}}
     if(v.srcObject)tracks249.forEach(function(t){if(t.readyState==='ended')try{v.srcObject.removeTrack(t);}catch(e){}});
     v.dataset.viewing164='1';v.dataset.viewAt169=String(now169);
@@ -845,15 +849,7 @@
       micBtn = btn(micOn ? '🎙️ الميكروفون' : '🔇 صامت', micOn ? '#0b6e4f' : '#b00020', toggleMic);
       micBtn.id = 'live-mic-btn124';
       tools.appendChild(micBtn);
-      if (!videoOff()) {
-        frontCamBtn = btn('📷 أمامية', '#0b6e4f', function () { setFacingMode('user'); });
-        frontCamBtn.id = 'live-front-camera-btn';
-        backCamBtn = btn('📷 خلفية', '#2f5d50', function () { setFacingMode('environment'); });
-        backCamBtn.id = 'live-back-camera-btn';
-        tools.appendChild(frontCamBtn);
-        tools.appendChild(backCamBtn);
-        updateFacingButtons();
-      }
+      /* live280-two-pictures: لا عكس كاميرا ولا اختيار أمامية/خلفية؛ الوجه الأمامي هو الرئيسي دائماً */
       var inviteBtn = btn('📩 دعوة عضو', '#b45309', function () {
         if (window.liveInvite && window.liveInvite.openPanel) window.liveInvite.openPanel();
       });
@@ -991,72 +987,214 @@
     chatLogEl.scrollTop = chatLogEl.scrollHeight;
   }
 
-  function updateFacingButtons() {
-    [[frontCamBtn, 'user'], [backCamBtn, 'environment']].forEach(function (pair) {
-      var b = pair[0];
-      if (!b) return;
-      var active = facingMode === pair[1];
-      b.disabled = false; b.removeAttribute('disabled');
-      b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      b.style.background = active ? '#0b6e4f' : '#2f5d50';
-      b.style.boxShadow = active ? 'inset 0 0 0 3px #e8c766' : 'none';
-      b.style.opacity = '1';
-      b.style.pointerEvents = 'auto';
-      b.style.cursor = 'pointer';
-      b.style.position = 'relative';
-      b.style.zIndex = '5';
-    });
+  /* live280-two-pictures: محمد 28 كانون الأول 19:10 CET — عكس
+     الكاميرا يُحذف نهائياً (هو ما ضيّع إيهاب). «صورتان» صارت:
+     وجهه بالكاميرا الأمامية هو الصورة الكبيرة الرئيسية دائماً لا
+     يُمسّ، والكاميرا الخلفية (الشارع/الاحتفالات) صورة صغيرة
+     مرسومة على اللوحة نفسها فتصل الضيوف والتسجيل. كبسة تشغّل
+     الصغيرة وكبسة تطفيها وحدها.
+     كاميرتان معاً على أندرويد قد ترفضان أو تقتلان الرئيسية، فالمحاولة
+     متدرجة وآمنة: جهاز آخر بمعرّفه، ثم خلفية exact بدقة صغيرة، ثم
+     ideal أصغر فأصغر؛ بعد كل محاولة يُتحقق أن الصغيرة ترسم إطارات
+     فعلاً وأن الوجه الرئيسي ما زال حياً. إن مات الرئيسي تُطفأ
+     الصغيرة فوراً ويُسترجع الأمامي بمكانه بلا فك اتصال SDK ولا
+     قطع صوت. إن تعذرت كل المحاولات بقي وجهه وحده كاملاً مع رسالة،
+     والزر يرجع «صورتان» للمحاولة من جديد. مراقب أثناء التشغيل:
+     موت الصغيرة يعيد محاولتها مرتين ثم يطفيها وحدها، وموت الرئيسي
+     يسترجعه فوراً. */
+  window.__live238Facing = function () { return 'user'; };
+  var twoWatch280 = 0, twoRestarts280 = 0, twoLastTime280 = -1, twoStall280 = 0;
+  window.__live261 = { on:false, face:'main', street:'off', rect:null, attempts:0, error:'', enlarged:false };
+  window.__live280TwoPic = window.__live261;
+  function mainTrack280(){ return srcStream161 && srcStream161.getVideoTracks()[0]; }
+  function mainAlive280(){
+    var t = mainTrack280();
+    return !!(t && t.readyState === 'live' && srcVid161 && srcVid161.readyState >= 2 && srcVid161.videoWidth > 16);
   }
-  function setFacingMode(mode) {
-    if (mode !== 'user' && mode !== 'environment') return;
-    facingMode = mode;
-    updateFacingButtons();
-    /* live238-flip-camera: الأمامية معكوسة كما يرى نفسه، الخلفية طبيعية بلا عكس */
-    try { if (pushFrame && pushFrame.tagName === 'CANVAS') pushFrame.style.transform = mode === 'user' ? 'scaleX(-1)' : 'none'; } catch (e238) {}
-    if (!pushFrame || videoOff()) return;
-    setStatus(mode === 'user' ? 'جارٍ فتح الكاميرا الأمامية…' : 'جارٍ فتح الكاميرا الخلفية…');
-    pushFrame.onload = function () {
-      if (micOn) return;
-      [800, 2000].forEach(function (delay) {
-        setTimeout(function () { if (pushFrame && !micOn) post(pushFrame, { mic: false }); }, delay);
-      });
+  function stopStreet280(){
+    try { if (window.__live280StreetStream) window.__live280StreetStream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); } catch(e){}
+    window.__live280StreetStream = null; window.__live280StreetVid = null;
+    window.__live261FaceStream = null; window.__live261FaceVid = null;
+    window.__live261.rect = null;
+  }
+  function restoreFront280(done280){
+    var audio280 = srcStream161 ? srcStream161.getAudioTracks() : [];
+    var tries280 = [
+      { video:{ facingMode:{exact:'user'}, width:{ideal:720}, height:{ideal:1280}, frameRate:{ideal:30,max:30} }, audio:false },
+      { video:{ facingMode:{ideal:'user'} }, audio:false }
+    ];
+    var attempt280 = function(i280){
+      if (i280 >= tries280.length) { if (done280) done280(false); return; }
+      navigator.mediaDevices.getUserMedia(tries280[i280]).then(function(stream280){
+        var nv280 = document.createElement('video');
+        nv280.muted = true; nv280.playsInline = true; nv280.autoplay = true; nv280.srcObject = stream280;
+        return nv280.play().catch(function(){ return new Promise(function(r){ setTimeout(r,300); }); })
+          .then(function(){ return { stream:stream280, vid:nv280 }; });
+      }).then(function(got280){
+        var old280 = srcStream161;
+        audio280.forEach(function(t){ t.enabled = micOn; });
+        srcVid161 = got280.vid;
+        srcStream161 = new MediaStream(got280.stream.getVideoTracks().concat(audio280));
+        window.__live161AudioTrack = audio280[0] || null;
+        try { if (window.__live238OnStream) window.__live238OnStream(srcStream161); } catch(e){}
+        if (old280) old280.getVideoTracks().forEach(function(t){ try{t.stop();}catch(e){} });
+        facingMode = 'user';
+        if (done280) done280(true);
+      }).catch(function(){ attempt280(i280 + 1); });
     };
-    refreshPush161();
+    attempt280(0);
   }
-  /* live238-flip-camera: أيقونة صغيرة بالبث تعكس الكاميرا دون الخروج منه */
-  window.__live238Facing = function () { return facingMode; };
-  window.__live238FlipCamera = function () {
-    setFacingMode(facingMode === 'user' ? 'environment' : 'user');
-    return facingMode;
-  };
-  /* live238-record: مصدر التسجيل لوحة البث نفسها (تبقى عند عكس الكاميرا)
-     + تيار المايك الحالي؛ استثناء صريح من محمد لبثه هو 27 كانون الأول */
-  window.__live261={on:false,face:'off',rect:null};
-  window.__live261SetTwoPic=function(on,keepFacing261){
-    var st=window.__live261;
-    if(on){
-      st.on=true;st.face='starting';
-      if(facingMode!=='environment')setFacingMode('environment'); /* الصورة الكبيرة خلفية */
-      setTimeout(function(){
-        if(!st.on)return;
-        if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st.face='rear-only';return;}
-        navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:900},frameRate:{ideal:30,max:30}},audio:false})
-        .then(function(s261){
-          if(!st.on){s261.getTracks().forEach(function(t){t.stop();});return;}
-          var v261=document.createElement('video');v261.muted=true;v261.playsInline=true;v261.autoplay=true;
-          v261.srcObject=s261;window.__live261FaceVid=v261;window.__live261FaceStream=s261;
-          return v261.play();
-        }).then(function(){if(st.on&&window.__live261FaceVid)st.face='on';})
-        .catch(function(){st.face='rear-only';}); /* جهاز لا يفتح كاميرتين سوا: خلفية وحدها، البث ما ينكسر */
-      },1400);
-    }else{
-      st.on=false;st.face='off';st.rect=null;
-      try{if(window.__live261FaceStream)window.__live261FaceStream.getTracks().forEach(function(t){t.stop();});}catch(e261){}
-      window.__live261FaceStream=null;window.__live261FaceVid=null;
-      if(!keepFacing261&&facingMode!=='user')setFacingMode('user');
+  function streetFail280(gen280, why280){
+    if (gen280 !== twoGen280) return;
+    stopStreet280();
+    var st = window.__live261;
+    st.on = false; st.street = 'unavailable'; st.enlarged = false; st.error = why280 || '';
+    if (!mainAlive280()) {
+      setStatus('تعذرت الكاميرتان معاً؛ أسترجع وجهك وحده…');
+      restoreFront280(function(ok280){
+        setStatus(ok280 ? 'هاتفك لا يفتح الكاميرتين معاً؛ بقي وجهك وحده كاملاً'
+                        : 'تعذر فتح الكاميرا الأمامية؛ أعد فتح البث');
+      });
+    } else {
+      setStatus('هاتفك لا يفتح الكاميرتين معاً؛ بقي وجهك وحده كاملاً');
+    }
+  }
+  function tryStreet280(gen280, steps280, i280){
+    var st = window.__live261;
+    if (gen280 !== twoGen280 || !st.on) return;
+    if (i280 >= steps280.length) { streetFail280(gen280, 'all-steps'); return; }
+    st.attempts = i280 + 1;
+    navigator.mediaDevices.getUserMedia(steps280[i280]).then(function(stream280){
+      var v280 = document.createElement('video');
+      v280.muted = true; v280.playsInline = true; v280.autoplay = true; v280.srcObject = stream280;
+      return v280.play().catch(function(){ return new Promise(function(r){ setTimeout(r,300); }); })
+        .then(function(){ return { stream:stream280, vid:v280 }; });
+    }).then(function(got280){
+      if (gen280 !== twoGen280 || !st.on) {
+        got280.stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); return;
+      }
+      /* تحقق إطارات حقيقية + بقاء الوجه الرئيسي حياً قبل اعتمادها */
+      var t0 = Date.now(), startTime280 = got280.vid.currentTime || 0;
+      var check280 = function(){
+        if (gen280 !== twoGen280 || !st.on) {
+          got280.stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); return;
+        }
+        var track280 = got280.stream.getVideoTracks()[0];
+        var frames280 = got280.vid.videoWidth > 16 && got280.vid.readyState >= 2 &&
+          ((got280.vid.currentTime || 0) > startTime280 || Date.now() - t0 > 900);
+        if (track280 && track280.readyState === 'live' && frames280 && mainAlive280()) {
+          window.__live280StreetStream = got280.stream; window.__live280StreetVid = got280.vid;
+          window.__live261FaceStream = got280.stream; window.__live261FaceVid = got280.vid;
+          st.street = 'on'; st.error = ''; twoLastTime280 = -1; twoStall280 = 0;
+          setStatus('صورتان: وجهك كبير والشارع صغير');
+          return;
+        }
+        if (!mainAlive280() || !track280 || track280.readyState !== 'live' || Date.now() - t0 > 2500) {
+          got280.stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} });
+          if (!mainAlive280()) { streetFail280(gen280, 'main-died'); return; }
+          tryStreet280(gen280, steps280, i280 + 1); return;
+        }
+        setTimeout(check280, 200);
+      };
+      check280();
+    }).catch(function(){ tryStreet280(gen280, steps280, i280 + 1); });
+  }
+  function startStreet280(gen280){
+    var steps280 = [];
+    var build280 = function(otherId280){
+      if (otherId280) steps280.push({ video:{ deviceId:{exact:otherId280}, width:{ideal:480}, height:{ideal:640}, frameRate:{ideal:24,max:24} }, audio:false });
+      steps280.push({ video:{ facingMode:{exact:'environment'}, width:{ideal:480}, height:{ideal:640}, frameRate:{ideal:24,max:24} }, audio:false });
+      steps280.push({ video:{ facingMode:{ideal:'environment'}, width:{ideal:320}, height:{ideal:427}, frameRate:{ideal:24,max:24} }, audio:false });
+      steps280.push({ video:{ facingMode:{ideal:'environment'} }, audio:false });
+      tryStreet280(gen280, steps280, 0);
+    };
+    if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+      navigator.mediaDevices.enumerateDevices().then(function(devs280){
+        var cur280 = '';
+        try { var mt280 = mainTrack280(); cur280 = (mt280 && mt280.getSettings && mt280.getSettings().deviceId) || ''; } catch(e){}
+        var cams280 = (devs280 || []).filter(function(d){ return d.kind === 'videoinput' && d.deviceId && d.deviceId !== cur280; });
+        cams280.sort(function(a,b){
+          var score280 = function(d){ return /back|rear|environment|خلف/i.test(d.label || '') ? 0 : 1; };
+          return score280(a) - score280(b);
+        });
+        build280(cams280.length ? cams280[0].deviceId : '');
+      }).catch(function(){ build280(''); });
+    } else build280('');
+  }
+  function watchTwo280(){
+    var st = window.__live261;
+    if (!st.on) return;
+    if (!mainAlive280()) { streetFail280(twoGen280, 'main-died-watch'); return; }
+    if (st.street !== 'on') return;
+    var stream280 = window.__live280StreetStream, vid280 = window.__live280StreetVid;
+    var track280 = stream280 && stream280.getVideoTracks()[0];
+    var stalled280 = false;
+    if (vid280) {
+      if ((vid280.currentTime || 0) === twoLastTime280) { twoStall280++; stalled280 = twoStall280 >= 3; }
+      else { twoStall280 = 0; twoLastTime280 = vid280.currentTime || 0; }
+    }
+    if (!track280 || track280.readyState !== 'live' || track280.muted || stalled280) {
+      stopStreet280(); st.street = 'starting';
+      if (twoRestarts280 < 2) { twoRestarts280++; startStreet280(twoGen280); }
+      else streetFail280(twoGen280, 'street-died');
+    }
+  }
+  window.__live261SetTwoPic = function(on){
+    var st = window.__live261;
+    twoGen280++;
+    if (on) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !canvas161) {
+        st.on = false; st.street = 'unavailable';
+        setStatus('الكاميرتان معاً غير متاحتين هنا؛ بقي وجهك وحده');
+        return st;
+      }
+      st.on = true; st.street = 'starting'; st.error = ''; twoRestarts280 = 0;
+      setStatus('جارٍ فتح كاميرا الشارع صغيرةً مع وجهك…');
+      startStreet280(twoGen280);
+      if (!twoWatch280) twoWatch280 = setInterval(watchTwo280, 1000);
+    } else {
+      st.on = false; st.street = 'off'; st.enlarged = false;
+      stopStreet280();
+      if (!mainAlive280()) restoreFront280(function(){});
+      setStatus('صورة واحدة: وجهك');
     }
     return st;
   };
+  /* live280-two-pictures: كبس صورة الشارع الصغيرة يكبّرها طبقة
+     فوق الوجه، وكبسة ثانية عليها تصغّرها لمكانها. التحويل من
+     إحداثيات الشاشة لإحداثيات اللوحة يحسب قصّ cover وعكس عرض
+     المضيف، فالكبسة تصيب الصورة كما يراها. أزرار الخدمات والشات
+     والأيقونات لا تُسرق كبساتها. */
+  window.__live280TapSmall = function(clientX280, clientY280){
+    var st = window.__live261;
+    if (!st.on || st.street !== 'on' || !st.rect || !canvas161) return false;
+    var stage280 = document.getElementById('live-stage');
+    if (!stage280) return false;
+    var r280 = stage280.getBoundingClientRect();
+    var scale280 = Math.max(r280.width / canvas161.width, r280.height / canvas161.height);
+    var dispW280 = canvas161.width * scale280, dispH280 = canvas161.height * scale280;
+    var offX280 = r280.left + (r280.width - dispW280) / 2;
+    var offY280 = r280.top + (r280.height - dispH280) / 2;
+    var cx280 = (clientX280 - offX280) / scale280;
+    var cy280 = (clientY280 - offY280) / scale280;
+    if (role === 'host' || window.__live126Role === 'host') cx280 = canvas161.width - cx280; /* عرض المضيف معكوس */
+    var rect280 = st.rect;
+    if (cx280 >= rect280.x && cx280 <= rect280.x + rect280.w &&
+        cy280 >= rect280.y && cy280 <= rect280.y + rect280.h) {
+      st.enlarged = !st.enlarged;
+      setStatus(st.enlarged ? 'صورة الشارع مكبّرة؛ اكبسها لتصغيرها' : 'صورة الشارع صغيرة');
+      return true;
+    }
+    return false;
+  };
+  document.addEventListener('pointerdown', function(ev280){
+    if ((role !== 'host' && window.__live126Role !== 'host') || !window.__live261.on) return;
+    var t280 = ev280.target;
+    if (t280 && t280.closest && t280.closest('button,input,textarea,#live238-tools,#live278-topbar,#live-under124,#live235-icons,#live235-chat')) return;
+    if (window.__live280TapSmall(ev280.clientX, ev280.clientY)) {
+      ev280.preventDefault(); ev280.stopPropagation();
+    }
+  }, true);
   window.__live238Canvas = function () { return canvas161; };
   window.__live238MicStream = function () { return srcStream161; };
   window.__live238Role = function () { return role; };
