@@ -1,0 +1,52 @@
+name: Publish live268
+on:
+  push:
+    branches: [publish-live268]
+    paths: ['.github/workflows/publish-live268.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live268
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unpack and publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f live268-publish.zip
+          rm -rf /tmp/live268 && mkdir -p /tmp/live268
+          unzip -q live268-publish.zip -d /tmp/live268
+          echo "=== zip contents (top) ==="
+          find /tmp/live268 -maxdepth 3 -print | sort | head -n 200
+          test -d /tmp/live268/publish/public
+          test -d /tmp/live268/publish/root
+          test -d /tmp/live268/tests
+          grep -rq "live268-full-bleed" /tmp/live268/publish/public
+          grep -rq "live268-name-heal" /tmp/live268/publish/public
+          grep -q "fadi-alfarran.com" /tmp/live268/publish/root/CNAME
+          mkdir -p public tests
+          cp -a /tmp/live268/publish/public/. public/
+          cp -a /tmp/live268/publish/root/. .
+          cp -a /tmp/live268/tests/. tests/
+          grep -rq "live268-full-bleed" public
+          grep -rq "live268-name-heal" public
+          grep -q "fadi-alfarran.com" CNAME
+          if [ -d public/music ]; then echo "music preserved: $(find public/music -type f | wc -l) files"; else echo "WARNING: public/music missing"; fi
+          rm -f live268-publish.zip
+          rm -f .github/workflows/publish-live268.yml
+          npm test
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes"; exit 1; fi
+          git commit -m "Publish live268 full bleed name heal"
+          git push origin HEAD:publish-live268
