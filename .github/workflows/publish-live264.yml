@@ -26,7 +26,6 @@ jobs:
           rm -rf _live264
           mkdir -p _live264 public tests
           unzip -o live264-publish.zip -d _live264
-          find _live264 -maxdepth 3 -type d | sort
           test -d _live264/publish/public
           test -d _live264/publish/root
           shopt -s dotglob nullglob
@@ -44,23 +43,23 @@ jobs:
           echo "github.io matches in public: $count"
           test "$count" -eq 0
           grep -R -I -l --exclude-dir=.git --exclude-dir=_live264 --exclude=live264-publish.zip --exclude=publish-live264.yml 'live264-domain-share' .
-      - name: Build and test on Node 22
+      - name: Build, restore bundle public, reverify, test Node 22
         run: |
           set -euo pipefail
           node --version
           npm --version
           npm run build
           test -d music
-          npm test
-      - name: Restore bundle public, reverify, remove bundle and workflow, commit
-        run: |
-          set -euo pipefail
           shopt -s dotglob nullglob
           cp -a _live264/publish/public/* public/
           count=$(grep -R -I 'github\.io' public 2>/dev/null | wc -l || true)
           echo "final github.io matches in public: $count"
           test "$count" -eq 0
           grep -R -I -l --exclude-dir=.git --exclude-dir=_live264 --exclude=live264-publish.zip --exclude=publish-live264.yml 'live264-domain-share' .
+          npm test
+      - name: Remove bundle and workflow, commit and push
+        run: |
+          set -euo pipefail
           test -d music
           ls music | head
           rm -rf _live264
