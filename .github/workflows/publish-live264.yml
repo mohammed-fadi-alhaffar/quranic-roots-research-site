@@ -37,29 +37,32 @@ jobs:
           if [ -d _live264/publish/tests ]; then cp -a _live264/publish/tests/* tests/; found_tests=1; fi
           test "$found_tests" = 1
           test -d music
-      - name: Build
-        run: |
-          node --version
-          npm run build
-          test -d music
-          ls music | head
       - name: Verify github.io absent in public and marker present
         run: |
           set -euo pipefail
           count=$(grep -R -I 'github\.io' public 2>/dev/null | wc -l || true)
           echo "github.io matches in public: $count"
           test "$count" -eq 0
-          echo 'marker locations:'
           grep -R -I -l --exclude-dir=.git --exclude-dir=_live264 --exclude=live264-publish.zip --exclude=publish-live264.yml 'live264-domain-share' .
-      - name: Test on Node 22
-        run: |
-          node --version
-          npm --version
-          npm test
-      - name: Remove bundle and workflow, commit and push
+      - name: Build and test on Node 22
         run: |
           set -euo pipefail
+          node --version
+          npm --version
+          npm run build
           test -d music
+          npm test
+      - name: Restore bundle public, reverify, remove bundle and workflow, commit
+        run: |
+          set -euo pipefail
+          shopt -s dotglob nullglob
+          cp -a _live264/publish/public/* public/
+          count=$(grep -R -I 'github\.io' public 2>/dev/null | wc -l || true)
+          echo "final github.io matches in public: $count"
+          test "$count" -eq 0
+          grep -R -I -l --exclude-dir=.git --exclude-dir=_live264 --exclude=live264-publish.zip --exclude=publish-live264.yml 'live264-domain-share' .
+          test -d music
+          ls music | head
           rm -rf _live264
           rm -f live264-publish.zip .github/workflows/publish-live264.yml
           git config user.name 'github-actions[bot]'
