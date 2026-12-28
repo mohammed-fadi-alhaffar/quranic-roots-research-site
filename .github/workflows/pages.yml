@@ -1,77 +1,46 @@
-# النشر إلى GitHub Pages — بديل مجاني مؤقت عن Cloudflare
-# الموقع العلمي — الإحصاء القرآني والجذور الثنائية — للباحث محمد فادي الحفار
-#
-# لماذا هذا الملف؟
-#   إعدادات GitHub Pages من الفرع تسمح فقط بمجلدَي «/ (root)» و«/docs»،
-#   وموقعنا في مجلد «public»، فلا يصح الحفظ من الفرع مباشرة.
-#   هذا السير ينشر مجلد public نفسه إلى GitHub Pages عبر GitHub Actions.
-#
-# كيف يعمل:
-#   1. عند كل دفع إلى main تُشغَّل الاختبارات أولاً (npm test).
-#   2. إذا نجحت فقط، يُرفع مجلد public ويُنشر إلى GitHub Pages.
-#   3. في إعدادات المستودع > Pages يُختار المصدر «GitHub Actions».
-#
-# لا دومين مدفوع هنا، ولا ربط بنكي. الدومين المجاني المتوقع:
-#   https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/
-
+# Deploy public/ to GitHub Pages (custom domain mohammed-fadi-alhaffar.com)
 name: Deploy to GitHub Pages
-
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
   group: github-pages
   cancel-in-progress: false
-
 env:
-  # الدومين الحي على GitHub Pages؛ يثبّت canonical وog:url وsitemap وrobots
-  # على github.io ولا يتركها لدومين قديم غير حي.
-  PUBLIC_SITE_URL: https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site
-
+  # Live custom domain; pins canonical/og:url/sitemap/robots to it (live264).
+  PUBLIC_SITE_URL: https://mohammed-fadi-alhaffar.com
 jobs:
   test:
-    name: اختبار قبل النشر
+    name: Pre-publish tests
     runs-on: ubuntu-latest
     steps:
-      - name: جلب الكود
-        uses: actions/checkout@v4
-      - name: إعداد Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 24
-      - name: فحص الجافاسكربت والبيانات وقاعدة البيانات
-        run: npm test
-
+          node-version: '22'
+      - run: npm test
   deploy:
-    name: نشر مجلد public إلى GitHub Pages
-    runs-on: ubuntu-latest
+    name: Deploy to GitHub Pages
     needs: test
-    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: جلب الكود
-        uses: actions/checkout@v4
-      - name: إعداد Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 24
-      - name: توليد sitemap وrobots من الدومين المهيأ
+          node-version: '22'
+      - name: Build (SEO/sitemap/robots/share)
         run: npm run build
-      - name: تهيئة Pages
-        uses: actions/configure-pages@v5
-      - name: رفع مجلد public
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: public
-      - name: نشر إلى GitHub Pages
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v4
