@@ -31,14 +31,14 @@ jobs:
           test -d /tmp/live268/tests
           grep -rq "live268-full-bleed" /tmp/live268/publish/public
           grep -rq "live268-name-heal" /tmp/live268/publish/public
-          if [ -f /tmp/live268/publish/root/CNAME ]; then grep -q "fadi-alfarran.com" /tmp/live268/publish/root/CNAME; else echo "No CNAME in publish/root; preserving existing repo CNAME"; grep -q "fadi-alfarran.com" CNAME; fi
+          echo "Custom domain mohammed-fadi-alhaffar.com is configured in Pages settings; no CNAME in publish/root or repo root"
           mkdir -p public tests
           cp -a /tmp/live268/publish/public/. public/
           cp -a /tmp/live268/publish/root/. .
           cp -a /tmp/live268/tests/. tests/
+          rm -f CNAME
           grep -rq "live268-full-bleed" public
           grep -rq "live268-name-heal" public
-          grep -q "fadi-alfarran.com" CNAME
           if [ -d public/music ]; then echo "music preserved: $(find public/music -type f | wc -l) files"; elif [ -d music ]; then echo "music preserved at root: $(find music -type f | wc -l) files"; else echo "WARNING: music missing"; fi
           rm -f live268-publish.zip
           rm -f .github/workflows/publish-live268.yml
