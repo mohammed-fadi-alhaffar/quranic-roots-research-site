@@ -40,7 +40,9 @@ jobs:
         run: |
           set -euo pipefail
           node --version
-          for f in tests/*.test.mjs; do echo "== $f"; node "$f"; done
+          found=0
+          for f in tests/*.test.js tests/*.test.mjs; do [ -e "$f" ] || continue; found=1; echo "== $f"; node "$f"; done
+          test "$found" = 1
           npm test --if-present
       - name: Commit published live279 files
         run: |
