@@ -343,7 +343,20 @@
           ctx.drawImage(src171,0,0,sw171,sh171,(W-bw176)/2,(H-bh176)/2,bw176,bh176);
           ctx.restore();ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(0,0,W,H);}
           ctx.drawImage(src171,0,0,sw171,sh171,dx176,dy176,dw176,dh176);
-          var bars181=(isExperimental179()&&parseInt(shape123(),10)<20)?drawBars181(ctx,W,H,dy176,dh176,flagForSeat181(ownSeatIndex181())):null; /* live181-channel-flag-bars live233-true-fullscreen: لا شريط قناة ولا أخضر بوضع ملء الشاشة، عند المضيف والضيف */
+          var bars181=(isExperimental179()&&parseInt(shape123(),10)<20)?drawBars181(ctx,W,H,dy176,dh176,flagForSeat181(ownSeatIndex181())):null;
+          /* live261-two-pictures: محمد 28 كانون الأول 08:13 — الخلفية كبيرة (الاحتفالات أمامه ويشوف الشاشة طبيعي) ووشّه بمربع صغير 4/5 بمقاس صحيح متل ضيف، مرسوم على اللوحة نفسها فالضيوف والتسجيل المحفوظ يشوفوا الصورة المركبة */
+          try{var fv261=window.__live261FaceVid;if(window.__live261&&window.__live261.on&&fv261&&fv261.videoWidth>16&&fv261.readyState>=2){
+            var fw261=Math.round(W*0.26),fh261=Math.round(fw261*1.25),fx261=Math.round(W*0.50) /* ضمن الجزء الباين من اللوحة على شاشة الهاتف الطويلة فلا يُقص المربع */,fy261=H-fh261-Math.round(H*0.03);
+            var fr261=0.8,vr261=fv261.videoWidth/fv261.videoHeight,cw261=fv261.videoWidth,ch261=fv261.videoHeight;
+            if(vr261>fr261)cw261=Math.round(ch261*fr261);else ch261=Math.round(cw261/fr261);
+            ctx.save();ctx.beginPath();
+            if(ctx.roundRect)ctx.roundRect(fx261,fy261,fw261,fh261,18);else ctx.rect(fx261,fy261,fw261,fh261);
+            ctx.clip();ctx.translate(fx261+fw261,fy261);ctx.scale(-1,1); /* وشّه معكوس كما يشوف حاله */
+            ctx.drawImage(fv261,(fv261.videoWidth-cw261)/2,(fv261.videoHeight-ch261)/2,cw261,ch261,0,0,fw261,fh261);
+            ctx.restore();ctx.save();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=Math.max(3,Math.round(W*0.004));
+            ctx.beginPath();if(ctx.roundRect)ctx.roundRect(fx261,fy261,fw261,fh261,18);else ctx.rect(fx261,fy261,fw261,fh261);ctx.stroke();ctx.restore();
+            window.__live261.rect={x:fx261,y:fy261,w:fw261,h:fh261,canvasW:W,canvasH:H};window.__live261.face='on';
+          }}catch(e261){} /* live181-channel-flag-bars live233-true-fullscreen: لا شريط قناة ولا أخضر بوضع ملء الشاشة، عند المضيف والضيف */
             window.__live162Source={bars181:bars181,w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(isExperimental179()?'tv179':(shape123()==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||isExperimental179()),tv178:shape123()==='11',tv179:isExperimental179(),experimental179:isExperimental179(),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/W).toFixed(3)};
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
@@ -981,6 +994,32 @@
   };
   /* live238-record: مصدر التسجيل لوحة البث نفسها (تبقى عند عكس الكاميرا)
      + تيار المايك الحالي؛ استثناء صريح من محمد لبثه هو 27 كانون الأول */
+  window.__live261={on:false,face:'off',rect:null};
+  window.__live261SetTwoPic=function(on,keepFacing261){
+    var st=window.__live261;
+    if(on){
+      st.on=true;st.face='starting';
+      if(facingMode!=='environment')setFacingMode('environment'); /* الصورة الكبيرة خلفية */
+      setTimeout(function(){
+        if(!st.on)return;
+        if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st.face='rear-only';return;}
+        navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:900},frameRate:{ideal:30,max:30}},audio:false})
+        .then(function(s261){
+          if(!st.on){s261.getTracks().forEach(function(t){t.stop();});return;}
+          var v261=document.createElement('video');v261.muted=true;v261.playsInline=true;v261.autoplay=true;
+          v261.srcObject=s261;window.__live261FaceVid=v261;window.__live261FaceStream=s261;
+          return v261.play();
+        }).then(function(){if(st.on&&window.__live261FaceVid)st.face='on';})
+        .catch(function(){st.face='rear-only';}); /* جهاز لا يفتح كاميرتين سوا: خلفية وحدها، البث ما ينكسر */
+      },1400);
+    }else{
+      st.on=false;st.face='off';st.rect=null;
+      try{if(window.__live261FaceStream)window.__live261FaceStream.getTracks().forEach(function(t){t.stop();});}catch(e261){}
+      window.__live261FaceStream=null;window.__live261FaceVid=null;
+      if(!keepFacing261&&facingMode!=='user')setFacingMode('user');
+    }
+    return st;
+  };
   window.__live238Canvas = function () { return canvas161; };
   window.__live238MicStream = function () { return srcStream161; };
   window.__live238Role = function () { return role; };

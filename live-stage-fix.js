@@ -2991,3 +2991,53 @@ css260.textContent=
 'body.live233-true-full:has(#live-invite232) #live238-tools{top:90px!important}';
 (document.head||document.documentElement).appendChild(css260);
 })();
+
+/* live261-two-pictures: محمد 28 كانون الأول 08:13 CET — جرّب
+   حل الصورتين وشوفه، وبعد التسجيل شوف الحفظ عنده كيف يكون.
+   اكتشافه: الخلفية مقاييسها ممتازة، الأمامية تضخّم وشّه ولو
+   بعّدها أكثر من متر؛ المراية مرفوضة (راس السنة ماشي بالطريق
+   يصوّر الاحتفالات). الزر للمضيف بعمود الأزرار نفسه 132x34:
+   كبسة = خلفية كبيرة + وشّه بمربع صغير على اللوحة (live.js)
+   فالضيوف والتسجيل المحفوظ عند المضيف وحده يشوفوا المركبة؛
+   كبسة ثانية ترجع صورة واحدة أمامية. إن تعذرت كاميرتان سوا
+   تبقى الخلفية وحدها والبث ما ينكسر. */
+(function(){'use strict';if(window.__live261Btn)return;window.__live261Btn=true;
+var L261={ar:['صورتان','صورة واحدة'],en:['Two pictures','One picture'],
+it:['Due immagini','Una immagine'],ru:['Два кадра','Один кадр'],
+he:['שתי תמונות','תמונה אחת'],de:['Zwei Bilder','Ein Bild'],
+fr:['Deux images','Une image'],uk:['Два кадри','Один кадр']};
+function lang261(){var L='ar';try{L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||document.documentElement.lang||'ar';}catch(e){}L=String(L).slice(0,2).toLowerCase();return L261[L]?L:'ar';}
+function role261(){if(window.__live126Role)return window.__live126Role;try{if(sessionStorage.getItem('liveGuestStarted')==='1')return 'guest';}catch(e){}return '';}
+var css261=document.createElement('style');css261.id='live261-style';
+css261.textContent='#live261-two{width:132px!important;height:34px!important;min-height:34px!important;max-height:34px!important;box-sizing:border-box!important;padding:0 6px!important;font-size:.78rem!important;font-weight:900!important;line-height:32px!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;border-radius:999px!important;margin:0!important;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.55);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;text-shadow:0 1px 2px #000}'+
+'#live261-two.on261{background:#0b6e4f!important;border-color:#e8c766!important}';
+(document.head||document.documentElement).appendChild(css261);
+function ensure261(){
+  var tools=document.getElementById('live238-tools');
+  var on=!!document.getElementById('live-stage')&&role261()==='host';
+  var btn=document.getElementById('live261-two');
+  if(on&&tools){
+    var t=L261[lang261()];
+    var two=!!(window.__live261&&window.__live261.on);
+    var label='🖼️ '+(two?t[1]:t[0]);
+    if(!btn){
+      btn=document.createElement('button');btn.type='button';btn.id='live261-two';
+      btn.addEventListener('click',function(ev){
+        ev.preventDefault();ev.stopPropagation();
+        if(window.__live261SetTwoPic)window.__live261SetTwoPic(!(window.__live261&&window.__live261.on));
+      });
+      var end=document.getElementById('live259-end');
+      if(end&&end.parentNode===tools)tools.insertBefore(btn,end);else tools.appendChild(btn);
+    }
+    if(btn.textContent!==label)btn.textContent=label;
+    btn.classList.toggle('on261',two);
+    btn.setAttribute('aria-pressed',two?'true':'false');
+    btn.title=two?t[1]:t[0];btn.setAttribute('aria-label',two?t[1]:t[0]);
+  }else{
+    if(btn)btn.remove();
+    if(window.__live261&&window.__live261.on&&window.__live261SetTwoPic)
+      window.__live261SetTwoPic(false,true); /* انتهى البث: أطفئ كاميرا الوجه */
+  }
+}
+setInterval(ensure261,400);ensure261();
+})();
