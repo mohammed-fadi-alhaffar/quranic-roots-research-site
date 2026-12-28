@@ -1,0 +1,66 @@
+name: publish-live286
+on:
+  push:
+    branches: [publish-live286]
+    paths: [.github/workflows/publish-live286.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live286
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unpack live286, test and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          test -f live286-publish.zip
+          test -d music
+          rm -rf /tmp/live286 && mkdir -p /tmp/live286
+          unzip -q live286-publish.zip -d /tmp/live286
+          find /tmp/live286 -maxdepth 3 -print | sort
+          SRC=/tmp/live286
+          if [ ! -d "$SRC/publish" ]; then
+            FOUND=$(find "$SRC" -maxdepth 2 -type d -name publish | head -n 1)
+            test -n "$FOUND"
+            SRC=$(dirname "$FOUND")
+          fi
+          echo "SRC=$SRC"
+          test -d "$SRC/publish/public"
+          mkdir -p public tests
+          cp -a "$SRC/publish/public/." public/
+          if [ -d "$SRC/publish/root" ]; then
+            cp -a "$SRC/publish/root/." ./
+          else
+            echo "No publish/root directory in package"
+          fi
+          if [ -d "$SRC/tests" ]; then
+            cp -a "$SRC/tests/." tests/
+          elif [ -d "$SRC/publish/tests" ]; then
+            cp -a "$SRC/publish/tests/." tests/
+          else
+            echo "No tests directory in package" >&2
+            exit 1
+          fi
+          test -d music
+          grep -R -I -q "live286-guest-control" public tests . --exclude-dir=.git --exclude=live286-publish.zip --exclude=publish-live286.yml
+          grep -R -I -q "manhaj-v316-live286" public tests . --exclude-dir=.git --exclude=live286-publish.zip --exclude=publish-live286.yml
+          rm -f live286-publish.zip
+          rm -f .github/workflows/publish-live286.yml
+          rm -rf publish
+          test -d music
+          npm test
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git commit -m "feat: publish live286 guest control (manhaj-v316-live286)"
+          git push origin HEAD:publish-live286
