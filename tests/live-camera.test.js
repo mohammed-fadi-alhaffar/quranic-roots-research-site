@@ -22,7 +22,7 @@ assert(live.includes('live263-natural-camera') && live.includes('215/466') && li
 assert(!live.includes("parseInt(shape123(),10)>=20&&role==='host')?Math.max(W/sw171,H/sh171)"), 'live263 no fullscreen cover crop');
 const fix263 = fs.readFileSync('public/live-stage-fix.js','utf8');
 assert(fix263.includes('live263-record-not-black') && fix263.includes('__live263RecStats') && fix263.includes('drawRec263'), 'live263 recording composite draws frames');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v313-live283'), 'live263 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v314-live284'), 'live263 cache version');
 console.log('live263 ok');
 
 /* live266-camera-portrait */
@@ -35,7 +35,7 @@ console.log('live263 ok');
   const st266=fs.readFileSync('public/live-stage-fix.js','utf8');
   assert(st266.includes('rec238.start(1000)')&&st266.includes('__live266RecStats'),'live266 recording chunks+stats');
   assert(st266.includes('videoBitsPerSecond:2500000'),'live266 bitrate');
-  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v313-live283'),'live266 cache');
+  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v314-live284'),'live266 cache');
   console.log('live266 assertions ok');
 }
 
@@ -46,7 +46,7 @@ console.log('live263 ok');
   assert(live267.includes('live268-full-bleed'),'live268 supersedes contain');
   assert(!live267.includes('W*0.78'),'live267 no 78% shrink');
   assert(live267.includes('dy176=Math.round((H-dh176)*0.32)'),'live268 focal upper');
-  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v313-live283'),'live267 cache');
+  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v314-live284'),'live267 cache');
   console.log('live267 assertions ok');
 }
 
@@ -69,13 +69,13 @@ console.log('live263 ok');
   assert(live269.includes('ts170-lastDraw170<41'),'live269 draw cap 24fps');
   assert(live269.includes('blurSkippedWhenCover'),'live269 no invisible blur under cover');
   assert(live269.includes('captureStream(24)'),'live269 capture 24fps');
-  assert(fix269.includes('live269-back')&&fix269.includes('history.back()')&&fix269.includes("location.href='sahati.html'"),'live269 back button + fallback');
+  assert(fix269.includes('live269-back')&&fix269.includes('live284-back-preview')&&fix269.includes('#view-live'),'live284 back to preview, never homepage'); /* live284-back-preview */
   assert(fix269.includes('#live-chat-input{flex:1 1 auto!important;min-width:0!important'),'live269 chat input shrinks');
   assert(fix269.includes('waitSaveThenBack269'),'live269 end returns after save');
   assert(!fix269.includes('Math.round(W/16)'),'live269 recording draw no blur');
   assert(fix269.includes('live269-recording-notice')&&fix269.includes('هذا البث يُسجَّل ويُحفظ عند المضيف'),'live269 recording notice ar');
   assert(fix269.includes('live269-rec-accept')&&fix269.includes('live269-rec-leave')&&fix269.includes('live269-rec-ind'),'live269 accept leave indicator');
   assert(live269.includes('__live269RecGate')&&live269.includes('__live269RecAccepted'),'live269 guest gate before entry');
-  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v313-live283'),'live269 cache');
+  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v314-live284'),'live269 cache');
   console.log('live269 assertions ok');
 }
