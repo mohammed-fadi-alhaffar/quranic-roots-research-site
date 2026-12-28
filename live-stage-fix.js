@@ -2668,8 +2668,8 @@ css.textContent=
 '#live238-tools{position:fixed;left:10px;top:104px;z-index:10004;display:flex;flex-direction:column;gap:8px;align-items:flex-start}'+
 'body:not(.live233-true-full) #live238-tools{top:auto;bottom:150px}'+
 '#live238-tools button{border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:.42rem .8rem;font:inherit;font-size:.85rem;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;text-shadow:0 1px 2px #000}'+
-'#live238-rec{border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:.42rem .8rem;font-size:.85rem;font-weight:900;text-shadow:0 1px 2px #000;pointer-events:none}'+ /* live255-auto-record-all: مؤشر عدّاد فقط، ليس زراً */
-'#live238-rec.recording238{background:rgba(176,0,32,.85);border-color:#fff}'+
+'#live238-rec{border:2px solid rgba(255,255,255,.7);background:rgba(176,0,32,.88);color:#fff;border-radius:999px;padding:.42rem .8rem;font-size:.85rem;font-weight:900;text-shadow:0 1px 2px #000;pointer-events:none}'+ /* live255-auto-record-all: مؤشر عدّاد فقط، ليس زراً */
+'#live238-rec.recording238{background:rgba(176,0,32,.88);border-color:#fff}'+ /* live278-live-services: مستطيل العدّاد يبقى أحمر، نقطته تخضر أثناء التسجيل */
 '#live238-save{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10006;background:#0b3d2a;border:3px solid #c9a227;border-radius:18px;padding:14px 18px;color:#fff;text-align:center;font-weight:800;max-width:92vw}'+
 '#live238-save a{display:inline-block;margin-top:8px;background:#c40000;color:#fff;border-radius:999px;padding:.7rem 1.4rem;text-decoration:none;font-weight:900}';
 (document.head||document.documentElement).appendChild(css);
@@ -2798,8 +2798,8 @@ function paint238(){
   var b=document.getElementById('live238-rec');if(!b)return;
   var t=L238[lang238()];
   if(rec238){b.classList.add('recording238');
-    b.textContent='⏺ '+t[4]+' '+fmt238(Date.now()-started238)+' · '+(bytes238<1048576?Math.round(bytes238/1024)+' KB':(bytes238/1048576).toFixed(1)+' MB'); /* live266-camera-portrait */}
-  else{b.classList.remove('recording238');b.textContent='⏺ '+t[3];}
+    b.textContent='🟢 '+t[4]+' '+fmt238(Date.now()-started238) /* live278-live-services: نقطة خضراء أثناء التسجيل */+' · '+(bytes238<1048576?Math.round(bytes238/1024)+' KB':(bytes238/1048576).toFixed(1)+' MB'); /* live266-camera-portrait */}
+  else{b.classList.remove('recording238');b.textContent='🔴 '+t[3];} /* live278-live-services: نقطة حمراء واقفاً */
   window.__live238Recording=!!rec238;
 }
 function ensure238(){
@@ -3169,8 +3169,10 @@ function ensureRecInd269(){
   var ind=document.getElementById('live269-rec-ind');
   if(on){
     if(!ind){ind=document.createElement('div');ind.id='live269-rec-ind';ind.setAttribute('role','status');document.body.appendChild(ind);}
-    var label='🔴 '+(REC269[lang269()]||REC269.ar)[4];
+    var rec278=role==='host'?!!window.__live238Recording:true; /* live278-live-services: النقطة خضراء أثناء التسجيل، حمراء واقفاً، والمستطيل أحمر دائماً */
+    var label=(rec278?'🟢 ':'🔴 ')+(REC269[lang269()]||REC269.ar)[4];
     if(ind.textContent!==label)ind.textContent=label;
+    ind.classList.toggle('recording278',rec278);
   }else if(ind)ind.remove();
 }
 function ensure269(){
@@ -3194,4 +3196,78 @@ function ensure269(){
   btn.setAttribute('aria-label',L269[lang269()]);btn.title=L269[lang269()];
 }
 setInterval(function(){ensure269();ensureRecInd269();},400);ensure269();ensureRecInd269();
+})();
+
+/* live278-live-services: محمد 28 كانون الأول 18:43 CET ملاحظتان على
+   صورة البث ملء الشاشة: (1) المستطيل الصغير «يُسجَّل» يبقى أحمر
+   واقفاً، فإذا كان التسجيل شغالاً يصير أخضر، وإذا وقف ترجع حمراء
+   (ومؤشر عدّاد المضيف يسجل مثله، والمستطيلان يبقيان أحمرين). (2) المستطيلات الخمسة/الستة
+   تصغير واستضافة وعكس الكاميرا ويسجل وصورتان وإنهاء البث لا تبقى
+   مكدسة فوق الصورة: زر «خدمات» للمضيف بجانب مستطيل يُسجَّل،
+   كبسه ينزّلها قائمة منسدلة، وتغلق بعد الاستخدام أو كبسة براها.
+   الشات والرجوع والإرسال والمشاركة والقلب والإعجاب بلا مساس. */
+(function(){'use strict';if(window.__live278)return;window.__live278=true;
+var L278={ar:'خدمات',en:'Services',it:'Servizi',ru:'Сервисы',he:'שירותים',de:'Dienste',fr:'Services',uk:'Сервіси'};
+function lang278(){var L='ar';try{L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||document.documentElement.lang||'ar';}catch(e){}L=String(L).slice(0,2).toLowerCase();return L278[L]?L:'ar';}
+var css278=document.createElement('style');css278.id='live278-style';
+css278.textContent=
+'#live269-rec-ind.recording278{background:rgba(143,0,24,.88)!important}'+ /* live278-live-services: المستطيل يبقى أحمر، النقطة وحدها تخضر أثناء التسجيل */
+'#live278-topbar{position:fixed;top:10px;left:10px;z-index:10005;display:none;gap:8px;align-items:center;direction:ltr}'+
+'body.live278-host-full #live278-topbar{display:flex}'+
+'#live278-topbar #live269-rec-ind{position:static!important;transform:none!important;left:auto!important;top:auto!important;height:34px;box-sizing:border-box;line-height:30px;padding-top:0!important;padding-bottom:0!important}'+
+'#live278-services{height:34px;min-width:104px;box-sizing:border-box;padding:0 12px;border-radius:999px;border:2px solid rgba(255,255,255,.75);background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.85rem;font-weight:900;cursor:pointer;white-space:nowrap;text-shadow:0 1px 2px #000;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'+
+'body.live278-open #live278-services{background:rgba(11,107,58,.92);border-color:#e8c766}'+
+/* القائمة مغلقة: الستة مخفية فوق الصورة، يبقى يُسجَّل وخدمات فقط */
+'body.live278-host-full:not(.live278-open) #live-fullscreen194,'+
+'body.live278-host-full:not(.live278-open) #live-invite232,'+
+'body.live278-host-full:not(.live278-open) #live238-tools{display:none!important}'+
+/* القائمة مفتوحة: تنزل تحت يُسجَّل وخدمات بنفس المقاس والترتيب */
+'body.live278-host-full.live278-open #live-fullscreen194{top:56px!important;left:10px!important}'+
+'body.live278-host-full.live278-open #live-invite232{top:96px!important;left:10px!important}'+
+'body.live278-host-full.live278-open #live238-tools{top:96px!important}'+
+'body.live278-host-full.live278-open:has(#live-invite232) #live238-tools{top:136px!important}';
+(document.head||document.documentElement).appendChild(css278);
+var open278=false;
+function setOpen278(on){open278=!!on;
+  if(document.body)document.body.classList.toggle('live278-open',open278);
+  var b=document.getElementById('live278-services');
+  if(b){b.setAttribute('aria-expanded',open278?'true':'false');
+    var label='⚙️ '+L278[lang278()]+(open278?' ▴':' ▾');
+    if(b.textContent!==label)b.textContent=label;}}
+function ensure278(){
+  if(!document.body)return;
+  var role=window.__live126Role||'';
+  var hostFull=role==='host'&&document.body.classList.contains('live233-true-full')&&!!document.getElementById('live-stage');
+  document.body.classList.toggle('live278-host-full',hostFull);
+  var bar=document.getElementById('live278-topbar');
+  var ind=document.getElementById('live269-rec-ind');
+  if(hostFull){
+    if(!bar){bar=document.createElement('div');bar.id='live278-topbar';
+      var b=document.createElement('button');b.type='button';b.id='live278-services';
+      b.setAttribute('aria-haspopup','true');
+      b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();setOpen278(!open278);});
+      bar.appendChild(b);document.body.appendChild(bar);}
+    /* مستطيل يُسجَّل أولاً وخدمات بجانبه قداماً */
+    if(ind&&ind.parentNode!==bar)bar.insertBefore(ind,bar.firstChild);
+    setOpen278(open278);
+  }else{
+    if(open278)setOpen278(false);
+    if(ind&&bar&&ind.parentNode===bar)document.body.appendChild(ind);
+  }
+}
+/* تغلق بعد الاستخدام: التقاط قبل أزرار الخدمات لأنها توقف الانتشار،
+   وإخفاء القائمة لا يمنع كبسة الزر نفسه من العمل */
+document.addEventListener('click',function(ev){
+  if(!open278)return;
+  var t=ev.target;
+  if(t&&t.closest&&t.closest('#live-fullscreen194,#live-invite232,#live238-tools'))setOpen278(false);
+},true);
+/* كبسة برا القائمة تغلقها، وعمل الشات والأيقونات يبقى كما هو */
+document.addEventListener('pointerdown',function(ev){
+  if(!open278)return;
+  var t=ev.target;
+  if(t&&t.closest&&t.closest('#live278-topbar,#live-fullscreen194,#live-invite232,#live238-tools'))return;
+  setOpen278(false);
+},true);
+setInterval(ensure278,300);ensure278();
 })();
