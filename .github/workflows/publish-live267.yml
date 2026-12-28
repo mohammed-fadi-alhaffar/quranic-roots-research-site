@@ -1,0 +1,48 @@
+name: Publish live267
+on:
+  push:
+    branches: [publish-live267]
+    paths: ['.github/workflows/publish-live267.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.actor == 'mohammed-fadi-alhaffar'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live267
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unpack and verify live267
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^^)" = "$(git rev-parse origin/main)"
+          rm -rf /tmp/live267 && mkdir -p /tmp/live267
+          unzip -q live267-publish.zip -d /tmp/live267
+          test -d /tmp/live267/publish/public
+          test -d /tmp/live267/publish/root
+          test -d /tmp/live267/tests
+          grep -R -q "live267-fill-screen" /tmp/live267/publish/public /tmp/live267/publish/root /tmp/live267/tests
+          test -f public/music.js
+          cp public/music.js /tmp/music.js.before
+          find public -mindepth 1 -maxdepth 1 ! -name music.js -exec rm -rf {} +
+          cp -a /tmp/live267/publish/public/. public/
+          cmp /tmp/music.js.before public/music.js
+          cp -a /tmp/live267/publish/root/. .
+          mkdir -p tests
+          cp -a /tmp/live267/tests/. tests/
+          grep -R -q "live267-fill-screen" public tests
+          grep -q "quranic-roots.com" CNAME
+          npm test
+          rm live267-publish.zip .github/workflows/publish-live267.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "No changes"; exit 1; }
+          git commit -m "Publish live267 fill screen"
+          git push origin HEAD:publish-live267
