@@ -1,0 +1,69 @@
+name: Publish live265
+
+on:
+  push:
+    branches:
+      - publish-live265
+    paths:
+      - ".github/workflows/publish-live265.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout publish branch
+        uses: actions/checkout@v4
+        with:
+          ref: publish-live265
+          fetch-depth: 0
+      - name: Unpack and copy live265
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f live265-publish.zip
+          rm -rf /tmp/live265 /tmp/music-preserved
+          mkdir -p /tmp/live265
+          unzip -q live265-publish.zip -d /tmp/live265
+          test -d /tmp/live265/publish/public
+          test -d /tmp/live265/publish/root
+          test -d /tmp/live265/tests
+          if [ -d public/music ]; then
+            cp -a public/music /tmp/music-preserved
+          fi
+          rm -rf public tests
+          mkdir -p public tests
+          cp -a /tmp/live265/publish/public/. public/
+          cp -a /tmp/live265/publish/root/. .
+          cp -a /tmp/live265/tests/. tests/
+          if [ -d /tmp/music-preserved ]; then
+            rm -rf public/music
+            cp -a /tmp/music-preserved public/music
+          fi
+          grep -R "live265-readable-register" -n public tests package.json >/dev/null
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install and test
+        env:
+          PUBLIC_SITE_URL: https://mohammed-fadi-alhaffar.com
+        run: |
+          npm ci
+          npm test
+          npm run build
+          grep -R "live265-readable-register" -n dist >/dev/null
+      - name: Remove temporary files and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f live265-publish.zip .github/workflows/publish-live265.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Publish live265"
+          git push origin HEAD:publish-live265
