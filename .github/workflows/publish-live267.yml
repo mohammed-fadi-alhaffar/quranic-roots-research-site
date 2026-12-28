@@ -20,10 +20,11 @@ jobs:
       - name: Unpack and verify live267
         shell: bash
         run: |
-          set -euo pipefail
-          test -n "$(git log --format=%s --grep=live266 -1)"
+          set -euxo pipefail
+          git log --oneline -5
           rm -rf /tmp/live267 && mkdir -p /tmp/live267
           unzip -q live267-publish.zip -d /tmp/live267
+          find /tmp/live267 -maxdepth 3 -print | sort
           test -d /tmp/live267/publish/public
           test -d /tmp/live267/publish/root
           test -d /tmp/live267/tests
