@@ -102,13 +102,16 @@
       t: { ar: "مسيرة راديتسكي — شتراوس", en: "Radetzky March — Strauss", it: "Marcia di Radetzky — Strauss", ru: "Марш Радецкого — Штраус", he: "מארש רדצקי — שטראוס", de: "Radetzky-Marsch — Strauss", fr: "Marche de Radetzky — Strauss", uk: "Марш Радецького — Штраус" } },
     { id: "merry", file: "music/merry.mp3", icon: "🎄",
       scene: "linear-gradient(180deg,#0a2e1a 0%,#14532d 45%,#1e7d46 75%,#06200f 100%)",
-      t: { ar: "نتمنى لك عاماً سعيداً", en: "We Wish You a Merry Christmas", it: "Ti auguriamo un buon Natale", ru: "Желаем вам счастливого Рождества", he: "אנו מאחלים לך חג מולד שמח", de: "Wir wünschen frohe Weihnachten", fr: "Nous vous souhaitons un joyeux Noël", uk: "Бажаємо вам щасливого Різдва" } }
+      t: { ar: "نتمنى لك عاماً سعيداً", en: "We Wish You a Merry Christmas", it: "Ti auguriamo un buon Natale", ru: "Желаем вам счастливого Рождества", he: "אנו מאחלים לך חג מולד שמח", de: "Wir wünschen frohe Weihnachten", fr: "Nous vous souhaitons un joyeux Noël", uk: "Бажаємо вам щасливого Різдва" } },
+    { id: "new-year-ru", mp4: "music/new-year-2027-ru.mp4", icon: "🎆", /* live287-music-video: فيديو تهنئة رأس السنة بالروسية (بابا نويل/ديد موروز وعربة الخيول وثلج)، 2:08، 7.1MB، مستضاف على الموقع نفسه ضمن حد المستودع */
+      scene: "linear-gradient(180deg,#0a2a5a 0%,#14532d 55%,#d4af37 130%)",
+      t: { ar: "تهنئة رأس السنة — بالروسية 🎆", en: "New Year Greeting — in Russian 🎆", it: "Auguri di Capodanno — in russo 🎆", ru: "С Новым годом! — поздравление 🎆", he: "ברכת ראש השנה — ברוסית 🎆", de: "Neujahrsgruß — auf Russisch 🎆", fr: "Vœux du Nouvel An — en russe 🎆", uk: "Новорічне привітання — російською 🎆" } }
   ];
   function title(t) { return t.t[LANG] || t.t.ar; }
 
   var audio = new Audio(); audio.preload = "none"; audio.volume = 0.7; audio.loop = true;
   var current = null, mode = null, box = null, sceneEl = null, titleEl = null,
-      playBtn = null, listEl = null, choiceEl = null, frame = null, videoOn = false;
+      playBtn = null, listEl = null, choiceEl = null, frame = null, videoOn = false, localVid = null;
 
   function css() {
     if (document.getElementById("music228-css")) return;
@@ -123,8 +126,8 @@
       "box-shadow:0 8px 28px rgba(0,0,0,.4);background:#0a2015;color:#fff;font-family:inherit}" +
       "#music228 .scene228{position:absolute;inset:0;background-size:200% 200%;animation:scene228 14s ease-in-out infinite alternate}" +
       "@keyframes scene228{from{background-position:0% 0%}to{background-position:100% 100%}}" +
-      "#music228 iframe.vid230{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}" +
-      "#music228.watch230 iframe.vid230{display:block}" +
+      "#music228 iframe.vid230,#music228 video.vid287{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;object-fit:cover;background:#000}" +
+      "#music228.watch230 iframe.vid230,#music228.watch230 video.vid287{display:block}" +
       "#music228 .icon228{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.4rem;" +
       "text-shadow:0 4px 18px rgba(0,0,0,.55);pointer-events:none}" +
       "#music228.watch230 .icon228{display:none}" +
@@ -181,10 +184,31 @@
     if (d && d.event === "onError" && current && current.video) ytFallback(current);
   });
   function stopVideo() {
-    if (!videoOn && !frame) return;
+    if (!videoOn && !frame && !localVid) return;
     ytCommand("pauseVideo"); videoOn = false;
     if (frame) { frame.remove(); frame = null; }
+    if (localVid) { try { localVid.pause(); } catch (e) {} localVid.remove(); localVid = null; }
     box.classList.remove("watch230");
+  }
+  function startLocal(t) { /* live287-music-video: فيديو محلي على الموقع، صورة وصوت معاً، ولا يشتغل مع غيره */
+    audio.pause();
+    stopVideo();
+    localVid = document.createElement("video");
+    localVid.className = "vid287";
+    localVid.src = t.mp4;
+    localVid.loop = true; localVid.playsInline = true;
+    localVid.setAttribute("playsinline", "");
+    localVid.volume = audio.volume;
+    localVid.title = title(t);
+    localVid.addEventListener("play", syncPlay);
+    localVid.addEventListener("pause", syncPlay);
+    var oldLink = box.querySelector(".ytlink253");
+    if (oldLink) oldLink.style.display = "none";
+    box.insertBefore(localVid, sceneEl.nextSibling);
+    videoOn = true;
+    if (mode === "watch") box.classList.add("watch230");
+    var pr = localVid.play(); if (pr && pr.catch) pr.catch(function () {});
+    syncPlay();
   }
   function startVideo(t) {
     audio.pause(); /* never both at once */
@@ -203,7 +227,8 @@
       try { frame.contentWindow.postMessage('{"event":"listening","id":253}', "*"); } catch (e) {}
       [400, 1200, 2500].forEach(function (d) {
         setTimeout(function () {
-          if (videoOn) { ytCommand("setVolume", [Math.round(audio.volume * 100)]); ytCommand("playVideo"); }
+          if (videoOn) { ytCommand("setVolume", [Math.round(audio.volume * 100)]);
+        if (localVid) localVid.volume = audio.volume; ytCommand("playVideo"); }
         }, d);
       });
     });
@@ -221,6 +246,7 @@
       b.classList.toggle("cur", b.getAttribute("data-track") === t.id);
     });
     if (!play) { syncPlay(); return; }
+    if (t.mp4) { startLocal(t); return; }
     if (t.video) { startVideo(t); return; }
     stopVideo(); /* never both at once */
     if (audio.getAttribute("data-track") !== t.id) {
@@ -318,6 +344,7 @@
         audio.volume = Math.max(0, Math.min(1,
           Math.round((audio.volume + (act === "vol-up" ? 0.1 : -0.1)) * 10) / 10));
         ytCommand("setVolume", [Math.round(audio.volume * 100)]);
+        if (localVid) localVid.volume = audio.volume;
       }
       if (act === "full") {
         if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
@@ -332,6 +359,8 @@
       get mode() { return mode; },
       get current() { return current && current.id; },
       get videoOn() { return videoOn; },
+      get localSrc() { return localVid ? localVid.getAttribute("src") : null; },
+      get tracks() { return TRACKS.map(function (t) { return t.id; }); },
       get audioPaused() { return audio.paused; },
       get playing() { return isPlaying(); }
     };
