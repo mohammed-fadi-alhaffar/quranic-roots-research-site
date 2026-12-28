@@ -21,6 +21,134 @@
   var micOn = true;
   var admitted = {};
   var guestMic = {};
+
+  /* live286-guest-control: المضيف (أي عضو صاحب بثه) يتحكم بكل ضيف
+     على مسرحه من بلاطته نفسها وبكل الأشكال: كتم/فتح الميكروفون،
+     وإنزال الضيف من المسرح دون إنهاء البث. الأمر يركب قناة مقاطع
+     الحضور المثبتة نفسها (live235) فيصل الضيف وكل المشاهدين،
+     فيُكتم صوته فعلاً عنده وتختفي بلاطته عند الجميع، ويبقى
+     مشاهداً يكتب بالشات. الإعادة من قائمة الضيوف عند المضيف. */
+  var guestCtl286 = {}; /* streamId -> {muted,removed,ts} */
+  var guestCtlSeen286 = {};
+  var hostMuted286 = false; /* كتم المضيف لي يبقى حتى يفتحه هو */
+  var L286 = {
+    ar:{mute:'كتم ميكروفون الضيف',unmute:'فتح ميكروفون الضيف',remove:'إنزال الضيف من المسرح',restore:'إعادة الضيف إلى المسرح',mutedByHost:'كتم المضيف ميكروفونك',removedByHost:'أنزلك المضيف من المسرح، تبقى مشاهداً'},
+    en:{mute:'Mute guest microphone',unmute:'Unmute guest microphone',remove:'Remove guest from stage',restore:'Return guest to stage',mutedByHost:'The host muted your microphone',removedByHost:'The host removed you from the stage; you remain a viewer'},
+    it:{mute:'Silenzia il microfono dell’ospite',unmute:'Riattiva il microfono dell’ospite',remove:'Rimuovi l’ospite dal palco',restore:'Riporta l’ospite sul palco',mutedByHost:'L’host ha silenziato il tuo microfono',removedByHost:'L’host ti ha rimosso dal palco; resti spettatore'},
+    ru:{mute:'Выключить микрофон гостя',unmute:'Включить микрофон гостя',remove:'Убрать гостя со сцены',restore:'Вернуть гостя на сцену',mutedByHost:'Ведущий выключил ваш микрофон',removedByHost:'Ведущий убрал вас со сцены; вы остаётесь зрителем'},
+    he:{mute:'השתקת מיקרופון האורח',unmute:'ביטול השתקת מיקרופון האורח',remove:'הורדת האורח מהבמה',restore:'החזרת האורח לבמה',mutedByHost:'המארח השתיק את המיקרופון שלך',removedByHost:'המארח הוריד אותך מהבמה; אתה נשאר צופה'},
+    de:{mute:'Gastmikrofon stummschalten',unmute:'Gastmikrofon einschalten',remove:'Gast von der Bühne entfernen',restore:'Gast auf die Bühne zurückholen',mutedByHost:'Der Host hat dein Mikrofon stummgeschaltet',removedByHost:'Der Host hat dich von der Bühne entfernt; du bleibst Zuschauer'},
+    fr:{mute:'Couper le micro de l’invité',unmute:'Rétablir le micro de l’invité',remove:'Retirer l’invité de la scène',restore:'Remettre l’invité sur scène',mutedByHost:'L’hôte a coupé votre micro',removedByHost:'L’hôte vous a retiré de la scène ; vous restez spectateur'},
+    uk:{mute:'Вимкнути мікрофон гостя',unmute:'Увімкнути мікрофон гостя',remove:'Прибрати гостя зі сцени',restore:'Повернути гостя на сцену',mutedByHost:'Ведучий вимкнув ваш мікрофон',removedByHost:'Ведучий прибрав вас зі сцени; ви залишаєтеся глядачем'}
+  };
+  function lang286(){var L='ar';try{L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||document.documentElement.lang||'ar';}catch(e){}L=String(L).slice(0,2).toLowerCase();return L286[L]?L:'ar';}
+  function clean286(id){return String(id||'').replace(/[-_]/g,'');}
+  function ctl286(id){return guestCtl286[clean286(id)]||{};}
+  function myMember286(){try{return localStorage.getItem('sahatiMemberId')||'';}catch(e){return '';}}
+  function sendGuestCtl286(streamId,patch){
+    if(role!=='host')return;
+    var id=clean286(streamId); if(!id||id===clean286(HOST_STREAM))return;
+    var cur=Object.assign({},ctl286(id),patch,{ts:Date.now()});
+    guestCtl286[id]=cur; window.__live286GuestCtl=guestCtl286;
+    var m={t:'guest286',id:'guest286-'+session124+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+      target:id,muted:!!cur.muted,removed:!!cur.removed,from:myChatName124(),fromId:myMember286(),ts:cur.ts};
+    guestCtlSeen286[m.id]=1;
+    fbPut124(m.id,m);
+    /* أوامر المخرج أيضاً حيث تنفع: الكتم عند VDO، والإنزال إلغاء تفعيل */
+    post(directorFrame,{action:'mic',target:id,value:!cur.muted});
+    if(cur.removed){post(directorFrame,{action:'deactivateQueuedGuest',target:id});
+      post(directorFrame,{function:'deactivateQueuedGuest',target:id});}
+    if(cur.removed&&window.__sahatiStageGuests){
+      window.__sahatiStageGuests=String(window.__sahatiStageGuests).split(',').filter(function(g){return clean286(g)!==id;}).join(',');
+      if(sceneFrame)sceneFrame.src=sceneSrc();
+    }
+    refreshRemotes164(); syncGuestControls286(); requestGuestList();
+  }
+  function applyGuestCtl286(m){
+    if(!m||m.t!=='guest286'||!m.target)return;
+    if(m.id&&guestCtlSeen286[m.id])return;
+    if(m.id)guestCtlSeen286[m.id]=1;
+    if((m.ts||0)<channelStart124-5000)return;
+    var id=clean286(m.target),prev=ctl286(id);
+    if(prev.ts&&(m.ts||0)<prev.ts)return;
+    guestCtl286[id]={muted:!!m.muted,removed:!!m.removed,ts:m.ts||Date.now()};
+    window.__live286GuestCtl=guestCtl286;
+    if(role==='guest'&&id===clean286(pushStreamId)){
+      if(m.removed){
+        hostMuted286=false;
+        try{sessionStorage.removeItem('liveGuestStarted');}catch(e){}
+        var mode286=liveMode;
+        endLive(true);
+        startLive('viewer',mode286);
+        setStatus(L286[lang286()].removedByHost);
+        return;
+      }
+      hostMuted286=!!m.muted;
+      micOn=!m.muted;
+      if(window.__live161AudioTrack)window.__live161AudioTrack.enabled=micOn;
+      post(pushFrame,{mic:micOn});
+      if(micBtn){micBtn.textContent=micOn?'🎙️ الميكروفون':'🔇 صامت';
+        micBtn.style.background=micOn?'#0b6e4f':'#b00020';}
+      if(m.muted)setStatus(L286[lang286()].mutedByHost);
+    }
+    if(m.removed&&window.__sahatiStageGuests){
+      window.__sahatiStageGuests=String(window.__sahatiStageGuests).split(',').filter(function(g){return clean286(g)!==id;}).join(',');
+      if(sceneFrame&&role!=='guest')sceneFrame.src=sceneSrc();
+    }
+    refreshRemotes164(); syncGuestControls286();
+  }
+  function guestIds286(){
+    var ids=[];
+    String(window.__sahatiStageGuests||'').split(',').filter(Boolean)
+      .concat(window.__remote164Listing||[]).forEach(function(g){
+        g=clean286(g);
+        if(g&&g!==clean286(HOST_STREAM)&&g!==clean286(pushStreamId)&&ids.indexOf(g)<0&&!ctl286(g).removed)ids.push(g);
+      });
+    return ids;
+  }
+  function syncGuestControls286(){
+    var stage=document.getElementById('live-stage');
+    document.querySelectorAll('.live286-guest-ctl').forEach(function(el){el.remove();});
+    if(!stage||role!=='host')return;
+    var T=L286[lang286()],sr=stage.getBoundingClientRect();
+    guestIds286().forEach(function(id,i){
+      var v=stage.querySelector('video[data-remote164="'+id+'"]');
+      var seat=v?(+v.dataset.seat169||i+1):i+1;
+      var left,top;
+      if(v){left=v.style.left||'0%';top=v.style.top||'0%';}
+      else{
+        var circle=stage.querySelector('.live-audio-circle[data-seat="'+seat+'"]');
+        if(circle){var cr=circle.getBoundingClientRect();
+          left=((cr.left-sr.left)/Math.max(1,sr.width)*100)+'%';
+          top=((cr.top-sr.top)/Math.max(1,sr.height)*100)+'%';}
+        else{var seats=seats184();if(!seats[seat])return;
+          left=seats[seat][0]+'%';top=seats[seat][1]+'%';}
+      }
+      var muted=!!ctl286(id).muted;
+      var box=document.createElement('div');
+      box.className='live286-guest-ctl';box.dataset.guest286=id;box.dataset.seat286=String(seat);
+      box.style.cssText='position:absolute;left:'+left+';top:'+top+';transform:translate(6px,6px);z-index:10006;display:flex;gap:5px;direction:ltr';
+      function mk(icon,label,bg,fn){
+        var b=document.createElement('button');b.type='button';b.textContent=icon;
+        b.setAttribute('aria-label',label);b.title=label;
+        b.style.cssText='width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:'+bg+';color:#fff;font-size:17px;line-height:1;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent;touch-action:manipulation';
+        b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();fn();},true);
+        b.addEventListener('pointerdown',function(ev){ev.stopPropagation();},true);
+        return b;
+      }
+      var mb=mk(muted?'🔇':'🎙️',muted?T.unmute:T.mute,muted?'rgba(176,0,32,.92)':'rgba(11,107,58,.92)',
+        function(){sendGuestCtl286(id,{muted:!muted});});
+      mb.className='live286-mute';mb.dataset.muted286=muted?'1':'0';
+      var rb=mk('⬇️',T.remove,'rgba(176,0,32,.92)',
+        function(){sendGuestCtl286(id,{removed:true,muted:true});});
+      rb.className='live286-remove';
+      box.appendChild(mb);box.appendChild(rb);stage.appendChild(box);
+    });
+  }
+  window.__live286SendGuestCtl=sendGuestCtl286;
+  window.__live286SyncGuestControls=syncGuestControls286;
+  window.__live286ApplyGuestCtl=applyGuestCtl286;
+  if(!window.__live286Timer)window.__live286Timer=setInterval(syncGuestControls286,700);
   var statusEl = null;
   var guestsEl = null;
   var chatLogEl = null;
@@ -469,14 +597,15 @@
     var guests=String(window.__sahatiStageGuests||'').split(',').filter(Boolean).map(function(g){return String(g).replace(/[-_]/g,'');});
     var desired169={};
     if(role==='guest'){desired169[String(HOST_STREAM).replace(/[-_]/g,'')]=0;ensureRemote164(HOST_STREAM,0);}
-    guests.forEach(function(g,i){desired169[g]=i+1;ensureRemote164(g,i+1);});
+    guests=guests.filter(function(g){return !ctl286(g).removed;}); /* live286-guest-control */ guests.forEach(function(g,i){desired169[g]=i+1;ensureRemote164(g,i+1);});
     if(role==='host'&&sdk161&&sdk161.getStreams){try{var __gs=sdk161.getStreams()||[];var __ids=[];__gs.forEach(function(x){var id=String((x&&x.streamID)||x||'').replace(/[-_]/g,'');if(/^guest[a-z0-9]+$/i.test(id)&&__ids.indexOf(id)<0)__ids.push(id);});if(__ids.length)window.__remote164Listing=__ids;}catch(e){}} /* live169-remote-retry: اكتشاف الناشرين فعلاً، listing قد يفوت قبل تسجيل المستمع */
-    if(role==='host')(window.__remote164Listing||[]).forEach(function(g){g=String(g).replace(/[-_]/g,'');if(!(g in desired169)){var idx=guests.length+1+Object.keys(desired169).filter(function(k){return desired169[k]>guests.length;}).length;desired169[g]=idx;ensureRemote164(g,idx);}}); /* live169-remote-retry: الجالسون/الناشرون فقط، لا كل أونلاين */
+    if(role==='host')(window.__remote164Listing||[]).forEach(function(g){g=String(g).replace(/[-_]/g,'');if(ctl286(g).removed)return; /* live286-guest-control */ if(!(g in desired169)){var idx=guests.length+1+Object.keys(desired169).filter(function(k){return desired169[k]>guests.length;}).length;desired169[g]=idx;ensureRemote164(g,idx);}}); /* live169-remote-retry: الجالسون/الناشرون فقط، لا كل أونلاين */
     Object.keys(remote164).forEach(function(id){if(!(id in desired169)){remote164[id].remove();delete remote164[id];}}); /* live169-remote-retry: حذف فيديو أسود لغير جالس كان يغطي الزائد */
     if(typeof updateCount124==='function')updateCount124();
     syncExperimentalGuest180(); /* live180-guest-sees-both */
     sendFlags181(false); /* live181-channel-flag-bars */
     syncExperimental179(); /* live179-tv-experimental: يكبر وحده مع الضيوف حتى 8 */
+    syncGuestControls286(); /* live286-guest-control */
   }
   function syncExperimentalGuest180(){ /* live180-guest-sees-both: ضيف في تجربة بمقعد واحد وهو جالس مع المضيف لا مقعد له، فتكبر شاشته بعدد الجالسين من نبض الحضور ولو فاتته رسالة الشكل */
     if(role!=='guest'||videoOff()||!isExperimental179()||window.__syncGuest180)return;
@@ -537,7 +666,7 @@
        وصاحب المقعد لا يظهر في مشهده (صورته من إطار دفعه) فلا تكرار. */
     var knownGuests = String(window.__sahatiStageGuests || '').split(',').filter(Boolean);
     var viewList = [HOST_STREAM].concat(knownGuests.map(function(g){return String(g).replace(/[-_]/g,'');}) /* live164-seat-order */.filter(function (g) {
-      return g && g !== HOST_STREAM && g !== pushStreamId;
+      return g && g !== HOST_STREAM && g !== pushStreamId && !ctl286(g).removed; /* live286-guest-control */
     }));
     if (!videoOff() && role !== 'viewer') src += '&view=' + viewList.join(',');
     /* live124: المشاهد يرى كل الناشرين على المسرح كما هم، بلا قائمة عرض
@@ -622,7 +751,7 @@
     /* live182-guest-sees-both-presence: كتابة messages الحقيقية مرفوضة 401،
        فالشات والإعجاب يركبان خانة حضور المرسل المثبتة ويقرأهما الطرف الآخر
        من قائمة الحضور؛ معرّف الدعوة في الخانة لا يُمس. */
-    if (obj && (obj.t === 'livechat' || obj.t === 'livelike' || obj.t === 'liveheart')) {
+    if (obj && (obj.t === 'livechat' || obj.t === 'livelike' || obj.t === 'liveheart' || obj.t === 'guest286')) { /* live286-guest-control */
       /* live235-chat-everyone: عيب «كل واحد يرى مداخلته فقط» سببه أن
          المداخلة كانت تُرمّز كاملة في ذيل معرّف الحضور، فيتجاوز المعرّف
          حد 120 حرفاً المثبت وتردّه القواعد 401 بصمت، ومن لا معرّف عضو
@@ -683,7 +812,8 @@
   }
   function handleFbMsg124(m) {
     if (!m || !m.t) return;
-    if (m.t === 'livechat' && m.id && !chatSeen124[m.id]) {
+    if (m.t === 'guest286') { applyGuestCtl286(m); /* live286-guest-control */ }
+    else if (m.t === 'livechat' && m.id && !chatSeen124[m.id]) {
       chatSeen124[m.id] = 1;
       addChat(m.from || 'مشاهد', m.text || '', m.ts || Date.now());
     } else if ((m.t === 'livelike' || m.t === 'liveheart') && m.id && !likeSeen124[m.id]) {
@@ -1334,6 +1464,7 @@
   window.__live238MicStream = function () { return srcStream161; };
   window.__live238Role = function () { return role; };
   function toggleMic() {
+    if (hostMuted286 && !micOn) { setStatus(L286[lang286()].mutedByHost); return; } /* live286-guest-control */
     micOn = !micOn;
     if(window.__live161AudioTrack)window.__live161AudioTrack.enabled=micOn; else post(pushFrame, { mic: micOn });
     if (micBtn) {
@@ -1377,9 +1508,14 @@
       var name = document.createElement('b');
       name.textContent = g.label || 'ضيف';
       row.appendChild(name);
-      if (!onStage) row.appendChild(btn('قبول على المسرح', '#0b6e4f', function () { admitGuest(slot); }));
-      else row.appendChild(btn(guestMic[slot] === false ? 'فتح ميكروفونه' : 'كتم ميكروفونه', '#555',
-        function () { toggleGuestMic(slot); }));
+      var sid286=clean286(g.streamID||slot); /* live286-guest-control */
+      if (ctl286(sid286).removed) row.appendChild(btn('⬆️ '+L286[lang286()].restore, '#0b6e4f',
+        function () { sendGuestCtl286(sid286,{removed:false,muted:false}); admitGuest(slot); }));
+      else if (!onStage) row.appendChild(btn('قبول على المسرح', '#0b6e4f', function () { admitGuest(slot); }));
+      else { row.appendChild(btn(ctl286(sid286).muted ? '🎙️ '+L286[lang286()].unmute : '🔇 '+L286[lang286()].mute, '#555',
+        function () { sendGuestCtl286(sid286,{muted:!ctl286(sid286).muted}); }));
+        row.appendChild(btn('⬇️ '+L286[lang286()].remove, '#b00020',
+        function () { sendGuestCtl286(sid286,{removed:true,muted:true}); })); }
       if (!onStage) waitingCount++; dropBody.appendChild(row);
     });
     summary.textContent = '⏳ قائمة الانتظار (' + waitingCount + ')'; if (!dropBody.children.length) dropBody.textContent = 'لا ضيوف في الانتظار بعد.';
@@ -1390,7 +1526,7 @@
     Object.keys(list || {}).forEach(function (slot) {
       var g = list[slot] || {};
       if (g.streamID === HOST_STREAM) {
-        hostOnStage = true; } else if (role === 'host' && g.label && window.SahatiPresence && window.SahatiPresence.idForName(g.label)) { if (hostOnStage && !admitted[slot]) admitGuest(slot); /* عضو معروف مثل فوزان ملص يُقبل فوراً حتى يراه المضيف ويسمعه */ } if (g.streamID === HOST_STREAM && !admitted[slot]) admitGuest(slot); if (false) {
+        hostOnStage = true; } else if (role === 'host' && !ctl286(g.streamID||slot).removed && g.label && window.SahatiPresence && window.SahatiPresence.idForName(g.label)) { if (hostOnStage && !admitted[slot]) admitGuest(slot); /* live286-guest-control */ /* عضو معروف مثل فوزان ملص يُقبل فوراً حتى يراه المضيف ويسمعه */ } if (g.streamID === HOST_STREAM && !admitted[slot]) admitGuest(slot); if (false) {
         if (hostOnStage && !admitted[slot]) admitGuest(slot);
       }
     });
@@ -1399,7 +1535,7 @@
         ? '🔴 أنت على المسرح الآن. اقبل الضيوف من القائمة أسفل المسرح.'
         : 'جارٍ فتح الكاميرا… إن ظهر طلب إذن فاسمح به.');
     }
-    var stageIds = []; Object.keys(list || {}).sort().forEach(function (slot) { var g = list[slot] || {}; if (g.streamID && g.streamID !== HOST_STREAM && g.streamID !== pushStreamId && (admitted[slot] || g.active || g.activated || g.onStage || (g.label && window.SahatiPresence && window.SahatiPresence.idForName(g.label))) && stageIds.indexOf(g.streamID) < 0) stageIds.push(g.streamID); }); var stageKey = stageIds.join(','); if (sceneFrame && stageKey && window.__sahatiStageGuests !== stageKey) { window.__sahatiStageGuests = stageKey; sceneFrame.src = sceneSrc(); refreshRemotes164(); /* live164-seat-order */ } renderGuests(list);
+    var stageIds = []; Object.keys(list || {}).sort().forEach(function (slot) { var g = list[slot] || {}; if (g.streamID && g.streamID !== HOST_STREAM && g.streamID !== pushStreamId && !ctl286(g.streamID).removed && (admitted[slot] || g.active || g.activated || g.onStage || (g.label && window.SahatiPresence && window.SahatiPresence.idForName(g.label))) && stageIds.indexOf(g.streamID) < 0 /* live286-guest-control */) stageIds.push(g.streamID); }); var stageKey = stageIds.join(','); if (sceneFrame && stageKey && window.__sahatiStageGuests !== stageKey) { window.__sahatiStageGuests = stageKey; sceneFrame.src = sceneSrc(); refreshRemotes164(); /* live164-seat-order */ } renderGuests(list);
   }
 
   window.addEventListener('message', function (e) {
@@ -1426,6 +1562,8 @@
     micOn = true;
     admitted = {};
     guestMic = {};
+    if (nextRole === 'host') { guestCtl286 = {}; guestCtlSeen286 = {}; } /* live286-guest-control: بث مضيف جديد يبدأ نظيفاً */
+    hostMuted286 = false;
     var box = document.getElementById('live-room');
     if (!box) return;
     if (role === 'guest') { try { document.body.dataset.liveShape = sessionStorage.getItem('liveGuestShape') || localStorage.getItem('liveChosenShape') || document.body.dataset.liveShape || '4'; } catch (e) {} } /* live164-guest-shape */ if (role === 'guest') pushStreamId = 'guest' + String((window.SahatiPresence&&window.SahatiPresence.myId&&window.SahatiPresence.myId())||localStorage.getItem('sahatiMemberId')||Math.random().toString(36).slice(2,10)).replace(/[^a-zA-Z0-9]/g,''); /* live164-seat-order: معرّف ثابت يعرفه المضيف */ var stage = buildStage(box);
