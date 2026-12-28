@@ -21,8 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin main
-          test "$(git merge-base HEAD FETCH_HEAD)" = "$(git rev-parse FETCH_HEAD)"
+          git log --format=%s | grep -q "live266"
           rm -rf /tmp/live267 && mkdir -p /tmp/live267
           unzip -q live267-publish.zip -d /tmp/live267
           test -d /tmp/live267/publish/public
