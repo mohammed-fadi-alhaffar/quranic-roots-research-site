@@ -1,0 +1,36 @@
+name: Test live273
+on:
+  push:
+    branches: [publish-live273]
+    paths: ['.github/workflows/test-live273.yml']
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live273
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run all tests (Node 22) and verify opening card
+        run: |
+          set -euo pipefail
+          node --version
+          ls tests/
+          grep -R "live273-opening-card" -n public index.html | head -20
+          ls -lh public/opening-card.jpg
+          test ! -e live273-publish.zip
+          test ! -e .github/workflows/publish-live273.yml
+          ls public/music/ | head
+          node --test tests/*.test.js tests/*.test.mjs
+      - name: Remove temporary test workflow
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/test-live273.yml
+          git commit -m "Remove temporary live273 test workflow"
+          git push origin HEAD:publish-live273
