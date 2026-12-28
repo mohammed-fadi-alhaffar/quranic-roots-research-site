@@ -30,8 +30,6 @@ jobs:
           test -d /tmp/live265/publish/public
           test -d /tmp/live265/publish/root
           test -d /tmp/live265/tests
-          echo "ZIP public files:"
-          find /tmp/live265/publish/public -maxdepth 2 -type f | sort | head -100
           if [ -d public/music ]; then
             cp -a public/music /tmp/music-preserved
           fi
@@ -56,7 +54,7 @@ jobs:
           if [ -f package-lock.json ]; then npm ci; else npm install --package-lock=false; fi
           npm test
           npm run build
-          grep -R "live265-readable-register" -n dist >/dev/null
+          grep -R "live265-readable-register" -n public >/dev/null
       - name: Remove temporary files and commit
         shell: bash
         run: |
