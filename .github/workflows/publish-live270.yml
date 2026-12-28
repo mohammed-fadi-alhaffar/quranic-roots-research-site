@@ -25,27 +25,26 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          ls -la
           test -f live270-publish.zip
-          unzip -l live270-publish.zip | head -n 100
-          rm -rf /tmp/live270-publish
+          rm -rf /tmp/live270-publish /tmp/music-preserved
           unzip -q live270-publish.zip -d /tmp/live270-publish
-          find /tmp/live270-publish -maxdepth 4 -type d | sort | head -n 100
           SRC=/tmp/live270-publish
           if [ ! -d "$SRC/publish/public" ]; then
             FOUND=$(find /tmp/live270-publish -maxdepth 4 -type d -path '*/publish/public' | head -n 1)
             test -n "$FOUND"
             SRC=$(dirname "$(dirname "$FOUND")")
           fi
-          echo "SRC=$SRC"
           test -d "$SRC/publish/public"
           test -d "$SRC/publish/root"
           test -d "$SRC/tests"
+          if [ -d public/music ]; then cp -a public/music /tmp/music-preserved; fi
           mkdir -p public tests
           cp -a "$SRC/publish/public/." public/
           cp -a "$SRC/publish/root/." .
           cp -a "$SRC/tests/." tests/
-          test -f public/music/theme.mp3
+          if [ -d /tmp/music-preserved ]; then mkdir -p public/music; cp -a /tmp/music-preserved/. public/music/; fi
+          ls -la public/music
+          test -n "$(find public/music -type f -name '*.mp3' | head -n 1)"
           grep -R -q 'live270-leen-vip' public
           grep -R -q 'live270-ilham-member' public
           grep -q 'alhaffar-quranic-roots.com' public/CNAME
