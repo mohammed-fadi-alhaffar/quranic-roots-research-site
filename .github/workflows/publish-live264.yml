@@ -26,7 +26,6 @@ jobs:
           rm -rf _live264
           mkdir -p _live264 public tests
           unzip -o live264-publish.zip -d _live264
-          echo '--- bundle top levels ---'
           find _live264 -maxdepth 3 -type d | sort
           test -d _live264/publish/public
           test -d _live264/publish/root
@@ -38,7 +37,11 @@ jobs:
           if [ -d _live264/publish/tests ]; then cp -a _live264/publish/tests/* tests/; found_tests=1; fi
           test "$found_tests" = 1
           test -d music
-          echo 'music preserved:'
+      - name: Build
+        run: |
+          node --version
+          npm run build
+          test -d music
           ls music | head
       - name: Verify github.io absent in public and marker present
         run: |
@@ -56,6 +59,7 @@ jobs:
       - name: Remove bundle and workflow, commit and push
         run: |
           set -euo pipefail
+          test -d music
           rm -rf _live264
           rm -f live264-publish.zip .github/workflows/publish-live264.yml
           git config user.name 'github-actions[bot]'
