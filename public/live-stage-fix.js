@@ -2744,10 +2744,10 @@ function startRec238(keep251){
   var drawRec263=function(){try{var c=window.__live238Canvas&&window.__live238Canvas();
     if(!c||!c.width||!c.height)return;
     var x=recCanvas238.getContext('2d'),W=recCanvas238.width,H=recCanvas238.height;
-    var bg=Math.max(W/c.width,H/c.height)*1.15,bw=c.width*bg,bh=c.height*bg;
-    x.save();try{x.filter='blur('+Math.max(10,Math.round(W/16))+'px)';}catch(e263){}
-    x.drawImage(c,(W-bw)/2,(H-bh)/2,bw,bh);x.restore();
+    /* live269-back-send: بلا blur كل إطار — لوحة البث cover تملأ،
+       رسمها مرة واحدة contain بنفس النسبة يكفي ولا يجمّد الصورة */
     var fg=Math.min(W/c.width,H/c.height),fw=c.width*fg,fh=c.height*fg;
+    if(fw<W-1||fh<H-1){x.fillStyle='#000';x.fillRect(0,0,W,H);}
     x.drawImage(c,(W-fw)/2,(H-fh)/2,fw,fh);
     var st=window.__live263RecStats=window.__live263RecStats||{draws:0,nonBlack:0,srcW:0,srcH:0};
     st.draws++;st.srcW=c.width;st.srcH=c.height;
@@ -2757,7 +2757,7 @@ function startRec238(keep251){
   window.__live263DrawRec=drawRec263;
   drawRec263();
   clearInterval(recDraw238);
-  recDraw238=setInterval(drawRec263,33);
+  recDraw238=setInterval(drawRec263,42); /* live269-back-send: رسم تسجيل 24 إطاراً */
   var canvas=recCanvas238;
   var stream;
   try{stream=canvas.captureStream(30);}catch(e){return false;}
@@ -2995,7 +2995,7 @@ function applyQuality260(){
       var p=sn.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];
       var enc=p.encodings[0];
       var need=enc.maxBitrate!==2500000||enc.scaleResolutionDownBy!==1||p.degradationPreference!=='maintain-resolution';
-      enc.maxBitrate=2500000;enc.maxFramerate=30;enc.scaleResolutionDownBy=1;
+      enc.maxBitrate=2500000;enc.maxFramerate=24; /* live269-back-send */enc.scaleResolutionDownBy=1;
       p.degradationPreference='maintain-resolution';
       if(need)sn.setParameters(p).catch(function(){});
       applied.push({maxBitrate:enc.maxBitrate,maxFramerate:enc.maxFramerate,scaleResolutionDownBy:enc.scaleResolutionDownBy,degradationPreference:p.degradationPreference});
@@ -3066,4 +3066,132 @@ function ensure261(){
   }
 }
 setInterval(ensure261,400);ensure261();
+})();
+
+/* live269-back-send: محمد 28 كانون الأول 14:08 CET — زر إرسال
+   المداخلة مختفي نصفه برا الشاشة والشات عريض زيادة: الشات يصغر
+   شوي والزر يظهر كاملاً. وزر رجوع على يمين الشات يرجعه للصفحة
+   اللي قبلها، وإغلاق/إنهاء البث يرجع للصفحة السابقة/صفحته لا
+   يحبسه بشاشة سوداء يضطر يطلع من الموقع كله. والصورة بتوقف
+   وتشتغل: رسم أخف في live.js (لوحة 720، 24 إطاراً، بلا خلفية
+   ضبابية غير مرئية تحت cover) وبلا blur برسم التسجيل هنا،
+   والشكل المعتمد ملء الشاشة والاستضافة الممتازة بلا مساس. */
+(function(){'use strict';if(window.__live269)return;window.__live269=true;
+var L269={ar:'رجوع',en:'Back',it:'Indietro',ru:'Назад',he:'חזרה',de:'Zurück',fr:'Retour',uk:'Назад'};
+function lang269(){var L='ar';try{L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||document.documentElement.lang||'ar';}catch(e){}L=String(L).slice(0,2).toLowerCase();return L269[L]?L:'ar';}
+var css269=document.createElement('style');css269.id='live269-style';
+css269.textContent=
+/* صف الشات كله داخل الشاشة: الحقل ينكمش، الإرسال والرجوع ثابتان ظاهران */
+'#live-chat-row124{direction:rtl!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important}' +
+'#live-chat-input{flex:1 1 auto!important;min-width:0!important;width:auto!important;box-sizing:border-box!important}' +
+'#live-chat-send{flex:0 0 auto!important;white-space:nowrap!important}' +
+'#live269-back{flex:0 0 auto!important;min-height:44px!important;padding:.45rem .8rem!important;border-radius:999px!important;border:2px solid #fff!important;background:rgba(6,40,24,.92)!important;color:#fff!important;font:inherit!important;font-size:1rem!important;font-weight:900!important;cursor:pointer!important;white-space:nowrap!important;box-shadow:0 2px 8px rgba(0,0,0,.4)!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
+'body.live233-true-full #live-under124{width:100vw!important;max-width:100vw!important;left:0!important;right:0!important;box-sizing:border-box!important;padding:0 8px 10px!important}';
+(document.head||document.documentElement).appendChild(css269);
+var navigating269=false;
+function goBack269(){
+  if(navigating269)return;navigating269=true;
+  window.__live269Navigated=true;
+  /* صفحة سابقة حقيقية إن وجدت، وإلا صفحته sahati.html بلا hash البث */
+  if(window.history&&history.length>1){history.back();
+    /* إن لم تتحرك الصفحة (أول دخول) لا يبقى محبوساً */
+    setTimeout(function(){if(document.getElementById('live-stage')||/view-live/.test(location.hash))location.href='sahati.html';},900);
+  }else location.href='sahati.html';
+}
+window.__live269GoBack=goBack269;
+function waitSaveThenBack269(wasHost269){
+  if(!wasHost269){setTimeout(goBack269,350);return;}
+  /* المضيف: انتظر بدء حفظ التسجيل وتنزيله ثم ارجع، بسقف زمني لا حبس */
+  var t0=Date.now(),before269=window.__live238Saved||null;
+  var iv=setInterval(function(){
+    var saved=window.__live238Saved&&window.__live238Saved!==before269;
+    if(saved||Date.now()-t0>4000){clearInterval(iv);setTimeout(goBack269,450);}
+  },200);
+}
+/* إنهاء/إغلاق البث الحقيقي (لا إعادة البدء الصامتة) يرجع بعد الحفظ */
+function wrapEnd269(){
+  if(!window.endLive||window.endLive.__live269)return;
+  var orig269=window.endLive;
+  var wrapped269=function(silent){
+    var wasRole269=window.__live126Role||'';
+    var r=orig269.apply(this,arguments);
+    if(!silent&&wasRole269)waitSaveThenBack269(wasRole269==='host');
+    return r;
+  };
+  wrapped269.__live269=true;window.endLive=wrapped269;
+}
+
+/* live269-recording-notice: اتفاق محمد وسلام — قبل دخول الضيف
+   إشعار واضح بلغة القارئ أن البث يُسجَّل ويُحفظ عند المضيف مع
+   قبول/مغادرة، وأثناء البث مؤشر 🔴 يُسجَّل لكل المشاركين، ولا
+   يُنشر مقطع بصوت أو صورة أحد دون موافقته الصريحة. عدّاد المضيف
+   وحجمه يبقيان للمضيف وحده كما كانا. */
+var REC269={
+ar:['هذا البث يُسجَّل ويُحفظ عند المضيف','لن يُنشر أي مقطع بصوتك أو صورتك دون موافقتك الصريحة.','أقبل وأدخل','أغادر','يُسجَّل'],
+en:['This live is recorded and saved with the host','No clip with your voice or image will be published without your explicit consent.','Accept and enter','Leave','Recording'],
+it:['Questa diretta viene registrata e salvata dall\u2019host','Nessun clip con la tua voce o immagine sarà pubblicato senza il tuo consenso esplicito.','Accetto ed entro','Esci','Registrazione'],
+ru:['Этот эфир записывается и сохраняется у ведущего','Ни один фрагмент с вашим голосом или изображением не будет опубликован без вашего явного согласия.','Принимаю и вхожу','Покинуть','Идёт запись'],
+he:['השידור הזה מוקלט ונשמר אצל המארח','שום קטע עם הקול או התמונה שלך לא יפורסם בלי הסכמתך המפורשת.','מסכים ונכנס','עוזב','מוקלט'],
+de:['Dieser Live-Stream wird aufgezeichnet und beim Host gespeichert','Kein Clip mit deiner Stimme oder deinem Bild wird ohne deine ausdrückliche Zustimmung veröffentlicht.','Akzeptieren und eintreten','Verlassen','Aufnahme'],
+fr:['Ce direct est enregistré et conservé chez l\u2019hôte','Aucun extrait avec votre voix ou votre image ne sera publié sans votre consentement explicite.','J\u2019accepte et j\u2019entre','Quitter','Enregistrement'],
+uk:['Цей ефір записується і зберігається у ведучого','Жоден фрагмент із вашим голосом чи зображенням не буде опубліковано без вашої явної згоди.','Приймаю і входжу','Покинути','Йде запис']};
+window.__live269RecTexts=REC269;
+var cssRec269=document.createElement('style');cssRec269.id='live269-rec-style';
+cssRec269.textContent=
+'#live269-rec-gate{position:fixed;inset:0;z-index:10020;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}' +
+'#live269-rec-card{background:#fffdf4;color:#123;border:3px solid #c9a227;border-radius:20px;padding:22px 18px;max-width:440px;width:100%;text-align:center;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.5)}' +
+'#live269-rec-card h2{margin:0 0 10px;font-size:1.35rem;line-height:1.5;color:#8f0018}' +
+'#live269-rec-card p{margin:0 0 18px;font-size:1.05rem;line-height:1.65}' +
+'#live269-rec-card button{display:block;width:100%;min-height:52px;margin:8px 0;border-radius:999px;font:inherit;font-size:1.1rem;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
+'#live269-rec-accept{background:#0b6b3a;color:#fff;border:2px solid #0b6b3a}' +
+'#live269-rec-leave{background:#fff;color:#8f0018;border:2px solid #8f0018}' +
+'#live269-rec-ind{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:10004;background:rgba(143,0,24,.88);color:#fff;border:2px solid #fff;border-radius:999px;padding:.28rem .9rem;font-size:.92rem;font-weight:900;pointer-events:none;text-shadow:0 1px 2px #000;white-space:nowrap}';
+(document.head||document.documentElement).appendChild(cssRec269);
+window.__live269RecGate=function(onAccept269){
+  var old=document.getElementById('live269-rec-gate');if(old)old.remove();
+  var t=REC269[lang269()]||REC269.ar;
+  var ov=document.createElement('div');ov.id='live269-rec-gate';
+  ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',t[0]);
+  var card=document.createElement('div');card.id='live269-rec-card';
+  var h=document.createElement('h2');h.textContent='🔴 '+t[0];
+  var p=document.createElement('p');p.textContent=t[1];
+  var acc=document.createElement('button');acc.type='button';acc.id='live269-rec-accept';acc.textContent=t[2];
+  var lev=document.createElement('button');lev.type='button';lev.id='live269-rec-leave';lev.textContent=t[3];
+  acc.addEventListener('click',function(){window.__live269RecAccepted=true;ov.remove();if(onAccept269)onAccept269();});
+  lev.addEventListener('click',function(){ov.remove();goBack269();});
+  card.appendChild(h);card.appendChild(p);card.appendChild(acc);card.appendChild(lev);
+  ov.appendChild(card);document.body.appendChild(ov);
+  try{acc.focus();}catch(e){}
+};
+function ensureRecInd269(){
+  var role=window.__live126Role||'';
+  var on=!!document.getElementById('live-stage')&&(role==='host'||role==='guest'||role==='viewer');
+  var ind=document.getElementById('live269-rec-ind');
+  if(on){
+    if(!ind){ind=document.createElement('div');ind.id='live269-rec-ind';ind.setAttribute('role','status');document.body.appendChild(ind);}
+    var label='🔴 '+(REC269[lang269()]||REC269.ar)[4];
+    if(ind.textContent!==label)ind.textContent=label;
+  }else if(ind)ind.remove();
+}
+function ensure269(){
+  wrapEnd269();
+  var row=document.getElementById('live-chat-row124');
+  if(!row)return;
+  var btn=document.getElementById('live269-back');
+  if(!btn){
+    btn=document.createElement('button');btn.type='button';btn.id='live269-back';
+    btn.addEventListener('click',function(ev){
+      ev.preventDefault();ev.stopPropagation();
+      var role269=window.__live126Role||'';
+      if(role269&&window.endLive)window.endLive(); /* ينهي ويحفظ ثم يرجع */
+      else goBack269();
+    });
+    /* أول الصف = يمين الشاشة بالعربي RTL، بجانب الشات */
+    row.insertBefore(btn,row.firstChild);
+  }
+  var label='↪ '+L269[lang269()];
+  if(btn.textContent!==label)btn.textContent=label;
+  btn.setAttribute('aria-label',L269[lang269()]);btn.title=L269[lang269()];
+}
+setInterval(function(){ensure269();ensureRecInd269();},400);ensure269();ensureRecInd269();
 })();
