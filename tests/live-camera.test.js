@@ -18,9 +18,23 @@ assert(live.includes('&novideo&audioonly') && live.includes('&webcam&vd=0&ad=1')
 assert(live.includes('&queue'), 'guests wait in the director queue'); assert(push.includes("tap.style.cssText = 'display:block;"), 'live126 enlarge pill visible'); assert(live.includes('b.disabled = false'), 'both camera buttons are enabled (in preview, live124)'); assert(live.includes("b.style.opacity = '1'"), 'inactive camera button is not dimmed as disabled'); assert(live.includes("under.id = 'live-under124'") && live.includes('display:none!important'), 'live124 no visible icon row under stage'); assert(live.includes('padding:.45rem .8rem'), 'control icons are compact');
 assert(live.includes('live-front-camera-btn'), 'front camera button exists'); assert(live.includes('live-back-camera-btn'), 'back camera button exists'); assert(live.includes('b.disabled = false'), 'camera buttons always enabled during live'); assert(live.includes("setFacingMode('user')"), 'front button sets facing user'); assert(live.includes("setFacingMode('environment')"), 'back button sets facing environment'); assert(live.includes('&facing='), 'facing reaches push frame'); console.log('live-camera ok');
 /* live263-natural-camera + live263-record-not-black */
-assert(live.includes('live263-natural-camera') && live.includes('215/466') && live.includes('width:1080,height:1920'), 'live263 fullscreen tall canvas + portrait camera');
+assert(live.includes('live263-natural-camera') && live.includes('215/466') && live.includes('width:720,height:1280'), 'live263 fullscreen tall canvas + portrait camera');
 assert(!live.includes("parseInt(shape123(),10)>=20&&role==='host')?Math.max(W/sw171,H/sh171)"), 'live263 no fullscreen cover crop');
 const fix263 = fs.readFileSync('public/live-stage-fix.js','utf8');
 assert(fix263.includes('live263-record-not-black') && fix263.includes('__live263RecStats') && fix263.includes('drawRec263'), 'live263 recording composite draws frames');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v295-live265'), 'live263 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v296-live266'), 'live263 cache version');
 console.log('live263 ok');
+
+/* live266-camera-portrait */
+{
+  const live266=fs.readFileSync('public/live.js','utf8');
+  assert(live266.includes('live266-camera-portrait'),'live266 marker');
+  assert(live266.includes('width:{ideal:720},height:{ideal:1280},aspectRatio:{ideal:9/16},resizeMode'),'live266 portrait request');
+  assert(live266.includes('dw176=Math.round(W*0.78)'),'live266 foreground 78% width');
+  assert(live266.includes('rot266=Math.PI')||live266.includes('rot266=(sw171>sh171)?Math.PI/2'),'live266 rotate landscape on portrait');
+  const st266=fs.readFileSync('public/live-stage-fix.js','utf8');
+  assert(st266.includes('rec238.start(1000)')&&st266.includes('__live266RecStats'),'live266 recording chunks+stats');
+  assert(st266.includes('videoBitsPerSecond:2500000'),'live266 bitrate');
+  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v296-live266'),'live266 cache');
+  console.log('live266 assertions ok');
+}

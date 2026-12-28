@@ -224,7 +224,7 @@
   function seats184(){var base=SEATS123[shape123()];var sp=isExperimental179()?spotLayout184(base.length):null;if(sp)return sp.seats;if(shape123()==='12'){var W195=(window.__live195Stage&&window.__live195Stage.width)||Math.min(window.innerWidth*0.98,560),H195=(window.__live195Stage&&window.__live195Stage.height)||Math.max(1,window.innerHeight/2-54),h195=Math.min(100,(W195/2/0.8)/H195*100),t195=(100-h195)/2;return [[0,t195,50,h195],[50,t195,50,h195]];}return base;} /* live195-main-shape-everywhere: محمد 23:24-23:25 الشاشة الرئيسية نفسها تنجاب قدامها تانية وتالتة ورابعة بنفس المقاسات، شكل ما يتغير من قرنة لقرنة؛ مربعا الشخصين 4/5 كالفرادي متوسّطين بمساحة نص الشاشة فالخطوط السود صغيرة متل الفرادي */ /* live184-spotlight-half */
   function ownSeat164(){var seats=seats184();return seats[role==='host'?0:Math.min(1,seats.length-1)];} /* live164-seat-order: المضيف أولاً يساراً عند الجميع والضيف في المقعد التالي يميناً */
   function seatRatio161(){if(parseInt(shape123(),10)>=20)return 215/466; /* live263-natural-camera: لوحة ملء الشاشة بنسبة الهاتف الطويلة فلا قصّ ثانٍ عند العرض */ if(isExperimental179())return 0.8; /* live195-main-shape-everywhere: كل مربع بكل التقسيمات 4/5 كالشكل الفرادي الرئيسي */ /* live179-tv-experimental */ if(shape123()==='11')return 0.8; /* live178-tv-single: إطار 4/5 */ var seat=ownSeat164();return seat[2]/seat[3]; /* live161-square-stage */}
-  function ideal161(){var sh=shape123();if(parseInt(sh,10)>=20)return{width:1080,height:1920}; /* live263-natural-camera: إطار عمودي طبيعي ككاميرا الهاتف، كتفان وصدر */if(sh==='2'||(sh==='3'&&role==='host'))return{width:1152,height:1440}; /* live170-tall-wide-source: مصدر واسع كالرباعية لا قصّ حساس ضيق */if(sh==='10')return role==='host'?{width:1080,height:1620}:{width:1600,height:900};return{width:1440,height:1800};} /* live260-clarity: محمد 28 كانون الأول 00:07 صورته بالواتساب واضحة وبالبث مغبشة، المشكلة من برمجيات البث لا إضاءته؛ طلب دقة كاميرا أعلى ما يتحمله الهاتف */ /* live161-square-stage live168-frozen161: كاميرا المجمّدة حرفياً */
+  function ideal161(){var sh=shape123();if(parseInt(sh,10)>=20)return{width:720,height:1280}; /* live266-camera-portrait: عمودي 9/16 ككاميرا الهاتف، كتفان وصدر */if(sh==='2'||(sh==='3'&&role==='host'))return{width:1152,height:1440}; /* live170-tall-wide-source: مصدر واسع كالرباعية لا قصّ حساس ضيق */if(sh==='10')return role==='host'?{width:1080,height:1620}:{width:1600,height:900};return{width:1440,height:1800};} /* live260-clarity: محمد 28 كانون الأول 00:07 صورته بالواتساب واضحة وبالبث مغبشة، المشكلة من برمجيات البث لا إضاءته؛ طلب دقة كاميرا أعلى ما يتحمله الهاتف */ /* live161-square-stage live168-frozen161: كاميرا المجمّدة حرفياً */
   function stopCanvas161(){if(raf161)cancelAnimationFrame(raf161);raf161=0;if(sdk161){try{sdk161.stopPublishing&&sdk161.stopPublishing();}catch(e){}try{sdk161.disconnect&&sdk161.disconnect();}catch(e){}sdk161=null;}if(srcStream161){srcStream161.getTracks().forEach(function(t){t.stop();});srcStream161=null;}}
   function loadSdk161(){return new Promise(function(res,rej){if(window.VDONinjaSDK)return res();var sc=document.createElement('script');sc.src='https://sdk.vdo.ninja/vdoninja-sdk.min.js';sc.onload=function(){window.VDONinjaSDK?res():rej(new Error('sdk missing'));};sc.onerror=rej;document.head.appendChild(sc);});}
 
@@ -328,13 +328,37 @@
     var ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e260){} /* live260-clarity */ ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
     var vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;
     var ideal=ideal161();
-    navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},aspectRatio:{ideal:R<0.6?0.8:ideal.width/ideal.height},frameRate:{ideal:30,max:30}},audio:true}) /* live260-clarity */ /* live175-upright-no-rotate: نسبة عمودية للمقعد الطويل */.then(function(stream){
+    navigator.mediaDevices.getUserMedia({video:parseInt(shape123(),10)>=20?{facingMode:facingMode,width:{ideal:720},height:{ideal:1280},aspectRatio:{ideal:9/16},resizeMode:'none',frameRate:{ideal:30,max:30}}:{facingMode:facingMode,width:{ideal:ideal.width},height:{ideal:ideal.height},aspectRatio:{ideal:R<0.6?0.8:ideal.width/ideal.height},frameRate:{ideal:30,max:30}},audio:true}) /* live266-camera-portrait: طلب عمودي صريح، لا أفقي يصير شريطاً */ /* live260-clarity */ /* live175-upright-no-rotate: نسبة عمودية للمقعد الطويل */.then(function(stream){
       srcStream161=stream;try{if(window.__live238OnStream)window.__live238OnStream(stream);}catch(e238){} /* live238-record: تيار جديد عند عكس الكاميرا يصل التسجيل فلا ينقطع الصوت */try{var tr176=stream.getVideoTracks()[0],cap176=tr176.getCapabilities?tr176.getCapabilities():null;if(cap176&&cap176.zoom&&isFinite(cap176.zoom.min))tr176.applyConstraints({advanced:[{zoom:cap176.zoom.min}]}).catch(function(){});}catch(e176){} /* live176-zoom-out: أبعد زوم تتيحه الكاميرا إن وجد */vid.srcObject=stream;vid.onloadedmetadata=function(){vid.play().catch(function(){});};return vid.play().catch(function(){return new Promise(function(r){setTimeout(r,300);});}); /* live263-record-not-black: تشغيل مصدر الكاميرا مضمون وإلا لوحة سوداء وتسجيل أسود */
     }).then(function(){
       var lastDraw170=0;var draw=function(ts170){if(canvas161!==canvas)return;if(R<0.6&&parseInt(shape123(),10)<20&&ts170&&ts170-lastDraw170<100) /* live263-natural-camera: ملء الشاشة رسم كامل السرعة */{raf161=requestAnimationFrame(draw);return;}lastDraw170=ts170||0; /* live171-tall-natural: رسم أخف حتى يصل الإطار */var sw=vid.videoWidth,sh=vid.videoHeight;
         if(sw&&sh){var cw,ch,src171=vid,sw171=sw,sh171=sh; /* live175-upright-no-rotate: لا دوران أبداً، محتوى المصدر قائم كما هو ولو أبعاده أفقية */
           /* live176-zoom-out live175-smooth-fill live171-tall-single: إبعاد الزوم شوي — الإطار كاملاً أصغر فيظهر الجسم أكثر كالفيديوهات الطبيعية، بلا قصّ وجه ولا مدّ ولا خطوط ولا وجه مكرر؛ ما حوله غسل لوني ناعم مموّه بقوة */
-          var zoom176=(isExperimental179()?0.94:(R<0.6?0.88:0.94)), /* live194-two-half-screen: الزوم 0.94 كما هو */fit176=(parseInt(shape123(),10)>=20)?Math.min(W/sw171,H/sh171):Math.min(W/sw171,H/sh171)*zoom176 /* live263-natural-camera: الإطار كاملاً contain بلا قصّ ولا تكبير وجه؛ الخلفية الضبابية من نفس التيار تملأ الشاشة فلا أشرطة */,dw176=sw171*fit176,dh176=sh171*fit176,dx176=(W-dw176)/2,dy176=(parseInt(shape123(),10)>=20)?(H-dh176)/2:(H-dh176)*0.32,blur176=Math.max(24,Math.round(W/6));
+          var zoom176=(isExperimental179()?0.94:(R<0.6?0.88:0.94)),fit176=Math.min(W/sw171,H/sh171)*zoom176,dw176=sw171*fit176,dh176=sh171*fit176,dx176=(W-dw176)/2,dy176=(H-dh176)*0.32,blur176=Math.max(24,Math.round(W/6)),sx266=0,sy266=0,scw266=sw171,sch266=sh171;
+          /* live266-camera-portrait: هاتف محمد 12:45 — التيار أفقي فصار
+             contain شريطاً وسطياً ووجهاً ضخماً مقصوص الذقن. ملء الشاشة:
+             قصّ عمودي وسطي 3/4 من الأفقي (أو الإطار العمودي كاملاً)
+             مرسوم بعرض 78% فقط ومتموضع أعلى الوسط، فالوجه والكتفان
+             والصدر بنسب طبيعية أصغر، والضبابي من نفس التيار يملأ
+             الباقي — لا أشرطة ولا وجه يملأ العرض. */
+          var rot266=0;
+          if(parseInt(shape123(),10)>=20){
+            /* live266-camera-portrait: تصحيح محمد — الوجه مو ضخم،
+               مقصوص: الهاتف عمودي والتيار أفقي، الكاميرا مخربطة
+               بين الطول والعرض. إن اختلف اتجاه التيار عن اتجاه
+               الشاشة نرسمه مدوّراً 90 درجة فيظهر الإطار العمودي
+               كاملاً بلا قصّ، بعرض 78% وأعلى الوسط. */
+            var scrPortrait266=true;
+            try{scrPortrait266=window.innerHeight>=window.innerWidth;}catch(e266){}
+            if((sw171>sh171&&scrPortrait266)||(sw171<sh171&&!scrPortrait266)){
+              rot266=(sw171>sh171)?Math.PI/2:-Math.PI/2;
+              dw176=Math.round(W*0.78);dh176=Math.round(dw176*sw171/sh171);
+            }else{
+              dw176=Math.round(W*0.78);dh176=Math.round(dw176*sch266/scw266);
+            }
+            if(dh176>H*0.82){var k266=(H*0.82)/dh176;dh176=Math.round(H*0.82);dw176=Math.round(dw176*k266);}
+            dx176=Math.round((W-dw176)/2);dy176=Math.round(H*0.10);
+          }
           if(isExperimental179()&&parseInt(shape123(),10)<20){var barH189= /* live233-true-fullscreen */Math.min(Math.round(H*0.22),Math.max(Math.round(dy176),72)); /* live195-main-shape-everywhere */ /* live194-two-half-screen */dy176=barH189+Math.max(0,(H-2*barH189-dh176)/2);} /* live190-picture-centered: محمد 19:52 — توسيط الصورة بين الشريطين بنفس مقاسها وزومها، فالخط الأسود فوقها قد اللي تحتها تماماً (حل وسط) */
           /* live177-no-blur-fill: المقعد الطويل بلا تشفير/غسل فوق الصورة وتحتها — خلفية خضراء داكنة صلبة بنفس حجم الصورة وموضعها وزومها، بلا قصّ ولا مدّ ولا وجه مكرر؛ المربعات كما هي */
           if((R<0.6||isExperimental179())&&parseInt(shape123(),10)<20){ctx.fillStyle='#04150d'; /* live263-natural-camera: ملء الشاشة خلفيته ضبابية مموّهة من نفس الصورة */ /* live179-tv-experimental: بلا تشفير */ctx.fillRect(0,0,W,H);}else{ /* live178-tv-single: بلا تشفير */
@@ -342,7 +366,9 @@
           ctx.save();try{ctx.filter='blur('+blur176+'px)';}catch(e176){}
           ctx.drawImage(src171,0,0,sw171,sh171,(W-bw176)/2,(H-bh176)/2,bw176,bh176);
           ctx.restore();ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(0,0,W,H);}
-          ctx.drawImage(src171,0,0,sw171,sh171,dx176,dy176,dw176,dh176);
+          if(rot266){ctx.save();ctx.translate(dx176+dw176/2,dy176+dh176/2);ctx.rotate(rot266);
+            ctx.drawImage(src171,0,0,sw171,sh171,-dh176/2,-dw176/2,dh176,dw176);ctx.restore();}
+          else ctx.drawImage(src171,sx266,sy266,scw266,sch266,dx176,dy176,dw176,dh176); /* live266-camera-portrait: تدوير الاتجاه */
           var bars181=(isExperimental179()&&parseInt(shape123(),10)<20)?drawBars181(ctx,W,H,dy176,dh176,flagForSeat181(ownSeatIndex181())):null;
           /* live261-two-pictures: محمد 28 كانون الأول 08:13 — الخلفية كبيرة (الاحتفالات أمامه ويشوف الشاشة طبيعي) ووشّه بمربع صغير 4/5 بمقاس صحيح متل ضيف، مرسوم على اللوحة نفسها فالضيوف والتسجيل المحفوظ يشوفوا الصورة المركبة */
           try{var fv261=window.__live261FaceVid;if(window.__live261&&window.__live261.on&&fv261&&fv261.videoWidth>16&&fv261.readyState>=2){
@@ -357,7 +383,7 @@
             ctx.beginPath();if(ctx.roundRect)ctx.roundRect(fx261,fy261,fw261,fh261,18);else ctx.rect(fx261,fy261,fw261,fh261);ctx.stroke();ctx.restore();
             window.__live261.rect={x:fx261,y:fy261,w:fw261,h:fh261,canvasW:W,canvasH:H};window.__live261.face='on';
           }}catch(e261){} /* live181-channel-flag-bars live233-true-fullscreen: لا شريط قناة ولا أخضر بوضع ملء الشاشة، عند المضيف والضيف */
-            window.__live162Source={bars181:bars181,w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(isExperimental179()?'tv179':(shape123()==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||isExperimental179()),tv178:shape123()==='11',tv179:isExperimental179(),experimental179:isExperimental179(),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/W).toFixed(3),contain263:parseInt(shape123(),10)>=20,fg263:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176)},blurBg263:parseInt(shape123(),10)>=20};
+            window.__live162Source={bars181:bars181,w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(isExperimental179()?'tv179':(shape123()==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||isExperimental179()),tv178:shape123()==='11',tv179:isExperimental179(),experimental179:isExperimental179(),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/W).toFixed(3),contain263:parseInt(shape123(),10)>=20,fg263:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176)},blurBg263:parseInt(shape123(),10)>=20,fg266:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176),wRatio:+(dw176/W).toFixed(3)},src266:{x:sx266,y:sy266,w:scw266,h:sch266},landscape266:sw171>sh171,portrait266:true,rotated266:!!rot266,rotDeg266:Math.round(rot266*180/Math.PI)};
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();
