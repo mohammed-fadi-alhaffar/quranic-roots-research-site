@@ -1,0 +1,66 @@
+name: Publish live264
+on:
+  push:
+    branches: [publish-live264]
+    paths: ['.github/workflows/publish-live264.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-live264
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live264
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unzip and copy live264 (copy only, never delete music)
+        run: |
+          set -euo pipefail
+          rm -rf _live264
+          mkdir -p _live264 public tests
+          unzip -o live264-publish.zip -d _live264
+          echo '--- bundle top levels ---'
+          find _live264 -maxdepth 3 -type d | sort
+          test -d _live264/publish/public
+          test -d _live264/publish/root
+          shopt -s dotglob nullglob
+          cp -a _live264/publish/public/* public/
+          cp -a _live264/publish/root/* ./
+          found_tests=0
+          if [ -d _live264/tests ]; then cp -a _live264/tests/* tests/; found_tests=1; fi
+          if [ -d _live264/publish/tests ]; then cp -a _live264/publish/tests/* tests/; found_tests=1; fi
+          test "$found_tests" = 1
+          test -d music
+          echo 'music preserved:'
+          ls music | head
+      - name: Verify github.io absent in public and marker present
+        run: |
+          set -euo pipefail
+          count=$(grep -R -I 'github\.io' public 2>/dev/null | wc -l || true)
+          echo "github.io matches in public: $count"
+          test "$count" -eq 0
+          echo 'marker locations:'
+          grep -R -I -l --exclude-dir=.git --exclude-dir=_live264 --exclude=live264-publish.zip --exclude=publish-live264.yml 'live264-domain-share' .
+      - name: Test on Node 22
+        run: |
+          node --version
+          npm --version
+          npm test
+      - name: Remove bundle and workflow, commit and push
+        run: |
+          set -euo pipefail
+          rm -rf _live264
+          rm -f live264-publish.zip .github/workflows/publish-live264.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Publish live264'
+          git push origin HEAD:publish-live264
