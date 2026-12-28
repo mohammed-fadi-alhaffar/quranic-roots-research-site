@@ -8,9 +8,9 @@
    ويُترجم بلغة القارئ كالنصوص (translate229). */
 (function(){'use strict';if(window.__live241Interact)return;window.__live241Interact=true;
 var FB241='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
-var NAME241={'ehab':'ايهاب عمر','fawzan':'فوزان ملص','fusion':'يزيد','lain':'لين','nouf':'نوف','abu-mohannad':'أبو مهند','deniz':'Deniz','bassam-mustafa':'بسام مصطفى','aziz-labrahmi':'عزيز لبراهمي','rabia':'Rabia','ilham':'Ilham' /* live270-ilham-member */,'mohammed-fadi-alhaffar' /* live250-rabia-member */:'محمد فادي الحفار'};
-var SLUG241={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','اندماج':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','ابومهند':'abu-mohannad','بسام':'bassam-mustafa','عزيز':'aziz-labrahmi','rabia':'rabia','رابيا':'rabia', /* live250-rabia-member */'deniz':'deniz','دينيز':'deniz','ehab':'ehab','ihab':'ehab','yazid':'fusion','fawzan':'fawzan','abu':'abu-mohannad','mohammed':'mohammed-fadi-alhaffar','محمد':'mohammed-fadi-alhaffar'};
-var CODE241={'ehab':'eh','fawzan':'fw','fusion':'fu','lain':'ln','nouf':'nf','abu-mohannad':'am','deniz':'dz','bassam-mustafa':'bm','aziz-labrahmi':'az','rabia':'rb','ilham':'il' /* live270-ilham-member */, /* live250-rabia-member */'mohammed-fadi-alhaffar':'mf'};
+var NAME241={'ehab':'ايهاب عمر','fawzan':'فوزان ملص','fusion':'يزيد','lain':'لين','nouf':'نوف','abu-mohannad':'أبو مهند','deniz':'Deniz','bassam-mustafa':'بسام مصطفى','aziz-labrahmi':'عزيز لبراهمي','rabia':'Rabia','ilham':'Ilham' /* live270-ilham-member */,'mohammed-fadi-alhaffar' /* live250-rabia-member */:'محمد فادي الحفار','noura':'نورا'}; /* live277-owner-rules */
+var SLUG241={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','اندماج':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','ابومهند':'abu-mohannad','بسام':'bassam-mustafa','عزيز':'aziz-labrahmi','rabia':'rabia','رابيا':'rabia', /* live250-rabia-member */'deniz':'deniz','دينيز':'deniz','ehab':'ehab','ihab':'ehab','yazid':'fusion','fawzan':'fawzan','abu':'abu-mohannad','mohammed':'mohammed-fadi-alhaffar','محمد':'mohammed-fadi-alhaffar','نورا':'noura','نورة':'noura','noura':'noura'}; /* live277-owner-rules */
+var CODE241={'ehab':'eh','fawzan':'fw','fusion':'fu','lain':'ln','nouf':'nf','abu-mohannad':'am','deniz':'dz','bassam-mustafa':'bm','aziz-labrahmi':'az','rabia':'rb','ilham':'il' /* live270-ilham-member */, /* live250-rabia-member */'mohammed-fadi-alhaffar':'mf','noura':'nr'}; /* live277-owner-rules */
 var CODE241R={};for(var ck in CODE241)CODE241R[CODE241[ck]]=ck;
 var L241={
  ar:{like:'إعجاب',comments:'التعليقات',write:'اكتب تعليقك أو سؤالك هنا…',publish:'انشر',del:'احذف',none:'لا تعليقات بعد.',visitor:'القراءة للجميع، والإعجاب والتعليق للأعضاء المعتمدين.'},
@@ -205,7 +205,7 @@ function mount241(host,target){
       var ph=photo241(c.slug);
       var head=ph?'<img class="lc241-ph" alt="" src="'+esc241(ph)+'">'
                  :'<span class="lc241-ini">'+esc241((c.name||'?').charAt(0))+'</span>';
-      var canDel=me2.member&&(me2.slug==='mohammed-fadi-alhaffar'||me2.slug===c.slug);
+      var canDel=me2.member&&(me2.slug==='mohammed-fadi-alhaffar'||me2.slug==='noura'||me2.slug===c.slug); /* live277-owner-rules: محمد ونورا يحذفان أي تعليق مخالف */
       item.innerHTML=head+'<div style="flex:1;min-width:0"><span class="lc241-name"></span>'
         +(c.ts?'<span class="lc241-date">'+esc241(new Date(c.ts).toLocaleDateString(lang241()==='ar'?'ar-EG':lang241(),{year:'numeric',month:'long',day:'numeric'}))+'</span>':'')
         +'<div class="lc241-text"></div></div>'
