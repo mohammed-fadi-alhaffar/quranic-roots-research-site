@@ -3126,15 +3126,15 @@ function wrapEnd269(){
    قبول/مغادرة، وأثناء البث مؤشر 🔴 يُسجَّل لكل المشاركين، ولا
    يُنشر مقطع بصوت أو صورة أحد دون موافقته الصريحة. عدّاد المضيف
    وحجمه يبقيان للمضيف وحده كما كانا. */
-var REC269={
-ar:['هذا البث يُسجَّل ويُحفظ عند المضيف','لن يُنشر أي مقطع بصوتك أو صورتك دون موافقتك الصريحة.','أقبل وأدخل','أغادر','يُسجَّل'],
-en:['This live is recorded and saved with the host','No clip with your voice or image will be published without your explicit consent.','Accept and enter','Leave','Recording'],
-it:['Questa diretta viene registrata e salvata dall\u2019host','Nessun clip con la tua voce o immagine sarà pubblicato senza il tuo consenso esplicito.','Accetto ed entro','Esci','Registrazione'],
-ru:['Этот эфир записывается и сохраняется у ведущего','Ни один фрагмент с вашим голосом или изображением не будет опубликован без вашего явного согласия.','Принимаю и вхожу','Покинуть','Идёт запись'],
-he:['השידור הזה מוקלט ונשמר אצל המארח','שום קטע עם הקול או התמונה שלך לא יפורסם בלי הסכמתך המפורשת.','מסכים ונכנס','עוזב','מוקלט'],
-de:['Dieser Live-Stream wird aufgezeichnet und beim Host gespeichert','Kein Clip mit deiner Stimme oder deinem Bild wird ohne deine ausdrückliche Zustimmung veröffentlicht.','Akzeptieren und eintreten','Verlassen','Aufnahme'],
-fr:['Ce direct est enregistré et conservé chez l\u2019hôte','Aucun extrait avec votre voix ou votre image ne sera publié sans votre consentement explicite.','J\u2019accepte et j\u2019entre','Quitter','Enregistrement'],
-uk:['Цей ефір записується і зберігається у ведучого','Жоден фрагмент із вашим голосом чи зображенням не буде опубліковано без вашої явної згоди.','Приймаю і входжу','Покинути','Йде запис']};
+var REC269={ /* live270-leen-vip: وقبولك للاستضافة إقرار منك على الموافقة */
+ar:['هذا البث يُسجَّل ويُحفظ عند المضيف','لن يُنشر أي مقطع بصوتك أو صورتك دون موافقتك الصريحة. وقبولك للاستضافة إقرار منك على الموافقة.','أقبل وأدخل','أغادر','يُسجَّل'],
+en:['This live is recorded and saved with the host','No clip with your voice or image will be published without your explicit consent. Accepting the hosting is your acknowledgment of consent.','Accept and enter','Leave','Recording'],
+it:['Questa diretta viene registrata e salvata dall\u2019host','Nessun clip con la tua voce o immagine sarà pubblicato senza il tuo consenso esplicito. Accettare l\u2019ospitalità è il tuo riconoscimento del consenso.','Accetto ed entro','Esci','Registrazione'],
+ru:['Этот эфир записывается и сохраняется у ведущего','Ни один фрагмент с вашим голосом или изображением не будет опубликован без вашего явного согласия. Принятие приглашения на сцену означает ваше согласие.','Принимаю и вхожу','Покинуть','Идёт запись'],
+he:['השידור הזה מוקלט ונשמר אצל המארח','שום קטע עם הקול או התמונה שלך לא יפורסם בלי הסכמתך המפורשת. קבלת האירוח היא אישור ההסכמה שלך.','מסכים ונכנס','עוזב','מוקלט'],
+de:['Dieser Live-Stream wird aufgezeichnet und beim Host gespeichert','Kein Clip mit deiner Stimme oder deinem Bild wird ohne deine ausdrückliche Zustimmung veröffentlicht. Die Annahme der Einladung auf die Bühne ist deine Zustimmung.','Akzeptieren und eintreten','Verlassen','Aufnahme'],
+fr:['Ce direct est enregistré et conservé chez l\u2019hôte','Aucun extrait avec votre voix ou votre image ne sera publié sans votre consentement explicite. Accepter l\u2019invitation sur scène vaut reconnaissance de votre consentement.','J\u2019accepte et j\u2019entre','Quitter','Enregistrement'],
+uk:['Цей ефір записується і зберігається у ведучого','Жоден фрагмент із вашим голосом чи зображенням не буде опубліковано без вашої явної згоди. Прийняття запрошення на сцену означає вашу згоду.','Приймаю і входжу','Покинути','Йде запис']};
 window.__live269RecTexts=REC269;
 var cssRec269=document.createElement('style');cssRec269.id='live269-rec-style';
 cssRec269.textContent=
