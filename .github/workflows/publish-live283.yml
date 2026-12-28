@@ -49,7 +49,7 @@ jobs:
           grep -R -q "manhaj-v313-live283" public
           rm -f live283-publish.zip .github/workflows/publish-live283.yml
           node --version
-          node --test tests/
+          node --test tests/*.test.js
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
