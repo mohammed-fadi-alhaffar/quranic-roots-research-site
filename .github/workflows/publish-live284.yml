@@ -1,0 +1,52 @@
+name: Publish live284
+on:
+  push:
+    branches: [publish-live284]
+    paths: ['.github/workflows/publish-live284.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: ${{ !contains(github.event.head_commit.message, '[live284-published]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live284
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unpack and publish live284
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f live284-publish.zip
+          MUSIC_BEFORE=$(find music -type f | wc -l)
+          echo "music before: $MUSIC_BEFORE"
+          rm -rf /tmp/live284-publish
+          mkdir -p /tmp/live284-publish
+          unzip -q live284-publish.zip -d /tmp/live284-publish
+          test -d /tmp/live284-publish/publish/public
+          test -d /tmp/live284-publish/publish/root
+          test -d /tmp/live284-publish/tests
+          cp -a /tmp/live284-publish/publish/public/. public/
+          cp -a /tmp/live284-publish/publish/root/. ./
+          mkdir -p tests
+          cp -a /tmp/live284-publish/tests/. tests/
+          MUSIC_AFTER=$(find music -type f | wc -l)
+          echo "music after: $MUSIC_AFTER"
+          test "$MUSIC_AFTER" -ge "$MUSIC_BEFORE"
+          grep -R -q "live284-back-preview" public tests
+          grep -R -q "manhaj-v314-live284" public tests
+          rm -f live284-publish.zip
+          rm -f .github/workflows/publish-live284.yml
+          node --version
+          node tests/live284-back-preview.test.mjs
+          node tests/manhaj-v314-live284.test.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Publish live284 [live284-published]"
+          git push origin HEAD:publish-live284
