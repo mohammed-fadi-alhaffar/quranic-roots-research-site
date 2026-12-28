@@ -17,3 +17,10 @@ assert(live.includes("allow = 'camera"), 'iframes may use camera and mic (live11
 assert(live.includes('&novideo&audioonly') && live.includes('&webcam&vd=0&ad=1'), 'audio mode publishes mic only: camera disabled vd=0, mic ad=1 (live123)');
 assert(live.includes('&queue'), 'guests wait in the director queue'); assert(push.includes("tap.style.cssText = 'display:block;"), 'live126 enlarge pill visible'); assert(live.includes('b.disabled = false'), 'both camera buttons are enabled (in preview, live124)'); assert(live.includes("b.style.opacity = '1'"), 'inactive camera button is not dimmed as disabled'); assert(live.includes("under.id = 'live-under124'") && live.includes('display:none!important'), 'live124 no visible icon row under stage'); assert(live.includes('padding:.45rem .8rem'), 'control icons are compact');
 assert(live.includes('live-front-camera-btn'), 'front camera button exists'); assert(live.includes('live-back-camera-btn'), 'back camera button exists'); assert(live.includes('b.disabled = false'), 'camera buttons always enabled during live'); assert(live.includes("setFacingMode('user')"), 'front button sets facing user'); assert(live.includes("setFacingMode('environment')"), 'back button sets facing environment'); assert(live.includes('&facing='), 'facing reaches push frame'); console.log('live-camera ok');
+/* live263-natural-camera + live263-record-not-black */
+assert(live.includes('live263-natural-camera') && live.includes('215/466') && live.includes('width:1080,height:1920'), 'live263 fullscreen tall canvas + portrait camera');
+assert(!live.includes("parseInt(shape123(),10)>=20&&role==='host')?Math.max(W/sw171,H/sh171)"), 'live263 no fullscreen cover crop');
+const fix263 = fs.readFileSync('public/live-stage-fix.js','utf8');
+assert(fix263.includes('live263-record-not-black') && fix263.includes('__live263RecStats') && fix263.includes('drawRec263'), 'live263 recording composite draws frames');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v293-live263'), 'live263 cache version');
+console.log('live263 ok');
