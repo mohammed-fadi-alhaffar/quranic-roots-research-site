@@ -2172,7 +2172,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     var vid = document.createElement('canvas'); /* live161-canvas-crop: المعاينة نفس Canvas البث */
     vid.id = 'live151-zoom-video';
     vid.width=960; vid.height=['11','12','13','14','15','16','17','18'].indexOf(shape)>-1?1200: /* live195-main-shape-everywhere */ /* live194-two-half-screen */ /* live179-tv-experimental */Math.round(960/(SEATS151[shape][0][2]/SEATS151[shape][0][3])); /* live168-frozen161 live178-tv-single */
-    vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;transform:scaleX(-1)' /* live168-mirror: معاينة محمد يمينه يمين */; /* live160-stage-16x9: cover واحد كالبث، بلا تحويل ولا زوم */
+    vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;transform:scaleX(-1)' /* live263-natural-camera */ /* live168-mirror: معاينة محمد يمينه يمين */; /* live160-stage-16x9: cover واحد كالبث، بلا تحويل ولا زوم */
     camBox.querySelector('#live160-preview-host-seat').appendChild(vid);
     screens.appendChild(shapeBox); /* أقصى اليمين */
     screens.appendChild(camBox);   /* قدامها بنفس المقاييس */
@@ -2729,9 +2729,29 @@ function startRec238(keep251){
      البث عند إعادة البدء أو عكس الكاميرا لا يجمّد التسجيل ولا يقطعه */
   if(!recCanvas238){recCanvas238=document.createElement('canvas');
     recCanvas238.width=srcCanvas251.width||720;recCanvas238.height=srcCanvas251.height||1280;}
+  /* live263-record-not-black: إيهاب سجّل وطلع الفيديو أسود.
+     لوحة التسجيل ثابتة الأبعاد طوال التسجيل (تغيير أبعاد لوحة
+     captureStream يقتل المسار فيطلع أسود)، وترسم كل إطار:
+     خلفية ضبابية من لوحة البث تملأ، وفوقها اللوحة كاملة
+     contain بلا قصّ ولا تمديد، فالمركّب كما يراه المضيف.
+     رسم فوري قبل بدء المسجّل وعدّاد إطارات وبكسلات للفحص. */
+  var drawRec263=function(){try{var c=window.__live238Canvas&&window.__live238Canvas();
+    if(!c||!c.width||!c.height)return;
+    var x=recCanvas238.getContext('2d'),W=recCanvas238.width,H=recCanvas238.height;
+    var bg=Math.max(W/c.width,H/c.height)*1.15,bw=c.width*bg,bh=c.height*bg;
+    x.save();try{x.filter='blur('+Math.max(18,Math.round(W/8))+'px)';}catch(e263){}
+    x.drawImage(c,(W-bw)/2,(H-bh)/2,bw,bh);x.restore();
+    var fg=Math.min(W/c.width,H/c.height),fw=c.width*fg,fh=c.height*fg;
+    x.drawImage(c,(W-fw)/2,(H-fh)/2,fw,fh);
+    var st=window.__live263RecStats=window.__live263RecStats||{draws:0,nonBlack:0,srcW:0,srcH:0};
+    st.draws++;st.srcW=c.width;st.srcH=c.height;
+    if(st.draws%5===1){try{var px=x.getImageData(Math.floor(W/2),Math.floor(H/2),1,1).data;
+      if(px[0]+px[1]+px[2]>24)st.nonBlack++;}catch(e263){}}
+  }catch(e){}};
+  window.__live263DrawRec=drawRec263;
+  drawRec263();
   clearInterval(recDraw238);
-  recDraw238=setInterval(function(){try{var c=window.__live238Canvas&&window.__live238Canvas();
-    if(c&&c.width&&c.height)recCanvas238.getContext('2d').drawImage(c,0,0,recCanvas238.width,recCanvas238.height);}catch(e){}},33);
+  recDraw238=setInterval(drawRec263,33);
   var canvas=recCanvas238;
   var stream;
   try{stream=canvas.captureStream(30);}catch(e){return false;}
