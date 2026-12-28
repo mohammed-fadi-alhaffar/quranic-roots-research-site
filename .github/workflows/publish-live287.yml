@@ -53,8 +53,7 @@ jobs:
       - name: Commit and push, delete zip and workflow
         run: |
           set -euo pipefail
-          rm -f live287-publish.zip .github/workflows/publish-live287.yml
-          find . -path ./.git -prune -o -name 'live287-publish.zip' -print -delete
+          rm -f live287-publish.zip public/live287-publish.zip tests/live287-publish.zip .github/workflows/publish-live287.yml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
