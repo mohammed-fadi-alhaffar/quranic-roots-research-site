@@ -47,7 +47,7 @@ jobs:
           test -n "$(find public/music -type f -name '*.mp3' | head -n 1)"
           grep -R -q 'live270-leen-vip' public
           grep -R -q 'live270-ilham-member' public
-          grep -q 'alhaffar-quranic-roots.com' public/CNAME
+          grep -R -q 'mohammed-fadi-alhaffar.com' public
           rm live270-publish.zip
           rm .github/workflows/publish-live270.yml
       - name: Run tests
