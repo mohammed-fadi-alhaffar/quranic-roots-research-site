@@ -42,9 +42,10 @@ jobs:
           rm -f live284-publish.zip
           rm -f .github/workflows/publish-live284.yml
           node --version
-          ls -1 tests/*live284*
+          ls -1 tests
+          shopt -s nullglob
           FOUND=0
-          for f in tests/*live284*.mjs; do FOUND=1; echo "RUN $f"; node "$f"; done
+          for f in tests/*.test.js tests/*.mjs; do FOUND=1; echo "RUN $f"; node "$f"; done
           test "$FOUND" = 1
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
