@@ -22,7 +22,7 @@ assert(live.includes('live263-natural-camera') && live.includes('215/466') && li
 assert(!live.includes("parseInt(shape123(),10)>=20&&role==='host')?Math.max(W/sw171,H/sh171)"), 'live263 no fullscreen cover crop');
 const fix263 = fs.readFileSync('public/live-stage-fix.js','utf8');
 assert(fix263.includes('live263-record-not-black') && fix263.includes('__live263RecStats') && fix263.includes('drawRec263'), 'live263 recording composite draws frames');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v297-live267'), 'live263 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v298-live268'), 'live263 cache version');
 console.log('live263 ok');
 
 /* live266-camera-portrait */
@@ -35,7 +35,7 @@ console.log('live263 ok');
   const st266=fs.readFileSync('public/live-stage-fix.js','utf8');
   assert(st266.includes('rec238.start(1000)')&&st266.includes('__live266RecStats'),'live266 recording chunks+stats');
   assert(st266.includes('videoBitsPerSecond:2500000'),'live266 bitrate');
-  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v297-live267'),'live266 cache');
+  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v298-live268'),'live266 cache');
   console.log('live266 assertions ok');
 }
 
@@ -43,9 +43,19 @@ console.log('live263 ok');
 {
   const live267=fs.readFileSync('public/live.js','utf8');
   assert(live267.includes('live267-fill-screen'),'live267 marker');
-  assert(live267.includes('var fit267=Math.min(W/effW267,H/effH267)'),'live267 contain max no crop no zoom');
+  assert(live267.includes('live268-full-bleed'),'live268 supersedes contain');
   assert(!live267.includes('W*0.78'),'live267 no 78% shrink');
-  assert(live267.includes('dy176=Math.round((H-dh176)/2)'),'live267 centered');
-  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v297-live267'),'live267 cache');
+  assert(live267.includes('dy176=Math.round((H-dh176)*0.32)'),'live268 focal upper');
+  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v298-live268'),'live267 cache');
   console.log('live267 assertions ok');
+}
+
+/* live268-full-bleed */
+{
+  const live268=fs.readFileSync('public/live.js','utf8');
+  assert(live268.includes('live268-full-bleed'),'live268 marker');
+  assert(live268.includes('var fit268=Math.max(W/effW268,H/effH268)'),'live268 cover full bleed');
+  assert(!live268.includes('fit267=Math.min'),'live268 no contain band');
+  assert(live268.includes('object-fit:cover;transform:scaleX(-1)'),'live268 display cover');
+  console.log('live268 assertions ok');
 }

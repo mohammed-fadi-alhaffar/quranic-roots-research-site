@@ -11,6 +11,18 @@
    يسكّر ويتصفح، ومن عنده هوية لا يرى الزر أبداً. */
 (function(){'use strict';if(window.__live262)return;window.__live262=true;
 function ls262(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+/* live268-name-heal: اسم رقمي/فارغ (1) مع معرّف عضو — يُشفى
+   من members-feed بالمعرّف لكل الأعضاء، ثم إعادة تحميل مرة */
+var slug268=ls262('sahatiMemberId'),name268=ls262('sahatiName');
+if(slug268&&(!name268||/^\d+$/.test(name268.trim())||name268.trim()==='اكتب اسمك')){
+  fetch('members-feed.json?v=20261228live268').then(function(r){return r.json();}).then(function(d){
+    var m=(d.members||[]).filter(function(x){return x.slug===slug268;})[0];if(!m||!m.name)return;
+    try{localStorage.setItem('sahatiName',m.name);localStorage.setItem('arenaName',m.name);
+    localStorage.setItem('sahatiMemberName',m.name);if(m.photo)localStorage.setItem('sahatiPhoto',m.photo);
+    if(sessionStorage.getItem('heal268')!==slug268){sessionStorage.setItem('heal268',slug268);location.reload();}}catch(e){}
+  }).catch(function(){});
+  return;
+}
 if(ls262('sahatiMemberId')||(ls262('sahatiName')&&ls262('sahatiName')!=='اكتب اسمك'))return; /* عنده هوية حقيقية: لا تدخل (arenaMember تُكتب لأي زائر فلا تصلح دليلاً) */
 var L262={
 ar:['أنا عضو مسجل','اختر اسمك لتدخل كما كنت','إغلاق','أتصفح كزائر'],
@@ -54,7 +66,7 @@ function open262(){
   close.addEventListener('click',function(){box.remove();});
   box.addEventListener('click',function(ev){if(ev.target===box)box.remove();});
   document.body.appendChild(box);
-  fetch('members-feed.json?v=20261228live267').then(function(r){return r.json();}).then(function(d){
+  fetch('members-feed.json?v=20261228live268').then(function(r){return r.json();}).then(function(d){
     var list=box.querySelector('#live262-list');if(!list)return;
     (d.members||[]).forEach(function(m){
       var b=document.createElement('button');b.type='button';b.className='live262-m';b.dataset.slug=m.slug;

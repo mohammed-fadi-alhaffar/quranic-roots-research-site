@@ -2173,7 +2173,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     var vid = document.createElement('canvas'); /* live161-canvas-crop: المعاينة نفس Canvas البث */
     vid.id = 'live151-zoom-video';
     vid.width=960; vid.height=['11','12','13','14','15','16','17','18'].indexOf(shape)>-1?1200: /* live195-main-shape-everywhere */ /* live194-two-half-screen */ /* live179-tv-experimental */Math.round(960/(SEATS151[shape][0][2]/SEATS151[shape][0][3])); /* live168-frozen161 live178-tv-single */
-    vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;transform:scaleX(-1)' /* live263-natural-camera */ /* live168-mirror: معاينة محمد يمينه يمين */; /* live160-stage-16x9: cover واحد كالبث، بلا تحويل ولا زوم */
+    vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;transform:scaleX(-1)' /* live268-full-bleed */ /* live168-mirror: معاينة محمد يمينه يمين */; /* live160-stage-16x9: cover واحد كالبث، بلا تحويل ولا زوم */
     camBox.querySelector('#live160-preview-host-seat').appendChild(vid);
     screens.appendChild(shapeBox); /* أقصى اليمين */
     screens.appendChild(camBox);   /* قدامها بنفس المقاييس */

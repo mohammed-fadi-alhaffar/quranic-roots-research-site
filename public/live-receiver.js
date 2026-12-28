@@ -266,7 +266,7 @@ function slugOf200(name,id){
 function own200(){
   /* live250-rabia-member: اسم محمد الموروث من رابط الدعوة لا يبتلع اسم
      العضو الحقيقي المحفوظ بمفتاح آخر (Rabia ظهرت محمداً وVIP) */
-  var cand250=[ls200('sahatiName'),ls200('arenaName'),ls200('sahatiMemberName'),ls200('memberName'),ls200('sahatiMember'),ls200('ownName')].filter(Boolean);
+  var cand250=[ls200('sahatiName'),ls200('arenaName'),ls200('sahatiMemberName'),ls200('memberName'),ls200('sahatiMember'),ls200('ownName')].filter(function(n){return n&&!/^\d+$/.test(String(n).trim())&&String(n).trim()!=='اكتب اسمك';}); /* live268-name-heal */
   var isHost250=function(n){return /^(محمد فادي الحفار|محمد فادي|mohammed fadi al-haffar)$/i.test(String(n||'').trim());};
   var real250=cand250.filter(function(n){return !isHost250(n);})[0];
   var name=(real250&&cand250.some(isHost250))?real250:(cand250[0]||'');
