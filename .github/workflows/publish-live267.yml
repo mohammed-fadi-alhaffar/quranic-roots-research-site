@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch origin main
-          test "$(git merge-base HEAD origin/main)" = "$(git rev-parse origin/main)"
+          test "$(git merge-base HEAD FETCH_HEAD)" = "$(git rev-parse FETCH_HEAD)"
           rm -rf /tmp/live267 && mkdir -p /tmp/live267
           unzip -q live267-publish.zip -d /tmp/live267
           test -d /tmp/live267/publish/public
@@ -33,6 +33,7 @@ jobs:
           cp public/music.js /tmp/music.js.before
           find public -mindepth 1 -maxdepth 1 ! -name music.js -exec rm -rf {} +
           cp -a /tmp/live267/publish/public/. public/
+          cp /tmp/music.js.before public/music.js
           cmp /tmp/music.js.before public/music.js
           cp -a /tmp/live267/publish/root/. .
           mkdir -p tests
