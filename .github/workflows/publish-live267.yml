@@ -20,27 +20,20 @@ jobs:
       - name: Unpack and verify live267
         shell: bash
         run: |
-          set -euxo pipefail
-          git log --oneline -5
+          set -euo pipefail
           rm -rf /tmp/live267 && mkdir -p /tmp/live267
           unzip -q live267-publish.zip -d /tmp/live267
-          find /tmp/live267 -maxdepth 3 -print | sort
           test -d /tmp/live267/publish/public
           test -d /tmp/live267/publish/root
           test -d /tmp/live267/tests
-          grep -R -q "live267-fill-screen" /tmp/live267/publish/public /tmp/live267/publish/root /tmp/live267/tests
-          test -f public/music.js
-          cp public/music.js /tmp/music.js.before
-          find public -mindepth 1 -maxdepth 1 ! -name music.js -exec rm -rf {} +
+          test -d music && test -d public/music
+          grep -q "live267-fill-screen" /tmp/live267/publish/public/live.js
           cp -a /tmp/live267/publish/public/. public/
-          cp /tmp/music.js.before public/music.js
-          cmp /tmp/music.js.before public/music.js
           cp -a /tmp/live267/publish/root/. .
-          mkdir -p tests
           cp -a /tmp/live267/tests/. tests/
-          grep -R -q "live267-fill-screen" public tests
-          grep -q "quranic-roots.com" CNAME
-          npm test
+          grep -q "live267-fill-screen" public/live.js
+          test -d music && test -d public/music
+          PUBLIC_SITE_URL=https://mohammed-fadi-alhaffar.com npm test
           rm live267-publish.zip .github/workflows/publish-live267.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
