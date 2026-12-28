@@ -1,0 +1,54 @@
+name: Publish live270
+
+on:
+  push:
+    branches: [publish-live270]
+    paths:
+      - .github/workflows/publish-live270.yml
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live270
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply publish archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f live270-publish.zip
+          unzip -q live270-publish.zip -d /tmp/live270-publish
+          test -d /tmp/live270-publish/publish/public
+          test -d /tmp/live270-publish/publish/root
+          test -d /tmp/live270-publish/tests
+          mkdir -p public tests
+          cp -a /tmp/live270-publish/publish/public/. public/
+          cp -a /tmp/live270-publish/publish/root/. .
+          cp -a /tmp/live270-publish/tests/. tests/
+          test -f public/music/theme.mp3
+          grep -R -q 'live270-leen-vip' public
+          grep -R -q 'live270-ilham-member' public
+          grep -q 'alhaffar-quranic-roots.com' public/CNAME
+          rm live270-publish.zip
+          rm .github/workflows/publish-live270.yml
+      - name: Run tests
+        run: npm test
+      - name: Commit published site
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Publish live270 leen vip and ilham member'
+          git push origin HEAD:publish-live270
