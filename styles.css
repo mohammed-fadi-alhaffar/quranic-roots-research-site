@@ -738,3 +738,12 @@ h2[data-i18n="ask_title"]{text-align:center;white-space:normal;overflow-wrap:bre
 
 /* live224-unified-colors: نهاري كريمي افتراضياً، ليلي أخضر داكن بزر الموقع فقط، لا بني أبداً */
 :root{color-scheme:light only;forced-color-adjust:none}html,body,.profile-head,.profile-card{forced-color-adjust:none}html.dark body{background:#04241c!important;color:#f7f1da!important}html.dark .profile-head,html.dark .profile-card{background:#123c2c!important;color:#f7f1da!important}html.dark .profile-name,html.dark .profile-card h1{color:#a8d8b9!important}
+
+/* live265-readable-register: روابط الفوتر كانت بيضاء على كريمي فلا تُقرأ.
+   الصندوق الكريمي يبقى، والروابط خضراء داكنة واضحة نهاراً وليلاً. */
+footer .footer-links{background:#fff8e7!important;border:2px solid #c9a227;border-radius:16px;padding:1rem;margin:1rem auto;max-width:560px}
+footer .footer-links a,html.dark footer .footer-links a,html[data-theme="dark"] footer .footer-links a{color:#14532d!important;font-weight:900;font-size:1.15rem;text-decoration:underline}
+footer .footer-links a:hover{color:#1e6b4a!important}
+footer .footer-title,footer .footer-sub{color:#fff}
+footer .footer-mail a{color:#ffe9a8;font-weight:800}
+#join265{scroll-margin-top:90px}

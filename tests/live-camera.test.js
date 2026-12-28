@@ -22,5 +22,5 @@ assert(live.includes('live263-natural-camera') && live.includes('215/466') && li
 assert(!live.includes("parseInt(shape123(),10)>=20&&role==='host')?Math.max(W/sw171,H/sh171)"), 'live263 no fullscreen cover crop');
 const fix263 = fs.readFileSync('public/live-stage-fix.js','utf8');
 assert(fix263.includes('live263-record-not-black') && fix263.includes('__live263RecStats') && fix263.includes('drawRec263'), 'live263 recording composite draws frames');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v294-live264'), 'live263 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v295-live265'), 'live263 cache version');
 console.log('live263 ok');
