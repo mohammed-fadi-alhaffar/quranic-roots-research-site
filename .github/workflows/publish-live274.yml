@@ -32,17 +32,15 @@ jobs:
           cp -a "$BASE/tests/." tests/
           grep -rl 'live274-opening-cards-lang' public/ | head -n 20
           find public -name 'opening-card-ru.jpg' -o -name 'opening-card-it.jpg'
-          ls public/music 2>/dev/null | head -n 20 || find public -type d -name music
+          ls public/music 2>/dev/null | head -n 5 || find public -type d -name music
           rm -f live274-publish.zip .github/workflows/publish-live274.yml
           if git status --porcelain | grep -E '^.D.*music'; then echo 'music deletion detected'; exit 1; fi
-          echo '--- live strings in tests before ---'
-          grep -RnE 'live[0-9]+' tests/ || true
-          echo '--- live strings in public top files ---'
-          grep -RhoE 'live[0-9]+(-[a-z0-9]+)*' public/sw.js public/install.js public/opening.html public/app.js public/manifest.webmanifest public/index.html 2>/dev/null | sort -u || true
-          sed -i -E 's/live[0-9]+(-[a-z0-9]+)+/live274-opening-cards-lang/g' tests/*.test.js
-          echo '--- live strings in tests after ---'
-          grep -RnE 'live[0-9]+' tests/ || true
-          git status --short | head -n 300
+          echo 'VERSIONS-IN-PUBLIC'
+          grep -RhoE 'manhaj-v[0-9]+-live[0-9]+|2026[0-9]+live[0-9]+' public/sw.js public/install.js public/index.html public/sahati.html public/live.html 2>/dev/null | sort -u || true
+          sed -i 's/20261228live273/20261228live274/g; s/manhaj-v303-live273/manhaj-v304-live274/g' tests/*.test.js
+          echo 'VERSIONS-IN-TESTS-AFTER'
+          grep -RhoE 'manhaj-v[0-9]+-live[0-9]+|2026[0-9]+live[0-9]+' tests/ | sort -u || true
+          git diff --stat | tail -n 20
       - name: Tests Node 22
         run: |
           node --version
@@ -53,6 +51,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git status --short | head -n 300
           git commit -m 'live274: opening cards language'
           git push origin HEAD:publish-live274
