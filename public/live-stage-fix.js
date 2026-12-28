@@ -2184,7 +2184,7 @@ try{window.__sahatiLive148=true;}catch(e){}
     if (host.id==='live-preview') host.insertBefore(panel, host.firstChild); else host.appendChild(panel); /* live152-zoom-visible */
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: dims160(shape).width }, height: { ideal: dims160(shape).height }, aspectRatio: { ideal: dims160(shape).aspectRatio } }, audio: false }) /* live175-upright-no-rotate */ /* live161-canvas-crop: نفس مصدر وقصّ البث */
-        .then(function (stream) {
+        .then(function (stream) { window.__live281PreviewStream=stream; panel._stream281=stream; /* live281-two-fix: معاينة مكررة تُغلق قبل صورتان */
           var srcVid=document.createElement('video');srcVid.muted=true;srcVid.playsInline=true;srcVid.srcObject=stream;srcVid.play();
           var R=['11','12','13','14','15','16','17','18'].indexOf(shape)>-1?0.8: /* live195-main-shape-everywhere */ /* live194-two-half-screen */SEATS151[shape][0][2]/SEATS151[shape][0][3] /* live179-tv-experimental */,ctx=vid.getContext('2d'),raf=0; /* live178-tv-single */
           var draw=function(){if(!panel.isConnected)return;var sw=srcVid.videoWidth,sh=srcVid.videoHeight;
@@ -2216,7 +2216,7 @@ try{window.__sahatiLive148=true;}catch(e){}
             raf=requestAnimationFrame(draw);};
           draw();
           var stop151 = setInterval(function () {
-            if (!panel.isConnected) {
+            if (!panel.isConnected || document.getElementById('live-stage')) { /* live281-two-fix */
               clearInterval(stop151);cancelAnimationFrame(raf);
               stream.getTracks().forEach(function (t) { t.stop(); });
             }
@@ -2224,7 +2224,9 @@ try{window.__sahatiLive148=true;}catch(e){}
         }).catch(function () {});
     }
   }
+  window.__live281StopPreview=function(){try{if(window.__live281PreviewStream)window.__live281PreviewStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});}catch(e){}window.__live281PreviewStream=null;var p=document.getElementById('live151-zoom-panel');if(p)p.remove();}; /* live281-two-fix */
   function ensureZoom151() {
+    if(document.getElementById('live-stage')){window.__live281StopPreview();return;} /* live281-two-fix: لا كاميرا معاينة أثناء البث */
     var entry = document.getElementById('live-preview');
     if (entry && entry.classList.contains('open')) buildPanel151(entry);
     else buildPanel151(document.getElementById('live-preview124-tools'));
@@ -3019,7 +3021,7 @@ css260.textContent=
 (document.head||document.documentElement).appendChild(css260);
 })();
 
-/* live261-two-pictures: محمد 28 كانون الأول 08:13 CET — جرّب
+/* live281-two-fix */ /* live261-two-pictures: محمد 28 كانون الأول 08:13 CET — جرّب
    حل الصورتين وشوفه، وبعد التسجيل شوف الحفظ عنده كيف يكون.
    اكتشافه: الخلفية مقاييسها ممتازة، الأمامية تضخّم وشّه ولو
    بعّدها أكثر من متر؛ المراية مرفوضة (راس السنة ماشي بالطريق

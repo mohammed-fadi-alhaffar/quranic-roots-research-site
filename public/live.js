@@ -987,7 +987,7 @@
     chatLogEl.scrollTop = chatLogEl.scrollHeight;
   }
 
-  /* live280-two-pictures: محمد 28 كانون الأول 19:10 CET — عكس
+  /* live281-two-fix: S24 صورتان ثلاث كبسات بلا صورة ثانية؛ معاينة أمامية مكررة كانت تزاحم، ومرشح واحد فقط يُجرّب. live280-two-pictures: محمد 28 كانون الأول 19:10 CET — عكس
      الكاميرا يُحذف نهائياً (هو ما ضيّع إيهاب). «صورتان» صارت:
      وجهه بالكاميرا الأمامية هو الصورة الكبيرة الرئيسية دائماً لا
      يُمسّ، والكاميرا الخلفية (الشارع/الاحتفالات) صورة صغيرة
@@ -1004,7 +1004,7 @@
      يسترجعه فوراً. */
   window.__live238Facing = function () { return 'user'; };
   var twoWatch280 = 0, twoRestarts280 = 0, twoLastTime280 = -1, twoStall280 = 0;
-  window.__live261 = { on:false, face:'main', street:'off', rect:null, attempts:0, error:'', enlarged:false };
+  window.__live261 = { on:false, face:'main', street:'off', rect:null, attempts:0, error:'', enlarged:false, diag281:[], candidates281:[] };
   window.__live280TwoPic = window.__live261;
   function mainTrack280(){ return srcStream161 && srcStream161.getVideoTracks()[0]; }
   function mainAlive280(){
@@ -1044,11 +1044,28 @@
     };
     attempt280(0);
   }
+
+  var mainSaved281=null;
+  function diag281(x){try{var st=window.__live261;st.diag281=(st.diag281||[]).concat([x]).slice(-30);}catch(e){}}
+  function releaseMain281(){
+    var t=mainTrack280(); if(!t||!t.applyConstraints)return Promise.resolve(false);
+    try{var set=t.getSettings?t.getSettings():{};mainSaved281={width:set.width||720,height:set.height||1280,frameRate:set.frameRate||30};
+      var land=mainSaved281.width>mainSaved281.height;
+      return t.applyConstraints({width:{ideal:land?854:480},height:{ideal:land?480:854},frameRate:{ideal:24,max:24},resizeMode:'none'})
+        .then(function(){diag281('main-released');return new Promise(function(r){setTimeout(function(){r(true);},350);});})
+        .catch(function(e){diag281('main-release-fail:'+(e&&e.name||e));return false;});
+    }catch(e){return Promise.resolve(false);}
+  }
+  function restoreMain281(){
+    var t=mainTrack280(); if(!t||!t.applyConstraints||!mainSaved281)return;
+    var m=mainSaved281;mainSaved281=null;
+    t.applyConstraints({width:{ideal:m.width},height:{ideal:m.height},frameRate:{ideal:Math.min(30,m.frameRate||30),max:30},resizeMode:'none'}).catch(function(){});
+  }
   function streetFail280(gen280, why280){
     if (gen280 !== twoGen280) return;
     stopStreet280();
     var st = window.__live261;
-    st.on = false; st.street = 'unavailable'; st.enlarged = false; st.error = why280 || '';
+    st.on = false; st.street = 'unavailable'; st.enlarged = false; st.error = why280 || ''; restoreMain281();
     if (!mainAlive280()) {
       setStatus('تعذرت الكاميرتان معاً؛ أسترجع وجهك وحده…');
       restoreFront280(function(ok280){
@@ -1056,15 +1073,16 @@
                         : 'تعذر فتح الكاميرا الأمامية؛ أعد فتح البث');
       });
     } else {
-      setStatus('هاتفك لا يفتح الكاميرتين معاً؛ بقي وجهك وحده كاملاً');
+      setStatus('هاتفك لا يفتح الكاميرتين معاً ('+(st.error||'رفض')+')؛ بقي وجهك وحده كاملاً');
     }
   }
   function tryStreet280(gen280, steps280, i280){
     var st = window.__live261;
     if (gen280 !== twoGen280 || !st.on) return;
-    if (i280 >= steps280.length) { streetFail280(gen280, 'all-steps'); return; }
+    if (i280 >= steps280.length) { streetFail280(gen280, st.lastError281||'all-steps'); return; }
     st.attempts = i280 + 1;
-    navigator.mediaDevices.getUserMedia(steps280[i280]).then(function(stream280){
+    var step281=steps280[i280];
+    navigator.mediaDevices.getUserMedia(step281.con).then(function(stream280){
       var v280 = document.createElement('video');
       v280.muted = true; v280.playsInline = true; v280.autoplay = true; v280.srcObject = stream280;
       return v280.play().catch(function(){ return new Promise(function(r){ setTimeout(r,300); }); })
@@ -1073,23 +1091,36 @@
       if (gen280 !== twoGen280 || !st.on) {
         got280.stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); return;
       }
-      /* تحقق إطارات حقيقية + بقاء الوجه الرئيسي حياً قبل اعتمادها */
-      var t0 = Date.now(), startTime280 = got280.vid.currentTime || 0;
+      var track280 = got280.stream.getVideoTracks()[0];
+      var settings281={}; try{settings281=track280&&track280.getSettings?track280.getSettings():{};}catch(e){}
+      var mainSet281={}; try{var mt281=mainTrack280();mainSet281=mt281&&mt281.getSettings?mt281.getSettings():{};}catch(e){}
+      if((settings281.deviceId&&mainSet281.deviceId&&settings281.deviceId===mainSet281.deviceId)||settings281.facingMode==='user'){
+        diag281(step281.name+':same-or-front');st.lastError281='same-or-front';
+        got280.stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});
+        tryStreet280(gen280,steps280,i280+1);return;
+      }
+      var t0 = Date.now(), startTime280 = got280.vid.currentTime || 0, frames281=0;
+      if(got280.vid.requestVideoFrameCallback){var rvfc281=function(){frames281++;if(gen280===twoGen280&&st.on&&frames281<5)got280.vid.requestVideoFrameCallback(rvfc281);};got280.vid.requestVideoFrameCallback(rvfc281);}
       var check280 = function(){
         if (gen280 !== twoGen280 || !st.on) {
           got280.stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); return;
         }
-        var track280 = got280.stream.getVideoTracks()[0];
-        var frames280 = got280.vid.videoWidth > 16 && got280.vid.readyState >= 2 &&
-          ((got280.vid.currentTime || 0) > startTime280 || Date.now() - t0 > 900);
-        if (track280 && track280.readyState === 'live' && frames280 && mainAlive280()) {
+        var advancing281=frames281>=2||(got280.vid.currentTime||0)>startTime280+0.05;
+        var frames280 = got280.vid.videoWidth > 16 && got280.vid.readyState >= 2 && advancing281;
+        if (track280 && track280.readyState === 'live' && !track280.muted && frames280 && mainAlive280()) {
           window.__live280StreetStream = got280.stream; window.__live280StreetVid = got280.vid;
           window.__live261FaceStream = got280.stream; window.__live261FaceVid = got280.vid;
           st.street = 'on'; st.error = ''; twoLastTime280 = -1; twoStall280 = 0;
+          diag281(step281.name+':ok '+(settings281.width||got280.vid.videoWidth)+'x'+(settings281.height||got280.vid.videoHeight));
+          try{var cap281=track280.getCapabilities?track280.getCapabilities():null;
+            if(cap281&&cap281.zoom&&isFinite(cap281.zoom.min))track280.applyConstraints({advanced:[{zoom:cap281.zoom.min}]}).catch(function(){});
+          }catch(e){}
           setStatus('صورتان: وجهك كبير والشارع صغير');
           return;
         }
-        if (!mainAlive280() || !track280 || track280.readyState !== 'live' || Date.now() - t0 > 2500) {
+        if (!mainAlive280() || !track280 || track280.readyState !== 'live' || Date.now() - t0 > 4000) {
+          diag281(step281.name+':no-frames main='+(mainAlive280()?'live':'dead'));
+          st.lastError281=!mainAlive280()?'main-died':'no-frames';
           got280.stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} });
           if (!mainAlive280()) { streetFail280(gen280, 'main-died'); return; }
           tryStreet280(gen280, steps280, i280 + 1); return;
@@ -1097,29 +1128,50 @@
         setTimeout(check280, 200);
       };
       check280();
-    }).catch(function(){ tryStreet280(gen280, steps280, i280 + 1); });
+    }).catch(function(e281){
+      st.lastError281=(e281&&e281.name)||'error';
+      diag281(step281.name+':'+st.lastError281+((e281&&e281.constraint)?'/'+e281.constraint:''));
+      if(!mainAlive280()){streetFail280(gen280,'main-died');return;}
+      setTimeout(function(){tryStreet280(gen280, steps280, i280 + 1);},250);
+    });
   }
   function startStreet280(gen280){
-    var steps280 = [];
-    var build280 = function(otherId280){
-      if (otherId280) steps280.push({ video:{ deviceId:{exact:otherId280}, width:{ideal:480}, height:{ideal:640}, frameRate:{ideal:24,max:24} }, audio:false });
-      steps280.push({ video:{ facingMode:{exact:'environment'}, width:{ideal:480}, height:{ideal:640}, frameRate:{ideal:24,max:24} }, audio:false });
-      steps280.push({ video:{ facingMode:{ideal:'environment'}, width:{ideal:320}, height:{ideal:427}, frameRate:{ideal:24,max:24} }, audio:false });
-      steps280.push({ video:{ facingMode:{ideal:'environment'} }, audio:false });
-      tryStreet280(gen280, steps280, 0);
-    };
-    if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
-      navigator.mediaDevices.enumerateDevices().then(function(devs280){
-        var cur280 = '';
-        try { var mt280 = mainTrack280(); cur280 = (mt280 && mt280.getSettings && mt280.getSettings().deviceId) || ''; } catch(e){}
-        var cams280 = (devs280 || []).filter(function(d){ return d.kind === 'videoinput' && d.deviceId && d.deviceId !== cur280; });
-        cams280.sort(function(a,b){
-          var score280 = function(d){ return /back|rear|environment|خلف/i.test(d.label || '') ? 0 : 1; };
-          return score280(a) - score280(b);
+    var st=window.__live261; st.diag281=[]; st.lastError281='';
+    var begin281=function(){
+      if(gen280!==twoGen280||!st.on)return;
+      var build281=function(cands281){
+        st.candidates281=cands281.map(function(d){return d.label||d.deviceId;});
+        var steps280=[];
+        cands281.forEach(function(d,idx281){
+          steps280.push({name:'dev'+idx281+'-bare',con:{video:{deviceId:{exact:d.deviceId}},audio:false}});
+          steps280.push({name:'dev'+idx281+'-640',con:{video:{deviceId:{exact:d.deviceId},width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:24}},audio:false}});
+          steps280.push({name:'dev'+idx281+'-320',con:{video:{deviceId:{exact:d.deviceId},width:{ideal:320},height:{ideal:240},frameRate:{ideal:15,max:24}},audio:false}});
         });
-        build280(cams280.length ? cams280[0].deviceId : '');
-      }).catch(function(){ build280(''); });
-    } else build280('');
+        steps280.push({name:'env-exact-bare',con:{video:{facingMode:{exact:'environment'}},audio:false}});
+        steps280.push({name:'env-ideal-bare',con:{video:{facingMode:{ideal:'environment'}},audio:false}});
+        steps280.push({name:'env-640',con:{video:{facingMode:{exact:'environment'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:24}},audio:false}});
+        tryStreet280(gen280,steps280,0);
+      };
+      if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){
+        navigator.mediaDevices.enumerateDevices().then(function(devs281){
+          var cur281='';try{var mt281=mainTrack280();cur281=(mt281&&mt281.getSettings&&mt281.getSettings().deviceId)||'';}catch(e){}
+          var cams281=(devs281||[]).filter(function(d){return d.kind==='videoinput'&&d.deviceId&&d.deviceId!==cur281;});
+          var score281=function(d){
+            var lab=String(d.label||'').toLowerCase(),m=lab.match(/camera2\s*(\d+)/),idx=m?parseInt(m[1],10):99;
+            if(/back|rear|environment|خلف/.test(lab))return idx;
+            if(/front|user|selfie|أمام/.test(lab))return 1000+idx;
+            return 100+idx;
+          };
+          cams281.sort(function(a,b){return score281(a)-score281(b);});
+          /* لا نجرّب كاميرا أمامية معروفة؛ إن غابت التسميات نجرّب الكل عدا الرئيسية */
+          var rear281=cams281.filter(function(d){return score281(d)<1000;});
+          build281(rear281.length?rear281:cams281);
+        }).catch(function(e){diag281('enumerate:'+(e&&e.name||e));build281([]);});
+      }else build281([]);
+    };
+    /* حرّر المعاينة المكررة وقيود الوجه قبل طلب الثانية */
+    try{if(window.__live281StopPreview)window.__live281StopPreview();}catch(e){}
+    releaseMain281().then(function(){setTimeout(begin281,150);});
   }
   function watchTwo280(){
     var st = window.__live261;
@@ -1154,7 +1206,7 @@
       if (!twoWatch280) twoWatch280 = setInterval(watchTwo280, 1000);
     } else {
       st.on = false; st.street = 'off'; st.enlarged = false;
-      stopStreet280();
+      stopStreet280(); restoreMain281();
       if (!mainAlive280()) restoreFront280(function(){});
       setStatus('صورة واحدة: وجهك');
     }
