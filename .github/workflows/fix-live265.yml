@@ -1,0 +1,39 @@
+name: Fix live265 Pages
+
+on:
+  push:
+    branches:
+      - fix-live265-pages
+    paths:
+      - ".github/workflows/fix-live265.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    env:
+      PUBLIC_SITE_URL: https://mohammed-fadi-alhaffar.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix-live265-pages
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Rebuild and test
+        run: |
+          npm run build
+          git status --short
+          git diff --stat
+          npm test
+      - name: Commit generated fixes
+        run: |
+          rm -f .github/workflows/fix-live265.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Fix live265 generated SEO files"
+          git push origin HEAD:fix-live265-pages
