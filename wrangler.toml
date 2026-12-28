@@ -37,11 +37,11 @@ CLOUDFLARE_PROJECT_NAME = "quranic-roots-research-site"
 
 # ── السطر الوحيد الذي يتغيّر عند شراء دومين خاص لاحقاً ──
 # غيّر هذا السطر فقط إلى الدومين الجديد، مثلاً:
-# PUBLIC_SITE_URL = "https://www.example.com"
+# PUBLIC_SITE_URL = "https://mohammed-fadi-alhaffar.com"
 # ثم ادفع التغيير إلى GitHub، فيتولّد sitemap.xml وrobots.txt تلقائياً
 # من هذا السطر (انظر scripts/generate-seo.mjs)، ويُنشر الموقع تلقائياً.
 # لا حاجة لتغيير أي ملف آخر، ولا لإعادة بناء المشروع من الصفر.
-PUBLIC_SITE_URL = "https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site"
+PUBLIC_SITE_URL = "https://mohammed-fadi-alhaffar.com"
 
 # قاعدة البيانات المنظمة — Cloudflare D1 (SQLite)
 # database_id عنصر نائب: يُستبدل بمعرّف قاعدة D1 الحقيقي بعد إنشائها

@@ -1,3 +1,4 @@
+/* live264-domain-share: روابط المشاركة على mohammed-fadi-alhaffar.com */
 // المنهج الكوني القرآني — عامل خدمة: الشبكة أولاً دائماً حتى لا يُقدَّم محتوى قديم أبداً
 // - الصفحات والسكربتات والأنماط والبيانات: شبكة أولاً مع إعادة تحقّق (no-cache)
 //   فتصل النسخة الجديدة فور نشرها (و304 رخيصة إن لم يتغيّر شيء)،
@@ -6,7 +7,7 @@
 // - الصور والخطوط والوسائط: المحفوظة أولاً مع تحديثها في الخلفية.
 // - الروابط القديمة ذات ?v=... تُطابَق دون سلسلة الاستعلام وتُحفَظ أيضاً برابطها النظيف.
 // عند نشر يغيّر المحتوى: ارفع رقم الإصدار التالي فيُمسح كل كاش قديم عند التفعيل.
-var CACHE = "manhaj-v293-live263"; /* live213-photo-first: مرسِل الصورة لا يُقدَّم من كاش قديم أبداً */
+var CACHE = "manhaj-v294-live264"; /* live213-photo-first: مرسِل الصورة لا يُقدَّم من كاش قديم أبداً */
 var NO_STORE = /(?:^|\/)(?:[^/]+\.html|live\.js|live-invite\.js|live-stage-fix\.js|live-receiver\.js|install\.js|like-comment\.js|interact241\.js|share-fix\.js|header-layout\.js|calm-music\.js|i18n\.js|overrides\.js|sahati-members\.js|sahati-menu\.js|invitation-cards\.js|invitation-envelope\.js|page-i18n226\.js|translate229\.js|music228\.js|editor227\.js|members-i18n\.js|sw\.js)$/;
 var STATIC = /\.(?:png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|otf|mp3|mp4|webm)$/i;
 

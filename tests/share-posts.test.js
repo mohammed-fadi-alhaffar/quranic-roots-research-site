@@ -3,7 +3,7 @@ const fs = require('fs');
 const assert = require('assert');
 for (const n of [2, 3, 100, 286]) {
   const card = fs.readFileSync(`public/share/post-${n}.html`, 'utf8');
-  const own = `https://mohammed-fadi-alhaffar.github.io/quranic-roots-research-site/share/post-${n}.html?v=20261224`;
+  const own = `https://mohammed-fadi-alhaffar.com/share/post-${n}.html?v=20261224`;
   assert(card.includes(`property="og:url" content="${own}"`), `post-${n} og:url is its own versioned card`);
   assert(card.includes(`rel="canonical" href="${own}"`), `post-${n} canonical is itself, not maqalat.html`);
   assert(!card.includes('http-equiv="refresh"'), `post-${n} no meta refresh for crawlers to follow`);
@@ -71,12 +71,26 @@ console.log('share-posts.test.js PASS');
   if(!mod226.includes('Мохаммед Фади Аль-Хаффар')||!mod226.includes('Publier une vidéo')) throw new Error('live226: fixed name/video translations missing');
   if(!mod226.includes('[data-quran]')) throw new Error('live226: Quran exclusion missing');
   const inst226=read226('install.js');
-  if(!inst226.includes('page-i18n226.js?v=20261228live263')) throw new Error('live226: module injection missing');
-  if(!inst226.includes('swPurge20261228live263')) throw new Error('live226 purge marker missing');
-  if(!read226('sw.js').includes('manhaj-v293-live263')) throw new Error('live226 cache version missing');
+  if(!inst226.includes('page-i18n226.js?v=20261228live264')) throw new Error('live226: module injection missing');
+  if(!inst226.includes('swPurge20261228live264')) throw new Error('live226 purge marker missing');
+  if(!read226('sw.js').includes('manhaj-v294-live264')) throw new Error('live226 cache version missing');
   if(!read226('fr.html').includes('lang=fr')) throw new Error('live226 fr.html landing missing');
   for(const f226 of ['sahati.html','member.html','arena.html']){
     const s226=read226(f226);
     if(f226!=='sahati.html'&&!s226.includes('page-i18n226.js')) throw new Error('live226 module not loaded in '+f226);
   }
+}
+/* live264-domain-share */
+{
+  const fs264=require('fs'),path264=require('path');
+  const walk264=d=>fs264.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk264(path264.join(d,e.name)):[path264.join(d,e.name)]);
+  let bad264=0,dom264=0;
+  for(const f of walk264('public')){let s;try{s=fs264.readFileSync(f,'utf8')}catch(e){continue}
+    if(s.includes('github'+'.io'))bad264++;
+    if(s.includes('https://mohammed-fadi-alhaffar.com'))dom264++;}
+  if(bad264)throw new Error('live264: old domain remains in '+bad264+' public files');
+  if(dom264<300)throw new Error('live264: domain links too few '+dom264);
+  if(!fs264.readFileSync('public/share-fix.js','utf8').includes('var BASE = "https://mohammed-fadi-alhaffar.com/"'))throw new Error('live264 share BASE');
+  if(!fs264.readFileSync('public/sw.js','utf8').includes('manhaj-v294-live264'))throw new Error('live264 cache');
+  console.log('live264 ok domainFiles='+dom264);
 }
