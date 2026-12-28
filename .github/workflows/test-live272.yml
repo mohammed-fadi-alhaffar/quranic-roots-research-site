@@ -22,8 +22,9 @@ jobs:
           set -euo pipefail
           node --version
           ls tests
-          node --test tests/
+          node --test tests/*.test.js
           test -d public/music
+          ls -la public/music
           test ! -e live272-publish.zip
           test ! -e .github/workflows/publish-live272.yml
           rm -f .github/workflows/test-live272.yml
