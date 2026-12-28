@@ -3252,16 +3252,23 @@ function ensure269(){
 }
 /* live284-back-preview: زر رجوع بصفحة معاينة البث نفسها يمشي
    خطوة واحدة للصفحة اللي قبل المعاينة بالسلسلة، لا للرئيسية */
+/* live285-back-place: المعاينة صفحة واحدة بتمرير طبيعي، وزر رجوع
+   واحد داخل تدفقها أعلى صندوق عدد المستضافين، لا ثابتاً راكباً فوق
+   حافته ولا مكرراً. أثناء البث يختفي ويبقى رجوع صف الشات وحده. */
 function ensurePreviewBack284(){
-  var on=/view-live/.test(location.hash)&&document.getElementById('live-panel')&&!document.getElementById('live-stage');
+  var panel=document.getElementById('live-panel');
+  var on=/view-live/.test(location.hash)&&panel&&!document.getElementById('live-stage');
   var b=document.getElementById('live284-preview-back');
   if(on){
+    if(!document.getElementById('live285-preview-css')){var st=document.createElement('style');st.id='live285-preview-css';
+      st.textContent='body[data-sahati-view="live"]:not(:has(#live-stage)){overflow:auto!important}body[data-sahati-view="live"]:not(:has(#live-stage)) .sahati{position:static!important;overflow:visible!important;height:auto!important;max-height:none!important}body[data-sahati-view="live"] #live174-back{display:none!important}#live284-preview-back{flex:0 0 100%;width:100%;box-sizing:border-box;margin:0 0 .5rem}';
+      document.head.appendChild(st);}
     if(!b){b=document.createElement('button');b.type='button';b.id='live284-preview-back';
-      b.style.cssText='position:fixed;top:86px;inset-inline-start:10px;z-index:99991;min-height:44px;padding:.45rem .9rem;border-radius:999px;border:2px solid #d4af37;background:#0b6b3a;color:#fff;font:inherit;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)';
+      b.style.cssText='position:static;min-height:48px;padding:.55rem .9rem;border-radius:999px;border:2px solid #d4af37;background:#0b6b3a;color:#fff;font:inherit;font-weight:900;cursor:pointer';
       b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();
         if(window.__live284Back&&window.__live284Back())return;
-        location.href='sahati.html#view-profile';});
-      document.body.appendChild(b);}
+        location.href='sahati.html#view-profile';});}
+    if(b.parentNode!==panel||panel.firstElementChild!==b)panel.insertBefore(b,panel.firstChild);
     var label='↪ '+L269[lang269()];
     if(b.textContent!==label)b.textContent=label;
     b.style.display='';
