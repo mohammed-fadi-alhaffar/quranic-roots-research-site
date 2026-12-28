@@ -24,16 +24,27 @@ jobs:
       - name: Apply publish archive
         shell: bash
         run: |
-          set -euo pipefail
+          set -euxo pipefail
+          ls -la
           test -f live270-publish.zip
+          unzip -l live270-publish.zip | head -n 100
+          rm -rf /tmp/live270-publish
           unzip -q live270-publish.zip -d /tmp/live270-publish
-          test -d /tmp/live270-publish/publish/public
-          test -d /tmp/live270-publish/publish/root
-          test -d /tmp/live270-publish/tests
+          find /tmp/live270-publish -maxdepth 4 -type d | sort | head -n 100
+          SRC=/tmp/live270-publish
+          if [ ! -d "$SRC/publish/public" ]; then
+            FOUND=$(find /tmp/live270-publish -maxdepth 4 -type d -path '*/publish/public' | head -n 1)
+            test -n "$FOUND"
+            SRC=$(dirname "$(dirname "$FOUND")")
+          fi
+          echo "SRC=$SRC"
+          test -d "$SRC/publish/public"
+          test -d "$SRC/publish/root"
+          test -d "$SRC/tests"
           mkdir -p public tests
-          cp -a /tmp/live270-publish/publish/public/. public/
-          cp -a /tmp/live270-publish/publish/root/. .
-          cp -a /tmp/live270-publish/tests/. tests/
+          cp -a "$SRC/publish/public/." public/
+          cp -a "$SRC/publish/root/." .
+          cp -a "$SRC/tests/." tests/
           test -f public/music/theme.mp3
           grep -R -q 'live270-leen-vip' public
           grep -R -q 'live270-ilham-member' public
