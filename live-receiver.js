@@ -253,7 +253,7 @@
 (function(){'use strict';if(window.__live200MemberPhoto)return;window.__live200MemberPhoto=true;
 var FB200='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/presence';
 var NAME200={'ehab':'ايهاب عمر','fawzan':'فوزان ملص','fusion':'يزيد','lain':'لين','nouf':'نوف','abu-mohannad':'أبو مهند','deniz':'Deniz','bassam-mustafa':'بسام مصطفى','aziz-labrahmi':'عزيز لبراهمي','rabia':'Rabia','ilham':'Ilham' /* live270-ilham-member */}; /* live250-rabia-member */
-var SLUG200={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','اندماج':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','ابومهند':'abu-mohannad','عصام':'abu-mohannad','بسام':'bassam-mustafa','عزيز':'aziz-labrahmi','rabia':'rabia','رابيا':'rabia', /* live250-rabia-member */'deniz':'deniz','دينيز':'deniz','ehab':'ehab','ihab':'ehab','yazid':'fusion','fawzan':'fawzan','abu':'abu-mohannad','mohammed':'mohammed-fadi-alhaffar', /* live213-photo-first */'محمد':'mohammed-fadi-alhaffar'}; /* live203-member-photo-identity */
+var SLUG200={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','اندماج':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','ابومهند':'abu-mohannad','عصام':'abu-mohannad','بسام':'bassam-mustafa','عزيز':'aziz-labrahmi','rabia':'rabia','رابيا':'rabia', /* live250-rabia-member */'deniz':'deniz','دينيز':'deniz','ehab':'ehab','ihab':'ehab','yazid':'fusion','fawzan':'fawzan','abu':'abu-mohannad','mohammed':'mohammed-fadi-alhaffar', /* live213-photo-first */'محمد':'mohammed-fadi-alhaffar','نورا':'noura','نورة':'noura','noura':'noura'}; /* live277-owner-rules */ /* live203-member-photo-identity */
 function ls200(k){try{return (localStorage.getItem(k)||'').trim();}catch(e){return '';}}
 function c200(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');}
 function slugOf200(name,id){
@@ -421,8 +421,9 @@ function prepare200(){
     list.push({kind:'del200',aid:d.id,slug214:d.slug||'',hash:hashOf200(dp),chunks:chunksOf200(dp)}); /* live214-site-owner */
   });
   if(me.slug==='mohammed-fadi-alhaffar'){Object.keys(ownerPhotos214).forEach(function(k){var v=ownerPhotos214[k];if(!v||k===me.slug)return;var b=v.split(',')[1]||'';if(b)list.push({kind:'photo200',aid:'',slug214:k,hash:hashOf200(b),chunks:chunksOf200(b)});});} /* live214-owner-photo */
-  if(me.slug==='mohammed-fadi-alhaffar'){ /* live224-owner-member-video-identity */
+  if(me.slug==='mohammed-fadi-alhaffar'||me.slug==='noura'){ /* live277-owner-rules live224-owner-member-video-identity */
     try{var oi224=JSON.parse(localStorage.getItem('sahatiOwnerIdentity224')||'{}');Object.keys(oi224).forEach(function(k){var v=oi224[k];if(!v||k===me.slug||!v.name)return;var p224=b64utf200(JSON.stringify({name:v.name,bio:v.bio||'',birthday:v.birthday||'',city:v.city||'',ts:v.ts||Date.now()}));list.push({kind:'id200',aid:'id',slug214:k,hash:hashOf200(p224),chunks:chunksOf200(p224)});});}catch(e){}
+    try{var oa277=JSON.parse(localStorage.getItem('sahatiOwnerArticles277')||'{}');Object.keys(oa277).forEach(function(k){(oa277[k]||[]).forEach(function(a){if(!a||!a.id||!a.title)return;var p277=b64utf200(JSON.stringify({id:a.id,title:String(a.title).slice(0,300),body:String(a.body||'').slice(0,4000),html:String(a.html||'').slice(0,12000),image:/^data:image\//.test(a.image||'')?a.image:'',video:a.video||'',poster:a.poster||'',ts:a.ts||Date.now()}));if(p277.length<=980000)list.push({kind:'art200',aid:a.id,slug214:k,hash:hashOf200(p277),chunks:chunksOf200(p277)});});});}catch(e){} /* live277-owner-rules */
     try{var ov224=JSON.parse(localStorage.getItem('sahatiOwnerVideos224')||'{}');Object.keys(ov224).forEach(function(k){(ov224[k]||[]).forEach(function(a){if(!a||!a.id||!a.title)return;var p224=b64utf200(JSON.stringify({id:a.id,title:String(a.title).slice(0,300),body:'',image:'',video:a.video||'',poster:a.poster||'',ts:a.ts||Date.now()}));if(p224.length<=980000)list.push({kind:'art200',aid:a.id,slug214:k,hash:hashOf200(p224),chunks:chunksOf200(p224)});});});}catch(e){}
   }
   payloads200=list;payIdx200=0;chunkIdx200=0;
@@ -514,6 +515,9 @@ function renderArticles200(){
   var head=document.querySelector('.member-head');if(!head)return;
   var slug='';
   try{slug=new URLSearchParams(location.search).get('member')||'';}catch(e){}
+  /* live277-articles-return: رابط بأي اسم مستعار يفتح مقالات صاحبه */
+  var ALIAS277={'ihab':'ehab','إيهاب':'ehab','ايهاب':'ehab','mohammed':'mohammed-fadi-alhaffar','mohammad':'mohammed-fadi-alhaffar','محمد':'mohammed-fadi-alhaffar','yazid':'fusion','leann':'lain','leen':'lain'};
+  if(ALIAS277[slug])slug=ALIAS277[slug];
   if(!slug){var h1=head.querySelector('h1');slug=slugOf200(h1?h1.textContent.replace('ساحة ',''):'','');}
   var arts=(artCache200()[slug]||[]).slice();
   (artMem217[slug]||[]).forEach(function(a){var ex=null;arts.forEach(function(x){if(x.id===a.id)ex=x;});
@@ -537,13 +541,13 @@ function renderArticles200(){
   }
   if(grid.dataset.art200===sig)return;grid.dataset.art200=sig;
   var old=grid.querySelectorAll('.article200,.article-poster-sep205');old.forEach(function(el){el.remove();}); /* live205-article-poster-share */
-  var own202=(me.slug===slug); var siteOwner214=(me.slug==='mohammed-fadi-alhaffar'); /* live214-site-owner: صاحب الموقع يحذف مقالات الأعضاء */
+  var own202=(me.slug===slug); var siteOwner214=(me.slug==='mohammed-fadi-alhaffar'||me.slug==='noura'); /* live277-owner-rules: محمد ونورا يحذفان ويصلحان أي مقال */
   var html=arts.map(function(a){
     return '<article class="post article200" id="article-'+esc200(a.id)+'" data-aid="'+esc200(a.id)+'" style="margin:0">'+
       (/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+$/.test(a.video||'')?'<span class="img"><iframe src="'+a.video+'" title="فيديو يوتيوب" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;display:block;border:0;background:#000"></iframe></span>' /* live218-long-video-vip live247: التعليق خارج نص HTML فلا يظهر بالمقال */:(/^data:video\//.test(a.video||'')?'<span class="img"><video controls playsinline preload="metadata" style="width:100%;display:block" src="'+a.video+'"'+(/^data:image\//.test(a.poster||'')?' poster="'+a.poster+'"':'')+'></video></span>':(/^data:image\//.test(a.image||'')?'<span class="img"><img src="'+a.image+'" alt=""></span>':'')))+
       '<div class="body"><h2>'+esc200(a.title)+'</h2>'+
       (a.body?'<p class="post-text" style="white-space:pre-wrap">'+((a.html&&window.__editor227)?window.__editor227.sanitize(a.html):esc200(a.body))+'</p>':'')+ /* live227-article-editor */
-      ((own202||siteOwner214)?'<div style="display:flex;gap:.6rem;margin-top:.8rem">'+(own202?'<button type="button" data-edit202="'+esc200(a.id)+'" style="flex:1;border-radius:999px;padding:.7rem;font:inherit;font-weight:900;cursor:pointer;background:#fff;border:2px solid #d9b45b;color:#17301f">عدّل المقال ✏️</button>':'')+'<button type="button" data-del202="'+esc200(a.id)+'" style="flex:1;border-radius:999px;padding:.7rem;font:inherit;font-weight:900;cursor:pointer;background:#fff;border:2px solid #d9a0a0;color:#8a1f1f">احذف المقال 🗑️</button></div>':'')+
+      ((own202||siteOwner214)?'<div style="display:flex;gap:.6rem;margin-top:.8rem">'+((own202||siteOwner214)?'<button type="button" data-edit202="'+esc200(a.id)+'" style="flex:1;border-radius:999px;padding:.7rem;font:inherit;font-weight:900;cursor:pointer;background:#fff;border:2px solid #d9b45b;color:#17301f">عدّل المقال ✏️</button>':'')+'<button type="button" data-del202="'+esc200(a.id)+'" style="flex:1;border-radius:999px;padding:.7rem;font:inherit;font-weight:900;cursor:pointer;background:#fff;border:2px solid #d9a0a0;color:#8a1f1f">احذف المقال 🗑️</button></div>':'')+
       '<button type="button" data-share205="'+esc200(a.id)+'" style="display:block;width:100%;margin-top:.6rem;border:0;border-radius:999px;padding:.8rem;font:inherit;font-weight:900;cursor:pointer;background:#0b6b3a;color:#fff">شارك المقال 🔗</button>'+
       '</div><div class="lc241" data-lc247-placeholder="1" aria-hidden="true" style="min-height:64px"></div></article><div class="article-poster-sep205" /* live247-no-shake-comments: مكان الإعجاب والتعليقات محجوز من أول رسم */ aria-hidden="true" style="height:38px;background:#030b06;margin:-18px 0"></div>';
   }).join('');
@@ -814,6 +818,9 @@ document.addEventListener('click',function(e){
   if(editBtn){
     var eid=editBtn.getAttribute('data-edit202');
     var art=null;ownArticles200(own200()).forEach(function(a){if(a.id===eid)art=a;});
+    var editSlug277='';try{editSlug277=new URLSearchParams(location.search).get('member')||'';}catch(x){}
+    if(!art&&editSlug277){(artCache200()[editSlug277]||[]).forEach(function(a){if(a.id===eid)art=a;});}
+    window.__editSlug277=(art&&editSlug277&&editSlug277!==own200().slug)?editSlug277:''; /* live277-owner-rules */
     if(!art)return;
     var box=document.getElementById('article-composer200');
     var t=document.getElementById('article-title200'),b=document.getElementById('article-body200');
@@ -825,6 +832,6 @@ document.addEventListener('click',function(e){
 window.__sendMember213=function(){prepare200.mark='';try{localStorage.removeItem('sahatiPhotoSent218');}catch(e){}sendChunk200();}; /* live213-photo-first */
 window.addEventListener('storage',function(e){if(e&&/sahatiPhoto|sahatiName|sahatiBio|sahatiBirthday224|sahatiCity224|sahatiOwnerIdentity224|sahatiOwnerVideos224|sahatiPosts|sahatiArticles200/.test(e.key||'')) /* live217-member-video */window.__sendMember213();});
 setTimeout(sendChunk200,300);setInterval(sendChunk200,3000); /* live203-member-photo-fast-send */ /* live202-photo-persistent-slots */
-collect200();setInterval(collect200,1500); /* live202 */
+renderArticles200();apply200();collect200();setInterval(collect200,1500);setInterval(renderArticles200,1500); /* live277-articles-return: الكاش يظهر فوراً ولو تعذّر جلب الحضور */
 document.addEventListener('visibilitychange',function(){if(!document.hidden){sendChunk200();collect200();}});
 })();
