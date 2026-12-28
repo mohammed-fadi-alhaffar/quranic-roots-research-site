@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git log --format=%s | grep -q "live266"
+          test -n "$(git log --format=%s --grep=live266 -1)"
           rm -rf /tmp/live267 && mkdir -p /tmp/live267
           unzip -q live267-publish.zip -d /tmp/live267
           test -d /tmp/live267/publish/public
