@@ -54,7 +54,7 @@ function open262(){
   close.addEventListener('click',function(){box.remove();});
   box.addEventListener('click',function(ev){if(ev.target===box)box.remove();});
   document.body.appendChild(box);
-  fetch('members-feed.json?v=20261228live266').then(function(r){return r.json();}).then(function(d){
+  fetch('members-feed.json?v=20261228live267').then(function(r){return r.json();}).then(function(d){
     var list=box.querySelector('#live262-list');if(!list)return;
     (d.members||[]).forEach(function(m){
       var b=document.createElement('button');b.type='button';b.className='live262-m';b.dataset.slug=m.slug;

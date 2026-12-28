@@ -352,12 +352,16 @@
             try{scrPortrait266=window.innerHeight>=window.innerWidth;}catch(e266){}
             if((sw171>sh171&&scrPortrait266)||(sw171<sh171&&!scrPortrait266)){
               rot266=(sw171>sh171)?Math.PI/2:-Math.PI/2;
-              dw176=Math.round(W*0.78);dh176=Math.round(dw176*sw171/sh171);
-            }else{
-              dw176=Math.round(W*0.78);dh176=Math.round(dw176*sch266/scw266);
             }
-            if(dh176>H*0.82){var k266=(H*0.82)/dh176;dh176=Math.round(H*0.82);dw176=Math.round(dw176*k266);}
-            dx176=Math.round((W-dw176)/2);dy176=Math.round(H*0.10);
+            /* live267-fill-screen: محمد 28 كانون الأول 13:03 وافق تملأ
+               الشاشة بنفس المواصفات والدقة وبلا زوم. الإطار المدوّر
+               كاملاً contain بأقصى مقاس: العرض حتى 100% والارتفاع حتى
+               100%، أيهما يحدّ أولاً، متمركزاً؛ الضبابي يملأ الحواف
+               الباقية فقط. لا قصّ ولا تكبير فوق إطار الكاميرا. */
+            var effW267=rot266?sh171:scw266,effH267=rot266?sw171:sch266;
+            var fit267=Math.min(W/effW267,H/effH267);
+            dw176=Math.round(effW267*fit267);dh176=Math.round(effH267*fit267);
+            dx176=Math.round((W-dw176)/2);dy176=Math.round((H-dh176)/2);
           }
           if(isExperimental179()&&parseInt(shape123(),10)<20){var barH189= /* live233-true-fullscreen */Math.min(Math.round(H*0.22),Math.max(Math.round(dy176),72)); /* live195-main-shape-everywhere */ /* live194-two-half-screen */dy176=barH189+Math.max(0,(H-2*barH189-dh176)/2);} /* live190-picture-centered: محمد 19:52 — توسيط الصورة بين الشريطين بنفس مقاسها وزومها، فالخط الأسود فوقها قد اللي تحتها تماماً (حل وسط) */
           /* live177-no-blur-fill: المقعد الطويل بلا تشفير/غسل فوق الصورة وتحتها — خلفية خضراء داكنة صلبة بنفس حجم الصورة وموضعها وزومها، بلا قصّ ولا مدّ ولا وجه مكرر؛ المربعات كما هي */
@@ -383,7 +387,7 @@
             ctx.beginPath();if(ctx.roundRect)ctx.roundRect(fx261,fy261,fw261,fh261,18);else ctx.rect(fx261,fy261,fw261,fh261);ctx.stroke();ctx.restore();
             window.__live261.rect={x:fx261,y:fy261,w:fw261,h:fh261,canvasW:W,canvasH:H};window.__live261.face='on';
           }}catch(e261){} /* live181-channel-flag-bars live233-true-fullscreen: لا شريط قناة ولا أخضر بوضع ملء الشاشة، عند المضيف والضيف */
-            window.__live162Source={bars181:bars181,w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(isExperimental179()?'tv179':(shape123()==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||isExperimental179()),tv178:shape123()==='11',tv179:isExperimental179(),experimental179:isExperimental179(),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/W).toFixed(3),contain263:parseInt(shape123(),10)>=20,fg263:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176)},blurBg263:parseInt(shape123(),10)>=20,fg266:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176),wRatio:+(dw176/W).toFixed(3)},src266:{x:sx266,y:sy266,w:scw266,h:sch266},landscape266:sw171>sh171,portrait266:true,rotated266:!!rot266,rotDeg266:Math.round(rot266*180/Math.PI)};
+            window.__live162Source={bars181:bars181,w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(isExperimental179()?'tv179':(shape123()==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||isExperimental179()),tv178:shape123()==='11',tv179:isExperimental179(),experimental179:isExperimental179(),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/W).toFixed(3),contain263:parseInt(shape123(),10)>=20,fg263:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176)},blurBg263:parseInt(shape123(),10)>=20,fg266:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176),wRatio:+(dw176/W).toFixed(3)},src266:{x:sx266,y:sy266,w:scw266,h:sch266},landscape266:sw171>sh171,portrait266:true,rotated266:!!rot266,rotDeg266:Math.round(rot266*180/Math.PI),fill267:true,fg267:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176),wRatio:+(dw176/W).toFixed(3),hRatio:+(dh176/H).toFixed(3)}}; /* live267-fill-screen */
           window.__live161Source=window.__live162Source;}
         raf161=requestAnimationFrame(draw);};
       draw();

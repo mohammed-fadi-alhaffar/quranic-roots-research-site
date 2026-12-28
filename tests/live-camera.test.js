@@ -22,7 +22,7 @@ assert(live.includes('live263-natural-camera') && live.includes('215/466') && li
 assert(!live.includes("parseInt(shape123(),10)>=20&&role==='host')?Math.max(W/sw171,H/sh171)"), 'live263 no fullscreen cover crop');
 const fix263 = fs.readFileSync('public/live-stage-fix.js','utf8');
 assert(fix263.includes('live263-record-not-black') && fix263.includes('__live263RecStats') && fix263.includes('drawRec263'), 'live263 recording composite draws frames');
-assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v296-live266'), 'live263 cache version');
+assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v297-live267'), 'live263 cache version');
 console.log('live263 ok');
 
 /* live266-camera-portrait */
@@ -30,11 +30,22 @@ console.log('live263 ok');
   const live266=fs.readFileSync('public/live.js','utf8');
   assert(live266.includes('live266-camera-portrait'),'live266 marker');
   assert(live266.includes('width:{ideal:720},height:{ideal:1280},aspectRatio:{ideal:9/16},resizeMode'),'live266 portrait request');
-  assert(live266.includes('dw176=Math.round(W*0.78)'),'live266 foreground 78% width');
+  assert(live266.includes('live267-fill-screen'),'live267 supersedes 78% foreground');
   assert(live266.includes('rot266=Math.PI')||live266.includes('rot266=(sw171>sh171)?Math.PI/2'),'live266 rotate landscape on portrait');
   const st266=fs.readFileSync('public/live-stage-fix.js','utf8');
   assert(st266.includes('rec238.start(1000)')&&st266.includes('__live266RecStats'),'live266 recording chunks+stats');
   assert(st266.includes('videoBitsPerSecond:2500000'),'live266 bitrate');
-  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v296-live266'),'live266 cache');
+  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v297-live267'),'live266 cache');
   console.log('live266 assertions ok');
+}
+
+/* live267-fill-screen */
+{
+  const live267=fs.readFileSync('public/live.js','utf8');
+  assert(live267.includes('live267-fill-screen'),'live267 marker');
+  assert(live267.includes('var fit267=Math.min(W/effW267,H/effH267)'),'live267 contain max no crop no zoom');
+  assert(!live267.includes('W*0.78'),'live267 no 78% shrink');
+  assert(live267.includes('dy176=Math.round((H-dh176)/2)'),'live267 centered');
+  assert(fs.readFileSync('public/sw.js','utf8').includes('manhaj-v297-live267'),'live267 cache');
+  console.log('live267 assertions ok');
 }
