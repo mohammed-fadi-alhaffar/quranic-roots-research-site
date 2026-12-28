@@ -1,0 +1,57 @@
+name: Publish live275
+on:
+  push:
+    branches: [publish-live275]
+    paths: ['.github/workflows/publish-live275.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live275
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unpack live275, copy, test, commit
+        run: |
+          set -euxo pipefail
+          test -f live275-publish.zip
+          test -d music
+          rm -rf _live275_tmp
+          mkdir -p _live275_tmp
+          unzip -q -o live275-publish.zip -d _live275_tmp
+          find _live275_tmp -maxdepth 4 -type d | sort
+          PUB="$(find _live275_tmp -type d -path '*/publish/public' | head -n 1)"
+          if [ -z "$PUB" ] && [ -d _live275_tmp/public ]; then PUB=_live275_tmp/public; fi
+          test -n "$PUB"
+          PUBLISH_DIR="$(dirname "$PUB")"
+          mkdir -p public tests
+          cp -a "$PUB"/. public/
+          if [ -d "$PUBLISH_DIR/root" ]; then cp -a "$PUBLISH_DIR/root"/. ./; fi
+          TESTSRC=""
+          for c in _live275_tmp/tests "$PUBLISH_DIR/../tests" "$PUBLISH_DIR/tests"; do if [ -d "$c" ]; then TESTSRC="$c"; break; fi; done
+          echo "PUB=$PUB TESTSRC=$TESTSRC"
+          if [ -n "$TESTSRC" ]; then cp -a "$TESTSRC"/. tests/; fi
+          test -d music
+          ls music | head -n 20
+          grep -R -q 'live275-opening-lang-link' public
+          grep -R -q 'manhaj-v305-live275' public
+          rm -rf _live275_tmp
+          rm -f live275-publish.zip .github/workflows/publish-live275.yml
+          node --version
+          npm test
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          DELETED_MUSIC="$(git diff --cached --diff-filter=D --name-only -- music public/music || true)"
+          if [ -n "$DELETED_MUSIC" ]; then echo "Restoring deleted music: $DELETED_MUSIC"; git restore --staged --worktree -- music public/music || git checkout HEAD -- music public/music || true; git add -A; fi
+          git status --short | head -n 200
+          git diff --cached --stat | tail -n 50
+          if git diff --cached --quiet; then echo 'No changes'; exit 1; fi
+          git commit -m 'live275: opening language link (manhaj-v305-live275)'
+          git push origin HEAD:publish-live275
