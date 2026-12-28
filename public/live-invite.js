@@ -254,13 +254,20 @@ function openPanel() {
     layer.style.display='grid';layer.style.zIndex='9999';layer.style.pointerEvents='none';layer.querySelectorAll('button').forEach(function(b){b.style.pointerEvents='auto';}); }
   setInterval(ensureSeats,700);
 function addHostButtons(container, after) {
+  /* live283-live-rule: محمد 28 كانون الأول — لا أيقونة ظرف 📩 برتقالية
+     ولا ميكروفون 🎙️ بنفسجي تحت دائرتي البث بصفحة المعاينة؛ الدعوة
+     من ⚙️ خدمات/استضافة داخل البث، وفحص الصوت يبقى متاحاً برمجياً
+     (liveInvite.startMeter) بلا أيقونة. */
+  document.querySelectorAll('.live-invite-btn,.live-mic-btn').forEach(function (x) { x.remove(); });
+  return;
   if (!container || container.querySelector('.live-invite-btn')) return;
   var b = btn('📩', '#b45309', openPanel); b.className = 'live-invite-btn'; b.type = 'button'; b.style.touchAction = 'manipulation'; b.style.pointerEvents = 'auto'; b.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); openPanel(); }); b.addEventListener('touchstart', function (e) { e.stopPropagation(); openPanel(); }, { passive: true }); b.title = 'دعوة الأعضاء'; b.setAttribute('aria-label', 'دعوة الأعضاء'); b.style.padding = '.45rem .6rem'; b.style.fontSize = '.85rem'; b.style.margin = '0';
   var m = btn('🎙️', '#7c3aed', startMeter); m.className = 'live-mic-btn'; m.title = 'صوتك واصل؟'; m.setAttribute('aria-label', 'صوتك واصل؟'); m.style.padding = '.45rem .6rem'; m.style.fontSize = '.85rem'; m.style.margin = '0';
   if (after && after.parentNode === container) { after.after(m); after.after(b); } else if (container.id === 'live-controls' && container.lastChild) { container.insertBefore(b, container.lastChild); container.insertBefore(m, container.lastChild); } else { container.appendChild(b); container.appendChild(m); }
 }
 function placeButtons() {
-  var controls = document.getElementById('live-controls'); if (controls) { document.querySelectorAll('.live-invite-btn,.live-mic-btn').forEach(function (x) { if (!controls.contains(x)) x.remove(); }); addHostButtons(controls, null); return; } var startBtn = document.getElementById('live-start-btn');
+  document.querySelectorAll('.live-invite-btn,.live-mic-btn').forEach(function (x) { x.remove(); }); return; /* live283-live-rule */
+  var controls = document.getElementById('live-controls'); if (controls) { addHostButtons(controls, null); return; } var startBtn = document.getElementById('live-start-btn');
   if (startBtn) addHostButtons(startBtn.parentNode, startBtn);
   var guests = document.getElementById('live-guests');
   if (guests) addHostButtons(guests.parentNode, guests);

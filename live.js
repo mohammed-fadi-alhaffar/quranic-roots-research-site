@@ -384,7 +384,17 @@
           var bars181=(isExperimental179()&&parseInt(shape123(),10)<20)?drawBars181(ctx,W,H,dy176,dh176,flagForSeat181(ownSeatIndex181())):null;
           /* live261-two-pictures: محمد 28 كانون الأول 08:13 — الخلفية كبيرة (الاحتفالات أمامه ويشوف الشاشة طبيعي) ووشّه بمربع صغير 4/5 بمقاس صحيح متل ضيف، مرسوم على اللوحة نفسها فالضيوف والتسجيل المحفوظ يشوفوا الصورة المركبة */
           try{var fv261=window.__live280StreetVid||window.__live261FaceVid;if(window.__live261&&window.__live261.on&&fv261&&fv261.videoWidth>16&&fv261.readyState>=2){ /* live280-two-pictures: وجهه الأمامي كبير والشارع الخلفي صغير */
-            var big280=!!window.__live261.enlarged;var fw261=Math.round(W*(big280?0.62:0.26)),fh261=Math.round(fw261*1.25),fx261=Math.round(W*(big280?0.30:0.50)) /* ضمن الجزء الباين من اللوحة على شاشة الهاتف الطويلة فلا يُقص المربع */,fy261=H-fh261-Math.round(H*0.03); /* live280-two-pictures: كبس الصغيرة يكبّرها طبقة فوق الوجه وكبسة ثانية تصغّرها */
+            /* live283-live-rule: صورة الشارع الصغيرة على يسار شاشة
+               المضيف فوق أيقونات مشاركة/قلب/إعجاب (#live235-icons
+               يساراً أسفل ملء الشاشة)، بعيدة عن صف الشات وخدمات.
+               لوحة المضيف معروضة معكوسة scaleX(-1) فاليسار على
+               شاشته هو يمين اللوحة؛ الضيف/التسجيل يريانها يميناً.
+               كبسها يكبّرها من نفس المرساة (تكبر لأعلى ويميناً على
+               شاشته) وكبسة ثانية ترجعها صغيرة لمكانها فوق الأيقونات.
+               بملء الشاشة قاعها فوق قمة عمود الأيقونات (92+190+12)
+               مهما كان طول الشاشة، وبالشكل العادي قاعها أسفل المسرح
+               فوق صف الشات. */ 
+            var big280=!!window.__live261.enlarged;var fw261=Math.round(W*(big280?0.62:0.26)),fh261=Math.round(fw261*1.25),fx261=W-fw261-Math.round(W*0.03),bot283=(parseInt(shape123(),10)>=20)?Math.round(H*(1-294/Math.max(480,window.innerHeight||915))):H-Math.round(H*0.03),fy261=Math.max(Math.round(H*0.12),bot283-fh261);if(window.__live261.pos283){fx261=Math.max(0,Math.min(W-fw261,Math.round(window.__live261.pos283.x*W)));fy261=Math.max(0,Math.min(H-fh261,Math.round(window.__live261.pos283.y*H)));} /* live283-live-rule: مكان السحب يبقى، مقيّداً داخل اللوحة/الشاشة */
             var fr261=0.8,vr261=fv261.videoWidth/fv261.videoHeight,cw261=fv261.videoWidth,ch261=fv261.videoHeight;
             if(vr261>fr261)cw261=Math.round(ch261*fr261);else ch261=Math.round(cw261/fr261);
             ctx.save();ctx.beginPath();
@@ -393,7 +403,7 @@
             ctx.drawImage(fv261,(fv261.videoWidth-cw261)/2,(fv261.videoHeight-ch261)/2,cw261,ch261,fx261,fy261,fw261,fh261);
             ctx.restore();ctx.save();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=Math.max(3,Math.round(W*0.004));
             ctx.beginPath();if(ctx.roundRect)ctx.roundRect(fx261,fy261,fw261,fh261,18);else ctx.rect(fx261,fy261,fw261,fh261);ctx.stroke();ctx.restore();
-            window.__live261.rect={x:fx261,y:fy261,w:fw261,h:fh261,canvasW:W,canvasH:H};window.__live261.street='on';window.__live261.face='main';
+            window.__live261.rect={x:fx261,y:fy261,w:fw261,h:fh261,canvasW:W,canvasH:H,enlarged:big280,spot283:'left-above-icons'}; /* live283-live-rule */window.__live261.street='on';window.__live261.face='main';
           }}catch(e261){} /* live181-channel-flag-bars live233-true-fullscreen: لا شريط قناة ولا أخضر بوضع ملء الشاشة، عند المضيف والضيف */
             window.__live162Source={bars181:bars181,w:sw171,h:sh171,canvasW:W,canvasH:H,ratio:R,mode:(isExperimental179()?'tv179':(shape123()==='11'?'tv178':(R<0.6?'tall177':'zoom176'))),noBlur177:(R<0.6||isExperimental179()),tv178:shape123()==='11',tv179:isExperimental179(),experimental179:isExperimental179(),upright173:true,zoom176:zoom176,fgRatio176:+(dw176/W).toFixed(3),contain263:parseInt(shape123(),10)>=20,fg263:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176)},blurBg263:parseInt(shape123(),10)>=20,fg266:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176),wRatio:+(dw176/W).toFixed(3)},src266:{x:sx266,y:sy266,w:scw266,h:sch266},landscape266:sw171>sh171,portrait266:true,rotated266:!!rot266,rotDeg266:Math.round(rot266*180/Math.PI),fill267:true,fullBleed268:true,smooth269:{canvasW:W,canvasH:H,fpsCap:24,blurSkippedWhenCover:parseInt(shape123(),10)>=20&&dw176>=W&&dh176>=H},fg268:{x:Math.round(dx176),y:Math.round(dy176),w:Math.round(dw176),h:Math.round(dh176),wRatio:+(dw176/W).toFixed(3),hRatio:+(dh176/H).toFixed(3),covers:dw176>=W&&dh176>=H,dx:Math.round(dx176),dy:Math.round(dy176)}}; /* live268-full-bleed */
           window.__live161Source=window.__live162Source;}
@@ -593,7 +603,7 @@
     if(!videoOff()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){pushFrame=document.createElement('canvas');pushFrame.id='live-push-frame';pushFrame.title='كاميرتي';pushFrame.dataset.seat164=(role==='host'?'host':'guest'); /* live164-seat-order */var __seat161=ownSeat164(); /* live164-seat-order */pushFrame.style.cssText='position:absolute;left:'+__seat161[0]+'%;top:'+__seat161[1]+'%;width:'+__seat161[2]+'%;height:'+__seat161[3]+'%;display:block;border:0;background:#000;z-index:3;opacity:1;pointer-events:none;object-fit:cover;transform:scaleX(-1)' /* live268-full-bleed: عرض يملأ الشاشة بلا أشرطة */ /* live168-mirror: عرض محمد كما يرى نفسه، يمينه يمين؛ المرسل للضيوف غير معكوس */;}else pushFrame = frame('live-push-frame', pushSrc(name, streamId, queued), 'كاميرتي',
       'position:absolute;inset:0;width:100%;height:100%;display:block;' +
       'border:0;background:transparent;z-index:3;opacity:0;pointer-events:none');if(streamId!==HOST_STREAM){var selfCss='position:fixed;right:12px;bottom:76px;width:min(28vw,180px);height:min(28vw,180px);aspect-ratio:1/1;display:block;border:2px solid #d4af37;border-radius:12px;background:#000;z-index:10000;opacity:1;pointer-events:none';pushFrame.style.cssText=selfCss;}
-    if (streamId === HOST_STREAM) pushFrame.setAttribute('aria-hidden', 'true'); pushFrame.tabIndex = -1; stage.appendChild(pushFrame); if(pushFrame.tagName==='CANVAS')startCanvas161(pushFrame,name,streamId); var tap = document.createElement('button'); tap.type = 'button'; tap.id = 'live-own-tap'; tap.setAttribute('aria-label', 'تكبير صورتي ملء الشاشة'); tap.setAttribute('aria-expanded', 'false'); tap.style.cssText = 'display:block;position:absolute;top:8px;left:8px;z-index:12;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:.3rem .7rem;cursor:pointer;font:inherit;font-size:.78rem;font-weight:800;-webkit-tap-highlight-color:transparent'; tap.textContent = '⛶ تكبير'; var hint = document.createElement('span'); hint.textContent = ''; hint.style.cssText = 'display:none;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.75rem;font-weight:800;padding:.25rem .7rem;border-radius:999px;white-space:nowrap;pointer-events:none'; tap.appendChild(hint); var expanded = false; function fsBox128() { return stage.parentNode || stage; } function setExpanded(next) { expanded = next; tap.setAttribute('aria-expanded', expanded ? 'true' : 'false'); tap.textContent = expanded ? '⛶ تصغير' : '⛶ تكبير'; stage.classList.toggle('live126-expanded', expanded); fsBox128().classList.toggle('live128-fs', expanded); } tap.onclick = function () { var next = !expanded; setExpanded(next); if (!next && document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen(); } }; /* live141-fs-layer: تكبير بطبقة ثابتة فقط، بلا requestFullscreen فلا إشارة متصفح بيضاء طويلة باسم الموقع */ document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && expanded && stage.isConnected) setExpanded(false); }); stage.appendChild(tap);
+    if (streamId === HOST_STREAM) pushFrame.setAttribute('aria-hidden', 'true'); pushFrame.tabIndex = -1; stage.appendChild(pushFrame); if(pushFrame.tagName==='CANVAS')startCanvas161(pushFrame,name,streamId); var tap = document.createElement('button'); tap.type = 'button'; tap.id = 'live-own-tap'; tap.setAttribute('aria-label', 'تكبير صورتي ملء الشاشة'); tap.setAttribute('aria-expanded', 'false'); tap.style.cssText = 'display:block;position:absolute;top:8px;left:8px;z-index:12;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:.3rem .7rem;cursor:pointer;font:inherit;font-size:.78rem;font-weight:800;-webkit-tap-highlight-color:transparent'; tap.textContent = '⛶ تكبير'; var hint = document.createElement('span'); hint.textContent = ''; hint.style.cssText = 'display:none;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.75rem;font-weight:800;padding:.25rem .7rem;border-radius:999px;white-space:nowrap;pointer-events:none'; tap.appendChild(hint); var expanded = false; function fsBox128() { return stage.parentNode || stage; } function setExpanded(next) { expanded = next; tap.setAttribute('aria-expanded', expanded ? 'true' : 'false'); tap.textContent = expanded ? '⛶ تصغير' : '⛶ تكبير'; stage.classList.toggle('live126-expanded', expanded); fsBox128().classList.toggle('live128-fs', expanded); } tap.onclick = function () { var next = !expanded; setExpanded(next); if (!next && document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen(); } }; /* live141-fs-layer: تكبير بطبقة ثابتة فقط، بلا requestFullscreen فلا إشارة متصفح بيضاء طويلة باسم الموقع */ document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && expanded && stage.isConnected) setExpanded(false); }); /* live282-services-all: لا زر تكبير داخل البث بأي شكل، الشكل يُختار قبل البث */
   }
 
   function addDirector(box) {
@@ -874,18 +884,12 @@
     var under = document.createElement('div');
     under.id = 'live-under124';
     under.style.cssText = 'max-width:560px;margin:.3rem auto 0;box-sizing:border-box'; /* live210-no-experimental-row: الأيقونتان لزقوا بالصندوق وتحت مكان أكبر للشات */
-    var topRow = document.createElement('div'); topRow.id = 'live-toprow133'; /* live133 */
-    topRow.style.cssText = 'display:flex;align-items:center;gap:.5rem;justify-content:space-between;margin:0 0 .4rem'; /* live210-no-experimental-row */
-    var backBtn = btn(videoOff() ? 'الإعدادات' : 'العودة للمعاينة', '#14532d', openPreview124);
-    backBtn.id = 'live-back-preview-btn';
-    backBtn.style.border = '2px solid #c9a227';
-    topRow.appendChild(backBtn);
-    countEl = document.createElement('span');
-    countEl.id = 'live-count124';
-    countEl.style.cssText = 'color:#fff;font-weight:800;font-size:.92rem;background:rgba(6,40,24,.9);border:1px solid rgba(212,175,55,.7);border-radius:999px;padding:.35rem .8rem;white-space:nowrap';
-    countEl.textContent = 'على المسرح: 1 • المشاهدون: 0';
-    topRow.appendChild(countEl);
-    under.appendChild(topRow);
+    /* live283-live-rule: محمد 28 كانون الأول — لا زر «العودة للمعاينة»
+       ولا مؤشر «على المسرح • المشاهدون» داخل البث بأي شكل وأي دور؛
+       الشكل يُختار قبل البث ويُغيَّر من الصفحة السابقة، و⚙️ خدمات
+       (live282) هي شريط المضيف الوحيد. countEl يبقى null فلا يخطئ
+       updateCount124 (حارسه !countEl)، ولا صف فارغ تحت المسرح. */
+    countEl = null;
 
     if (role === 'host') {
       guestsEl = document.createElement('template');
@@ -1200,52 +1204,131 @@
         setStatus('الكاميرتان معاً غير متاحتين هنا؛ بقي وجهك وحده');
         return st;
       }
-      st.on = true; st.street = 'starting'; st.error = ''; twoRestarts280 = 0;
+      st.on = true; st.street = 'starting'; st.error = ''; st.enlarged = false; st.pos283 = null; twoRestarts280 = 0; /* live283-live-rule: كل تشغيل يبدأ صغيرة يساراً فوق الأيقونات */
       setStatus('جارٍ فتح كاميرا الشارع صغيرةً مع وجهك…');
       startStreet280(twoGen280);
       if (!twoWatch280) twoWatch280 = setInterval(watchTwo280, 1000);
     } else {
-      st.on = false; st.street = 'off'; st.enlarged = false;
+      st.on = false; st.street = 'off'; st.enlarged = false; st.pos283 = null; /* live283-live-rule */
       stopStreet280(); restoreMain281();
       if (!mainAlive280()) restoreFront280(function(){});
       setStatus('صورة واحدة: وجهك');
     }
     return st;
   };
-  /* live280-two-pictures: كبس صورة الشارع الصغيرة يكبّرها طبقة
-     فوق الوجه، وكبسة ثانية عليها تصغّرها لمكانها. التحويل من
-     إحداثيات الشاشة لإحداثيات اللوحة يحسب قصّ cover وعكس عرض
-     المضيف، فالكبسة تصيب الصورة كما يراها. أزرار الخدمات والشات
-     والأيقونات لا تُسرق كبساتها. */
-  window.__live280TapSmall = function(clientX280, clientY280){
+  /* live283-live-rule: صورة الشارع الصغيرة تُسحب بالإصبع لأي
+     مكان بالشاشة وتبقى حيث تُترك (مقيّدة داخل الشاشة)، وكبستان
+     عليها تكبّرانها وكبستان تصغّرانها؛ الكبسة الواحدة لا تفعل
+     شيئاً فلا يبدّل السحب المقاس. مرسومة على اللوحة نفسها فالضيوف
+     والتسجيل يتبعان مكانها ومقاسها. التحويل يحسب قصّ cover وعكس
+     عرض المضيف، وأزرار خدمات/الشات/الأيقونات لا تُسرق كبساتها. */
+  var drag283 = null, lastTap283 = 0, lastTapX283 = 0, lastTapY283 = 0;
+  function smallPoint283(clientX283, clientY283) {
     var st = window.__live261;
-    if (!st.on || st.street !== 'on' || !st.rect || !canvas161) return false;
-    var stage280 = document.getElementById('live-stage');
-    if (!stage280) return false;
-    var r280 = stage280.getBoundingClientRect();
-    var scale280 = Math.max(r280.width / canvas161.width, r280.height / canvas161.height);
-    var dispW280 = canvas161.width * scale280, dispH280 = canvas161.height * scale280;
-    var offX280 = r280.left + (r280.width - dispW280) / 2;
-    var offY280 = r280.top + (r280.height - dispH280) / 2;
-    var cx280 = (clientX280 - offX280) / scale280;
-    var cy280 = (clientY280 - offY280) / scale280;
-    if (role === 'host' || window.__live126Role === 'host') cx280 = canvas161.width - cx280; /* عرض المضيف معكوس */
-    var rect280 = st.rect;
-    if (cx280 >= rect280.x && cx280 <= rect280.x + rect280.w &&
-        cy280 >= rect280.y && cy280 <= rect280.y + rect280.h) {
-      st.enlarged = !st.enlarged;
-      setStatus(st.enlarged ? 'صورة الشارع مكبّرة؛ اكبسها لتصغيرها' : 'صورة الشارع صغيرة');
-      return true;
+    if (!st.on || st.street !== 'on' || !st.rect || !canvas161) return null;
+    var stage283 = document.getElementById('live-stage');
+    if (!stage283) return null;
+    var r283 = stage283.getBoundingClientRect();
+    var scale283 = Math.max(r283.width / canvas161.width, r283.height / canvas161.height);
+    var offX283 = r283.left + (r283.width - canvas161.width * scale283) / 2;
+    var offY283 = r283.top + (r283.height - canvas161.height * scale283) / 2;
+    var cx283 = (clientX283 - offX283) / scale283;
+    var cy283 = (clientY283 - offY283) / scale283;
+    if (role === 'host' || window.__live126Role === 'host') cx283 = canvas161.width - cx283;
+    var rect283 = st.rect;
+    return { x: cx283, y: cy283, scale: scale283,
+      inside: cx283 >= rect283.x && cx283 <= rect283.x + rect283.w &&
+              cy283 >= rect283.y && cy283 <= rect283.y + rect283.h };
+  }
+  function clampSmall283(fx283, fy283, fw283, fh283) {
+    var minX283 = 0, maxX283 = canvas161.width - fw283;
+    var minY283 = 0, maxY283 = canvas161.height - fh283;
+    var stage283 = document.getElementById('live-stage');
+    if (stage283) {
+      var r283 = stage283.getBoundingClientRect();
+      var scale283 = Math.max(r283.width / canvas161.width, r283.height / canvas161.height);
+      var offX283 = r283.left + (r283.width - canvas161.width * scale283) / 2;
+      var offY283 = r283.top + (r283.height - canvas161.height * scale283) / 2;
+      /* قيد على الشاشة فعلاً مع قصّ cover وعكس المضيف */
+      maxX283 = Math.min(maxX283, canvas161.width - fw283 - (r283.left - offX283) / scale283);
+      minX283 = Math.max(minX283, canvas161.width - (r283.right - offX283) / scale283);
+      minY283 = Math.max(minY283, (r283.top - offY283) / scale283);
+      maxY283 = Math.min(maxY283, (r283.bottom - offY283) / scale283 - fh283);
+      if (maxX283 < minX283) maxX283 = minX283;
+      if (maxY283 < minY283) maxY283 = minY283;
     }
-    return false;
+    return { x: Math.max(minX283, Math.min(maxX283, fx283)),
+             y: Math.max(minY283, Math.min(maxY283, fy283)) };
+  }
+  function toggleEnlarge283() {
+    var st = window.__live261;
+    st.enlarged = !st.enlarged;
+    if (st.rect && canvas161) {
+      var fw283 = Math.round(canvas161.width * (st.enlarged ? 0.62 : 0.26));
+      var fh283 = Math.round(fw283 * 1.25);
+      var right283 = st.rect.x + st.rect.w, bottom283 = st.rect.y + st.rect.h;
+      var cl283 = clampSmall283(right283 - fw283, bottom283 - fh283, fw283, fh283);
+      var fx283 = cl283.x, fy283 = cl283.y;
+      st.pos283 = { x: fx283 / canvas161.width, y: fy283 / canvas161.height };
+      st.rect = { x: fx283, y: fy283, w: fw283, h: fh283,
+        canvasW: canvas161.width, canvasH: canvas161.height,
+        enlarged: st.enlarged, spot283: 'left-above-icons' };
+    }
+    setStatus(st.enlarged ? 'صورة الشارع مكبّرة؛ كبستان لتصغيرها، واسحبها لأي مكان'
+                          : 'صورة الشارع صغيرة؛ اسحبها لأي مكان، وكبستان لتكبيرها');
+    return st.enlarged;
+  }
+  window.__live283ToggleEnlarge = toggleEnlarge283;
+  window.__live280TapSmall = function (clientX280, clientY280) {
+    var p283 = smallPoint283(clientX280, clientY280);
+    if (!p283 || !p283.inside) return false;
+    toggleEnlarge283();
+    return true;
   };
-  document.addEventListener('pointerdown', function(ev280){
+  function uiTarget283(t283) {
+    return t283 && t283.closest && t283.closest('button,input,textarea,#live238-tools,#live278-topbar,#live-under124,#live235-icons,#live235-chat');
+  }
+  document.addEventListener('pointerdown', function (ev283) {
     if ((role !== 'host' && window.__live126Role !== 'host') || !window.__live261.on) return;
-    var t280 = ev280.target;
-    if (t280 && t280.closest && t280.closest('button,input,textarea,#live238-tools,#live278-topbar,#live-under124,#live235-icons,#live235-chat')) return;
-    if (window.__live280TapSmall(ev280.clientX, ev280.clientY)) {
-      ev280.preventDefault(); ev280.stopPropagation();
-    }
+    if (uiTarget283(ev283.target)) return;
+    var p283 = smallPoint283(ev283.clientX, ev283.clientY);
+    if (!p283 || !p283.inside) return;
+    ev283.preventDefault();
+    try { if (ev283.target.setPointerCapture) ev283.target.setPointerCapture(ev283.pointerId); } catch (e283) {}
+    drag283 = { id: ev283.pointerId, x0: ev283.clientX, y0: ev283.clientY,
+      fx: window.__live261.rect.x, fy: window.__live261.rect.y,
+      scale: p283.scale, moved: false };
+  }, true);
+  document.addEventListener('pointermove', function (ev283) {
+    if (!drag283 || ev283.pointerId !== drag283.id) return;
+    var dx283 = ev283.clientX - drag283.x0, dy283 = ev283.clientY - drag283.y0;
+    if (!drag283.moved && Math.hypot(dx283, dy283) < 7) return;
+    drag283.moved = true;
+    ev283.preventDefault(); ev283.stopPropagation();
+    var st = window.__live261;
+    if (!st.rect || !canvas161) return;
+    /* عرض المضيف معكوس: يمين شاشته يسار اللوحة */
+    var cl283 = clampSmall283(drag283.fx - dx283 / drag283.scale,
+                              drag283.fy + dy283 / drag283.scale, st.rect.w, st.rect.h);
+    var fx283 = cl283.x, fy283 = cl283.y;
+    st.pos283 = { x: fx283 / canvas161.width, y: fy283 / canvas161.height };
+    st.rect.x = Math.round(fx283); st.rect.y = Math.round(fy283);
+  }, true);
+  function endDrag283(ev283) {
+    if (!drag283 || ev283.pointerId !== drag283.id) return;
+    var d283 = drag283; drag283 = null;
+    if (d283.moved) { ev283.preventDefault(); ev283.stopPropagation(); lastTap283 = 0; return; }
+    var now283 = Date.now();
+    if (now283 - lastTap283 < 380 &&
+        Math.hypot(ev283.clientX - lastTapX283, ev283.clientY - lastTapY283) < 48) {
+      lastTap283 = 0;
+      ev283.preventDefault(); ev283.stopPropagation();
+      toggleEnlarge283();
+    } else { lastTap283 = now283; lastTapX283 = ev283.clientX; lastTapY283 = ev283.clientY; }
+  }
+  document.addEventListener('pointerup', endDrag283, true);
+  document.addEventListener('pointercancel', function (ev283) {
+    if (drag283 && ev283.pointerId === drag283.id) drag283 = null;
   }, true);
   window.__live238Canvas = function () { return canvas161; };
   window.__live238MicStream = function () { return srcStream161; };

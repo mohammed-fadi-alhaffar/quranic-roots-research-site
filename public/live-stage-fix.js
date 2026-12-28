@@ -362,7 +362,7 @@
     var t = e.target && e.target.closest ? e.target.closest('button') : null;
     var txt = t ? (t.textContent || '') : '';
     if (/بث مباشر مرئي/.test(txt)) document.body.dataset.liveMode = 'visual';
-    if (/بث مباشر صوتي/.test(txt)) document.body.dataset.liveMode = 'audio';
+    if (/بث مباشر صوتي|غرفة صوتية/.test(txt)) document.body.dataset.liveMode = 'audio'; /* live283-live-rule */
   }, true);
 
 
@@ -2433,11 +2433,21 @@ function ensure194(){
   var old=document.getElementById('live-fullscreen194');
   var inv=document.getElementById('live-invite232');
   dismissed232=false; /* live280-guest-flip: ملء الشاشة لا تصغير فيه أبداً، الشكل يُختار قبل البث ويُغيَّر من الصفحة السابقة، فلا يضيع الضيف ولا يعجز عن الرجوع */
-  if(!stage||(!solo194()&&!fullShape232())){
-    if(document.body.classList.contains('live191-full')&&stage)setFull194(stage,false);
+  if(old)old.remove(); /* live282-services-all: لا زر ملء الشاشة/تصغير داخل البث بأي شكل، الشكل يُختار قبل البث ويُغيَّر من الصفحة السابقة */
+  if(!stage){if(inv)inv.remove();return;}
+  if(!solo194()&&!fullShape232()){
+    if(document.body.classList.contains('live191-full'))setFull194(stage,false);
     else{document.body.classList.remove('live191-full');document.body.classList.remove('live233-true-full');} /* live233-true-fullscreen */
-    if(old)old.remove(); /* live194-fullscreen-solo-only: الأيقونة تختفي ببقية الأوضاع */
-    if(inv)inv.remove();
+    /* live282-services-all: الاستضافة للمضيف بكل الأشكال، داخل قائمة خدمات */
+    var wantInv282=role232()==='host';
+    if(wantInv282&&(!inv||inv.parentNode!==stage)){
+      if(inv)inv.remove();
+      var ib282=document.createElement('button');ib282.type='button';ib282.id='live-invite232';
+      ib282.textContent='＋ استضافة';ib282.setAttribute('aria-label','استضافة عضو من داخل البث');
+      var openInv282=function(ev){ev.preventDefault();ev.stopPropagation();if(window.__live126PlusTap)window.__live126PlusTap();};
+      ib282.addEventListener('pointerdown',openInv282);ib282.onclick=openInv282;
+      stage.appendChild(ib282);
+    }else if(!wantInv282&&inv)inv.remove();
     return;
   }
   if(fullShape232()&&!dismissed232&&!document.body.classList.contains('live191-full'))setFull194(stage,true); /* live232-fullscreen-host: يدخل ملء الشاشة وحده عند المضيف والضيف والمشاهد */
@@ -2445,21 +2455,12 @@ function ensure194(){
   var grid237=document.getElementById('live-grid'); /* live237-no-rectangle: شبكة المقاعد مخفية فعلاً بملء الشاشة الصافي */
   if(grid237){if(document.body.classList.contains('live233-true-full'))setProp235(grid237,'display','none');
     else if(grid237.style.getPropertyValue('display')==='none')grid237.style.removeProperty('display');}
-  if(fullShape232()){if(old)old.remove();} /* live280-guest-flip: لا زر تصغير بوضع ملء الشاشة */
-  else if(!old||old.parentNode!==stage){
-    if(old)old.remove();
-    var b=document.createElement('button');b.type='button';b.id='live-fullscreen194';
-    b.textContent=document.body.classList.contains('live191-full')?'⛶ تصغير':'⛶ ملء الشاشة';b.setAttribute('aria-label','ملء الشاشة');b.setAttribute('aria-pressed',document.body.classList.contains('live191-full')?'true':'false');
-    b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
-      if(document.body.classList.contains('live191-full'))exit232(stage);
-      else{dismissed232=false;setFull194(stage,true);}};
-    stage.appendChild(b);
-  }
-  var wantInv=fullShape232()&&role232()==='host'&&document.body.classList.contains('live191-full');
+  /* live282-services-all: لا زر ملء/تصغير فرادي أيضاً */
+  var wantInv=role232()==='host'; /* الاستضافة بكل الأشكال داخل خدمات */
   if(wantInv&&(!inv||inv.parentNode!==stage)){
     if(inv)inv.remove();
     var ib=document.createElement('button');ib.type='button';ib.id='live-invite232';
-    ib.textContent='＋ استضافة';ib.setAttribute('aria-label','استضافة عضو من داخل ملء الشاشة');
+    ib.textContent='＋ استضافة';ib.setAttribute('aria-label','استضافة عضو من داخل البث');
     var openInv234=function(ev){ev.preventDefault();ev.stopPropagation();if(window.__live126PlusTap)window.__live126PlusTap();}; /* live234-fullscreen-clean-invite: كبسة الاستضافة تفتح لوحة الدعوة فعلاً */
     ib.addEventListener('pointerdown',openInv234);ib.onclick=openInv234;
     stage.appendChild(ib);
@@ -2680,7 +2681,13 @@ css.textContent=
 
 var rec238=null,chunks238=[],started238=0,timer238=0,actx238=null,dest238=null,srcNode238=null;
 var recCanvas238=null,recDraw238=0,mimeSaved238=''; /* live251-record-full */
-var userStopped238=false,session238=false,bytes238=0;
+/* live283-live-rule: «بث مباشر مرئي غير مسجل» — اختيار المضيف
+   المحفوظ (localStorage) يبدأ به userStopped238 فلا تسجيل تلقائياً،
+   النقطة حمراء وزر خدمات «ابدأ التسجيل»؛ بلا كبسه يسجّل وحده كما كان */
+function preStop283(){try{return localStorage.getItem('live283PreStopRec')==='1';}catch(e){return false;}}
+window.__live283PreStopOn=preStop283;
+var userStopped238=preStop283(),session238=false,bytes238=0;
+window.__live238Recording=false;
 function fmt238(ms){var s=Math.floor(ms/1000);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
   return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');}
 function mime238(){
@@ -2726,7 +2733,7 @@ function stopRec238(){
    إعادة بدء البث داخلياً (endLive صامتاً عند startLive) كانت توقف
    التسجيل وتصفّر مقاطعه فيبقى آخر مقطع وحده. الصامت لا يقطع شيئاً:
    التسجيل والمقاطع والجلسة تكمل، والإنهاء الحقيقي وحده يحفظ كله. */
-window.__live238OnEnd=function(silent251){ if(silent251)return; stopRec238(); session238=false; userStopped238=false; };
+window.__live238OnEnd=function(silent251){ if(silent251)return; stopRec238(); session238=false; userStopped238=preStop283(); }; /* live283-live-rule: البث التالي يحترم إيقاف قبل البث */
 function startRec238(keep251){
   if(rec238)return true; /* live251-record-full: لا تصفير مقاطع؛ live255-auto-record-all: لا مسجّل ثانٍ فوق الأول */
   if(!window.MediaRecorder)return false;
@@ -2816,11 +2823,21 @@ function toggleRec279(){
   userStopped238=false;var ok279=startRec238(false);paint238();return ok279;
 }
 window.__live279ToggleRecord=toggleRec279;
+/* live283-live-rule: اختيار «غير مسجل» بصفحة المعاينة يصل هنا:
+   تحفظ الاختيار وتضبط userStopped238 فيبدأ البث بلا تسجيل (نقطة
+   حمراء، حضور المضيف r0 للضيف، و«ابدأ التسجيل» بخدمات يبدأ يدوياً
+   عبر toggleRec279)؛ إطفاؤها يعيد التسجيل التلقائي الأخضر.
+   الصوتي يسجّل بنفس المسجّل فينطبق عليه نفس الإيقاف. */
+window.__live283PreStop=function(on283){
+  try{localStorage.setItem('live283PreStopRec',on283?'1':'0');}catch(e){}
+  if(!rec238){userStopped238=!!on283;window.__live238Recording=false;paint238();}
+  return preStop283();
+};
 function ensure238(){
   var role=window.__live238Role?window.__live238Role():(window.__live126Role||'');
   var on=!!document.getElementById('live-stage')&&(role==='host'||role==='guest');
   var tools=document.getElementById('live238-tools');
-  if(!on){if(tools)tools.remove();if(!role&&!rec238){session238=false;userStopped238=false;}return;} /* live251-record-full */
+  if(!on){if(tools)tools.remove();if(!role&&!rec238){session238=false;userStopped238=preStop283();}return;} /* live283-live-rule: صفحة المعاينة لا تمسح اختيار الإيقاف */ /* live251-record-full */
   if(!tools){
     tools=document.createElement('div');tools.id='live238-tools';
     /* live280-two-pictures: لا زر عكس كاميرا أبداً */
@@ -3220,7 +3237,12 @@ function pollHostRec279(){
 setInterval(pollHostRec279,2000);pollHostRec279();
 })();
 
-/* live278-live-services: محمد 28 كانون الأول 18:43 CET ملاحظتان على
+/* live282-services-all: خدمات المضيف بكل الأشكال لا ملء الشاشة وحده؛
+   لقطة البث العادي 20:12 CET: تكبير وملء الشاشة فوق عنوان القناة،
+   وإيقاف التسجيل وصورتان وإنهاء فوق العلم والقناة والمسرح. الآن كل
+   أزرار المضيف (استضافة/إيقاف التسجيل/صورتان/إنهاء) بقائمة خدمات
+   وحدها، تثبت تحت شريط القناة فوق الصورة فلا تراكب، وتغلق بعد
+   الاستخدام. live278-live-services: محمد 28 كانون الأول 18:43 CET ملاحظتان على
    صورة البث ملء الشاشة: (1) المستطيل الصغير «يُسجَّل» يبقى أحمر
    واقفاً، فإذا كان التسجيل شغالاً يصير أخضر، وإذا وقف ترجع حمراء
    (ومؤشر عدّاد المضيف يسجل مثله، والمستطيلان يبقيان أحمرين). (2) المستطيلات الخمسة/الستة
@@ -3234,20 +3256,21 @@ function lang278(){var L='ar';try{L=new URLSearchParams(location.search).get('la
 var css278=document.createElement('style');css278.id='live278-style';
 css278.textContent=
 '#live269-rec-ind.recording278{background:rgba(143,0,24,.88)!important}'+ /* live278-live-services: المستطيل يبقى أحمر، النقطة وحدها تخضر أثناء التسجيل */
-'#live278-topbar{position:fixed;top:10px;left:10px;z-index:10005;display:none;gap:8px;align-items:center;direction:ltr}'+
-'body.live278-host-full #live278-topbar{display:flex}'+
+'#live278-topbar{position:fixed;top:var(--live282-y,10px);left:var(--live282-x,10px);z-index:10005;display:none;gap:8px;align-items:center;direction:ltr}'+ /* live282-services-all */
+'body.live282-host #live278-topbar{display:flex}'+
+'#live-own-tap,#live-fullscreen194{display:none!important}'+ /* live282-services-all: لا تكبير ولا ملء داخل البث */
+'body.live282-host #live-invite232{position:fixed!important;top:calc(var(--live282-y,10px) + 44px)!important;left:var(--live282-x,10px)!important;width:132px!important;height:34px!important;box-sizing:border-box!important;padding:0 6px!important;font-size:.78rem!important;line-height:32px!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;border-radius:999px!important;z-index:10005!important}'+
+'body.live282-host #live238-tools{position:fixed!important;top:calc(var(--live282-y,10px) + 84px)!important;left:var(--live282-x,10px)!important;bottom:auto!important;z-index:10005!important}'+
+'body.live282-host:not(:has(#live-invite232)) #live238-tools{top:calc(var(--live282-y,10px) + 44px)!important}'+
 '#live278-topbar #live269-rec-ind{position:static!important;transform:none!important;left:auto!important;top:auto!important;height:34px;box-sizing:border-box;line-height:30px;padding-top:0!important;padding-bottom:0!important}'+
 '#live278-services{height:34px;min-width:104px;box-sizing:border-box;padding:0 12px;border-radius:999px;border:2px solid rgba(255,255,255,.75);background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.85rem;font-weight:900;cursor:pointer;white-space:nowrap;text-shadow:0 1px 2px #000;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'+
 'body.live278-open #live278-services{background:rgba(11,107,58,.92);border-color:#e8c766}'+
 /* القائمة مغلقة: الستة مخفية فوق الصورة، يبقى يُسجَّل وخدمات فقط */
-'body.live278-host-full:not(.live278-open) #live-fullscreen194,'+
-'body.live278-host-full:not(.live278-open) #live-invite232,'+
-'body.live278-host-full:not(.live278-open) #live238-tools{display:none!important}'+
+'body.live282-host:not(.live278-open) #live-fullscreen194,'+
+'body.live282-host:not(.live278-open) #live-invite232,'+
+'body.live282-host:not(.live278-open) #live238-tools{display:none!important}'+
 /* القائمة مفتوحة: تنزل تحت يُسجَّل وخدمات بنفس المقاس والترتيب */
-'body.live278-host-full #live-fullscreen194{display:none!important}'+ /* live280-guest-flip: خدمات بلا تصغير، الشكل اختير قبل البث */
-'body.live278-host-full.live278-open #live-invite232{top:56px!important;left:10px!important}'+
-'body.live278-host-full.live278-open #live238-tools{top:56px!important}'+
-'body.live278-host-full.live278-open:has(#live-invite232) #live238-tools{top:96px!important}';
+'body.live282-host #live-fullscreen194{display:none!important}'; /* live282-services-all */
 (document.head||document.documentElement).appendChild(css278);
 var open278=false;
 function setOpen278(on){open278=!!on;
@@ -3256,11 +3279,31 @@ function setOpen278(on){open278=!!on;
   if(b){b.setAttribute('aria-expanded',open278?'true':'false');
     var label='⚙️ '+L278[lang278()]+(open278?' ▴':' ▾');
     if(b.textContent!==label)b.textContent=label;}}
+function anchor282(){
+  /* live282-services-all: خدمات تحت شريط القناة فوق الصورة، لا فوق
+     العنوان ولا العلم ولا صف المسرح؛ بملء الشاشة أعلى اليسار */
+  var x=10,y=10,stage=document.getElementById('live-stage');
+  if(stage&&!document.body.classList.contains('live233-true-full')){
+    var r=stage.getBoundingClientRect();
+    x=Math.max(8,Math.round(r.left)+10);y=Math.max(8,Math.round(r.top)+10);
+    var top=document.getElementById('live181-bars-top');
+    if(top){var tr=top.getBoundingClientRect();
+      if(tr.height>0&&tr.bottom>r.top)y=Math.round(tr.bottom)+8;}
+    /* لا تنزل القائمة فوق العلم/صف المسرح: سقفها داخل الصورة */
+    y=Math.min(y,Math.max(8,Math.round(r.bottom)-230));
+  }
+  document.documentElement.style.setProperty('--live282-x',x+'px');
+  document.documentElement.style.setProperty('--live282-y',y+'px');
+  window.__live282Anchor={x:x,y:y};
+}
+window.__live282AnchorSync=anchor282;
 function ensure278(){
   if(!document.body)return;
   var role=window.__live126Role||'';
-  var hostFull=role==='host'&&document.body.classList.contains('live233-true-full')&&!!document.getElementById('live-stage');
+  var hostFull=role==='host'&&!!document.getElementById('live-stage'); /* live282-services-all: كل الأشكال */
+  document.body.classList.toggle('live282-host',hostFull);
   document.body.classList.toggle('live278-host-full',hostFull);
+  if(hostFull)anchor282();
   var bar=document.getElementById('live278-topbar');
   var ind=document.getElementById('live269-rec-ind');
   if(hostFull){
@@ -3292,6 +3335,7 @@ document.addEventListener('pointerdown',function(ev){
   setOpen278(false);
 },true);
 setInterval(ensure278,300);ensure278();
+window.addEventListener('resize',ensure278);window.addEventListener('scroll',ensure278,{passive:true}); /* live282-services-all */
 })();
 
 /* live280-guest-flip: الضيف يكتب بالشات فتسودّ الشاشة. لوحة المفاتيح
@@ -3328,4 +3372,77 @@ document.addEventListener('focusin',function(ev){
 document.addEventListener('focusout',function(ev){
   if(ev.target&&ev.target.id==='live-chat-input')setTimeout(sync280,300);});
 setInterval(sync280,1000);sync280();
+})();
+
+
+/* live283-live-rule live283-three-choices: محمد 28 كانون الأول 2026 —
+   (1) لا «على المسرح • المشاهدون» ولا «العودة للمعاينة» داخل البث
+   (أُزيلا من live.js، وهنا حزام CSS/تنظيف لأي نسخة محقونة قديمة)؛
+   ⚙️ خدمات live282 تبقى شريط المضيف الوحيد بمكانها النظيف تحت
+   شريط القناة. (2) لا ظرف 📩 ولا ميكروفون بنفسجي بصفحة المعاينة
+   (live-invite.js لا يصنعهما، وهنا حزام). (3) ثلاثة اختيارات
+   دوائر كبيرة باللغات الثماني: «بث مباشر مرئي مسجل» يسجّل وحده،
+   «بث مباشر مرئي غير مسجل» (خط أصغر) يبدأ بلا تسجيل نقطة حمراء
+   و«ابدأ التسجيل» بخدمات، و«غرفة صوتية» خضراء مكان بث صوتي.
+   آخر اختيار محفوظ localStorage ويصل مسجّل live279 عبر
+   __live283PreStop؛ لا كبسة إيقاف منفصلة. */
+(function(){'use strict';if(window.__live283)return;window.__live283=true;
+var T283={
+ar:['🔴 بث مباشر مرئي مسجل','🔴 بث مباشر مرئي غير مسجل','🎙️ غرفة صوتية'],
+en:['🔴 Recorded video live','🔴 Unrecorded video live','🎙️ Audio room'],
+it:['🔴 Diretta video registrata','🔴 Diretta video non registrata','🎙️ Stanza audio'],
+ru:['🔴 Видеоэфир с записью','🔴 Видеоэфир без записи','🎙️ Аудиокомната'],
+he:['🔴 שידור וידאו חי מוקלט','🔴 שידור וידאו חי לא מוקלט','🎙️ חדר שמע'],
+de:['🔴 Video-Live mit Aufnahme','🔴 Video-Live ohne Aufnahme','🎙️ Audioraum'],
+fr:['🔴 Direct vidéo enregistré','🔴 Direct vidéo non enregistré','🎙️ Salle audio'],
+uk:['🔴 Відеоетер із записом','🔴 Відеоетер без запису','🎙️ Аудіокімната']};
+function lang283(){var L='ar';try{L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||document.documentElement.lang||'ar';}catch(e){}L=String(L).slice(0,2).toLowerCase();return T283[L]?L:'ar';}
+function setPre283(on){if(window.__live283PreStop)window.__live283PreStop(on);
+  else{try{localStorage.setItem('live283PreStopRec',on?'1':'0');}catch(e){}}}
+var css=document.createElement('style');css.id='live283-style';
+css.textContent=
+'#live-toprow133,#live-back-preview-btn,#live-count124{display:none!important}'+ /* live283-live-rule */
+'.live-invite-btn,.live-mic-btn{display:none!important}'+ /* live283-live-rule: لا ظرف ولا ميكروفون بنفسجي */
+'#live-black-box button[onclick*="openLive"],#live283-unrecorded{width:96px!important;height:96px!important;border-radius:50%!important;border:4px solid #fff!important;color:#fff!important;font-weight:900!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:8px!important;box-sizing:border-box!important;cursor:pointer!important}'+
+'#live-black-box button[onclick*="visual"]{background:#c40000!important;font-size:15px!important;line-height:1.3!important}'+
+'#live-black-box #live283-unrecorded{background:#8f0018!important;font-size:13px!important;line-height:1.25!important}'+ /* غير مسجل بخط أصغر ليوسع */
+'#live-black-box button[onclick*="audio"]{background:#087f3f!important;font-size:16px!important;line-height:1.3!important}';
+(document.head||document.documentElement).appendChild(css);
+function bind283(btn,on,mode){
+  if(!btn||btn.dataset.bound283)return;btn.dataset.bound283='1';
+  btn.addEventListener('click',function(){
+    setPre283(on); /* آخر اختيار يكسب: مسجل/صوتية يسجّل، غير مسجل لا */
+    try{document.body.dataset.liveMode=mode;}catch(e){}
+  });
+}
+function ensure283(){
+  /* تنظيف أي بقايا محقونة من نسخة أقدم */
+  document.querySelectorAll('#live-toprow133,#live-back-preview-btn,#live-count124,.live-invite-btn,.live-mic-btn,#live283-pre-stop')
+    .forEach(function(x){x.remove();});
+  var stage283=document.getElementById('live-stage');
+  if(stage283)stage283.style.touchAction=(window.__live261&&window.__live261.on)?'none':''; /* سحب صورة الشارع بلا تمرير صفحة */
+  var red=document.querySelector('#live-black-box button[onclick*="visual"]:not(#live283-unrecorded)')||
+          document.querySelector('button[onclick*="openLive"][onclick*="visual"]');
+  var green=document.querySelector('#live-black-box button[onclick*="audio"]')||
+            document.querySelector('button[onclick*="openLive"][onclick*="audio"]');
+  var t=T283[lang283()];
+  if(red){if(red.textContent.trim()!==t[0])red.textContent=t[0];
+    red.setAttribute('aria-label',t[0]);bind283(red,false,'visual');}
+  if(green){if(green.textContent.trim()!==t[2])green.textContent=t[2];
+    green.setAttribute('aria-label',t[2]);bind283(green,false,'audio');}
+  var box=document.getElementById('live-black-box');
+  if(!box||!red||!box.contains(red))return; /* الاختيارات الثلاثة داخل الصندوق الأسود */
+  var un=document.getElementById('live283-unrecorded');
+  if(!un){
+    un=document.createElement('button');un.type='button';un.id='live283-unrecorded';
+    un.setAttribute('onclick',"openLive('visual')");
+    bind283(un,true,'visual');
+    if(green&&green.parentNode===box)box.insertBefore(un,green);
+    else red.after(un);
+  }
+  if(un.textContent.trim()!==t[1])un.textContent=t[1];
+  un.setAttribute('aria-label',t[1]);
+}
+window.__live283Ensure=ensure283;
+setInterval(ensure283,400);ensure283();
 })();
