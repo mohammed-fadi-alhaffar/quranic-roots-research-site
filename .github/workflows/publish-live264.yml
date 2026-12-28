@@ -9,6 +9,8 @@ permissions:
 concurrency:
   group: publish-live264
   cancel-in-progress: false
+env:
+  PUBLIC_SITE_URL: https://mohammed-fadi-alhaffar.com
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -36,6 +38,7 @@ jobs:
           if [ -d _live264/publish/tests ]; then cp -a _live264/publish/tests/* tests/; found_tests=1; fi
           test "$found_tests" = 1
           test -d music
+          if [ -f wrangler.toml ]; then sed -i -E 's|PUBLIC_SITE_URL = "[^"]*"|PUBLIC_SITE_URL = "https://mohammed-fadi-alhaffar.com"|' wrangler.toml; grep PUBLIC_SITE_URL wrangler.toml; fi
       - name: Verify github.io absent in public and marker present
         run: |
           set -euo pipefail
@@ -54,7 +57,7 @@ jobs:
           cp -a _live264/publish/public/* public/
           count=$(grep -R -I 'github\.io' public 2>/dev/null | wc -l || true)
           echo "final github.io matches in public: $count"
-          test "$count" -eq 0
+          if [ "$count" -ne 0 ]; then grep -R -I -n 'github\.io' public | head -50; exit 1; fi
           grep -R -I -l --exclude-dir=.git --exclude-dir=_live264 --exclude=live264-publish.zip --exclude=publish-live264.yml 'live264-domain-share' .
           npm test
       - name: Remove bundle and workflow, commit and push
