@@ -1,13 +1,13 @@
-/* live234-share-card-lang live234-share-card-clean */ (function(){try{if(window.__shareCard234||document.querySelector('script[src*="share-card234.js"]'))return;var s=document.createElement('script');s.src='share-card234.js?v=20261228live275';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live229-article-translate live229-icon-above-label */ (function(){try{if(window.__translate229||document.querySelector('script[src*="translate229.js"]'))return;var s=document.createElement('script');s.src='translate229.js?v=20261228live275';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live228-music-player live228-lang-dropdown */ (function(){try{if(window.__music228||document.querySelector('script[src*="music228.js"]'))return;var s=document.createElement('script');s.src='music228.js?v=20261228live275';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live227-article-editor */ (function(){try{if(window.__editor227||document.querySelector('script[src*="editor227.js"]'))return;var s=document.createElement('script');s.src='editor227.js?v=20261228live275';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
-/* live226-page-i18n */ (function(){try{if(window.__pageI18n226||document.querySelector('script[src*="page-i18n226.js"]'))return;window.__pageI18n226=1;var s=document.createElement('script');s.src='page-i18n226.js?v=20261228live275';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live234-share-card-lang live234-share-card-clean */ (function(){try{if(window.__shareCard234||document.querySelector('script[src*="share-card234.js"]'))return;var s=document.createElement('script');s.src='share-card234.js?v=20261228live276';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live229-article-translate live229-icon-above-label */ (function(){try{if(window.__translate229||document.querySelector('script[src*="translate229.js"]'))return;var s=document.createElement('script');s.src='translate229.js?v=20261228live276';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live228-music-player live228-lang-dropdown */ (function(){try{if(window.__music228||document.querySelector('script[src*="music228.js"]'))return;var s=document.createElement('script');s.src='music228.js?v=20261228live276';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live227-article-editor */ (function(){try{if(window.__editor227||document.querySelector('script[src*="editor227.js"]'))return;var s=document.createElement('script');s.src='editor227.js?v=20261228live276';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+/* live226-page-i18n */ (function(){try{if(window.__pageI18n226||document.querySelector('script[src*="page-i18n226.js"]'))return;window.__pageI18n226=1;var s=document.createElement('script');s.src='page-i18n226.js?v=20261228live276';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* live118: حمّل مستقبِل دعوة البث في كل صفحة تحمّل install.js */
-(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261228live275';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
+(function(){try{if(window.__sahatiInviteReceiver118||document.querySelector('script[src*="live-receiver.js"]'))return;var s=document.createElement('script');s.src='live-receiver.js?v=20261228live276';s.defer=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 /* تثبيت الموقع على شاشة الهاتف بكبسة واحدة */ try { var ql = new URLSearchParams(location.search).get("lang"); if (["ar", "en", "it", "ru", "he", "de", "fr"] /* live226-french */.indexOf(ql) >= 0) localStorage.setItem("lang", ql); } catch (e) {}
 (function () {
-  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261228live275")){localStorage.setItem("swPurge20261228live275","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261228live275 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261228live275";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
+  try{if(/sahati\.html/.test(location.pathname)&&!localStorage.getItem("swPurge20261228live276")){localStorage.setItem("swPurge20261228live276","1");Promise.all([("serviceWorker" in navigator?navigator.serviceWorker.getRegistrations():Promise.resolve([])),(window.caches?caches.keys():Promise.resolve([]))]).then(function(a){var rs=a[0]||[],ks=a[1]||[];var old=ks.filter(function(k){return k!=="manhaj-v206-live176";});if(!rs.length&&!old.length)return;return Promise.all(rs.map(function(r){return r.unregister();}).concat(old.map(function(k){return caches.delete(k);}))).then(function(){location.reload();});}).catch(function(){});}}catch(e){} /* swPurge20261228live276 live151-force-fresh-sahati */ try{if(!window.__sahatiInviteReceiver&&!document.querySelector('script[src*="live-receiver"]')){var rs126=document.createElement("script");rs126.src="live-receiver.js?v=20261228live276";rs126.defer=true;(document.head||document.documentElement).appendChild(rs126);}}catch(e){} if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();setInterval(function(){r.update();},3600000);document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update();});}).catch(function(){});var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!__hadController)return;if(document.getElementById("live-stage"))return;try{if(sessionStorage.getItem("swReloaded"))return;sessionStorage.setItem("swReloaded","1");}catch(e){}location.reload();});
     });
@@ -784,7 +784,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     ru: "Детский сериал: Начало творения",
     he: "סדרת ילדים: תחילת הבריאה",
     de: "Kinderserie: Der Beginn der Schöpfung",
-    fr: "Série pour enfants : Le commencement de la création"
+    fr: "Série pour enfants : Le commencement de la création",
+    uk: "Дитячий серіал: Початок творіння"
   };
   function lang() {
     var L = "ar";
@@ -979,7 +980,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     ru: ["Участники", "🔗 Поделиться сайтом", "Моя страница"],
     he: ["חברים", "🔗 שתף את האתר", "הדף שלי"],
     de: ["Mitglieder", "🔗 Website teilen", "Meine Seite"],
-    fr: ["Membres", "🔗 Partager le site", "Ma page"]
+    fr: ["Membres", "🔗 Partager le site", "Ma page"],
+    uk: ["Учасники", "🔗 Поділитися сайтом", "Моя сторінка"]
   };
   function lang237() {
     var L = "ar";
@@ -1259,3 +1261,62 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){function sync271(){try{var t=document.getElementById('nav-menu-toggle');document.body.classList.toggle('menu-open271',!!(t&&t.checked));}catch(e){}}
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='nav-menu-toggle')sync271();});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync271);else sync271();})();
+
+/* live276-menu-i18n: لقطة هاتف محمد بالأوكرانية 28 كانون الأول 17:05 CET —
+   «مسلسل الأطفال بدء التكوين» عربي بالقائمة لأن SERIES وLBL237 بلا uk
+   فترجع للعربي، و«Статистика» أوكرانية أصلاً (نفس رسم الروسية) نثبّتها.
+   فحص كل بنود القائمة باللغات الثماني: أي بند بلا ترجمة (دعاية الموقع،
+   المقالات، المنهج الكوني، صفحتي، تبرع) يُترجم هنا برابطه، فلا عربي
+   بقائمة غير عربية إلا القرآن نفسه. */
+(function () {
+  var M276 = {
+    "index.html": {ar:"الرئيسية",en:"Home",it:"Home",ru:"Главная",he:"דף הבית",de:"🏠 Startseite",fr:"Accueil",uk:"Головна"},
+    "search.html": {ar:"البحث",en:"Search",it:"Ricerca",ru:"Поиск",he:"חיפוש",de:"🔎 Wortsuche",fr:"Recherche",uk:"Пошук"},
+    "jadwal.html": {ar:"جدول الأوامر الكونية (كن)",en:"Table of Cosmic Commands (Kun)",it:"Tabella dei Comandi Cosmici (Kun)",ru:"Таблица космических повелений (Кун)",he:"טבלת ציוויי ההתהוות (כּוּן)",de:"🗓️ Wurzeltafel",fr:"Tableau des commandements cosmiques (Kun)",uk:"Таблиця космічних велінь (Кун)"},
+    "qasaid.html": {ar:"قصائد محمد فادي الحفار",en:"Poems of Mohammed Fadi Al-Haffar",it:"Poesie di Mohammed Fadi Al-Haffar",ru:"Стихи Мухаммеда Фади аль-Хаффара",he:"שירי מוחמד פאדי אל-חפאר",de:"✒️ Gedichte",fr:"Poèmes de Mohammed Fadi Al-Haffar",uk:"Вірші Мохаммеда Фаді Аль-Хаффара"},
+    "videos.html": {ar:"فيديوهات محمد فادي",en:"Videos of Mohammed Fadi",it:"Video di Mohammed Fadi",ru:"Видео Мухаммеда Фади",he:"סרטוני מוחמד פאדי",de:"🎬 Videos",fr:"Vidéos de Mohammed Fadi",uk:"Відео Мохаммеда Фаді"},
+    "researcher.html": {ar:"حول الباحث",en:"About the Researcher",it:"Il ricercatore",ru:"Об исследователе",he:"על החוקר",de:"👤 Der Forscher",fr:"À propos du chercheur",uk:"Про дослідника"},
+    "about.html": {ar:"من نحن",en:"About Us",it:"Chi siamo",ru:"О нас",he:"עלינו",de:"ℹ️ Über die Methodik",fr:"À propos de nous",uk:"Про нас"},
+    "donate.html": {ar:"تبرع",en:"Donate",it:"Dona",ru:"Пожертвовать",he:"תרומה",de:"💚 Spenden",fr:"Faire un don",uk:"Донат"},
+    "bada-al-takwin.html": {ar:"مسلسل الأطفال بدء التكوين",en:"Children's series: The Beginning of Creation",it:"Serie per bambini: L’inizio della creazione",ru:"Детский сериал: Начало творения",he:"סדרת ילדים: תחילת הבריאה",de:"Kinderserie: Der Beginn der Schöpfung",fr:"Série pour enfants : Le commencement de la création",uk:"Дитячий серіал: Початок творіння"},
+    "promo.html": {ar:"📣 دعاية الموقع",en:"📣 Site promo",it:"📣 Promo del sito",ru:"📣 Реклама сайта",he:"📣 קידום האתר",de:"📣 Website-Werbung",fr:"📣 Promo du site",uk:"📣 Реклама сайту"},
+    "maqalat.html": {ar:"المقالات",en:"Articles by Mohammed Fadi Al-Haffar",it:"Articoli di Mohammed Fadi Al-Haffar",ru:"Статьи Мухаммеда Фади аль-Хаффара",he:"מאמרי מוחמד פאדי אל-חפאר",de:"Artikel von Mohammed Fadi Al-Haffar",fr:"Articles de Mohammed Fadi Al-Haffar",uk:"Статті Мохаммеда Фаді Аль-Хаффара"},
+    "manhaj.html": {ar:"المنهج الكوني",en:"The Cosmic Methodology",it:"La metodologia cosmica",ru:"Космическая методология",he:"המתודולוגיה הקוסמית",de:"Die kosmische Methodik",fr:"La méthodologie cosmique",uk:"Космічна методологія"},
+    "stats.html": {ar:"الإحصائيات",en:"Statistics",it:"Statistiche",ru:"Статистика",he:"סטטיסטיקה",de:"📊 Koranstatistik",fr:"Statistiques",uk:"Статистика"},
+    "member.html": {ar:"الأعضاء",en:"Members",it:"Membri",ru:"Участники",he:"חברים",de:"Mitglieder",fr:"Membres",uk:"Учасники"},
+    "sahati.html": {ar:"صفحتي",en:"My Page",it:"La mia pagina",ru:"Моя страница",he:"הדף שלי",de:"Meine Seite",fr:"Ma page",uk:"Моя сторінка"}
+  };
+  var SHARE276 = {ar:"مشاركة الموقع",en:"Share the site",it:"Condividi il sito",ru:"Поделиться сайтом",he:"שתף את האתר",de:"Website teilen",fr:"Partager le site",uk:"Поділитися сайтом"};
+  function lang276() {
+    var L = "ar";
+    try { L = new URLSearchParams(location.search).get("lang") || localStorage.getItem("lang") || document.documentElement.lang || "ar"; } catch (e) {}
+    L = String(L).slice(0, 2).toLowerCase();
+    return SHARE276[L] ? L : "ar";
+  }
+  function fix276() {
+    var L = lang276();
+    document.querySelectorAll(".nav-links a, nav a").forEach(function (a) {
+      var href = (a.getAttribute("href") || "").split("?")[0].split("#")[0];
+      var key = href.substring(href.lastIndexOf("/") + 1);
+      if (a.hasAttribute("data-share-site222")) {
+        var sp = a.querySelector("span");
+        if (sp && sp.textContent.trim() !== SHARE276[L]) sp.textContent = SHARE276[L];
+        return;
+      }
+      var dict = M276[key];
+      if (!dict) return;
+      /* صفحتي للعضو قد تحمل 👤/⭐ — نحافظ على الرمز ونترجم الكلمة */
+      var icon = (a.textContent.match(/👤|⭐/) || [""])[0];
+      var want = (icon && key === "sahati.html" ? icon + " " : "") + dict[L];
+      if (a.textContent.trim() !== want) a.textContent = want;
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fix276);
+  else fix276();
+  [300, 900, 1800, 3500, 6000].forEach(function (ms) { setTimeout(fix276, ms); });
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".lang-btn")) {
+      [100, 600, 1500].forEach(function (ms) { setTimeout(fix276, ms); });
+    }
+  });
+})();
