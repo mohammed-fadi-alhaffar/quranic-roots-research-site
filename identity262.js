@@ -23,7 +23,7 @@ fr:['Je suis membre inscrit','Choisissez votre nom pour entrer comme avant','Fer
 uk:['Я зареєстрований учасник','Оберіть своє ім’я, щоб увійти як раніше','Закрити','Переглядати як гість']};
 function lang262(){var L='ar';try{L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||document.documentElement.lang||'ar';}catch(e){}L=String(L).slice(0,2).toLowerCase();return L262[L]?L:'ar';}
 var css=document.createElement('style');css.id='live262-style';
-css.textContent='#live262-btn{position:fixed;inset-inline-end:14px;bottom:86px;z-index:99990;background:#14532d;color:#fff;border:2px solid #e8c766;border-radius:999px;padding:12px 20px;font-size:1.05rem;font-weight:900;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}'+
+css.textContent='#live262-btn{position:static;display:block;margin:14px auto;max-width:540px;width:calc(100% - 24px);box-sizing:border-box;background:#14532d;color:#fff;border:2px solid #e8c766;border-radius:999px;padding:12px 20px;font-size:1.05rem;font-weight:900;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}'+
 '#live262-box{position:fixed;inset:0;z-index:99999;background:rgba(6,40,28,.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}'+
 '#live262-card{background:#fdf8ec;color:#14532d;border-radius:20px;max-width:430px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-sizing:border-box;text-align:center}'+
 '#live262-card h2{margin:0 0 14px;font-size:1.3rem}'+
@@ -54,7 +54,7 @@ function open262(){
   close.addEventListener('click',function(){box.remove();});
   box.addEventListener('click',function(ev){if(ev.target===box)box.remove();});
   document.body.appendChild(box);
-  fetch('members-feed.json?v=20261228live264').then(function(r){return r.json();}).then(function(d){
+  fetch('members-feed.json?v=20261228live265').then(function(r){return r.json();}).then(function(d){
     var list=box.querySelector('#live262-list');if(!list)return;
     (d.members||[]).forEach(function(m){
       var b=document.createElement('button');b.type='button';b.className='live262-m';b.dataset.slug=m.slug;
@@ -71,7 +71,11 @@ function ensure262(){
   var b=document.createElement('button');b.type='button';b.id='live262-btn';
   b.textContent='👤 '+L262[lang262()][0];
   b.addEventListener('click',open262);
-  document.body.appendChild(b);
+  /* live265-readable-register: داخل الصفحة قرب الأعلى، لا ثابتاً فوق الفوتر */
+  var main262=document.querySelector('main');
+  if(main262&&main262.firstChild)main262.insertBefore(b,main262.firstChild);
+  else if(main262)main262.appendChild(b);
+  else document.body.insertBefore(b,document.body.firstChild);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure262);else ensure262();
 setInterval(ensure262,1500);
