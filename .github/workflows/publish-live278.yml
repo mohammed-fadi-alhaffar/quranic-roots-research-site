@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           node --version
-          node --test tests/
+          node --test tests/*.test.mjs
       - name: Commit and push
         shell: bash
         run: |
