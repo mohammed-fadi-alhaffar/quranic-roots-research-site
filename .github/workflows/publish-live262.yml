@@ -1,0 +1,48 @@
+name: Publish live262
+
+on:
+  push:
+    branches: [publish-live262]
+    paths: ['.github/workflows/publish-live262.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live262
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unzip live262 bundle (copy only)
+        run: |
+          set -euxo pipefail
+          test -f live262-publish.zip
+          rm -rf /tmp/live262
+          mkdir -p /tmp/live262
+          unzip -q live262-publish.zip -d /tmp/live262
+          find /tmp/live262 -maxdepth 3 -type d | sort
+          mkdir -p public tests
+          if [ -d /tmp/live262/publish/public ]; then cp -a /tmp/live262/publish/public/. public/; fi
+          if [ -d /tmp/live262/publish/root ]; then cp -a /tmp/live262/publish/root/. ./; fi
+          if [ -d /tmp/live262/tests ]; then cp -a /tmp/live262/tests/. tests/; fi
+          test -f public/identity262.js
+          grep -R -q 'manhaj-v292-live262' public || grep -R -q 'manhaj-v292-live262' .
+          grep -R -q 'live262-member-recovery' public/identity262.js || grep -R -q 'live262-member-recovery' public
+      - name: Run repo tests
+        run: npm test
+      - name: Commit unpacked live262
+        run: |
+          set -euxo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- public tests .
+          git status --short
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Publish live262 files'
+          git push origin HEAD:publish-live262
