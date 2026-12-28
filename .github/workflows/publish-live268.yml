@@ -31,7 +31,7 @@ jobs:
           test -d /tmp/live268/tests
           grep -rq "live268-full-bleed" /tmp/live268/publish/public
           grep -rq "live268-name-heal" /tmp/live268/publish/public
-          grep -q "fadi-alfarran.com" /tmp/live268/publish/root/CNAME
+          if [ -f /tmp/live268/publish/root/CNAME ]; then grep -q "fadi-alfarran.com" /tmp/live268/publish/root/CNAME; else echo "No CNAME in publish/root; preserving existing repo CNAME"; grep -q "fadi-alfarran.com" CNAME; fi
           mkdir -p public tests
           cp -a /tmp/live268/publish/public/. public/
           cp -a /tmp/live268/publish/root/. .
@@ -39,7 +39,7 @@ jobs:
           grep -rq "live268-full-bleed" public
           grep -rq "live268-name-heal" public
           grep -q "fadi-alfarran.com" CNAME
-          if [ -d public/music ]; then echo "music preserved: $(find public/music -type f | wc -l) files"; else echo "WARNING: public/music missing"; fi
+          if [ -d public/music ]; then echo "music preserved: $(find public/music -type f | wc -l) files"; elif [ -d music ]; then echo "music preserved at root: $(find music -type f | wc -l) files"; else echo "WARNING: music missing"; fi
           rm -f live268-publish.zip
           rm -f .github/workflows/publish-live268.yml
           npm test
