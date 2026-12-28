@@ -104,6 +104,14 @@ nav {
   width: 100%;
 }
 .nav-menu-toggle:checked ~ .nav-links { display: flex; }
+/* live271-menu-no-donate: صندوق التبرع الكبير لا يظهر تحت القائمة المفتوحة؛
+   زر تبرع الترويسة يبقى، والصندوق يبقى بنهاية الصفحة والقائمة مغلقة */
+body:has(.nav-menu-toggle:checked) .donate-card,
+body:has(.nav-menu-toggle:checked) .donate-box,
+body.menu-open271 .donate-card,
+body.menu-open271 .donate-box,
+.nav-links .donate-card,
+.nav-links .donate-box { display: none !important; }
 nav .nav-links a { padding: .5rem 1.2rem; }
 nav .nav-links .mode-btn { padding: .5rem 1.2rem; margin-top: .3rem; }
 nav .nav-links .install-menu-item { background: none; border: none; font: inherit; color: var(--green-dark); font-weight: 700; padding: .5rem 1.2rem; border-radius: 8px; cursor: pointer; }
