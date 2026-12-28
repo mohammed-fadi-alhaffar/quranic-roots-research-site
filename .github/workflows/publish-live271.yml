@@ -1,0 +1,64 @@
+name: Publish live271
+
+on:
+  push:
+    branches:
+      - publish-live271
+    paths:
+      - .github/workflows/publish-live271.yml
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-live271
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply publish archive
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test -f live271-publish.zip
+          rm -rf /tmp/live271-publish /tmp/music-preserved
+          unzip -q live271-publish.zip -d /tmp/live271-publish
+          SRC=/tmp/live271-publish
+          if [ ! -d "$SRC/publish/public" ]; then
+            FOUND=$(find /tmp/live271-publish -maxdepth 4 -type d -path '*/publish/public' | head -n 1)
+            test -n "$FOUND"
+            SRC=$(dirname "$(dirname "$FOUND")")
+          fi
+          test -d "$SRC/publish/public"
+          test -d "$SRC/publish/root"
+          test -d "$SRC/tests"
+          if [ -d public/music ]; then cp -a public/music /tmp/music-preserved; fi
+          mkdir -p public tests
+          cp -a "$SRC/publish/public/." public/
+          cp -a "$SRC/publish/root/." .
+          cp -a "$SRC/tests/." tests/
+          if [ -d /tmp/music-preserved ]; then mkdir -p public/music; cp -a /tmp/music-preserved/. public/music/; fi
+          ls -la public/music
+          test -n "$(find public/music -type f -name '*.mp3' | head -n 1)"
+          grep -R -q 'live271-menu-no-donate' public
+          grep -R -q 'mohammed-fadi-alhaffar.com' public
+          rm live271-publish.zip
+          rm .github/workflows/publish-live271.yml
+      - name: Run tests
+        run: npm test
+      - name: Commit published site
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Publish live271 menu no donate'
+          git push origin HEAD:publish-live271
