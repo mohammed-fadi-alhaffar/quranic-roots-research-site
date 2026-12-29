@@ -73,7 +73,7 @@ console.log('share-posts.test.js PASS');
   const inst226=read226('install.js');
   if(!inst226.includes('page-i18n226.js?v=20261229live288')) throw new Error('live226: module injection missing');
   if(!inst226.includes('swPurge20261229live288')) throw new Error('live226 purge marker missing');
-  if(!read226('sw.js').includes('manhaj-v319-live289')) throw new Error('live226 cache version missing');
+  if(!read226('sw.js').includes('manhaj-v318-live288')) throw new Error('live226 cache version missing');
   if(!read226('fr.html').includes('lang=fr')) throw new Error('live226 fr.html landing missing');
   for(const f226 of ['sahati.html','member.html','arena.html']){
     const s226=read226(f226);
@@ -91,6 +91,6 @@ console.log('share-posts.test.js PASS');
   if(bad264)throw new Error('live264: old domain remains in '+bad264+' public files');
   if(dom264<300)throw new Error('live264: domain links too few '+dom264);
   if(!fs264.readFileSync('public/share-fix.js','utf8').includes('var BASE = "https://mohammed-fadi-alhaffar.com/"'))throw new Error('live264 share BASE');
-  if(!fs264.readFileSync('public/sw.js','utf8').includes('manhaj-v319-live289'))throw new Error('live264 cache');
+  if(!fs264.readFileSync('public/sw.js','utf8').includes('manhaj-v318-live288'))throw new Error('live264 cache');
   console.log('live264 ok domainFiles='+dom264);
 }
