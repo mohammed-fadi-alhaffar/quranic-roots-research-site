@@ -2479,7 +2479,7 @@ ensure194();
 var DB198='https://quranic-arena-live-default-rtdb.asia-southeast1.firebasedatabase.app/sahatiLive/members';
 function c198(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');}
 function f198(v){return c198(v).split(' ')[0]||'';}
-var SLUG198={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','محمد':'mohammed-fadi-alhaffar','بسام':'bassam-mustafa','عزيز':'aziz-labrahmi','deniz':'deniz','rabia':'rabia','رابيا':'rabia'}; /* live250-rabia-member */
+var SLUG198={'ايهاب':'ehab','فوزان':'fawzan','يزيد':'fusion','لين':'lain','نوف':'nouf','ابو':'abu-mohannad','محمد':'mohammed-fadi-alhaffar','بسام':'bassam-mustafa','عزيز':'aziz-labrahmi','deniz':'deniz','rabia':'rabia','رابيا':'rabia','ايوب':'ayoub-safari','issam':'issam'}; /* live250-rabia-member */ /* live288-members */
 function ownName198(){try{return (localStorage.getItem('sahatiName')||localStorage.getItem('arenaName')||'').trim();}catch(e){return '';}}
 function upload198(name,dataUrl){
   var keyName=name.trim().toLowerCase(),h=5381;
