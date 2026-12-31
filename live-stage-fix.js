@@ -3047,7 +3047,7 @@ css260.textContent=
    فالضيوف والتسجيل المحفوظ عند المضيف وحده يشوفوا المركبة؛
    كبسة ثانية ترجع صورة واحدة أمامية. إن تعذرت كاميرتان سوا
    تبقى الخلفية وحدها والبث ما ينكسر. */
-(function(){'use strict';if(window.__live261Btn)return;window.__live261Btn=true;
+/* live289: زر تبديل الكاميرتين — كبسة الشارع كبيراً والوجه صغيراً، وكبسة ثانية العودة */(function(){'use strict';if(window.__live289SwapBtn)return;window.__live289SwapBtn=true;function sync289(){var tools=document.getElementById('live238-tools');if(!tools||!window.__live261SetSwap289)return;var b=document.getElementById('live289-swap');if(!b){b=document.createElement('button');b.type='button';b.id='live289-swap';b.title='تبديل الكاميرتين: الشارع كبيراً والوجه صغيراً، وكبسة ثانية للعودة';b.onclick=function(){var on=!!(window.__live261&&window.__live261.swapped289);window.__live261SetSwap289(!on);sync289();};tools.appendChild(b);}var sw=!!(window.__live261&&window.__live261.swapped289);b.textContent=sw?'⇄ وجهي كبير':'⇄ الشارع كبير';b.classList.toggle('live238-active',sw);}setInterval(sync289,500);sync289();})(); (function(){'use strict';if(window.__live261Btn)return;window.__live261Btn=true;
 var L261={ar:['صورتان','صورة واحدة'],en:['Two pictures','One picture'],
 it:['Due immagini','Una immagine'],ru:['Два кадра','Один кадр'],
 he:['שתי תמונות','תמונה אחת'],de:['Zwei Bilder','Ein Bild'],
