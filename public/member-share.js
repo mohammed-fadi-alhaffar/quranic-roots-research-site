@@ -11,7 +11,7 @@ function cleanTitle(s){s=String(s||'').replace(/\.(mp4|mov|webm|m4v)$/i,'').repl
 function toast(msg){var t=document.createElement('div');t.textContent=msg;t.setAttribute('role','status');t.style.cssText='position:fixed;inset-inline:16px;bottom:18px;z-index:99999;background:#123524;color:#fff;padding:12px 16px;border-radius:14px;text-align:center;font:600 15px system-ui;box-shadow:0 8px 30px #0005';document.body.appendChild(t);setTimeout(function(){t.remove();},4200);}
 function copy(text,msg){function done(){toast(msg||'تم نسخ العنوان والرابط');}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}else fallback();function fallback(){var a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();done();}}
 function slugFrom(url){try{return new URL(url,location.href).searchParams.get('member')||'';}catch(e){return '';}}
-function shareUrlFor(card){
+function shareUrlFor(card){var y=ytId(card);if(y)return location.origin+'/share/video-'+y+'.html';
   var slug=slugFrom(location.href),id=card.id||'';
   if(!slug||!id){var a=card.querySelector('a[href*="member.html"]');if(a){slug=slugFrom(a.href);var h=(a.href.split('#')[1]||'');if(h)id=h;}}
   if(slug&&id)return location.origin+'/share/member-'+encodeURIComponent(slug)+'-'+encodeURIComponent(id)+'.html';
@@ -19,7 +19,7 @@ function shareUrlFor(card){
 }
 function titleFor(card){var h=card.querySelector('h1,h2,h3,h4,[class*="title"]');return cleanTitle(h?h.textContent:document.title);}
 function videoSrc(card){var v=card.querySelector('video');if(v)return v.currentSrc||v.src||(v.querySelector('source')||{}).src||'';return '';}
-function ytId(card){var f=card.querySelector('iframe[src*="youtube"],iframe[src*="youtu.be"]');var m=f&&String(f.src).match(/(?:embed\/|watch\?v=|youtu\.be\/)([\w-]{6,})/);return m?m[1]:'';}
+function ytId(card){var f=card.querySelector('iframe[src*="youtube"],a[href*="youtube"],a[href*="youtu.be"],img[src*="ytimg.com/vi/"]');var m=f&&String(f.src||f.href).match(/(?:embed\/|vi\/|watch\?v=|youtu\.be\/)([\w-]{6,})/);return m?m[1]:'';}
 function fileName(title,src){var ext=(String(src).match(/\.(mp4|mov|webm|m4v)(\?|#|$)/i)||[])[1]||'mp4';return title.replace(/[\\/:*?"<>|]+/g,' ').slice(0,90).trim()+'.'+ext.toLowerCase();}
 function downloadVideo(card,title){var src=videoSrc(card);if(!src)return false;var a=document.createElement('a');a.href=src;a.download=fileName(title,src);document.body.appendChild(a);a.click();a.remove();return true;}
 async function shareFile(card,title,url){
