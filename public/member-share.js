@@ -54,9 +54,9 @@ function fixTitleInputs(root){
     if(badTitle(i.value)&&/^(vid|img|mov|video|clip|recording)/i.test(i.value.trim())){i.value='';i.placeholder='اكتب عنوانًا واضحًا — '+BRAND;}
   });
 }
-function scan(){
+function scan(){if(!document.getElementById('member-share-style')){var st=document.createElement('style');st.id='member-share-style';st.textContent='.post-img,.post-media,.video-wrap,video{background:#fff8ec!important}';document.head.appendChild(st);}
   fixVideos(document);fixTitleInputs(document);
-  var cards=document.querySelectorAll('[id^="post-"],article.post,article[class*="post"],.post-card,.member-post,.grid > .post,.grid > article');
+  var cards=document.querySelectorAll('[id^="post-"],article.post,article[class*="post"],.post-card,.member-post,.grid > .post,.grid > article,main article');
   cards.forEach(addBar);
 }
 var timer;function queue(){clearTimeout(timer);timer=setTimeout(scan,250);}
