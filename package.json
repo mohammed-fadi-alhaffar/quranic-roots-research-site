@@ -3,11 +3,11 @@
   "name": "quranic-roots-research-site",
   "private": true,
   "scripts": {
-    "build": "node scripts/generate-seo.mjs && python3 -m pip install --quiet pillow && python3 -c \"from PIL import Image; Image.open('public/images/media-generation-original-cute-cartoon-boy-ange-0-548e4a03-501b-4139-a78b-b697b82c2647.webp').convert('RGB').crop((0,0,1152,768)).resize((1200,800)).save('public/images/angel-og.jpg',quality=90)\"",
+    "build": "node scripts/generate-seo.mjs && node scripts/generate-member-share.mjs && python3 -m pip install --quiet pillow && python3 -c \"from PIL import Image; Image.open('public/images/media-generation-original-cute-cartoon-boy-ange-0-548e4a03-501b-4139-a78b-b697b82c2647.webp').convert('RGB').crop((0,0,1152,768)).resize((1200,800)).save('public/images/angel-og.jpg',quality=90)\"",
     "db:apply": "wrangler d1 execute quranic-roots-db --file=db/schema.sql",
     "deploy": "wrangler pages deploy public",
     "dev": "wrangler pages dev public",
-    "test": "node --check src/worker.js && node --check src/db.js && node --check public/app.js && node --check public/live.js && node --check public/live-invite.js && node --check public/i18n.js && node --check public/admin-edit.js && node --check public/overrides.js && node --check public/live.js && node --check public/live-invite.js && node tests/live-stage.test.js && node tests/live-camera.test.js && node tests/live-presence.test.js && node --check worker/corrections-worker.js && node --check public/install.js && node --check public/sw.js && node --check scripts/generate-seo.mjs && node --check scripts/check-db.mjs && node scripts/generate-seo.mjs --check && node scripts/check-db.mjs && echo TESTS OK"
+    "test": "node --check src/worker.js && node --check src/db.js && node --check public/app.js && node --check public/member-share.js && node --check scripts/generate-member-share.mjs && node --check public/live.js && node --check public/live-invite.js && node --check public/i18n.js && node --check public/admin-edit.js && node --check public/overrides.js && node --check public/live.js && node --check public/live-invite.js && node tests/live-stage.test.js && node tests/live-camera.test.js && node tests/live-presence.test.js && node --check worker/corrections-worker.js && node --check public/install.js && node --check public/sw.js && node --check scripts/generate-seo.mjs && node --check scripts/check-db.mjs && node scripts/generate-seo.mjs --check && node scripts/check-db.mjs && echo TESTS OK"
   },
   "version": "0.1.0"
 }
