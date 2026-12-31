@@ -13,7 +13,7 @@ function copy(text,msg){function done(){toast(msg||'تم نسخ العنوان �
 function slugFrom(url){try{return new URL(url,location.href).searchParams.get('member')||'';}catch(e){return '';}}
 function shareUrlFor(card){
   var slug=slugFrom(location.href),id=card.id||'';
-  if(!slug){var a=card.querySelector('a[href*="member.html"]');if(a){slug=slugFrom(a.href);var h=(a.href.split('#')[1]||'');if(h)id=h;}}
+  if(!slug||!id){var a=card.querySelector('a[href*="member.html"]');if(a){slug=slugFrom(a.href);var h=(a.href.split('#')[1]||'');if(h)id=h;}}
   if(slug&&id)return location.origin+'/share/member-'+encodeURIComponent(slug)+'-'+encodeURIComponent(id)+'.html';
   return location.href.split('#')[0]+(id?'#'+id:'');
 }
@@ -56,7 +56,7 @@ function fixTitleInputs(root){
 }
 function scan(){
   fixVideos(document);fixTitleInputs(document);
-  var cards=document.querySelectorAll('[id^="post-"],article.post,article[class*="post"],.post-card,.member-post');
+  var cards=document.querySelectorAll('[id^="post-"],article.post,article[class*="post"],.post-card,.member-post,.grid > .post,.grid > article');
   cards.forEach(addBar);
 }
 var timer;function queue(){clearTimeout(timer);timer=setTimeout(scan,250);}
